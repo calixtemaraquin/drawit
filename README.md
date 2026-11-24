@@ -1,10 +1,8 @@
 # Drawit
 
-Un carnet de dessin local : une feuille blanche couvrant la fenêtre, quelques outils flottants et aucune barre latérale. React, TypeScript, Fabric.js et Vite, sans compte ni serveur de données.
+Un atelier de dessin et d’annotation local. Un crayon naturel, une gomme précise et des documents sur lesquels poser ses idées. React, TypeScript, Fabric.js et Vite, sans compte ni serveur de données.
 
-Ouvrir **`dist/Drawit.html`** dans un navigateur pour utiliser la version autonome. Aucun serveur n'est nécessaire. La sauvegarde locale dépend du navigateur ; télécharger le projet permet de garder une copie indépendante.
-
-## Développement
+## Démarrer
 
 Node.js 20.19+ ou 22.12+ et npm sont nécessaires.
 
@@ -13,54 +11,81 @@ npm install
 npm run dev
 ```
 
-Ouvrir l'adresse affichée dans le terminal. Pour compiler :
+Pour vérifier et construire l’application :
 
 ```sh
+npm test
 npm run build
 ```
 
-Cette commande vérifie TypeScript, construit `dist/` et génère le fichier autonome `dist/Drawit.html`. Il faut le reconstruire après une modification du code.
+La compilation produit deux versions :
 
-## Utilisation
+- `dist/index.html` : application à servir via HTTP, avec les bibliothèques PDF chargées à la demande.
+- `dist/Drawit.html` : fichier autonome à ouvrir directement dans un navigateur, utilisable sans connexion. Il contient aussi le moteur PDF.
 
-Le crayon noir est actif dès l'ouverture. Toute la fenêtre est du papier blanc ; aucun dessin d'exemple n'est ajouté. La petite barre du haut contient les outils et le bouton de couleur/épaisseur. Les commandes de feuille se trouvent en bas à gauche, le zoom en bas à droite. Les réglages et la liste des feuilles ne s'ouvrent qu'à la demande.
+`npm run preview` permet d’ouvrir la version compilée. Après un changement de code, reconstruire le fichier autonome.
+
+## Dessiner
+
+La barre verticale à gauche rassemble la sélection, le déplacement, le crayon, le surligneur, la gomme, les formes, le texte et les tableaux. Les réglages de l’outil restent à côté de la feuille. Sur petit écran, ils passent en bas et défilent horizontalement.
+
+Le crayon produit un contour lissé avec une épaisseur légèrement variable. Le réglage **Lissage** permet de privilégier un geste direct ou plus doux. La pression réelle est utilisée pour les événements de stylet ; à la souris, elle est simulée. Les événements regroupés par le navigateur sont récupérés, et l’aperçu est dessiné au rythme des images sans mise à jour React à chaque mouvement. Le surligneur utilise une largeur constante et une opacité de 30 %.
+
+La **gomme** efface des portions des objets, de 4 à 120 pixels. Son cercle suit le zoom. Les zones effacées restent attachées à l’objet lorsqu’il est déplacé ou redimensionné, et sont conservées dans l’historique, les projets et les exports. Les images importées comme objets peuvent aussi être gommées. Le fond d’un PDF reste protégé.
+
+Le **trait assisté**, désactivé au départ, reconnaît les lignes approximativement droites et les rectangles au relâchement du crayon. Il rapproche les lignes presque horizontales ou verticales de leur axe. C’est une reconnaissance géométrique locale, sans modèle d’IA ni appel réseau. Les courbes, petits gestes et écritures restent libres. Le bouton **Tableau** crée aussi une grille de 1 à 12 lignes et de 1 à 8 colonnes, déplaçable et redimensionnable ; ajoutez le contenu avec le texte ou le crayon.
+
+Une feuille d’exemple peut être ajoutée depuis une feuille vide. Elle conserve toutes les feuilles existantes.
+
+## Annoter un document
+
+**Importer un document** ou un glisser-déposer accepte les PDF, PNG, JPEG, WebP, SVG et les projets `.drawit.json`.
+
+- Les PDF sont ajoutés au carnet, avec une feuille par page. Limites : 30 Mo et 30 pages. Les documents protégés par mot de passe doivent être déverrouillés au préalable.
+- Les pages PDF sont converties localement en images, avec une définition plafonnée à 1 800 pixels sur leur plus grand côté. Elles ne deviennent pas des objets sélectionnables : seuls les annotations et dessins sont modifiables.
+- Les images sont ajoutées comme objets à la feuille active. Limite : 15 Mo.
+- L’ouverture d’un projet Drawit remplace le carnet actif. Téléchargez le carnet précédent si vous souhaitez en garder une copie distincte. Limite d’import : 100 Mo.
+
+Le menu **Exporter** propose le carnet entier en PDF, la feuille courante en PNG et le projet modifiable Drawit. Le PDF exporté est aplati en images : le texte du document d’origine n’y est pas sélectionnable et les annotations ne sont pas des commentaires PDF éditables. Gardez le projet Drawit pour continuer à les modifier. Les exports de pages PDF respectent les bords de la page ; ceux des feuilles libres incluent les objets hors de la vue.
+
+L’annotation d’une page web en place via une extension de navigateur ne fait pas partie de cette version. Pour annoter un contenu web, importez une capture ou un PDF enregistré depuis le navigateur.
+
+## Raccourcis
 
 | Action | Raccourci |
 | --- | --- |
-| Nouvelle feuille en conservant la précédente | Ctrl + Entrée |
-| Feuille précédente / suivante | Alt + ↑ / ↓ |
-| Supprimer la feuille avec une animation | Ctrl + Maj + Retour arrière |
-| Annuler ou récupérer la feuille juste supprimée | Ctrl + Z |
-| Rétablir un tracé | Ctrl + Maj + Z |
-| Déplacer la vue | Espace + glisser, ou H |
-| Zoomer autour du pointeur | Molette |
-| Recentrer | 0 |
-| Masquer / afficher les commandes depuis le dessin | Tab |
-| Crayon / sélection / gomme d'objets | B / V / E |
+| Crayon / gomme / surligneur | B / E / M |
+| Sélection / déplacement | V / H |
 | Rectangle / ellipse / texte | R / O / T |
-| Dupliquer la sélection | Ctrl + D |
-| Télécharger le projet | Ctrl + S |
+| Taille de gomme | [ / ] |
+| Annuler / rétablir | Ctrl Z / Ctrl Maj Z |
+| Nouvelle feuille | Ctrl Entrée |
+| Feuille précédente / suivante | Alt ↑ / Alt ↓ |
+| Supprimer la feuille | Ctrl Maj Retour arrière |
+| Récupérer la feuille juste supprimée | Ctrl Z |
+| Déplacer la vue | Espace + glisser |
+| Zoomer autour du pointeur | Molette |
+| Recentrer / masquer les commandes | 0 / Tab depuis le dessin |
+| Dupliquer la sélection / télécharger le projet | Ctrl D / Ctrl S |
+| Aide | ? |
 
-Sur Mac, utiliser ⌘ à la place de Ctrl. Les raccourcis de feuille sont désactivés pendant la saisie de texte. Les boutons restent accessibles pour les mêmes actions.
+Sur Mac, utiliser ⌘ à la place de Ctrl. Les raccourcis sont suspendus pendant la saisie. Double-cliquer sur un texte pour le modifier.
 
-Les flèches du bas changent de feuille ; cliquer sur le nom ouvre leur liste. La suppression retire la feuille du carnet et joue une animation courte, désactivée si le système demande de réduire les mouvements. Si c'était la dernière feuille, une feuille vide la remplace. Le bouton « Récupérer » du message ou le menu des feuilles restaure la dernière feuille supprimée. Cette récupération reste possible après rechargement et via un fichier de projet téléchargé.
+## Conservation
 
-Le menu « … » en haut à droite donne accès à l'import d'image, aux fichiers de projet, à l'export PNG, au quadrillage et à l'aide. Le bouton voisin active le plein écran du navigateur. Double-cliquer sur un texte pour le modifier ; sélectionner un objet pour accéder à sa couleur, son opacité, sa duplication et son ordre dans les réglages.
+Le carnet, ses documents et ses feuilles supprimées récupérables sont enregistrés dans **IndexedDB**, sur cet appareil et pour cette adresse de l’application. Les anciens carnets du stockage local sont repris lors du premier lancement de cette version. L’historique des dessins est limité à 60 étapes par feuille et reste en mémoire jusqu’au rechargement.
 
-## Conservation des dessins
-
-Le carnet est sauvegardé automatiquement sur cet appareil, dans le stockage de ce navigateur, avec sa feuille active et les feuilles supprimées récupérables. Effacer les données du navigateur supprime cette copie. Les gros projets peuvent dépasser le quota local : il faut alors télécharger le projet depuis le menu.
-
-La V1 est compatible : ses dessins sont conservés et une nouvelle feuille blanche est ouverte à la première mise à jour. Les anciens projets peuvent toujours être importés.
-
-Le papier reste libre quand la fenêtre change de taille ou quand la vue se déplace. L'export PNG inclut l'étendue d'origine de la feuille et tous les éléments visibles, même ceux hors de la vue. La résolution est doublée pour les dessins ordinaires, puis limitée pour les très grandes surfaces. Le quadrillage et les commandes n'apparaissent pas dans l'export.
-
-La gomme retire des objets entiers, pas des pixels. Le style plein/contour s'applique aux nouvelles formes. L'historique des tracés est limité à 60 étapes par feuille et n'est pas conservé après rechargement ; les dessins et les feuilles récupérables le sont. La version installable avec Tauri reste une étape suivante.
+Le stockage dépend du navigateur, de son quota et de l’adresse utilisée. Effacer les données du navigateur efface cette copie. Le fichier de projet téléchargé constitue une copie indépendante. Un échec de sauvegarde est indiqué dans l’en-tête. Les fichiers autonomes peuvent bénéficier de règles de stockage différentes selon le navigateur.
 
 ## Organisation
 
-- `src/App.tsx` : commandes flottantes et menus temporaires.
-- `src/useDrawing.ts` : dessin, navigation, animation, historique et exports.
-- `src/project.ts` : format du carnet, récupération et compatibilité V1.
-- `src/styles.css` : papier, commandes et animations.
-- `docs/CONCEPTION.md` : choix d'interface.
+- `src/App.tsx` et `src/styles.css` : atelier, outils, réglages et disposition mobile.
+- `src/useDrawing.ts` : coordination du canevas, des feuilles, de l’historique et des commandes.
+- `src/brushes.ts` : aperçu du crayon, pression, événements regroupés et masques de gomme.
+- `src/strokes.ts` : contours du crayon et reconnaissance géométrique.
+- `src/documents.ts` : chargement des pages, import PDF et rendu des exports.
+- `src/project.ts` et `src/storage.ts` : format, compatibilité et persistance locale.
+- `tests/` : reconnaissance, contours, compatibilité et validation des projets.
+- `docs/CONCEPTION.md` : choix de conception et limites de cette version.
+
+Le contour du crayon s’appuie sur [perfect-freehand](https://github.com/steveruizok/perfect-freehand), la lecture des PDF sur [PDF.js](https://mozilla.github.io/pdf.js/) et l’écriture sur [pdf-lib](https://pdf-lib.js.org/).
