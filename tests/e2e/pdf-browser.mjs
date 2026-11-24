@@ -1,0 +1,223 @@
+import { Ellipse, FabricImage, Group, Line, Path, Rect, Text } from "fabric";
+import { OPS, GlobalWorkerOptions, getDocument } from "pdfjs-dist";
+import { createPdf, readPdf, renderPage } from "../../src/documents";
+
+const noop = () => {};
+
+export async function pdfDocument(bytes, callback) {
+  const { default: worker } =
+    await import("pdfjs-dist/build/pdf.worker.min.mjs?raw");
+  const url = URL.createObjectURL(
+    new Blob([worker], { type: "text/javascript" }),
+  );
+  GlobalWorkerOptions.workerSrc = url;
+  const task = getDocument({
+    data: bytes,
+    useSystemFonts: true,
+    isEvalSupported: false,
+  });
+  try {
+    return await callback(await task.promise);
+  } finally {
+    await task.destroy();
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function readSheets(bytes) {
+  return readPdf(
+    new File([Uint8Array.from(bytes)], "fixture.pdf", {
+      type: "application/pdf",
+    }),
+    noop,
+  );
+}
+
+function imageCanvas(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+async function annotations(sheet) {
+  const img = imageCanvas(16, 12);
+  const ctx = img.getContext("2d");
+  ctx.fillStyle = "#380cbb";
+  ctx.fillRect(1, 1, 13, 8);
+  const image = await FabricImage.fromURL(img.toDataURL("image/png"));
+  image.set({ left: 220, top: 142, scaleX: 1.5, scaleY: 1.5, angle: 10 });
+  const masked = new Rect({
+    left: 94,
+    top: 183,
+    width: 82,
+    height: 18,
+    fill: "#051827",
+    clipPath: new Path("M -8 -12 H 8 V 12 H -8 Z", {
+      inverted: true,
+      fill: "#000000",
+      strokeWidth: 0,
+    }),
+  });
+  const label = new Text("Cell A1", {
+    left: 210,
+    top: 210,
+    fontFamily: "Arial",
+    fontSize: 15,
+    fill: "#1d282f",
+  });
+  const table = new Group([
+    new Line([205, 206, 290, 206], { stroke: "#1d282f", strokeWidth: 2 }),
+    new Line([205, 206, 205, 241], { stroke: "#1d282f", strokeWidth: 2 }),
+    label,
+  ]);
+  sheet.json = {
+    objects: [
+      new Path("M 95 150 Q 121 137 154 151 L 153 154 Q 122 143 95 154 Z", {
+        fill: "#182333",
+        strokeWidth: 0,
+      }),
+      new Path("M 185 62 H 287 V 75 H 185 Z", {
+        fill: "#ffdc51",
+        opacity: 0.3,
+        strokeWidth: 0,
+      }),
+      new Rect({
+        left: 100,
+        top: 111,
+        angle: 11,
+        width: 55,
+        height: 23,
+        rx: 3,
+        ry: 3,
+        fill: "#d00022",
+        strokeWidth: 0,
+      }),
+      new Ellipse({ left: 175, top: 115, rx: 16, ry: 8, fill: "#2f6b55" }),
+      new Text("Vector note", {
+        left: 85,
+        top: 69,
+        fontFamily: "Arial",
+        fontSize: 20,
+        fill: "#26324b",
+      }),
+      new Text("Greek Ω", {
+        left: 223,
+        top: 177,
+        fontFamily: "Arial",
+        fontSize: 16,
+        fill: "#26324b",
+      }),
+      table,
+      masked,
+      image,
+    ].map((object) => object.toObject()),
+  };
+}
+
+async function pixels(page, sheet) {
+  const viewport = page.getViewport({ scale: 1 });
+  const canvas = imageCanvas(
+    Math.round(viewport.width),
+    Math.round(viewport.height),
+  );
+  const ctx = canvas.getContext("2d");
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  const rendered = await renderPage(sheet);
+  const expectedImage = imageCanvas(canvas.width, canvas.height);
+  const expectedContext = expectedImage.getContext("2d");
+  expectedContext.drawImage(rendered, 0, 0, canvas.width, canvas.height);
+  const actual = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const expected = expectedContext.getImageData(
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  ).data;
+  let mismatch = 0,
+    redExpected = 0,
+    redActual = 0,
+    redOverlap = 0;
+  for (let j = 0; j < actual.length; j += 4) {
+    const error = Math.max(
+      ...[0, 1, 2].map((offset) =>
+        Math.abs(actual[j + offset] - expected[j + offset]),
+      ),
+    );
+    mismatch += Number(error > 32);
+    const isRed = (data) =>
+      data[j] > 160 && data[j + 1] < 45 && data[j + 2] < 70;
+    const a = isRed(actual),
+      b = isRed(expected);
+    redActual += Number(a);
+    redExpected += Number(b);
+    redOverlap += Number(a && b);
+  }
+  rendered.width = expectedImage.width = canvas.width = 0;
+  return {
+    mismatch: mismatch / (actual.length / 4),
+    redDice: (2 * redOverlap) / (redActual + redExpected),
+  };
+}
+
+export async function vectorFixture(bytes) {
+  const sheets = await readSheets(bytes);
+  await annotations(sheets[0]);
+  await annotations(sheets[1]);
+  const result = await createPdf(sheets, noop);
+  return pdfDocument(result, async (pdf) => {
+    const info = [];
+    for (let i = 0; i < sheets.length; i++) {
+      const page = await pdf.getPage(i + 1);
+      const viewport = page.getViewport({ scale: 1 });
+      const text = await page.getTextContent();
+      const operators = await page.getOperatorList();
+      info.push({
+        width: viewport.width,
+        height: viewport.height,
+        rotation: page.rotate,
+        text: text.items.map(({ str }) => str).join(" "),
+        paths: operators.fnArray.filter((fn) => fn === OPS.constructPath)
+          .length,
+        images: operators.fnArray.filter((fn) => fn === OPS.paintImageXObject)
+          .length,
+        ...(i < 2 ? await pixels(page, sheets[i]) : {}),
+      });
+    }
+    const links = await (await pdf.getPage(1)).getAnnotations();
+    const internal = links.find((link) => link.dest);
+    return {
+      count: pdf.numPages,
+      info,
+      url: links.find((link) => link.url)?.url,
+      target: internal ? await pdf.getPageIndex(internal.dest[0]) : -1,
+    };
+  });
+}
+
+export async function largeFixture(bytes) {
+  const sheet = (await readSheets(bytes))[2];
+  sheet.json.objects = [
+    new Rect({
+      left: 5000,
+      top: 3200,
+      width: 3400,
+      height: 1900,
+      fill: "#e40020",
+      strokeWidth: 0,
+    }).toObject(),
+  ];
+  return pdfDocument(await createPdf([sheet], noop), async (pdf) => {
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 0.025 });
+    const canvas = imageCanvas(
+      Math.ceil(viewport.width),
+      Math.ceil(viewport.height),
+    );
+    const context = canvas.getContext("2d");
+    await page.render({ canvasContext: context, viewport }).promise;
+    const inside = [...context.getImageData(160, 100, 1, 1).data];
+    const outside = [...context.getImageData(110, 100, 1, 1).data];
+    return { inside, outside };
+  });
+}

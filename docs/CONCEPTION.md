@@ -27,3 +27,7 @@ Firefox, 1280 × 900 viewport, 500 visible synthetic pencil strokes of 72 pointe
 | Frame  |                 39 ms |                19 ms |
 | Undo   |               76.5 ms |              48.5 ms |
 | Save   |       5,712,520 bytes |      5,712,520 bytes |
+
+## PDF export verification
+
+Pixel comparisons render the export at one pixel per displayed PDF unit and downsample Drawit's usual sheet render to the same size. A pixel counts as different when an RGB channel differs by more than 32. At most 1.8% may differ to allow for JPEG, font and antialiasing differences. The red annotation must also have at least 91% overlap by Dice score so a placement error cannot hide in the mostly white page.

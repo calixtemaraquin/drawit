@@ -188,24 +188,6 @@ export async function createPdf(
   pages: DrawingPage[],
   onProgress: (message: string) => void,
 ): Promise<Uint8Array> {
-  const { PDFDocument } = await import("pdf-lib");
-  const pdf = await PDFDocument.create();
-  for (let index = 0; index < pages.length; index++) {
-    onProgress(`Exporting book · ${index + 1} / ${pages.length}`);
-    const rendered = await renderPage(pages[index]);
-    const png = await pdf.embedPng(rendered.toDataURL("image/png"));
-    const page = pdf.addPage(
-      pages[index].document
-        ? [pages[index].width, pages[index].height]
-        : [rendered.width / 2, rendered.height / 2],
-    );
-    page.drawImage(png, {
-      x: 0,
-      y: 0,
-      width: page.getWidth(),
-      height: page.getHeight(),
-    });
-    rendered.width = 0;
-  }
-  return pdf.save();
+  const { exportBookPDF } = await import("./pdfExport");
+  return exportBookPDF(pages, onProgress, renderPage);
 }
