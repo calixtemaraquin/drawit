@@ -15,6 +15,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
   const touches = new Map<number, Point>();
   let active: PointerEvent | undefined;
   let touchLocked = false;
+  let penSeen = false;
   let pinch:
     { pair: [Point, Point]; zoom: number; x: number; y: number } | undefined;
 
@@ -51,7 +52,14 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
     pinch = pair ? { pair, zoom, x, y } : undefined;
   }
 
+  function detectPen(event: PointerEvent) {
+    if (penSeen || event.pointerType !== "pen") return;
+    penSeen = true;
+    if (active?.pointerType === "touch") cancelActive();
+  }
+
   function down(event: PointerEvent) {
+    detectPen(event);
     if (event.target !== element) return;
     if (event.pointerType === "touch") {
       touches.set(event.pointerId, canvas.getViewportPoint(event));
@@ -64,7 +72,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
     if (
       options.busy() ||
       touches.size >= 2 ||
-      !canStartPointer(active, event, touchLocked)
+      !canStartPointer(active, event, touchLocked, penSeen)
     ) {
       block(event);
       return;
@@ -73,6 +81,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
   }
 
   function move(event: PointerEvent) {
+    detectPen(event);
     if (touches.has(event.pointerId)) {
       touches.set(event.pointerId, canvas.getViewportPoint(event));
       const pair = touchPair();
@@ -81,7 +90,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
         canvas.setViewportTransform([zoom, 0, 0, zoom, x, y]);
         options.viewChanged();
       }
-      if (touchLocked) block(event);
+      if (touchLocked || penSeen) block(event);
     }
     if (active && !isActivePointer(active, event)) block(event);
   }
@@ -107,6 +116,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
     pinch = undefined;
   }
 
+  document.addEventListener("pointerover", detectPen, capture);
   document.addEventListener("pointerdown", down, capture);
   document.addEventListener("pointermove", move, capture);
   document.addEventListener("pointerup", end, capture);

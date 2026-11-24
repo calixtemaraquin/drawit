@@ -11,11 +11,12 @@ export function canStartPointer(
   active: Pointer | undefined,
   event: Pointer,
   touchLocked: boolean,
+  penSeen = false,
 ) {
   return (
     !active &&
     event.isPrimary &&
-    !(event.pointerType === "touch" && touchLocked)
+    !(event.pointerType === "touch" && (touchLocked || penSeen))
   );
 }
 

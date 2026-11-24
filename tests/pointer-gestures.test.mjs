@@ -54,3 +54,13 @@ test("only an admitted primary pointer can own a drawing gesture", () => {
   assert.ok(!isActivePointer(touch, other));
   assert.ok(!isActivePointer(touch, pointer(1, "pen")));
 });
+
+test("palm rejection starts after pen detection and only blocks touch drawing", () => {
+  const touch = pointer(1, "touch");
+  const pen = pointer(2, "pen");
+  const mouse = pointer(3, "mouse");
+  assert.ok(canStartPointer(undefined, touch, false, false));
+  assert.ok(!canStartPointer(undefined, touch, false, true));
+  assert.ok(canStartPointer(undefined, pen, false, true));
+  assert.ok(canStartPointer(undefined, mouse, false, true));
+});
