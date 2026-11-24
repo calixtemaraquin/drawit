@@ -6,6 +6,7 @@ import {
   type FabricObject,
 } from "fabric";
 import type { DrawingPage, PdfOriginal } from "./project";
+import { startPdf } from "./pdfReader";
 import { dataUrl } from "./storageAssets";
 
 async function documentBackground(page: DrawingPage) {
@@ -71,18 +72,7 @@ export async function readPdf(
   if (file.size > 30 * 1024 * 1024)
     throw new Error("Choose a PDF under 30 MB.");
   const source = await dataUrl(file.slice(0, file.size, "application/pdf"));
-  const pdfjs = await import("pdfjs-dist");
-  const { default: workerSource } =
-    await import("pdfjs-dist/build/pdf.worker.min.mjs?raw");
-  const workerUrl = URL.createObjectURL(
-    new Blob([workerSource], { type: "text/javascript" }),
-  );
-  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-  const task = pdfjs.getDocument({
-    data: new Uint8Array(await file.arrayBuffer()),
-    useSystemFonts: true,
-    isEvalSupported: false,
-  });
+  const task = await startPdf(new Uint8Array(await file.arrayBuffer()));
   try {
     const document = await task.promise;
     if (document.numPages > 30)
@@ -130,7 +120,6 @@ export async function readPdf(
     throw error;
   } finally {
     await task.destroy();
-    URL.revokeObjectURL(workerUrl);
   }
 }
 

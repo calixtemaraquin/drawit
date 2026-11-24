@@ -10,6 +10,7 @@ import { useDrawingFiles } from "./useDrawingFiles";
 import { useDrawingCanvas } from "./useDrawingCanvas";
 import { useDrawingTables } from "./useDrawingTables";
 import { useDrawingExample } from "./useDrawingExample";
+import { usePdfText } from "./usePdfText";
 import { useDrawingShortcuts } from "./useDrawingShortcuts";
 
 export { DEFAULT_HIGHLIGHTER_COLOR, type Tool } from "./useDrawingTools";
@@ -22,6 +23,7 @@ export function useDrawing() {
     (...args) => commitRef.current(...args),
     [],
   );
+  const pdf = usePdfText(session);
   const view = useDrawingView(session);
   const persistence = useDrawingPersistence({ ...session, commit });
   const tools = useDrawingTools({ ...session, commit });
@@ -41,6 +43,7 @@ export function useDrawing() {
   useDrawingShortcuts({ ...drawing, ...pages, ...files });
 
   return {
+    ...pdf,
     ...tables,
     ...example,
     canvasEl: session.canvasEl,
