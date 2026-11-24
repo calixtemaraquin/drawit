@@ -74,6 +74,8 @@ export function useDrawing() {
     cursorEl: tools.cursorEl,
     eraserSize: tools.eraserSize,
     setEraserSize: tools.setEraserSize,
+    eraserMode: tools.eraserMode,
+    setEraserMode: tools.setEraserMode,
     smoothing: tools.smoothing,
     setSmoothing: tools.setSmoothing,
     assist: tools.assist,

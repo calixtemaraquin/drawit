@@ -82,6 +82,22 @@ export function StudioToolSettings({
               </button>
             ))}
           </div>
+          <div
+            className="segmented-control"
+            role="group"
+            aria-label="Eraser mode"
+          >
+            {(["partial", "whole"] as const).map((mode) => (
+              <button
+                key={mode}
+                className={d.eraserMode === mode ? "active" : ""}
+                aria-pressed={d.eraserMode === mode}
+                onClick={() => d.setEraserMode(mode)}
+              >
+                {mode === "partial" ? "Partial" : "Whole stroke"}
+              </button>
+            ))}
+          </div>
           <p className="settings-note">
             Release to apply the eraser. It affects annotations only on PDF
             sheets.

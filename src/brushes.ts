@@ -4,12 +4,12 @@ import {
   FabricObject,
   Line,
   Path,
-  Point,
+  type Point,
   Rect,
-  util,
   type Canvas,
   type TEvent,
 } from "fabric";
+import { eraseGesture, type EraserMode } from "./eraser";
 import { recognizeShape, strokePath, type InkPoint } from "./strokes";
 
 config.configure({ minCacheSideLimit: 48 });
@@ -19,6 +19,7 @@ export class InkBrush extends BaseBrush {
   assist = false;
   marker = false;
   erasing = false;
+  eraserMode: EraserMode = "partial";
   onComplete: () => void = () => {};
   onRecognized: (label: string) => void = () => {};
   private points: InkPoint[] = [];
@@ -66,8 +67,10 @@ export class InkBrush extends BaseBrush {
     this.drawing = false;
     this.canvas.clearContext(this.canvas.contextTop);
     if (this.erasing) {
-      const changed = this.erase(
+      const changed = eraseGesture(
+        this.canvas,
         strokePath(this.points, this.width, 0, this.pen, true, true),
+        this.eraserMode,
       );
       if (changed) {
         this.canvas.requestRenderAll();
@@ -209,44 +212,6 @@ export class InkBrush extends BaseBrush {
     }
     ctx.restore();
     this.previewedPoints = this.points.length;
-  }
-
-  private erase(data: string): boolean {
-    const path = new Path(data, { strokeWidth: 0 });
-    const bounds = path.getBoundingRect();
-    let changed = false;
-    for (const object of this.canvas.getObjects()) {
-      if (!object.visible) continue;
-      const b = object.getBoundingRect();
-      if (
-        b.left > bounds.left + bounds.width ||
-        b.left + b.width < bounds.left ||
-        b.top > bounds.top + bounds.height ||
-        b.top + b.height < bounds.top
-      )
-        continue;
-      const previous = object.clipPath;
-      if (previous && (!(previous instanceof Path) || !previous.inverted))
-        continue;
-      const localPath = util.transformPath(
-        path.path,
-        util.invertTransform(object.calcTransformMatrix()),
-        new Point(0, 0),
-      );
-      object.set(
-        "clipPath",
-        new Path(
-          [...(previous instanceof Path ? previous.path : []), ...localPath],
-          {
-            inverted: true,
-            fill: "#000000",
-            strokeWidth: 0,
-          },
-        ),
-      );
-      changed = true;
-    }
-    return changed;
   }
 
   cancel() {

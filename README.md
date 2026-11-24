@@ -30,7 +30,9 @@ Use **Sheets** to switch or rename sheets and pick a size for new sheets. The de
 
 **Show tool settings** opens controls for the active tool. On phones, the tools sit in a bottom bar and the settings open above it. The highlighter starts at yellow, uses 30% opacity, and remembers its own color on this device. The pencil uses stylus pressure when available and offers adjustable smoothing. **Shape assist** can straighten pencil lines and rectangles. Select a table and choose **Edit cells** to enter values.
 
-The eraser removes parts of objects when you release the pointer. Erased areas follow the objects if they move or resize. You can erase annotations on a PDF sheet while its background stays locked.
+Pinch with two fingers to zoom or move both fingers together to pan. A second finger cancels any unfinished drawing gesture. Once Drawit detects a pen, fingers can still pan and zoom together. Use the pen tip to draw and hold its eraser button to erase temporarily.
+
+The eraser applies changes when you release it. In **Eraser mode**, **Partial** softens the cut edges and keeps masks attached when objects move or resize. **Whole stroke** removes any touched object. One undo restores all changes from that gesture. The background of a PDF sheet stays locked.
 
 ## Import and export
 

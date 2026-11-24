@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ellipse, IText, Rect, type FabricObject } from "fabric";
 import type { InkBrush } from "./brushes";
+import type { EraserMode } from "./eraser";
 import type { Commit, DrawingSession } from "./useDrawingSession";
 
 export type Tool =
@@ -51,6 +52,8 @@ export function useDrawingTools({
   const widthRef = useRef(strokeWidth);
   const [eraserSize, setEraserSize] = useState(28);
   const eraserRef = useRef(eraserSize);
+  const [eraserMode, setEraserMode] = useState<EraserMode>("partial");
+  const eraserModeRef = useRef(eraserMode);
   const [smoothing, setSmoothing] = useState(0.3);
   const smoothingRef = useRef(smoothing);
   const [assist, setAssist] = useState(false);
@@ -116,6 +119,7 @@ export function useDrawingTools({
             ? Math.max(12, widthRef.current * 4)
             : widthRef.current;
       brush.erasing = t === "eraser";
+      brush.eraserMode = eraserModeRef.current;
       brush.marker = t === "marker";
       brush.smoothing = smoothingRef.current;
       brush.assist = assistRef.current;
@@ -164,10 +168,11 @@ export function useDrawingTools({
 
   useEffect(() => {
     eraserRef.current = eraserSize;
+    eraserModeRef.current = eraserMode;
     smoothingRef.current = smoothing;
     assistRef.current = assist;
     configure();
-  }, [eraserSize, smoothing, assist, configure]);
+  }, [eraserSize, eraserMode, smoothing, assist, configure]);
   const changeColor = useCallback(
     (value: string) => {
       if (busy.current) return;
@@ -306,6 +311,8 @@ export function useDrawingTools({
     cursorEl,
     eraserSize,
     setEraserSize,
+    eraserMode,
+    setEraserMode,
     smoothing,
     setSmoothing,
     assist,
