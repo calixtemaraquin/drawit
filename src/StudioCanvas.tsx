@@ -1,3 +1,4 @@
+import { PdfTextSelection } from "./PdfTextSelection";
 import { Icon } from "./icons";
 import type { StudioDrawing, StudioScreen } from "./studioControls";
 import type { DrawingPage } from "./project";
@@ -56,6 +57,11 @@ export function StudioCanvas({
             }}
           />
         )}
+        {screen === "book" &&
+          d.tool === "text-select" &&
+          d.pdfText?.runs.some(({ text }) => text.trim()) && (
+            <PdfTextSelection text={d.pdfText} view={d.view} />
+          )}
         <div ref={d.cursorEl} className="eraser-cursor" />
         {empty && !uiHidden && (
           <div className="empty-canvas">

@@ -119,6 +119,7 @@ export function StudioDialogs({
           <div className="shortcut-list">
             {[
               ["Pencil / Eraser / Highlighter", "B / E / M"],
+              ["Select PDF text", "S"],
               ["Select / Pan", "V / H"],
               ["Rectangle / Ellipse / Text", "R / O / T"],
               ["Undo / redo", "Ctrl Z / Ctrl Shift Z"],

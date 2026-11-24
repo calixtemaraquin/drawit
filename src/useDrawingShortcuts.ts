@@ -97,6 +97,7 @@ export function useDrawingShortcuts({
         r: "rectangle",
         o: "ellipse",
         t: "text",
+        s: "text-select",
         e: "eraser",
         m: "marker",
       };

@@ -9,7 +9,7 @@ import {
   Rect,
 } from "fabric";
 import { InkBrush } from "./brushes";
-import { attachCanvasPointers } from "./canvasPointers";
+import { attachCanvasPointers, isPdfTextTarget } from "./canvasPointers";
 import { loadStoredLibrary } from "./storage";
 import { loadPage } from "./documents";
 import type { DrawingSession } from "./useDrawingSession";
@@ -295,7 +295,7 @@ export function useDrawingCanvas({
         commit();
       }
     });
-    c.on("mouse:wheel", ({ e }) => {
+    const zoomWheel = (e: WheelEvent) => {
       e.preventDefault();
       e.stopPropagation();
       c.zoomToPoint(
@@ -303,7 +303,12 @@ export function useDrawingCanvas({
         Math.min(4, Math.max(0.1, c.getZoom() * 0.998 ** e.deltaY)),
       );
       syncView();
-    });
+    };
+    c.on("mouse:wheel", ({ e }) => zoomWheel(e));
+    const textWheel = (e: WheelEvent) => {
+      if (isPdfTextTarget(e.target, stage)) zoomWheel(e);
+    };
+    stage.addEventListener("wheel", textWheel, { passive: false });
     const hideCursor = () => {
       if (cursorEl.current) cursorEl.current.style.display = "none";
     };
@@ -313,6 +318,7 @@ export function useDrawingCanvas({
       releasePointers();
       brush.cancel();
       stage.removeEventListener("pointerleave", hideCursor);
+      stage.removeEventListener("wheel", textWheel);
       resize.disconnect();
       clearTimeout(saveTimer.current);
       void c.dispose();

@@ -13,12 +13,24 @@ type Options = {
   viewChanged: () => void;
 };
 
+export function isPdfTextTarget(
+  target: EventTarget | null,
+  stage: Element | null,
+) {
+  return (
+    target instanceof Element &&
+    stage?.contains(target) &&
+    !!target.closest(".pdf-text-selection")
+  );
+}
+
 export function attachCanvasPointers(canvas: Canvas, options: Options) {
   const element = canvas.upperCanvasEl;
   const document = element.ownerDocument;
   const listeners = new AbortController();
   const capture = { capture: true, signal: listeners.signal };
   const touches = new Map<number, Point>();
+  const textTouches = new Set<number>();
   let active: PointerEvent | undefined;
   let touchLocked = false;
   let penSeen = false;
@@ -86,15 +98,22 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
 
   function down(event: PointerEvent) {
     detectPen(event);
-    if (event.target !== element) return;
+    const text = isPdfTextTarget(
+      event.target,
+      element.closest(".sheet-surface"),
+    );
+    if (event.target !== element && !text) return;
     if (event.pointerType === "touch") {
       touches.set(event.pointerId, canvas.getViewportPoint(event));
+      if (text) textTouches.add(event.pointerId);
       if (touches.size === 2) {
         touchLocked = true;
         cancelActive();
+        if (textTouches.size) document.getSelection()?.removeAllRanges();
         startPinch();
       }
     }
+    if (text && !touchLocked && !options.busy()) return;
     if (
       options.busy() ||
       touches.size >= 2 ||
@@ -117,7 +136,8 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
         canvas.setViewportTransform([zoom, 0, 0, zoom, x, y]);
         options.viewChanged();
       }
-      if (touchLocked || penSeen) block(event);
+      if (touchLocked || (penSeen && !textTouches.has(event.pointerId)))
+        block(event);
     }
     if (active && !isActivePointer(active, event)) block(event);
     if (!isActivePointer(active, event)) return;
@@ -132,6 +152,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
 
   function end(event: PointerEvent) {
     const wasTouch = touches.delete(event.pointerId);
+    const wasText = textTouches.delete(event.pointerId);
     if (isActivePointer(active, event)) {
       if (event.type === "pointercancel") {
         cancelActive();
@@ -140,7 +161,12 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
         finishActive(event);
         block(event);
       } else active = undefined;
-    } else if (active || wasTouch || event.target === element) block(event);
+    } else if (
+      active ||
+      (wasTouch && (!wasText || touchLocked)) ||
+      event.target === element
+    )
+      block(event);
     if (wasTouch) {
       if (touchLocked) startPinch();
       if (!touches.size) touchLocked = false;
@@ -150,6 +176,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
   function reset() {
     cancelActive();
     touches.clear();
+    textTouches.clear();
     touchLocked = false;
     pinch = undefined;
   }

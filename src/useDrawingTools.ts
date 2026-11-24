@@ -11,6 +11,7 @@ export type Tool =
   | "rectangle"
   | "ellipse"
   | "text"
+  | "text-select"
   | "eraser"
   | "marker";
 export const DEFAULT_HIGHLIGHTER_COLOR = "#ffe14d";
@@ -22,6 +23,7 @@ const TOOL_NAMES: Record<Tool, string> = {
   rectangle: "Rectangle",
   ellipse: "Ellipse",
   text: "Text",
+  "text-select": "Text select",
   eraser: "Eraser",
   marker: "Highlighter",
 };
@@ -89,11 +91,12 @@ export function useDrawingTools({
       t === "marker" ||
       t === "rectangle" ||
       t === "ellipse" ||
-      t === "text";
+      t === "text" ||
+      t === "text-select";
     c.defaultCursor =
       t === "hand"
         ? "grab"
-        : t === "select"
+        : t === "select" || t === "text-select"
           ? "default"
           : t === "eraser"
             ? "none"
