@@ -9,6 +9,7 @@ import {
   Rect,
 } from "fabric";
 import { InkBrush } from "./brushes";
+import { attachCanvasPointers } from "./canvasPointers";
 import { loadStoredLibrary } from "./storage";
 import { loadPage } from "./documents";
 import type { DrawingSession } from "./useDrawingSession";
@@ -171,6 +172,37 @@ export function useDrawingCanvas({
     let pan: { x: number; y: number } | null = null;
     let shape: Rect | Ellipse | null = null;
     let origin = new Point();
+    let textOrigin: Point | undefined;
+    const releasePointers = attachCanvasPointers(c, {
+      busy: () => busy.current,
+      viewChanged: syncView,
+      cancelDrawing: () => {
+        brush.cancel();
+        pan = null;
+        textOrigin = undefined;
+        if (shape) {
+          c.remove(shape);
+          shape = null;
+        }
+      },
+    });
+    function insertText(p: Point) {
+      const text = new IText("Your text", {
+        left: p.x,
+        top: p.y,
+        fontSize: 36,
+        fontFamily: "sans-serif",
+        fill: colorRef.current,
+      });
+      c.add(text);
+      toolRef.current = "select";
+      setTool("select");
+      configure();
+      c.setActiveObject(text);
+      text.enterEditing();
+      text.selectAll();
+      commit();
+    }
     c.on("mouse:down", ({ e, target }) => {
       if (busy.current) return;
       const t = space.current ? "hand" : toolRef.current;
@@ -184,21 +216,8 @@ export function useDrawingCanvas({
       const p = c.getScenePoint(e);
 
       if (t === "text") {
-        const text = new IText("Your text", {
-          left: p.x,
-          top: p.y,
-          fontSize: 36,
-          fontFamily: "sans-serif",
-          fill: colorRef.current,
-        });
-        c.add(text);
-        toolRef.current = "select";
-        setTool("select");
-        configure();
-        c.setActiveObject(text);
-        text.enterEditing();
-        text.selectAll();
-        commit();
+        if ("pointerType" in e && e.pointerType === "touch") textOrigin = p;
+        else insertText(p);
       }
       if (t === "rectangle" || t === "ellipse") {
         origin = p;
@@ -251,6 +270,11 @@ export function useDrawingCanvas({
       }
     });
     c.on("mouse:up", () => {
+      if (textOrigin) {
+        const point = textOrigin;
+        textOrigin = undefined;
+        insertText(point);
+      }
       if (pan) {
         pan = null;
         configure();
@@ -284,6 +308,7 @@ export function useDrawingCanvas({
     stage.addEventListener("pointerleave", hideCursor);
     return () => {
       disposed = true;
+      releasePointers();
       brush.cancel();
       stage.removeEventListener("pointerleave", hideCursor);
       resize.disconnect();

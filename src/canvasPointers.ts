@@ -1,0 +1,119 @@
+import type { Canvas, Point } from "fabric";
+import { canStartPointer, isActivePointer, pinchView } from "./pointerGestures";
+
+type Options = {
+  busy: () => boolean;
+  cancelDrawing: () => void;
+  viewChanged: () => void;
+};
+
+export function attachCanvasPointers(canvas: Canvas, options: Options) {
+  const element = canvas.upperCanvasEl;
+  const document = element.ownerDocument;
+  const listeners = new AbortController();
+  const capture = { capture: true, signal: listeners.signal };
+  const touches = new Map<number, Point>();
+  let active: PointerEvent | undefined;
+  let touchLocked = false;
+  let pinch:
+    { pair: [Point, Point]; zoom: number; x: number; y: number } | undefined;
+
+  function block(event: PointerEvent) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
+  function cancelActive() {
+    if (!active) return;
+    const event = active;
+    active = undefined;
+    options.cancelDrawing();
+    canvas._onMouseUp(
+      new PointerEvent("pointerup", {
+        pointerId: event.pointerId,
+        pointerType: event.pointerType,
+        isPrimary: true,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        button: 0,
+      }),
+    );
+  }
+
+  function touchPair(): [Point, Point] | undefined {
+    const [first, second] = touches.values();
+    return first && second ? [first, second] : undefined;
+  }
+
+  function startPinch() {
+    const pair = touchPair();
+    const [zoom, , , , x, y] = canvas.viewportTransform;
+    pinch = pair ? { pair, zoom, x, y } : undefined;
+  }
+
+  function down(event: PointerEvent) {
+    if (event.target !== element) return;
+    if (event.pointerType === "touch") {
+      touches.set(event.pointerId, canvas.getViewportPoint(event));
+      if (touches.size === 2) {
+        touchLocked = true;
+        cancelActive();
+        startPinch();
+      }
+    }
+    if (
+      options.busy() ||
+      touches.size >= 2 ||
+      !canStartPointer(active, event, touchLocked)
+    ) {
+      block(event);
+      return;
+    }
+    active = event;
+  }
+
+  function move(event: PointerEvent) {
+    if (touches.has(event.pointerId)) {
+      touches.set(event.pointerId, canvas.getViewportPoint(event));
+      const pair = touchPair();
+      if (pair && pinch && !options.busy()) {
+        const { zoom, x, y } = pinchView(pinch, pinch.pair, pair);
+        canvas.setViewportTransform([zoom, 0, 0, zoom, x, y]);
+        options.viewChanged();
+      }
+      if (touchLocked) block(event);
+    }
+    if (active && !isActivePointer(active, event)) block(event);
+  }
+
+  function end(event: PointerEvent) {
+    const wasTouch = touches.delete(event.pointerId);
+    if (isActivePointer(active, event)) {
+      if (event.type === "pointercancel") {
+        cancelActive();
+        block(event);
+      } else active = undefined;
+    } else if (active || wasTouch || event.target === element) block(event);
+    if (wasTouch) {
+      if (touchLocked) startPinch();
+      if (!touches.size) touchLocked = false;
+    }
+  }
+
+  function reset() {
+    cancelActive();
+    touches.clear();
+    touchLocked = false;
+    pinch = undefined;
+  }
+
+  document.addEventListener("pointerdown", down, capture);
+  document.addEventListener("pointermove", move, capture);
+  document.addEventListener("pointerup", end, capture);
+  document.addEventListener("pointercancel", end, capture);
+  document.defaultView?.addEventListener("blur", reset, capture);
+  return () => {
+    listeners.abort();
+    reset();
+  };
+}

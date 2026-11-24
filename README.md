@@ -63,3 +63,5 @@ On Mac, use ⌘ in place of Ctrl. Double-click text to edit it.
 Projects, books, sheets, PDF backgrounds, and recoverable deleted sheets are saved in IndexedDB for this browser and app address. Undo history keeps up to 60 steps per sheet during the current session. Clearing browser data removes the local library. Export an editable book to keep a separate copy.
 
 See [Design notes](docs/CONCEPTION.md) for implementation details.
+
+Run the browser tests with `npx playwright install firefox` and `npm run test:e2e`.

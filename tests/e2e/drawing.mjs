@@ -1,0 +1,60 @@
+export async function openDrawing(page) {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Resume drawing" }).click();
+  return page.locator("canvas.upper-canvas");
+}
+
+export function pointer(canvas, type, x, y, options = {}) {
+  return canvas.evaluate(
+    (element, { type, x, y, options }) => {
+      const rect = element.getBoundingClientRect();
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          bubbles: true,
+          cancelable: true,
+          clientX: rect.left + x,
+          clientY: rect.top + y,
+          button: type === "pointermove" ? -1 : 0,
+          buttons: type === "pointerup" || type === "pointercancel" ? 0 : 1,
+          ...options,
+        }),
+      );
+    },
+    { type, x, y, options },
+  );
+}
+
+export function previewIsBlank(canvas) {
+  return canvas.evaluate(async (element) => {
+    await new Promise(requestAnimationFrame);
+    const ctx = element.getContext("2d");
+    return !ctx
+      .getImageData(0, 0, element.width, element.height)
+      .data.some(Boolean);
+  });
+}
+
+export async function savedObjects(page) {
+  await page.getByRole("button", { name: "Project books" }).click();
+  await page.getByRole("button", { name: "Resume drawing" }).waitFor();
+  return page.evaluate(async () => {
+    const request = (operation) =>
+      new Promise((resolve, reject) => {
+        operation.onsuccess = () => resolve(operation.result);
+        operation.onerror = () => reject(operation.error);
+      });
+    const db = await request(indexedDB.open("drawit"));
+    try {
+      const store = db.transaction("projects").objectStore("projects");
+      const library = await request(store.get("library"));
+      const book = await request(store.get(`project:${library.activeId}`));
+      return book.pages.find((sheet) => sheet.id === book.activePage).json
+        .objects;
+    } finally {
+      db.close();
+    }
+  });
+}
