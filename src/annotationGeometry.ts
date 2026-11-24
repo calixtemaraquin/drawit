@@ -53,12 +53,21 @@ export function lineGeometry(
   };
 }
 
+const pdfStampGlyph =
+  /^[\u0020-\u007e\u00a0-\u00ffŒœŠšŸŽžƒˆ˜–—‘’‚“”„†‡•…‰‹›€™]$/u;
+
+export function unsupportedStampCharacters(value: string) {
+  return [
+    ...new Set(
+      [...value].filter((character) => !pdfStampGlyph.test(character)),
+    ),
+  ];
+}
+
 export function vectorStampText(value: string) {
-  return /^[\u0020-\u007e\u00a0-\u00ffŒœŠšŸŽžƒˆ˜–—‘’‚“”„†‡•…‰‹›€™]*$/u.test(
-    value,
-  );
+  return unsupportedStampCharacters(value).length === 0;
 }
 
 export function simpleText(value: string) {
-  return value.trim().replace(/\s+/g, " ").slice(0, 60);
+  return value.normalize("NFC").trim().replace(/\s+/g, " ").slice(0, 60);
 }

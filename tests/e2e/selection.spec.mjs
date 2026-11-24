@@ -361,3 +361,38 @@ test("pastes PNG and JPEG files at the center without overwriting copied objects
     "Rect",
   ]);
 });
+
+test("warns about unsupported stamp characters while typing and exports a corrected stamp", async ({
+  page,
+}) => {
+  const canvas = await openDrawing(page);
+  await page.getByRole("button", { name: "Annotation tools" }).click();
+  await page
+    .getByRole("region", { name: "Annotation tools" })
+    .getByRole("button", { name: "Stamp" })
+    .click();
+  const input = page.getByLabel("Stamp text");
+  await input.fill("Draft Ω Ω");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Unsupported by the PDF font" }),
+  ).toHaveText("Unsupported by the PDF font · “Ω”");
+  await sweep(canvas, [[150, 150]]);
+  expect(await marks(page)).toEqual([]);
+
+  await input.fill("Cafe\u0301");
+  await expect(input).toHaveAttribute("aria-invalid", "false");
+  await sweep(canvas, [[150, 150]]);
+  const [stamp] = await marks(page);
+  expect(stamp.objects[1].text).toBe("Café");
+  const [pdf] = await page.evaluate(
+    async (bytes) => {
+      const { annotationPDFSummary } =
+        await import("/tests/e2e/pdf-browser.mjs");
+      return annotationPDFSummary(bytes);
+    },
+    Array.from(await downloadBook(page, /^Book as PDF/)),
+  );
+  expect(pdf.text).toContain("Café");
+  expect(pdf.images).toBe(0);
+});

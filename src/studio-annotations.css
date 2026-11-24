@@ -112,3 +112,10 @@
 .signature-pad line {
   stroke: #ced5dc;
 }
+
+.stamp-font-warning {
+  color: #97432f;
+}
+.stamp-font-warning:empty {
+  display: none;
+}

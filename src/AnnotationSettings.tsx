@@ -1,10 +1,10 @@
-import { simpleText, vectorStampText } from "./annotationGeometry";
+import { simpleText, unsupportedStampCharacters } from "./annotationGeometry";
 import { STAMPS } from "./annotations";
 import type { StudioDrawing } from "./studioControls";
 
 export function AnnotationSettings({ d }: { d: StudioDrawing }) {
   const a = d.annotations;
-  const validStamp = vectorStampText(simpleText(a.stamp));
+  const missing = unsupportedStampCharacters(simpleText(a.stamp));
   const line = d.tool === "line" || d.tool === "arrow" ? d.tool : undefined;
   return (
     <div className="annotation-settings">
@@ -84,15 +84,31 @@ export function AnnotationSettings({ d }: { d: StudioDrawing }) {
             <input
               value={a.stamp}
               maxLength={60}
-              aria-invalid={!validStamp}
+              aria-invalid={missing.length > 0}
+              aria-describedby={
+                missing.length ? "stamp-font-warning" : undefined
+              }
               onChange={(event) => a.setStamp(event.target.value)}
             />
           </label>
-          {!validStamp && (
-            <small role="status">
-              Use Latin letters, numbers, or PDF font punctuation.
-            </small>
-          )}
+          <small
+            id="stamp-font-warning"
+            className="stamp-font-warning"
+            role="status"
+          >
+            {missing.length > 0 && (
+              <>
+                Unsupported by the PDF font ·{" "}
+                {missing
+                  .map((character) =>
+                    /[\p{C}\p{M}]/u.test(character)
+                      ? `U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`
+                      : `“${character}”`,
+                  )
+                  .join(", ")}
+              </>
+            )}
+          </small>
         </>
       )}
       {d.tool === "signature" && (

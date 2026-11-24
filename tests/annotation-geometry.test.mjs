@@ -2,9 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadSource } from "./load-source.mjs";
 
-const { lineGeometry, simpleText, vectorStampText } = await loadSource(
-  "../src/annotationGeometry.ts",
-);
+const {
+  lineGeometry,
+  simpleText,
+  vectorStampText,
+  unsupportedStampCharacters,
+} = await loadSource("../src/annotationGeometry.ts");
 const start = { x: 20, y: -4 };
 const end = { x: 110, y: 20 };
 const options = {
@@ -57,4 +60,10 @@ test("stamp text stays on one line and uses embeddable PDF glyphs", () => {
   assert.equal(simpleText("a".repeat(90)).length, 60);
   assert.equal(vectorStampText("Œil — prêt à 14 h"), true);
   assert.equal(vectorStampText("Greek Ω"), false);
+});
+
+test("stamp warnings identify distinct unsupported characters and accept composed accents", () => {
+  assert.deepEqual(unsupportedStampCharacters("Café Ω Ω 🧩"), ["Ω", "🧩"]);
+  assert.equal(simpleText("Cafe\u0301"), "Café");
+  assert.deepEqual(unsupportedStampCharacters(simpleText("Cafe\u0301")), []);
 });
