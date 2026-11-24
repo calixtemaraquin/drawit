@@ -37,8 +37,8 @@ The eraser applies changes when you release it. In **Eraser mode**, **Partial** 
 ## Import and export
 
 - **Import** accepts PDFs (up to 30 MB and 30 pages), images (up to 15 MB), and `.drawit.json` books (up to 100 MB). Unlock password-protected PDFs before importing.
-- Each PDF page becomes a sheet with a locked image background. Images imported separately become movable objects on the current sheet. Drawit files open as new books in the current project.
-- **Export** downloads a book as a PDF, the current sheet as a PNG, or an editable `.drawit.json` book. PDF exports flatten the artwork and annotations. Free-sheet exports expand when needed to include artwork beyond the sheet edges.
+- Each PDF page becomes a sheet with a locked image background. The original PDF is kept once per file and is included in editable book exports. Images imported separately become movable objects on the current sheet. Drawit files open as new books in the current project.
+- **Export** downloads a book as a PDF, the current sheet as a PNG, or an editable `.drawit.json` book. PDF export copies original pages when available and adds annotations on top. Older PDF sheets and free sheets export as images. Free-sheet exports expand when needed to include artwork beyond the sheet edges.
 
 ## Shortcuts
 
@@ -66,4 +66,4 @@ Projects, books, sheets, PDF backgrounds, and recoverable deleted sheets are sav
 
 See [Design notes](docs/CONCEPTION.md) for implementation details.
 
-Run the browser tests with `npx playwright install firefox` and `npm run test:e2e`.
+Run the browser tests with `npx playwright install chromium firefox webkit` and `npm run test:e2e`.

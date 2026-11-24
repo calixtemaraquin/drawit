@@ -4,10 +4,29 @@ export default defineConfig({
   testDir: "tests/e2e",
   use: {
     baseURL: "http://127.0.0.1:5210",
-    browserName: "firefox",
     viewport: { width: 1024, height: 768 },
-    launchOptions: { executablePath: process.env.DRAWIT_FIREFOX_EXECUTABLE },
   },
+  projects: [
+    {
+      name: "firefox",
+      use: {
+        browserName: "firefox",
+        launchOptions: {
+          executablePath: process.env.DRAWIT_FIREFOX_EXECUTABLE,
+        },
+      },
+    },
+    {
+      name: "chromium",
+      use: {
+        browserName: "chromium",
+        launchOptions: {
+          executablePath: process.env.DRAWIT_CHROMIUM_EXECUTABLE,
+        },
+      },
+    },
+    { name: "webkit", use: { browserName: "webkit" } },
+  ],
   webServer: {
     command: "npm run dev -- --port 5210 --strictPort",
     url: "http://127.0.0.1:5210",

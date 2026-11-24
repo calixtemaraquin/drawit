@@ -137,8 +137,8 @@ export function StudioDialogs({
             ))}
           </div>
           <p className="help-note">
-            On Mac, use ⌘ in place of Ctrl. PDF export flattens the document and
-            its annotations. Export a Drawit file to keep the annotations
+            On Mac, use ⌘ in place of Ctrl. PDF export preserves the original
+            pages when available. Export a Drawit file to keep annotations
             editable.
           </p>
           <button

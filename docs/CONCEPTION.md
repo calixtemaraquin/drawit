@@ -16,7 +16,9 @@ IndexedDB stores the project and book index, book contents, and recoverable dele
 
 Fabric renders the canvas. Pencil previews use grouped pointer samples and update at most once per animation frame. The highlighter keeps its own color in local browser preferences. The partial eraser stores feathered paths in object coordinates. Whole stroke mode checks the visible ink before removing an object. Two-finger Pointer Events update the viewport around the midpoint and cancel the active drawing gesture. After the first pen event, touch input is reserved for two-finger navigation. Undo and redo keep up to 60 object operations per sheet. Only affected objects are restored. Ctrl+Z also restores a sheet immediately after deletion.
 
-PDF.js and pdf-lib run locally. Each imported PDF page is rasterized as a locked sheet background. PDF export flattens artwork and annotations into images. Editable book files retain separate drawing objects.
+PDF.js rasterizes the locked background for editing and records the page transform. The original file is stored once as a Blob and embedded once in each editable book export. PDF export copies the original pages and applies the inverse viewport transform to place annotations. External links are preserved, and internal links are remapped when their target page is exported.
+
+Supported strokes, basic shapes, lines and text use PDF drawing operators. Unchanged PNG and JPEG images are embedded from the source image data. Masks, unsupported text and other unsupported styles or image formats use transparent PNGs. Legacy PDF sheets and free sheets use the flattened image export.
 
 ## Rendering benchmark
 

@@ -26,6 +26,15 @@ export function StudioHeader({
   setFolderId: Setter<string | null>;
   openImport: () => void;
 }) {
+  const originalPages =
+    menu === "export"
+      ? d.pages.filter((sheet) => sheet.document?.original).length
+      : 0;
+  const pdfHint = !originalPages
+    ? "Image PDF · All sheets are flattened"
+    : originalPages === d.pages.length
+      ? "Vector PDF · Original text and links are preserved"
+      : "Mixed PDF · Original pages stay vector";
   return (
     <header className="app-header" inert={screen !== "book"}>
       <button
@@ -120,7 +129,7 @@ export function StudioHeader({
                 <Icon name="page" />
                 <span>
                   Book as PDF
-                  <small>Includes all sheets and annotations</small>
+                  <small>{pdfHint}</small>
                 </span>
               </button>
               <button
