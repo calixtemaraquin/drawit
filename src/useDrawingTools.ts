@@ -62,10 +62,20 @@ export function useDrawingTools({
   const [selected, setSelected] = useState<FabricObject | null>(null);
   const [objects, setObjects] = useState<FabricObject[]>([]);
   const space = useRef(false);
+  const temporaryEraser = useRef(false);
+  const activeTool = useCallback(
+    (): Tool =>
+      temporaryEraser.current
+        ? "eraser"
+        : space.current
+          ? "hand"
+          : toolRef.current,
+    [],
+  );
   const configure = useCallback(() => {
     const c = canvas.current;
     if (!c) return;
-    const t = space.current ? "hand" : toolRef.current;
+    const t = activeTool();
     c.isDrawingMode =
       !busy.current && ["pencil", "marker", "eraser"].includes(t);
     c.selection = t === "select";
@@ -113,7 +123,14 @@ export function useDrawingTools({
     if (cursorEl.current && t !== "eraser")
       cursorEl.current.style.display = "none";
     c.requestRenderAll();
-  }, []);
+  }, [activeTool]);
+  const setTemporaryEraser = useCallback(
+    (enabled: boolean) => {
+      temporaryEraser.current = enabled;
+      configure();
+    },
+    [configure],
+  );
   const syncSelection = useCallback(() => {
     const c = canvas.current;
     if (!c) return;
@@ -280,6 +297,8 @@ export function useDrawingTools({
     toolName: TOOL_NAMES[tool],
     color: tool === "marker" ? highlighterColor : color,
     toolRef,
+    activeTool,
+    setTemporaryEraser,
     colorRef,
     widthRef,
     eraserRef,

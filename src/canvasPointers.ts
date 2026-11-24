@@ -1,9 +1,15 @@
 import type { Canvas, Point } from "fabric";
-import { canStartPointer, isActivePointer, pinchView } from "./pointerGestures";
+import {
+  canStartPointer,
+  isActivePointer,
+  penEraserPressed,
+  pinchView,
+} from "./pointerGestures";
 
 type Options = {
   busy: () => boolean;
   cancelDrawing: () => void;
+  setTemporaryEraser: (enabled: boolean) => void;
   viewChanged: () => void;
 };
 
@@ -16,6 +22,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
   let active: PointerEvent | undefined;
   let touchLocked = false;
   let penSeen = false;
+  let penErasing = false;
   let pinch:
     { pair: [Point, Point]; zoom: number; x: number; y: number } | undefined;
 
@@ -24,21 +31,40 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
     event.stopImmediatePropagation();
   }
 
+  function leftButton(type: "pointerup" | "pointerdown", event: PointerEvent) {
+    return new PointerEvent(type, {
+      pointerId: event.pointerId,
+      pointerType: event.pointerType,
+      isPrimary: true,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      pressure: event.pressure,
+      button: 0,
+      buttons: event.buttons,
+    });
+  }
+
+  function finishActive(event: PointerEvent) {
+    active = undefined;
+    canvas._onMouseUp(leftButton("pointerup", event));
+    if (penErasing) {
+      penErasing = false;
+      options.setTemporaryEraser(false);
+    }
+  }
+
   function cancelActive() {
     if (!active) return;
-    const event = active;
-    active = undefined;
     options.cancelDrawing();
-    canvas._onMouseUp(
-      new PointerEvent("pointerup", {
-        pointerId: event.pointerId,
-        pointerType: event.pointerType,
-        isPrimary: true,
-        clientX: event.clientX,
-        clientY: event.clientY,
-        button: 0,
-      }),
-    );
+    finishActive(active);
+  }
+
+  function startEraser(event: PointerEvent) {
+    penErasing = true;
+    options.setTemporaryEraser(true);
+    active = event;
+    canvas._onMouseDown(leftButton("pointerdown", event));
+    block(event);
   }
 
   function touchPair(): [Point, Point] | undefined {
@@ -78,6 +104,7 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
       return;
     }
     active = event;
+    if (penEraserPressed(event)) startEraser(event);
   }
 
   function move(event: PointerEvent) {
@@ -93,6 +120,14 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
       if (touchLocked || penSeen) block(event);
     }
     if (active && !isActivePointer(active, event)) block(event);
+    if (!isActivePointer(active, event)) return;
+    if (penErasing && !penEraserPressed(event)) {
+      finishActive(event);
+      block(event);
+    } else if (!penErasing && penEraserPressed(event)) {
+      cancelActive();
+      startEraser(event);
+    }
   }
 
   function end(event: PointerEvent) {
@@ -100,6 +135,9 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
     if (isActivePointer(active, event)) {
       if (event.type === "pointercancel") {
         cancelActive();
+        block(event);
+      } else if (penErasing) {
+        finishActive(event);
         block(event);
       } else active = undefined;
     } else if (active || wasTouch || event.target === element) block(event);

@@ -27,6 +27,12 @@ export function isActivePointer(active: Pointer | undefined, event: Pointer) {
   );
 }
 
+export function penEraserPressed(
+  event: Pick<PointerEvent, "pointerType" | "buttons">,
+) {
+  return event.pointerType === "pen" && (event.buttons & (32 | 2)) !== 0;
+}
+
 function midpoint([a, b]: TouchPair) {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }

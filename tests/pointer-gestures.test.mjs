@@ -2,9 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSource } from "./load-source.mjs";
 
-const { canStartPointer, isActivePointer, pinchView } = await loadSource(
-  "../src/pointerGestures.ts",
-);
+const { canStartPointer, isActivePointer, penEraserPressed, pinchView } =
+  await loadSource("../src/pointerGestures.ts");
 
 const pair = (a, b, y = 0) => [
   { x: a, y },
@@ -63,4 +62,12 @@ test("palm rejection starts after pen detection and only blocks touch drawing", 
   assert.ok(!canStartPointer(undefined, touch, false, true));
   assert.ok(canStartPointer(undefined, pen, false, true));
   assert.ok(canStartPointer(undefined, mouse, false, true));
+});
+
+test("only pen pointers use the eraser button or its right-button fallback", () => {
+  for (const buttons of [32, 2, 33, 3])
+    assert.ok(penEraserPressed({ pointerType: "pen", buttons }));
+  for (const buttons of [0, 1, 4])
+    assert.ok(!penEraserPressed({ pointerType: "pen", buttons }));
+  assert.ok(!penEraserPressed({ pointerType: "mouse", buttons: 2 }));
 });

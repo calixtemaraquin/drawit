@@ -78,7 +78,8 @@ export function useDrawingCanvas({
   fit,
   syncView,
   syncSelection,
-  space,
+  activeTool,
+  setTemporaryEraser,
   toolRef,
   colorRef,
   filledRef,
@@ -176,6 +177,7 @@ export function useDrawingCanvas({
     const releasePointers = attachCanvasPointers(c, {
       busy: () => busy.current,
       viewChanged: syncView,
+      setTemporaryEraser,
       cancelDrawing: () => {
         brush.cancel();
         pan = null;
@@ -205,7 +207,7 @@ export function useDrawingCanvas({
     }
     c.on("mouse:down", ({ e, target }) => {
       if (busy.current) return;
-      const t = space.current ? "hand" : toolRef.current;
+      const t = activeTool();
       const event = "touches" in e ? e.touches[0] || e.changedTouches[0] : e;
       if (t === "hand" || ("button" in e && e.button === 1)) {
         e.preventDefault();
@@ -239,7 +241,7 @@ export function useDrawingCanvas({
     });
     c.on("mouse:move", ({ e }) => {
       const cursor = cursorEl.current;
-      if (cursor && toolRef.current === "eraser" && !space.current) {
+      if (cursor && activeTool() === "eraser") {
         const p = c.getViewportPoint(e),
           diameter = eraserRef.current * c.getZoom();
         cursor.style.display = "block";
@@ -316,5 +318,15 @@ export function useDrawingCanvas({
       void c.dispose();
       canvas.current = null;
     };
-  }, [initial, fit, configure, commit, syncSelection, syncView, notify]);
+  }, [
+    initial,
+    fit,
+    configure,
+    commit,
+    syncSelection,
+    syncView,
+    notify,
+    activeTool,
+    setTemporaryEraser,
+  ]);
 }
