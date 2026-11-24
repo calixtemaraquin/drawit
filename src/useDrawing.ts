@@ -11,9 +11,18 @@ import {
   Line,
   Point,
   Rect,
+  Text,
 } from "fabric";
 import { InkBrush } from "./brushes";
-import { loadStoredProject, storeProject } from "./storage";
+import {
+  createStoredProject,
+  deleteStoredProject,
+  loadStoredLibrary,
+  selectStoredProject,
+  storeProject,
+  type LibraryEntry,
+  type LibrarySnapshot,
+} from "./storage";
 import { createPdf, readPdf, renderPage, loadPage } from "./documents";
 import {
   blankPage,
@@ -27,13 +36,22 @@ declare module "fabric" {
   interface FabricObject {
     id?: string;
     label?: string;
+    tableRows?: number;
+    tableColumns?: number;
   }
   interface SerializedObjectProps {
     id?: string;
     label?: string;
+    tableRows?: number;
+    tableColumns?: number;
   }
 }
-BaseFabricObject.customProperties = ["id", "label"];
+BaseFabricObject.customProperties = [
+  "id",
+  "label",
+  "tableRows",
+  "tableColumns",
+];
 Object.assign(BaseFabricObject.ownDefaults, {
   originX: "left",
   originY: "top",
@@ -84,6 +102,46 @@ function objectLabel(obj: FabricObject): string {
     "Élément"
   );
 }
+export type TableInfo = { rows: number; columns: number; cells: string[] };
+function tableInfo(obj: FabricObject | null): TableInfo | null {
+  if (!(obj instanceof Group)) return null;
+  const match = obj.label?.match(/^Tableau (\d+) × (\d+)$/);
+  const rows = obj.tableRows || Number(match?.[1]);
+  const columns = obj.tableColumns || Number(match?.[2]);
+  if (!rows || !columns || rows > 12 || columns > 8) return null;
+  const texts = obj
+    .getObjects()
+    .filter((child) => child instanceof Text) as Text[];
+  return {
+    rows,
+    columns,
+    cells: Array.from(
+      { length: rows * columns },
+      (_, i) => texts[i]?.text || "",
+    ),
+  };
+}
+function tableCell(
+  value: string,
+  row: number,
+  column: number,
+  cellWidth: number,
+  color: string,
+  offsetX = 0,
+  offsetY = 0,
+) {
+  const cell = new Text(value, {
+    left: offsetX + column * cellWidth + 10,
+    top: offsetY + row * 52 + 16,
+    fontSize: 16,
+    fontFamily: "Avenir Next, Segoe UI, sans-serif",
+    fill: color,
+    selectable: false,
+    evented: false,
+  });
+  cell.scaleX = Math.min(1, (cellWidth - 20) / Math.max(1, cell.width));
+  return cell;
+}
 function motionDelay(milliseconds: number) {
   return new Promise((resolve) =>
     setTimeout(
@@ -110,6 +168,9 @@ export function useDrawing() {
   const canvas = useRef<Canvas | null>(null);
   const [name, setName] = useState(initial.name);
   const nameRef = useRef(name);
+  const [projectId, setProjectId] = useState<string>(() => crypto.randomUUID());
+  const projectIdRef = useRef(projectId);
+  const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [pages, setPages] = useState(initial.pages);
   const pagesRef = useRef(pages);
   const [activePage, setActivePage] = useState(initial.activePage);
@@ -179,22 +240,37 @@ export function useDrawing() {
     }),
     [],
   );
-  const saveNow = useCallback(() => {
+  const saveNow = useCallback(async () => {
     const revision = saveRevision.current;
-    return storeProject(projectData())
-      .then(() => {
-        if (revision === saveRevision.current)
-          setSaveState("Sauvegardé sur cet appareil");
-      })
-      .catch(() => {
-        if (revision === saveRevision.current)
-          setSaveState("Stockage indisponible · téléchargez le projet");
-      });
+    try {
+      const entries = await storeProject(projectData(), projectIdRef.current);
+      if (revision === saveRevision.current) {
+        setLibrary(entries);
+        setSaveState("Sauvegardé sur cet appareil");
+      }
+      return true;
+    } catch {
+      if (revision === saveRevision.current)
+        setSaveState("Stockage indisponible · téléchargez le projet");
+      return false;
+    }
   }, [projectData]);
   const persist = useCallback(() => {
     clearTimeout(saveTimer.current);
     saveRevision.current++;
     setSaveState("Sauvegarde…");
+    setLibrary((entries) =>
+      entries.map((entry) =>
+        entry.id === projectIdRef.current
+          ? {
+              ...entry,
+              name: nameRef.current || "Sans titre",
+              pageCount: pagesRef.current.length,
+              updatedAt: Date.now(),
+            }
+          : entry,
+      ),
+    );
     saveTimer.current = setTimeout(() => {
       void saveNow();
     }, 600);
@@ -404,9 +480,14 @@ export function useDrawing() {
     let disposed = false;
     const initialize = async () => {
       try {
-        const stored = await loadStoredProject().catch(() => null);
+        const stored = await loadStoredLibrary(initial).catch(() => null);
         if (disposed) return;
-        const project = stored || initial;
+        const project = stored?.project || initial;
+        if (stored) {
+          projectIdRef.current = stored.activeId;
+          setProjectId(stored.activeId);
+          setLibrary(stored.entries);
+        }
         pagesRef.current = project.pages;
         setPages(project.pages);
         activeRef.current = project.activePage;
@@ -600,6 +681,142 @@ export function useDrawing() {
       persist();
     },
     [persist],
+  );
+  const renamePage = useCallback(
+    (id: string, value: string) => {
+      if (busy.current) return;
+      pagesRef.current = pagesRef.current.map((page) =>
+        page.id === id ? { ...page, name: value.slice(0, 60) } : page,
+      );
+      setPages(pagesRef.current);
+      persist();
+    },
+    [persist],
+  );
+  const activateProject = useCallback(
+    async (stored: LibrarySnapshot) => {
+      const c = canvas.current;
+      if (!c) throw new Error("Canvas indisponible");
+      const project = stored.project;
+      const page =
+        project.pages.find((item) => item.id === project.activePage) ||
+        project.pages[0];
+      await loadPage(c, page);
+      histories.current = {};
+      pageViews.current = {};
+      recentDeletion.current = false;
+      projectIdRef.current = stored.activeId;
+      setProjectId(stored.activeId);
+      setLibrary(stored.entries);
+      nameRef.current = project.name;
+      setName(project.name);
+      pagesRef.current = project.pages;
+      setPages(project.pages);
+      deletedRef.current = project.deletedPages;
+      setDeletedPages(project.deletedPages);
+      nextPageNumber.current = project.nextPageNumber;
+      activeRef.current = page.id;
+      setActivePage(page.id);
+      fit();
+    },
+    [fit],
+  );
+  const openProject = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (busy.current) return false;
+      if (id === projectIdRef.current) return true;
+      busy.current = true;
+      setLoading(true);
+      configure();
+      commit(false);
+      clearTimeout(saveTimer.current);
+      try {
+        if (!(await saveNow())) throw new Error("Sauvegarde impossible");
+        const stored = await selectStoredProject(id);
+        restoring.current = true;
+        await activateProject(stored);
+        restoring.current = false;
+        busy.current = false;
+        configure();
+        commit();
+        notify("Carnet ouvert.");
+        return true;
+      } catch {
+        notify(
+          "Ce carnet ne peut pas être ouvert. Vérifiez le stockage local.",
+        );
+        return false;
+      } finally {
+        restoring.current = false;
+        busy.current = false;
+        setLoading(false);
+        configure();
+      }
+    },
+    [activateProject, commit, configure, notify, saveNow],
+  );
+  const createProject = useCallback(
+    async (requestedName: string): Promise<boolean> => {
+      const c = canvas.current;
+      if (!c || busy.current) return false;
+      busy.current = true;
+      setLoading(true);
+      configure();
+      commit(false);
+      clearTimeout(saveTimer.current);
+      try {
+        if (!(await saveNow())) throw new Error("Sauvegarde impossible");
+        const page = blankPage(1, c.width, c.height);
+        const project: Project = {
+          version: 1,
+          mode: "paper",
+          name: requestedName.trim().slice(0, 60) || "Nouveau carnet",
+          activePage: page.id,
+          pages: [page],
+          deletedPages: [],
+          nextPageNumber: 2,
+        };
+        const stored = await createStoredProject(project);
+        restoring.current = true;
+        await activateProject(stored);
+        restoring.current = false;
+        busy.current = false;
+        configure();
+        commit();
+        notify("Nouveau carnet créé.");
+        return true;
+      } catch {
+        notify("Impossible de créer le carnet. Vérifiez le stockage local.");
+        return false;
+      } finally {
+        restoring.current = false;
+        busy.current = false;
+        setLoading(false);
+        configure();
+      }
+    },
+    [activateProject, commit, configure, notify, saveNow],
+  );
+  const removeProject = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (busy.current) return false;
+      if (id === projectIdRef.current) {
+        const other = library.find((entry) => entry.id !== id);
+        const moved = other
+          ? await openProject(other.id)
+          : await createProject("Nouveau carnet");
+        if (!moved) return false;
+      }
+      try {
+        setLibrary(await deleteStoredProject(id));
+        notify("Carnet supprimé de cet appareil.");
+        return true;
+      } catch {
+        notify("Ce carnet ne peut pas être supprimé.");
+        return false;
+      }
+    },
+    [createProject, library, notify, openProject],
   );
   const zoom = useCallback(
     (factor: number) => {
@@ -994,39 +1211,31 @@ export function useDrawing() {
         if (file.size > 100 * 1024 * 1024) throw new Error("size");
         const project = normalizeProject(JSON.parse(await file.text()));
         busy.current = true;
-        restoring.current = true;
         setLoading(true);
-        const page =
-          project.pages.find((p) => p.id === project.activePage) ||
-          project.pages[0];
-        await loadPage(c, page);
-        histories.current = {};
-        pagesRef.current = project.pages;
-        setPages(project.pages);
-        deletedRef.current = project.deletedPages;
-        setDeletedPages(project.deletedPages);
-        nextPageNumber.current = project.nextPageNumber;
-        pageViews.current = {};
-        recentDeletion.current = false;
-        activeRef.current = page.id;
-        setActivePage(page.id);
-        rename(project.name);
         configure();
-        fit();
-        notify("Projet ouvert.");
+        commit(false);
+        clearTimeout(saveTimer.current);
+        if (!(await saveNow())) throw new Error("storage");
+        const stored = await createStoredProject(project);
+        restoring.current = true;
+        await activateProject(stored);
+        restoring.current = false;
+        busy.current = false;
+        configure();
+        commit();
+        notify("Projet ajouté à vos carnets.");
       } catch {
         notify(
-          "Fichier invalide. Choisissez un projet .drawit.json de moins de 100 Mo.",
+          "Import impossible. Vérifiez le fichier .drawit.json et le stockage local.",
         );
       } finally {
         busy.current = false;
         restoring.current = false;
         setLoading(false);
         configure();
-        commit();
       }
     },
-    [rename, configure, fit, commit, notify],
+    [activateProject, configure, commit, notify, saveNow],
   );
   const importImage = useCallback(
     async (file: File) => {
@@ -1095,20 +1304,73 @@ export function useDrawing() {
             style,
           ),
         );
-      const table = new Group(lines, {
+      const cells = Array.from({ length: rows * columns }, (_, index) =>
+        tableCell(
+          "",
+          Math.floor(index / columns),
+          index % columns,
+          width / columns,
+          colorRef.current,
+        ),
+      );
+      const table = new Group([...lines, ...cells], {
         left: center.x - width / 2,
         top: center.y - height / 2,
       });
       table.label = `Tableau ${rows} × ${columns}`;
+      table.tableRows = rows;
+      table.tableColumns = columns;
       c.add(table);
       toolRef.current = "select";
       setTool("select");
       configure();
       c.setActiveObject(table);
       commit();
-      notify("Tableau ajouté. Utilisez le texte ou le crayon pour le remplir.");
+      notify("Tableau ajouté. Sélectionnez-le pour remplir ses cases.");
     },
     [configure, commit, notify],
+  );
+  const updateTableCells = useCallback(
+    (values: string[]) => {
+      const c = canvas.current;
+      const table = c?.getActiveObject();
+      const info = tableInfo(table || null);
+      if (!c || !(table instanceof Group) || !info || busy.current) return;
+      const existing = table
+        .getObjects()
+        .filter((obj) => obj instanceof Text) as Text[];
+      const cellWidth = table.width / info.columns;
+      const offsetX = -table.width / 2;
+      const offsetY = -table.height / 2;
+      const newCells: Text[] = [];
+      for (let i = 0; i < info.rows * info.columns; i++) {
+        const value = (values[i] || "").replace(/[\r\n]+/g, " ").slice(0, 80);
+        const cell = existing[i];
+        if (cell) {
+          cell.set("text", value);
+          cell.scaleX = Math.min(1, (cellWidth - 20) / Math.max(1, cell.width));
+        } else {
+          newCells.push(
+            tableCell(
+              value,
+              Math.floor(i / info.columns),
+              i % info.columns,
+              cellWidth,
+              colorRef.current,
+              offsetX,
+              offsetY,
+            ),
+          );
+        }
+      }
+      if (newCells.length) table.add(...newCells);
+      table.dirty = true;
+      table.setCoords();
+      c.requestRenderAll();
+      commit();
+      notify("Cases du tableau mises à jour.");
+    },
+    [commit, notify],
   );
   const changeFilled = useCallback(
     (value: boolean) => {
@@ -1386,6 +1648,7 @@ export function useDrawing() {
 
   return {
     addTable,
+    updateTableCells,
     createExample,
     cursorEl,
     eraserSize,
@@ -1400,7 +1663,13 @@ export function useDrawing() {
     canvasEl,
     stageEl,
     name,
+    projectId,
+    library,
     rename,
+    renamePage,
+    openProject,
+    createProject,
+    removeProject,
     pages,
     activePage,
     deletedPages,
@@ -1417,6 +1686,7 @@ export function useDrawing() {
     opacity,
     changeOpacity,
     selected,
+    selectedTable: tableInfo(selected),
     objects,
     objectLabel,
     view,

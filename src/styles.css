@@ -160,6 +160,12 @@ input[type="file"][hidden] {
   border-color: #c6d0e4;
   background: #fafbff;
 }
+.library-button {
+  color: var(--ink);
+}
+.library-button svg {
+  color: var(--accent);
+}
 .full-width {
   width: 100%;
 }
@@ -317,16 +323,10 @@ kbd {
   overflow: hidden;
 }
 .eraser-preview {
-  background-color: #fff;
-  background-image: radial-gradient(#dce2ed 0.8px, transparent 0.8px);
-  background-size: 8px 8px;
+  background: linear-gradient(145deg, #edf4ff, #fff0f5);
 }
-.eraser-preview span {
-  display: block;
-  border-radius: 50%;
-  border: 1px solid #7b8ba9;
-  background: #ffffffd9;
-  box-shadow: 0 1px 5px #26324b10;
+.eraser-preview svg {
+  filter: drop-shadow(0 7px 6px #45557925);
 }
 .range-label {
   display: block;
@@ -587,6 +587,23 @@ input[type="range"]::-moz-range-thumb {
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
+.table-edit-button {
+  width: 100%;
+  min-height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  background: #e9efff;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+  margin-bottom: 18px;
+}
+.table-edit-button:hover {
+  background: #dce6ff;
+}
 .selection-actions {
   display: flex;
   justify-content: space-between;
@@ -652,10 +669,12 @@ input[type="range"]::-moz-range-thumb {
   top: 0;
   left: 0;
   pointer-events: none;
-  border: 1px solid #566987;
+  border: 1.5px solid #6c8de8;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #ffffffbb;
-  background: #ffffff12;
+  box-shadow:
+    0 0 0 2px #ffffffbb,
+    0 2px 8px #4264e833;
+  background: #b8cdf51a;
   will-change: transform;
   z-index: 4;
 }
@@ -872,6 +891,27 @@ input[type="range"]::-moz-range-thumb {
   font-size: 10px;
   color: #a0aabd;
 }
+.sheet-rename {
+  display: block;
+  padding: 3px 8px 11px;
+  color: #7f8da5;
+  font-size: 10px;
+}
+.sheet-rename input {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 12px;
+}
+.sheet-rename input:focus {
+  border-color: var(--accent);
+}
 .sheet-list {
   max-height: 40dvh;
   overflow: auto;
@@ -1026,6 +1066,185 @@ input[type="range"]::-moz-range-thumb {
   max-height: 90dvh;
   color: var(--ink);
   box-shadow: 0 20px 70px #26324b22;
+}
+.library-dialog,
+.table-dialog {
+  width: 590px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 26px;
+  border: 1px solid #dce4f0;
+  border-radius: 18px;
+  color: var(--ink);
+  background: #fbfcff;
+  box-shadow: 0 24px 90px #26324b33;
+}
+.table-dialog {
+  width: 1000px;
+}
+.library-dialog::backdrop,
+.table-dialog::backdrop {
+  background: #1f2d4c63;
+  backdrop-filter: blur(4px);
+}
+.dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.dialog-heading h2 {
+  font-size: 25px;
+  font-weight: 720;
+  letter-spacing: -0.8px;
+  margin-top: 4px;
+}
+.dialog-eyebrow {
+  color: #6279a0;
+  font-size: 11px;
+}
+.dialog-intro {
+  color: #71809a;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 12px 0 24px;
+}
+.new-project-form {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #dce6f9;
+  border-radius: 12px;
+  background: #eef3ff;
+}
+.new-project-form label {
+  flex: 1;
+  color: #526585;
+  font-size: 11px;
+  font-weight: 650;
+}
+.new-project-form input,
+.cell-editor-grid input {
+  width: 100%;
+  height: 38px;
+  margin-top: 7px;
+  padding: 0 11px;
+  border: 1px solid #cfdbef;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+.new-project-form .primary-button {
+  height: 38px;
+}
+.library-list {
+  display: grid;
+  gap: 8px;
+  max-height: min(44dvh, 370px);
+  overflow: auto;
+  margin: 18px 0;
+}
+.library-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid #e0e6f0;
+  border-radius: 11px;
+  background: #fff;
+}
+.library-entry.active {
+  border-color: #b8c8f3;
+  background: #f5f7ff;
+}
+.library-entry-open {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+  padding: 7px;
+  text-align: left;
+  background: transparent;
+}
+.library-entry-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 9px;
+  background: #e9efff;
+  color: var(--accent);
+}
+.library-entry-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.library-entry-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+}
+.library-entry-copy small {
+  color: #8090a9;
+  font-size: 10px;
+}
+.library-current {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 650;
+}
+.library-confirm {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+.library-confirm button {
+  padding: 6px;
+  border-radius: 5px;
+  background: #f1f4fa;
+  font-size: 10px;
+}
+.library-confirm .danger-text {
+  color: #c7465b;
+  background: #fff0f2;
+}
+.library-footnote {
+  color: #8a97aa;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.cell-editor-scroll {
+  overflow: auto;
+  max-height: 52dvh;
+  padding: 2px 2px 12px;
+}
+.cell-editor-grid {
+  display: grid;
+  gap: 9px;
+  min-width: max-content;
+}
+.cell-editor-grid label {
+  min-width: 120px;
+  color: #7787a0;
+  font-size: 10px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
 }
 .help-dialog::backdrop {
   background: #26324b30;
@@ -1233,6 +1452,19 @@ input[type="range"]::-moz-range-thumb {
   }
   .header-actions {
     gap: 5px;
+  }
+  .library-button span {
+    display: none;
+  }
+  .library-dialog,
+  .table-dialog {
+    padding: 19px;
+  }
+  .tool-settings .table-edit-button {
+    min-width: 135px;
+    width: auto;
+    margin: 0;
+    font-size: 10px;
   }
   .primary-button,
   .secondary-button {

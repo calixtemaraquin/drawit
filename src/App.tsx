@@ -25,6 +25,10 @@ const TOOLS: { id: Tool; icon: IconName; label: string; key: string }[] = [
   { id: "text", icon: "text", label: "Texte", key: "T" },
 ];
 type Menu = "export" | "sheets" | "table" | null;
+const SHORT_DATE = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+});
 
 function IconButton({
   icon,
@@ -61,10 +65,17 @@ export default function App() {
   const [help, setHelp] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
   const [settingsCollapsed, setSettingsCollapsed] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [newProjectName, setNewProjectName] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [tableEditorOpen, setTableEditorOpen] = useState(false);
+  const [tableDraft, setTableDraft] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
   const [rows, setRows] = useState(3);
   const [columns, setColumns] = useState(3);
   const helpDialog = useRef<HTMLDialogElement>(null);
+  const libraryDialog = useRef<HTMLDialogElement>(null);
+  const tableDialog = useRef<HTMLDialogElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
   const currentIndex = d.pages.findIndex((page) => page.id === d.activePage);
   const currentPage = d.pages[currentIndex];
@@ -83,6 +94,14 @@ export default function App() {
   useEffect(() => {
     if (help) helpDialog.current?.showModal();
   }, [help]);
+  useEffect(() => {
+    if (libraryOpen && !libraryDialog.current?.open)
+      libraryDialog.current?.showModal();
+  }, [libraryOpen]);
+  useEffect(() => {
+    if (tableEditorOpen && !tableDialog.current?.open)
+      tableDialog.current?.showModal();
+  }, [tableEditorOpen]);
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
@@ -129,6 +148,12 @@ export default function App() {
     } catch {
       d.notify("Le plein écran est indisponible. Essayez F11.");
     }
+  }
+  function openTableEditor() {
+    if (!d.selectedTable) return;
+    setTableDraft([...d.selectedTable.cells]);
+    setMenu(null);
+    setTableEditorOpen(true);
   }
 
   return (
@@ -194,6 +219,19 @@ export default function App() {
               </span>
             </div>
             <div className="header-actions">
+              <button
+                className="secondary-button library-button"
+                onClick={() => {
+                  setMenu(null);
+                  setLibraryOpen(true);
+                }}
+                aria-label="Mes carnets"
+                title="Mes carnets"
+                disabled={d.loading}
+              >
+                <Icon name="books" size={18} />
+                <span>Mes carnets</span>
+              </button>
               <button
                 className="secondary-button import-button"
                 onClick={openImport}
@@ -424,15 +462,16 @@ export default function App() {
                             ? "Cliquez pour poser vos mots."
                             : "Une forme, mille possibilités."}
               </p>
+              {d.selectedTable && (
+                <button className="table-edit-button" onClick={openTableEditor}>
+                  <Icon name="table" size={17} />
+                  Remplir les cases
+                </button>
+              )}
               {erasing ? (
                 <>
                   <div className="brush-preview eraser-preview">
-                    <span
-                      style={{
-                        width: Math.min(d.eraserSize, 68),
-                        height: Math.min(d.eraserSize, 68),
-                      }}
-                    />
+                    <Icon name="eraser" size={56} />
                   </div>
                   <label className="range-label">
                     Diamètre<span>{d.eraserSize} px</span>
@@ -816,6 +855,18 @@ export default function App() {
                 <h2>
                   Votre carnet <span>{d.pages.length} feuilles</span>
                 </h2>
+                <label className="sheet-rename">
+                  Nom de cette feuille
+                  <input
+                    value={currentPage?.name || ""}
+                    maxLength={60}
+                    onChange={(event) =>
+                      d.renamePage(d.activePage, event.target.value)
+                    }
+                    aria-label="Nom de la feuille"
+                    disabled={d.loading}
+                  />
+                </label>
                 <div className="sheet-list">
                   {d.pages.map((page, index) => (
                     <button
@@ -938,6 +989,202 @@ export default function App() {
           <h2>Posez votre document ici</h2>
           <p>PDF, image ou projet Drawit</p>
         </div>
+      )}
+      {libraryOpen && (
+        <dialog
+          ref={libraryDialog}
+          className="library-dialog"
+          aria-labelledby="library-title"
+          onCancel={() => setLibraryOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setLibraryOpen(false);
+          }}
+        >
+          <div className="dialog-heading">
+            <div>
+              <span className="dialog-eyebrow">Sur cet appareil</span>
+              <h2 id="library-title">Mes carnets</h2>
+            </div>
+            <IconButton
+              icon="close"
+              label="Fermer les carnets"
+              onClick={() => setLibraryOpen(false)}
+            />
+          </div>
+          <p className="dialog-intro">
+            Chaque carnet garde ses feuilles et ses documents. Retrouvez-les ici
+            quand vous revenez.
+          </p>
+          <form
+            className="new-project-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void d.createProject(newProjectName).then((created) => {
+                if (created) {
+                  setNewProjectName("");
+                  setLibraryOpen(false);
+                }
+              });
+            }}
+          >
+            <label>
+              Nouveau carnet
+              <input
+                value={newProjectName}
+                maxLength={60}
+                onChange={(event) => setNewProjectName(event.target.value)}
+                placeholder="Nom du carnet"
+                aria-label="Nom du nouveau carnet"
+                disabled={d.loading}
+              />
+            </label>
+            <button className="primary-button" disabled={d.loading}>
+              <Icon name="plus" size={17} />
+              Créer
+            </button>
+          </form>
+          <div className="library-list" aria-label="Carnets enregistrés">
+            {d.library.map((entry) => (
+              <div
+                className={`library-entry ${entry.id === d.projectId ? "active" : ""}`}
+                key={entry.id}
+              >
+                <button
+                  className="library-entry-open"
+                  onClick={() => {
+                    void d.openProject(entry.id).then((opened) => {
+                      if (opened) setLibraryOpen(false);
+                    });
+                  }}
+                  disabled={d.loading}
+                  aria-current={entry.id === d.projectId ? "page" : undefined}
+                >
+                  <span className="library-entry-icon">
+                    <Icon name="books" size={22} />
+                  </span>
+                  <span className="library-entry-copy">
+                    <strong>{entry.name}</strong>
+                    <small>
+                      {entry.pageCount} feuille{entry.pageCount > 1 ? "s" : ""}
+                      {" · "}
+                      {SHORT_DATE.format(entry.updatedAt)}
+                    </small>
+                  </span>
+                  {entry.id === d.projectId && (
+                    <span className="library-current">Ouvert</span>
+                  )}
+                </button>
+                {confirmDelete === entry.id ? (
+                  <div className="library-confirm">
+                    <span>Supprimer ce carnet ?</span>
+                    <button onClick={() => setConfirmDelete(null)}>
+                      Annuler
+                    </button>
+                    <button
+                      className="danger-text"
+                      onClick={() => {
+                        void d.removeProject(entry.id).then((removed) => {
+                          if (removed) setConfirmDelete(null);
+                        });
+                      }}
+                      disabled={d.loading}
+                    >
+                      Supprimer
+                    </button>
+                  </div>
+                ) : (
+                  <IconButton
+                    icon="trash"
+                    label={`Supprimer ${entry.name}`}
+                    onClick={() => setConfirmDelete(entry.id)}
+                    disabled={d.loading}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="library-footnote">
+            Les carnets sont enregistrés dans ce navigateur. Exportez un projet
+            pour en garder une copie indépendante.
+          </p>
+        </dialog>
+      )}
+      {tableEditorOpen && d.selectedTable && (
+        <dialog
+          ref={tableDialog}
+          className="table-dialog"
+          aria-labelledby="table-editor-title"
+          onCancel={() => setTableEditorOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setTableEditorOpen(false);
+          }}
+        >
+          <div className="dialog-heading">
+            <div>
+              <span className="dialog-eyebrow">Tableau sélectionné</span>
+              <h2 id="table-editor-title">Remplir les cases</h2>
+            </div>
+            <IconButton
+              icon="close"
+              label="Fermer le tableau"
+              onClick={() => setTableEditorOpen(false)}
+            />
+          </div>
+          <p className="dialog-intro">
+            Écrivez dans chaque case. Le contenu suivra le tableau quand vous le
+            déplacerez.
+          </p>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              d.updateTableCells(tableDraft);
+              setTableEditorOpen(false);
+            }}
+          >
+            <div className="cell-editor-scroll">
+              <div
+                className="cell-editor-grid"
+                style={{
+                  gridTemplateColumns: `repeat(${d.selectedTable.columns}, minmax(120px, 1fr))`,
+                }}
+              >
+                {tableDraft.map((value, index) => {
+                  const row = Math.floor(index / d.selectedTable!.columns) + 1;
+                  const column = (index % d.selectedTable!.columns) + 1;
+                  return (
+                    <label key={index}>
+                      <span>
+                        Ligne {row} · Colonne {column}
+                      </span>
+                      <input
+                        value={value}
+                        maxLength={80}
+                        onChange={(event) =>
+                          setTableDraft((current) =>
+                            current.map((cell, i) =>
+                              i === index ? event.target.value : cell,
+                            ),
+                          )
+                        }
+                        aria-label={`Ligne ${row}, colonne ${column}`}
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="dialog-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setTableEditorOpen(false)}
+              >
+                Annuler
+              </button>
+              <button className="primary-button">Appliquer au tableau</button>
+            </div>
+          </form>
+        </dialog>
       )}
       {help && (
         <dialog

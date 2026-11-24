@@ -9,7 +9,7 @@ Les commandes utilisent Avenir Next lorsqu’elle est disponible, puis Segoe UI 
 Disposition retenue : en-tête avec le carnet et les fichiers, rail vertical à gauche, réglages de l’outil sur sa droite, grande feuille blanche, puis historique, navigation et zoom en bas. Les réglages ne recouvrent pas le dessin sur ordinateur. Sur mobile, le rail reste à gauche et les réglages passent dans une bande horizontale en bas.
 
 ```text
-Drawit       Carnet                       Importer  Exporter
+Drawit       Carnet              Mes carnets  Importer  Exporter
 Outil Réglages ┌─────────────────────────────────────────┐
   │     │     │                                         │
   │     │     │                 Feuille                 │
@@ -42,12 +42,16 @@ Les PDF sont rasterisés localement à une définition bornée. Les pages sont a
 
 ### Sauvegarde et chargement
 
-IndexedDB accueille le carnet et les fonds de documents. Les fonds sont enregistrés dans les métadonnées de page et exclus des instantanés d’historique, afin de ne pas répéter les images PDF à chaque trait. Le chargement prépare le fond avant de remplacer la feuille ; un document illisible ne doit pas détruire le dessin courant. Les bibliothèques PDF sont chargées à la demande dans la version web et embarquées dans le fichier autonome.
+IndexedDB accueille plusieurs carnets dans un index local. Le carnet unique de la version précédente est migré à la première ouverture. Chaque carnet conserve ses feuilles et les fonds de documents ; ces fonds sont exclus des instantanés d’historique, afin de ne pas répéter les images PDF à chaque trait. Le chargement prépare le fond avant de remplacer la feuille ; un document illisible ne doit pas détruire le dessin courant. Les bibliothèques PDF sont chargées à la demande dans la version web et embarquées dans le fichier autonome.
 
-## Vérifications de la version 0.2
+Les tableaux sont des groupes Fabric contenant les lignes et un texte par cellule. Le formulaire de remplissage met à jour ces textes sans détacher les cases du tableau. Les anciens tableaux dépourvus de textes peuvent aussi recevoir des cellules lors de leur première édition.
+
+## Vérifications de la version 0.3
 
 Les tests de logique couvrent les lignes, rectangles, gestes à conserver libres, contours avec pression, diamètre constant de la gomme, projets historiques et métadonnées de documents.
 
 Les scénarios navigateur contrôlent les pixels d’un rectangle avant et après effacement, annuler/rétablir, deux effacements successifs, déplacement d’un objet masqué, sauvegarde et réouverture, activation/désactivation du trait assisté, création d’un tableau, import de deux pages PDF et conservation du fond après gommage. Les fichiers PDF et projet exportés sont aussi relus. La disposition est vérifiée sur ordinateur et à 390 pixels de large, avec le réglage du lissage accessible par défilement. Un import endommagé conserve le dessin courant. Le fichier autonome est également testé sans réseau pour l’import PDF et l’export PNG.
+
+Le parcours des carnets vérifie création, renommage de deux feuilles, saisie des quatre cellules d’un tableau, changement de carnet, réouverture et persistance après rechargement. L’édition du même tableau après rechargement et la suppression confirmée d’un carnet actif en présence d’un autre carnet sont également vérifiées. La disposition mobile ne produit pas de débordement horizontal à 390 pixels.
 
 Le ressenti avec une tablette graphique physique et les limites de très gros carnets restent à éprouver sur les appareils d’utilisation.

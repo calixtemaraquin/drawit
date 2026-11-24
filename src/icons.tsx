@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 
 const paths = {
+  books:
+    "M3.5 5.5A2 2 0 0 1 5.5 3.5h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-14Zm9 0a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-14ZM6 8h4m5 0h3M6 17h4m5 0h3",
   panelClose:
     "M3.5 5.5A2 2 0 0 1 5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13ZM9 3.5v17m7-11-2.5 2.5L16 14.5",
   panelOpen:
@@ -51,6 +53,86 @@ const paths = {
 };
 
 export type IconName = keyof typeof paths;
+function IllustratedIcon({
+  name,
+  size,
+  style,
+}: {
+  name: "pencil" | "eraser";
+  size: number;
+  style?: CSSProperties;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      style={style}
+    >
+      {name === "pencil" ? (
+        <g transform="rotate(45 24 24)">
+          <rect
+            x="2.5"
+            y="16"
+            width="10"
+            height="16"
+            rx="4.5"
+            fill="#f18aa7"
+            stroke="#bf5575"
+            strokeWidth="1.2"
+          />
+          <path d="M4.5 18h6v3h-6Z" fill="#ffd0da" opacity=".7" />
+          <path
+            d="M11 15.5h5.5v17H11Z"
+            fill="#8fa7bc"
+            stroke="#5c7188"
+            strokeWidth="1"
+          />
+          <path d="M12.2 17v14m2-14v14" stroke="#d4e2e9" strokeWidth=".8" />
+          <path
+            d="M16.5 16h21v16h-21Z"
+            fill="#f4b627"
+            stroke="#bd7e12"
+            strokeWidth="1"
+          />
+          <path d="M18 18h17v4H18Z" fill="#ffd957" opacity=".8" />
+          <path d="M18 29h17v2H18Z" fill="#ce8a18" opacity=".6" />
+          <path
+            d="M37.5 16 46 24l-8.5 8Z"
+            fill="#f2d5a3"
+            stroke="#b78d62"
+            strokeWidth="1"
+          />
+          <path d="m42.5 20.7 4 3.3-4 3.3Z" fill="#26324b" />
+        </g>
+      ) : (
+        <g transform="rotate(-24 24 24)">
+          <path
+            d="M6 13h19v22H9a5 5 0 0 1-5-5V18a5 5 0 0 1 2-5Z"
+            fill="#72a9ed"
+            stroke="#4478c9"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M25 13h14a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H25Z"
+            fill="#f48caf"
+            stroke="#c95e8b"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M6 16h17v6H5v-3a5 5 0 0 1 1-3Z"
+            fill="#a7d0ff"
+            opacity=".8"
+          />
+          <path d="M27 16h12a3 3 0 0 1 3 3v3H27Z" fill="#ffc1d4" opacity=".7" />
+          <path d="M5 28h38v4H5Z" fill="#f5f8ff" opacity=".9" />
+          <path d="M25 13v22" stroke="#ffffff" strokeWidth="1.5" opacity=".7" />
+        </g>
+      )}
+    </svg>
+  );
+}
 export function Icon({
   name,
   size = 20,
@@ -60,6 +142,8 @@ export function Icon({
   size?: number;
   style?: CSSProperties;
 }) {
+  if (name === "pencil" || name === "eraser")
+    return <IllustratedIcon name={name} size={size} style={style} />;
   return (
     <svg
       width={size}

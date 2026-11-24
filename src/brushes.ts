@@ -184,9 +184,9 @@ export class InkBrush extends BaseBrush {
     const points = this.points.slice(start);
     if (!points.length) return;
     this._saveAndTransform(ctx);
-    ctx.strokeStyle = "#61799f";
-    ctx.fillStyle = "#61799f";
-    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = "#89aef0";
+    ctx.fillStyle = "#89aef0";
+    ctx.globalAlpha = 0.18;
     ctx.lineWidth = this.width;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
