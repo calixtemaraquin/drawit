@@ -1,4 +1,5 @@
 import { normalizeProject, type Project } from "./project";
+import { embedImages, externalizeImages, writeImages } from "./storageAssets";
 
 export type LibraryEntry = {
   id: string;
@@ -18,13 +19,23 @@ export type LibrarySnapshot = LibraryIndex & { project: Project };
 const LIBRARY_KEY = "library";
 const projectKey = (id: string) => `project:${id}`;
 let database: Promise<IDBDatabase> | undefined;
+let saving = Promise.resolve();
 
 function openDatabase() {
   database ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("drawit", 1);
-    request.onupgradeneeded = () =>
-      request.result.createObjectStore("projects");
-    request.onsuccess = () => resolve(request.result);
+    const request = indexedDB.open("drawit", 2);
+    request.onupgradeneeded = (event) => {
+      if (!event.oldVersion) request.result.createObjectStore("projects");
+      request.result.createObjectStore("images");
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        db.close();
+        database = undefined;
+      };
+      resolve(db);
+    };
     request.onerror = () => {
       database = undefined;
       reject(request.error);
@@ -94,13 +105,34 @@ function entryFor(
   };
 }
 
-async function getValue(key: string): Promise<unknown> {
+async function getValue<T = unknown>(
+  key: string,
+  store = "projects",
+): Promise<T> {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
-    const request = db.transaction("projects").objectStore("projects").get(key);
+    const request = db.transaction(store).objectStore(store).get(key);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
+}
+
+async function readBook(value: unknown) {
+  return normalizeProject(
+    await embedImages(value, (id) => getValue<Blob | undefined>(id, "images")),
+  );
+}
+
+function putBook(
+  store: IDBObjectStore,
+  book: Awaited<ReturnType<typeof externalizeImages<Project>>>,
+  id: string,
+  active: boolean,
+) {
+  if (book.blobs.size)
+    writeImages(store.transaction.objectStore("images"), book.blobs);
+  store.put(book.value, projectKey(id));
+  if (active) store.put(book.value, "current");
 }
 
 function writeIndex(
@@ -109,7 +141,7 @@ function writeIndex(
   return openDatabase().then(
     (db) =>
       new Promise((resolve, reject) => {
-        const transaction = db.transaction("projects", "readwrite");
+        const transaction = db.transaction(["projects", "images"], "readwrite");
         const store = transaction.objectStore("projects");
         let result: LibraryIndex;
         const request = store.get(LIBRARY_KEY);
@@ -143,7 +175,7 @@ export async function loadStoredLibrary(
     if (!Array.isArray((indexValue as LibraryIndex).folders)) {
       const db = await openDatabase();
       await new Promise<void>((resolve, reject) => {
-        const transaction = db.transaction("projects", "readwrite");
+        const transaction = db.transaction(["projects", "images"], "readwrite");
         transaction.objectStore("projects").put(normalized, LIBRARY_KEY);
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
@@ -159,23 +191,24 @@ export async function loadStoredLibrary(
       try {
         const value = await getValue(projectKey(id));
         if (!value) continue;
-        const project = normalizeProject(value);
+        const project = await readBook(value);
         const index =
           id === normalized.activeId
             ? normalized
             : await writeIndex((current, store) => {
-                store.put(project, "current");
+                store.put(value, "current");
                 return { ...current, activeId: id };
               });
         return { ...index, project };
       } catch {}
     }
+    throw new Error("No readable book in the library");
   }
   const old = await getValue("current");
   let project = fallback;
   if (old) {
     try {
-      project = normalizeProject(old);
+      project = await readBook(old);
     } catch {}
   }
   const id = crypto.randomUUID();
@@ -190,16 +223,20 @@ export async function loadStoredLibrary(
     entries: [entry],
     folders: [folder],
   };
-  const db = await openDatabase();
-  await new Promise<void>((resolve, reject) => {
-    const transaction = db.transaction("projects", "readwrite");
-    const store = transaction.objectStore("projects");
-    store.put(project, projectKey(id));
-    store.put(index, LIBRARY_KEY);
-    store.put(project, "current");
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-  });
+  try {
+    const book = await externalizeImages(project);
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(["projects", "images"], "readwrite");
+      const store = transaction.objectStore("projects");
+      putBook(store, book, id, true);
+      store.put(index, LIBRARY_KEY);
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } catch (error) {
+    if (!old) throw error;
+  }
   return { ...index, project };
 }
 
@@ -207,25 +244,30 @@ export async function storeProject(
   project: Project,
   id: string,
 ): Promise<LibraryIndex> {
-  const index = await writeIndex((current, store) => {
-    if (!current.entries.some((entry) => entry.id === id))
-      throw new Error("Book not found");
-    const book = current.entries.find((entry) => entry.id === id)!;
-    store.put(project, projectKey(id));
-    if (current.activeId === id) store.put(project, "current");
-    return {
-      activeId: current.activeId,
-      entries: current.entries.map((entry) =>
-        entry.id === id ? entryFor(id, entry.folderId, project) : entry,
-      ),
-      folders: current.folders.map((folder) =>
-        folder.id === book.folderId
-          ? { ...folder, updatedAt: Date.now() }
-          : folder,
-      ),
-    };
+  const result = saving.then(async () => {
+    const book = await externalizeImages(project);
+    return writeIndex((current, store) => {
+      const entry = current.entries.find((entry) => entry.id === id);
+      if (!entry) throw new Error("Book not found");
+      putBook(store, book, id, current.activeId === id);
+      return {
+        activeId: current.activeId,
+        entries: current.entries.map((item) =>
+          item.id === id ? entryFor(id, item.folderId, project) : item,
+        ),
+        folders: current.folders.map((folder) =>
+          folder.id === entry.folderId
+            ? { ...folder, updatedAt: Date.now() }
+            : folder,
+        ),
+      };
+    });
   });
-  return index;
+  saving = result.then(
+    () => {},
+    () => {},
+  );
+  return result;
 }
 
 export async function createStoredProject(
@@ -233,11 +275,11 @@ export async function createStoredProject(
   folderId: string,
 ): Promise<LibrarySnapshot> {
   const id = crypto.randomUUID();
+  const book = await externalizeImages(project);
   const index = await writeIndex((current, store) => {
     if (!current.folders.some((folder) => folder.id === folderId))
       throw new Error("Project not found");
-    store.put(project, projectKey(id));
-    store.put(project, "current");
+    putBook(store, book, id, true);
     return {
       activeId: id,
       entries: [entryFor(id, folderId, project), ...current.entries],
@@ -254,11 +296,11 @@ export async function selectStoredProject(
 ): Promise<LibrarySnapshot> {
   const value = await getValue(projectKey(id));
   if (!value) throw new Error("Book not found");
-  const project = normalizeProject(value);
+  const project = await readBook(value);
   const index = await writeIndex((current, store) => {
     if (!current.entries.some((entry) => entry.id === id))
       throw new Error("Book not found");
-    store.put(project, "current");
+    store.put(value, "current");
     return { ...current, activeId: id };
   });
   return { ...index, project };
@@ -333,8 +375,8 @@ export async function renameStoredBook(
     const request = store.get(projectKey(id));
     request.onsuccess = () => {
       try {
-        const project = normalizeProject(request.result);
-        project.name = nextName;
+        if (!request.result) throw new Error("Book not found");
+        const project = { ...request.result, name: nextName };
         store.put(project, projectKey(id));
         if (current.activeId === id) store.put(project, "current");
       } catch {
