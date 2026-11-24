@@ -1,3 +1,5 @@
+import { NoteEditor, SheetNotes } from "./SheetNotes";
+import { SignatureDialog } from "./SignatureDialog";
 import { PdfSearchBar } from "./PdfSearchBar";
 import { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
@@ -39,17 +41,20 @@ export function StudioCanvas({
           <Icon name={currentPage?.document ? "page" : "pencil"} size={13} />
           {currentPage?.name}
         </span>
-        {currentPage?.document && (
-          <div className="pdf-sheet-actions">
-            <span>PDF background is locked</span>
-            <IconButton
-              icon="search"
-              label="Find in PDF book (Ctrl+F)"
-              onClick={search.show}
-              active={search.open}
-            />
-          </div>
-        )}
+        <div className="sheet-caption-actions">
+          <SheetNotes d={d} />
+          {currentPage?.document && (
+            <div className="pdf-sheet-actions">
+              <span>PDF background is locked</span>
+              <IconButton
+                icon="search"
+                label="Find in PDF book (Ctrl+F)"
+                onClick={search.show}
+                active={search.open}
+              />
+            </div>
+          )}
+        </div>
       </div>
       <div
         className={`sheet-surface ${grid ? "paper-grid" : ""} ${d.pageMotion ? `motion-${d.pageMotion}` : ""} ${d.loading ? "sheet-busy" : ""}`}
@@ -131,6 +136,22 @@ export function StudioCanvas({
           </div>
         )}
       </div>
+      {screen === "book" && d.annotations.note && !d.loading && (
+        <NoteEditor
+          key={
+            d.annotations.note.id ||
+            `${d.annotations.note.point.x},${d.annotations.note.point.y}`
+          }
+          d={d}
+          note={d.annotations.note}
+        />
+      )}
+      {screen === "book" && d.annotations.signatureOpen && (
+        <SignatureDialog
+          close={() => d.annotations.setSignatureOpen(false)}
+          save={d.annotations.saveSignature}
+        />
+      )}
       {search.open && <PdfSearchBar search={search} loading={d.loading} />}
       {d.loading && (
         <div className="operation-overlay" role="status">

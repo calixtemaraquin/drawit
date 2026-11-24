@@ -10,6 +10,7 @@ import {
   Text,
   util,
   type FabricObject,
+  type TMat2D,
 } from "fabric";
 import {
   BlendMode,
@@ -21,12 +22,16 @@ import {
   LineCapStyle,
   LineJoinStyle,
   type PDFPage,
+  type PDFDocument,
   type PDFImage,
 } from "pdf-lib";
 import { PDF_TEXT_HIGHLIGHT } from "./pdfHighlights";
+import { drawPdfNote } from "./pdfNotes";
+import { sheetBounds } from "./sheetBounds";
 import type { DrawingPage } from "./project";
 import { drawTextLines, prepareText, type PdfFonts } from "./pdfText";
 
+type Bounds = ReturnType<typeof sheetBounds>;
 type Images = Map<string, Promise<PDFImage>>;
 const caps = {
   butt: LineCapStyle.Butt,
@@ -76,7 +81,7 @@ function imageOnPage(
 async function drawRasterObject(
   page: PDFPage,
   object: FabricObject,
-  sheet: DrawingPage,
+  bounds: Bounds,
   blendMode?: BlendMode,
 ) {
   const box = object.getBoundingRect();
@@ -89,12 +94,18 @@ async function drawRasterObject(
           shadow.blur * 2) *
         Math.max(1, scale.x, scale.y)
       : 0);
-  const left = Math.max(0, Math.floor(box.left - padding));
-  const top = Math.max(0, Math.floor(box.top - padding));
+  const left = Math.max(bounds.left, Math.floor(box.left - padding));
+  const top = Math.max(bounds.top, Math.floor(box.top - padding));
   const width =
-    Math.min(sheet.width, Math.ceil(box.left + box.width + padding)) - left;
+    Math.min(
+      bounds.left + bounds.width,
+      Math.ceil(box.left + box.width + padding),
+    ) - left;
   const height =
-    Math.min(sheet.height, Math.ceil(box.top + box.height + padding)) - top;
+    Math.min(
+      bounds.top + bounds.height,
+      Math.ceil(box.top + box.height + padding),
+    ) - top;
   if (width <= 0 || height <= 0) return;
   const factor = Math.min(2, 4096 / Math.max(width, height));
   const canvas = document.createElement("canvas");
@@ -156,7 +167,7 @@ function roundedRectangle(rx: number, ry: number, w: number, h: number) {
 async function drawObject(
   page: PDFPage,
   object: FabricObject,
-  sheet: DrawingPage,
+  bounds: Bounds,
   fonts: PdfFonts,
   images: Images,
 ): Promise<void> {
@@ -175,13 +186,13 @@ async function drawObject(
     (!object.strokeUniform || !object.stroke);
   if (simple && object instanceof Group && object.opacity === 1) {
     for (const child of object.getObjects())
-      await drawObject(page, child, sheet, fonts, images);
+      await drawObject(page, child, bounds, fonts, images);
     return;
   }
-  if (!simple) return drawRasterObject(page, object, sheet, blendMode);
+  if (!simple) return drawRasterObject(page, object, bounds, blendMode);
   const fill = paint(object.fill);
   const stroke = paint(object.stroke);
-  if (!fill || !stroke) return drawRasterObject(page, object, sheet);
+  if (!fill || !stroke) return drawRasterObject(page, object, bounds);
 
   const text =
     object instanceof Text ? await prepareText(page, object, fonts) : undefined;
@@ -198,7 +209,7 @@ async function drawObject(
     text ||
     image
   ))
-    return drawRasterObject(page, object, sheet);
+    return drawRasterObject(page, object, bounds);
 
   const style = {
     color: fill.color,
@@ -283,24 +294,49 @@ async function drawObject(
 }
 
 export async function drawPDFAnnotations(
-  page: PDFPage,
+  pdf: PDFDocument,
   sheet: DrawingPage,
   fonts: PdfFonts,
   images: Images,
+  original?: PDFPage,
 ) {
   const objects = await util.enlivenObjects<FabricObject>(
     sheet.json?.objects ?? [],
   );
-  const transform = sheet.document!.original!.transform;
-  page.pushOperators(
-    pushGraphicsState(),
-    concatTransformationMatrix(...util.invertTransform(transform)),
-  );
   try {
-    for (const object of objects)
-      await drawObject(page, object, sheet, fonts, images);
-  } finally {
+    const bounds = sheetBounds(sheet, objects);
+    const { left, top, width, height } = bounds;
+    const page = original ?? pdf.addPage([width, height]);
+    if (!original && sheet.document) {
+      const { src } = sheet.document;
+      let image = images.get(src);
+      if (!image) {
+        image = src.startsWith("data:image/png")
+          ? pdf.embedPng(src)
+          : pdf.embedJpg(src);
+        images.set(src, image);
+      }
+      page.drawImage(await image, { x: 0, y: 0, width, height });
+    }
+    const transform: TMat2D = original
+      ? util.invertTransform(sheet.document!.original!.transform)
+      : [1, 0, 0, -1, -left, height + top];
+    page.pushOperators(
+      pushGraphicsState(),
+      concatTransformationMatrix(...transform),
+    );
+    for (const object of objects) {
+      if (
+        object.annotationKind === "note" &&
+        object.visible &&
+        object.opacity &&
+        object.noteText
+      ) {
+        drawPdfNote(page, object, transform);
+      } else await drawObject(page, object, bounds, fonts, images);
+    }
     page.pushOperators(popGraphicsState());
+  } finally {
     objects.forEach((object) => object.dispose());
   }
 }

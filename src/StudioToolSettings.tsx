@@ -1,6 +1,12 @@
+import { AnnotationSettings } from "./AnnotationSettings";
 import { Icon } from "./icons";
 import { DEFAULT_HIGHLIGHTER_COLOR } from "./useDrawing";
-import { IconButton, TOOLS, type StudioDrawing } from "./studioControls";
+import {
+  ANNOTATION_CONTROLS,
+  IconButton,
+  TOOLS,
+  type StudioDrawing,
+} from "./studioControls";
 
 const COLORS = [
   "#26324b",
@@ -27,7 +33,8 @@ export function StudioToolSettings({
   settingsCollapsed: boolean;
   openTableEditor: () => void;
 }) {
-  const currentTool = TOOLS.find((tool) => tool.id === d.tool)!;
+  const annotation = ANNOTATION_CONTROLS.find((tool) => tool.id === d.tool);
+  const currentTool = annotation || TOOLS.find((tool) => tool.id === d.tool)!;
   const erasing = d.tool === "eraser";
   const highlighting = d.tool === "marker";
   const isShape =
@@ -45,7 +52,7 @@ export function StudioToolSettings({
     >
       <div className="settings-title">
         <h1>{currentTool.label}</h1>
-        <kbd>{currentTool.key}</kbd>
+        {"key" in currentTool && <kbd>{currentTool.key}</kbd>}
       </div>
       {d.selectedTable && (
         <button className="table-edit-button" onClick={openTableEditor}>
@@ -53,7 +60,9 @@ export function StudioToolSettings({
           Edit cells
         </button>
       )}
-      {erasing ? (
+      {annotation ? (
+        <AnnotationSettings d={d} />
+      ) : erasing ? (
         <>
           <div className="brush-preview eraser-preview">
             <Icon name="eraser" size={56} />

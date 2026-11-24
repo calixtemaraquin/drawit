@@ -1,5 +1,6 @@
 import { PDFDocument, type PDFImage, type PDFPage, type PDFRef } from "pdf-lib";
 import type { DrawingPage } from "./project";
+import { hasVectorAnnotations } from "./pdfMode";
 import { drawPDFAnnotations } from "./pdfAnnotations";
 import { restorePDFLinks } from "./pdfLinks";
 import type { PdfFonts } from "./pdfText";
@@ -78,9 +79,9 @@ export async function exportBookPDF(
     onProgress(`Exporting book · ${index + 1} / ${pages.length}`);
     const sheet = pages[index];
     const vector = copied.get(index);
-    if (vector) {
-      pdf.addPage(vector);
-      await drawPDFAnnotations(vector, sheet, fonts, images);
+    if (vector || hasVectorAnnotations(sheet)) {
+      if (vector) pdf.addPage(vector);
+      await drawPDFAnnotations(pdf, sheet, fonts, images, vector);
       continue;
     }
     await appendRasterSheet(pdf, sheet, renderPage);

@@ -11,6 +11,7 @@ import { useDrawingCanvas } from "./useDrawingCanvas";
 import { useDrawingTables } from "./useDrawingTables";
 import { useDrawingExample } from "./useDrawingExample";
 import { usePdfText } from "./usePdfText";
+import { useDrawingAnnotations } from "./useDrawingAnnotations";
 import { useDrawingShortcuts } from "./useDrawingShortcuts";
 
 export { DEFAULT_HIGHLIGHTER_COLOR, type Tool } from "./useDrawingTools";
@@ -39,11 +40,17 @@ export function useDrawing() {
   const files = useDrawingFiles({ ...drawing, ...pages, ...books });
   const tables = useDrawingTables(drawing);
   const example = useDrawingExample({ ...drawing, ...pages });
-  useDrawingCanvas({ ...drawing, ...pdf });
+  const annotations = useDrawingAnnotations(drawing);
+  const annotationRef = useRef(annotations);
+  useLayoutEffect(() => {
+    annotationRef.current = annotations;
+  }, [annotations]);
+  useDrawingCanvas({ ...drawing, ...pdf, annotationRef });
   useDrawingShortcuts({ ...drawing, ...pages, ...files });
 
   return {
     ...pdf,
+    annotations,
     ...tables,
     ...example,
     canvasEl: session.canvasEl,

@@ -1,5 +1,6 @@
 import { Icon } from "./icons";
 import {
+  ANNOTATION_CONTROLS,
   TOOLS,
   type Setter,
   type StudioDrawing,
@@ -36,6 +37,7 @@ export function StudioTools({
   setSettingsCollapsed: Setter<boolean>;
   openTableEditor: () => void;
 }) {
+  const annotation = ANNOTATION_CONTROLS.find((tool) => tool.id === d.tool);
   return (
     <aside
       className="studio-sidebar"
@@ -69,6 +71,46 @@ export function StudioTools({
             </span>
           </button>
         ))}
+        <div className="table-anchor">
+          <button
+            type="button"
+            className={`tool-button ${annotation ? "selected" : ""}`}
+            aria-label="Annotation tools"
+            aria-expanded={menu === "annotations"}
+            onClick={() => toggleMenu("annotations")}
+            disabled={d.loading}
+          >
+            <Icon name={annotation?.icon || "edit"} size={21} />
+            <span className="tool-tooltip">Annotation tools</span>
+          </button>
+          {menu === "annotations" && (
+            <section
+              className="popover table-popover annotation-popover"
+              aria-label="Annotation tools"
+            >
+              {ANNOTATION_CONTROLS.map((tool) => (
+                <button
+                  key={tool.id}
+                  type="button"
+                  aria-pressed={d.tool === tool.id}
+                  onClick={() => {
+                    d.setTool(tool.id);
+                    setMenu(null);
+                    if (tool.id !== "note") setSettingsCollapsed(false);
+                    if (
+                      tool.id === "signature" &&
+                      !d.annotations.signature.length
+                    )
+                      d.annotations.setSignatureOpen(true);
+                  }}
+                >
+                  <Icon name={tool.icon} size={17} /> {tool.label}
+                  {"key" in tool && <kbd>{tool.key}</kbd>}
+                </button>
+              ))}
+            </section>
+          )}
+        </div>
         <div className="table-anchor">
           <button
             type="button"

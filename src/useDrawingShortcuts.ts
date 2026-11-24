@@ -95,6 +95,8 @@ export function useDrawingShortcuts({
         h: "hand",
         b: "pencil",
         r: "rectangle",
+        l: "line",
+        a: "arrow",
         o: "ellipse",
         t: "text",
         s: "text-select",

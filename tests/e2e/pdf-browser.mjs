@@ -330,3 +330,25 @@ export async function highlightFixture(bytes) {
     return output;
   });
 }
+
+export async function annotationPDFSummary(bytes) {
+  return pdfDocument(Uint8Array.from(bytes), async (pdf) => {
+    const pages = [];
+    for (let index = 1; index <= pdf.numPages; index++) {
+      const page = await pdf.getPage(index);
+      const { fnArray } = await page.getOperatorList();
+      pages.push({
+        shapes: fnArray.filter((op) => op === OPS.constructPath).length,
+        images: fnArray.filter((op) => op === OPS.paintImageXObject).length,
+        text: (await page.getTextContent()).items
+          .map(({ str }) => str)
+          .join(" "),
+        rotation: page.rotate,
+        notes: (await page.getAnnotations())
+          .filter(({ subtype }) => subtype === "Text")
+          .map(({ contentsObj, rect }) => ({ text: contentsObj.str, rect })),
+      });
+    }
+    return pages;
+  });
+}

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ellipse, IText, Rect, type FabricObject } from "fabric";
+import type { AnnotationKind } from "./annotations";
 import type { InkBrush } from "./brushes";
 import type { EraserMode } from "./eraser";
 import type { Commit, DrawingSession } from "./useDrawingSession";
 
 export type Tool =
+  | AnnotationKind
   | "select"
   | "hand"
   | "pencil"
@@ -24,6 +26,12 @@ const TOOL_NAMES: Record<Tool, string> = {
   ellipse: "Ellipse",
   text: "Text",
   "text-select": "Text select",
+  line: "Line",
+  arrow: "Arrow",
+  check: "Checkbox",
+  stamp: "Stamp",
+  note: "Note",
+  signature: "Signature",
   eraser: "Eraser",
   marker: "Highlighter",
 };
@@ -97,7 +105,11 @@ export function useDrawingTools({
       t === "rectangle" ||
       t === "ellipse" ||
       t === "text" ||
-      t === "text-select";
+      t === "text-select" ||
+      t === "line" ||
+      t === "arrow" ||
+      t === "stamp" ||
+      t === "signature";
     c.defaultCursor =
       t === "hand"
         ? "grab"

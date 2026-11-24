@@ -1,3 +1,4 @@
+import { hasVectorAnnotations } from "./pdfMode";
 import { Icon } from "./icons";
 import type {
   Setter,
@@ -30,11 +31,22 @@ export function StudioHeader({
     menu === "export"
       ? d.pages.filter((sheet) => sheet.document?.original).length
       : 0;
-  const pdfHint = !originalPages
-    ? "Image PDF · All sheets are flattened"
-    : originalPages === d.pages.length
-      ? "Vector PDF · Original text and links are preserved"
-      : "Mixed PDF · Original pages stay vector";
+  const markedPages =
+    menu === "export"
+      ? d.pages.filter(
+          (sheet) => !sheet.document?.original && hasVectorAnnotations(sheet),
+        ).length
+      : 0;
+  const pdfHint =
+    !originalPages && !markedPages
+      ? "Image PDF · All sheets are flattened"
+      : originalPages === d.pages.length
+        ? "Vector PDF · Original text and links are preserved"
+        : originalPages + markedPages === d.pages.length
+          ? "Vector PDF · Annotation objects stay vector"
+          : originalPages
+            ? "Mixed PDF · Original pages stay vector"
+            : "Mixed PDF · Annotated sheets stay vector";
   return (
     <header className="app-header" inert={screen !== "book"}>
       <button

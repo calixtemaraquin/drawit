@@ -21,6 +21,7 @@ export type LibraryIndex = {
 };
 export type LibrarySnapshot = LibraryIndex & { project: Project };
 
+const SIGNATURE_KEY = "signature";
 const LIBRARY_KEY = "library";
 const projectKey = (id: string) => `project:${id}`;
 let database: Promise<IDBDatabase> | undefined;
@@ -119,6 +120,20 @@ async function getValue<T = unknown>(
     const request = db.transaction(store).objectStore(store).get(key);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
+  });
+}
+
+export function loadSignature() {
+  return getValue<string[] | undefined>(SIGNATURE_KEY);
+}
+
+export async function writeSignature(paths: string[]) {
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction("projects", "readwrite");
+    transaction.objectStore("projects").put(paths, SIGNATURE_KEY);
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
   });
 }
 

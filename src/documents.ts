@@ -6,6 +6,7 @@ import {
   type FabricObject,
 } from "fabric";
 import type { DrawingPage, PdfOriginal } from "./project";
+import { sheetBounds } from "./sheetBounds";
 import { startPdf } from "./pdfReader";
 import { dataUrl } from "./storageAssets";
 
@@ -134,20 +135,7 @@ export async function renderPage(
   try {
     await loadPage(output, page);
     output.backgroundColor = "#ffffff";
-    const bounds = page.document
-      ? []
-      : output
-          .getObjects()
-          .filter((o) => o.visible)
-          .map((o) => o.getBoundingRect());
-    const left = Math.floor(Math.min(0, ...bounds.map((b) => b.left - 8)));
-    const top = Math.floor(Math.min(0, ...bounds.map((b) => b.top - 8)));
-    const width = Math.ceil(
-      Math.max(page.width, ...bounds.map((b) => b.left + b.width + 8)) - left,
-    );
-    const height = Math.ceil(
-      Math.max(page.height, ...bounds.map((b) => b.top + b.height + 8)) - top,
-    );
+    const { left, top, width, height } = sheetBounds(page, output.getObjects());
     const scale = Math.min(
       2,
       8192 / width,

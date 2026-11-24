@@ -10,6 +10,8 @@ import {
 } from "fabric";
 import { pdfHighlights } from "./pdfHighlights";
 import type { usePdfText } from "./usePdfText";
+import { attachAnnotationGestures } from "./annotationGestures";
+import type { DrawingAnnotations } from "./useDrawingAnnotations";
 import { InkBrush } from "./brushes";
 import { attachCanvasPointers, isPdfTextTarget } from "./canvasPointers";
 import { loadStoredLibrary } from "./storage";
@@ -39,6 +41,8 @@ BaseFabricObject.customProperties = [
   "label",
   "tableRows",
   "tableColumns",
+  "annotationKind",
+  "noteText",
 ];
 Object.assign(BaseFabricObject.ownDefaults, {
   originX: "left",
@@ -92,12 +96,14 @@ export function useDrawingCanvas({
   saveTimer,
   snapToTextRef,
   pdfTextRef,
+  annotationRef,
 }: DrawingSession &
   DrawingView &
   DrawingTools &
   DrawingPersistence &
-  DrawingHistory &
-  Pick<ReturnType<typeof usePdfText>, "pdfTextRef">) {
+  DrawingHistory & {
+    annotationRef: React.RefObject<DrawingAnnotations>;
+  } & Pick<ReturnType<typeof usePdfText>, "pdfTextRef">) {
   useEffect(() => {
     if (!canvasEl.current || !stageEl.current) return;
     const stage = stageEl.current;
@@ -184,12 +190,21 @@ export function useDrawingCanvas({
     let shape: Rect | Ellipse | null = null;
     let origin = new Point();
     let textOrigin: Point | undefined;
+    const annotationGestures = attachAnnotationGestures(
+      c,
+      annotationRef,
+      activeTool,
+      () => colorRef.current,
+      () => busy.current,
+      () => commit(),
+    );
     const releasePointers = attachCanvasPointers(c, {
       busy: () => busy.current,
       viewChanged: syncView,
       setTemporaryEraser,
       cancelDrawing: () => {
         brush.cancel();
+        annotationGestures.cancel();
         pan = null;
         textOrigin = undefined;
         if (shape) {
@@ -326,6 +341,7 @@ export function useDrawingCanvas({
     return () => {
       disposed = true;
       releasePointers();
+      annotationGestures.release();
       brush.cancel();
       stage.removeEventListener("pointerleave", hideCursor);
       stage.removeEventListener("wheel", textWheel);

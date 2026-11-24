@@ -1,0 +1,114 @@
+.annotation-popover button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  text-align: left;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+}
+.annotation-popover button:hover,
+.annotation-popover button[aria-pressed="true"],
+.sheet-notes-list button:hover {
+  background: #f0ede6;
+}
+.annotation-popover kbd {
+  margin-left: auto;
+}
+.annotation-settings,
+.annotation-settings > label:not(.range-label, .custom-color) {
+  display: grid;
+  gap: 7px;
+}
+.annotation-settings {
+  gap: 12px;
+  min-width: 0;
+  padding: 3px 0 12px;
+}
+.annotation-settings input:not([type="color"], [type="range"]),
+.annotation-settings select,
+.sheet-note-editor textarea {
+  width: 100%;
+  min-width: 0;
+}
+.sheet-caption-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+}
+.sheet-notes {
+  position: relative;
+  z-index: 6;
+}
+.sheet-notes > button {
+  width: 26px;
+  height: 24px;
+}
+.sheet-notes-list,
+.sheet-note-editor {
+  position: absolute;
+  width: 248px;
+  max-width: calc(100vw - 26px);
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 5px 16px #26324b20;
+}
+.sheet-notes-list {
+  right: 0;
+  top: 28px;
+  overflow: auto;
+  max-height: 250px;
+}
+.sheet-notes-list h2,
+.signature-dialog h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.sheet-notes-list button {
+  padding: 6px;
+  background: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  border-radius: 4px;
+}
+.sheet-note-editor {
+  z-index: 6;
+}
+.sheet-note-editor textarea {
+  display: block;
+  margin-top: 6px;
+  padding: 6px;
+  resize: vertical;
+}
+.annotation-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.signature-dialog {
+  width: min(420px, calc(100vw - 24px));
+}
+.signature-pad {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  color: var(--ink);
+  fill: currentColor;
+  cursor: crosshair;
+  touch-action: none;
+}
+.signature-pad line {
+  stroke: #ced5dc;
+}

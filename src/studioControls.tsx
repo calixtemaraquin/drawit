@@ -14,7 +14,16 @@ export const TOOLS: { id: Tool; icon: IconName; label: string; key: string }[] =
     { id: "text", icon: "text", label: "Text", key: "T" },
     { id: "text-select", icon: "textSelect", label: "Text select", key: "S" },
   ];
-export type StudioMenu = "export" | "sheets" | "table" | null;
+export const ANNOTATION_CONTROLS = [
+  { id: "line", icon: "line", label: "Line", key: "L" },
+  { id: "arrow", icon: "arrow", label: "Arrow", key: "A" },
+  { id: "check", icon: "checkbox", label: "Checkbox" },
+  { id: "stamp", icon: "stamp", label: "Stamp" },
+  { id: "note", icon: "note", label: "Note" },
+  { id: "signature", icon: "signature", label: "Signature" },
+] as const;
+
+export type StudioMenu = "export" | "sheets" | "table" | "annotations" | null;
 
 export function IconButton({
   icon,
