@@ -27,7 +27,7 @@ La compilation produit deux versions :
 
 ## Dessiner
 
-La barre verticale à gauche rassemble la sélection, le déplacement, le crayon, le surligneur, la gomme, les formes, le texte et les tableaux. Les réglages de l’outil restent à côté de la feuille. Le dernier bouton de la barre les replie pour ne garder que les icônes et agrandir la feuille. Sur petit écran, les réglages ouverts passent en bas et défilent horizontalement. Le crayon et la gomme ont des icônes colorées inspirées des objets réels.
+La barre verticale à gauche rassemble la sélection, le déplacement, le crayon, le surligneur, la gomme, les formes, le texte et les tableaux. Les réglages de l’outil sont repliés au départ ; le dernier bouton de la barre les affiche ou les masque. Sur petit écran, les réglages ouverts passent en bas et défilent horizontalement. Tous les outils de dessin ont des icônes colorées ; le crayon et la gomme s’inspirent des objets réels.
 
 Le crayon produit un contour lissé avec une épaisseur légèrement variable. Le réglage **Lissage** permet de privilégier un geste direct ou plus doux. La pression réelle est utilisée pour les événements de stylet ; à la souris, elle est simulée. Les événements regroupés par le navigateur sont récupérés, et l’aperçu est dessiné au rythme des images sans mise à jour React à chaque mouvement. Le surligneur utilise une largeur constante et une opacité de 30 %.
 
@@ -35,9 +35,9 @@ La **gomme** efface des portions des objets, de 4 à 120 pixels. Son cercle suit
 
 Le **trait assisté**, désactivé au départ, reconnaît les lignes approximativement droites et les rectangles au relâchement du crayon. Il rapproche les lignes presque horizontales ou verticales de leur axe. C’est une reconnaissance géométrique locale, sans modèle d’IA ni appel réseau. Les courbes, petits gestes et écritures restent libres. Le bouton **Tableau** crée aussi une grille de 1 à 12 lignes et de 1 à 8 colonnes, déplaçable et redimensionnable. Sélectionnez le tableau puis **Remplir les cases** pour saisir chaque cellule ; les textes restent dans le groupe quand vous déplacez ou redimensionnez le tableau.
 
-## Carnets et feuilles
+## Accueil, projets, livres et feuilles
 
-**Mes carnets** ouvre la bibliothèque locale. Créez plusieurs carnets, passez de l’un à l’autre et supprimez ceux dont vous n’avez plus besoin après confirmation. Chaque carnet contient ses propres feuilles, dessins et documents. Le nom du carnet se modifie dans l’en-tête. Pour nommer une feuille, ouvrez **Feuilles** en bas puis modifiez **Nom de cette feuille**. Les feuilles restent indépendantes et leur ordre est conservé.
+Drawit s’ouvre sur l’**accueil**. Créez un **projet**, puis ajoutez-y un ou plusieurs **livres**. Chaque livre contient ses propres feuilles, dessins et documents. Vous pouvez renommer les projets et les livres, changer de livre depuis **Mes livres**, et supprimer un livre après confirmation. Un projet vide peut aussi être supprimé. Le livre ouvert se renomme dans l’en-tête. Pour nommer une feuille, ouvrez **Feuilles** en bas puis modifiez **Nom de la feuille**. Les feuilles restent indépendantes et leur ordre est conservé.
 
 Une feuille d’exemple peut être ajoutée depuis une feuille vide. Elle conserve toutes les feuilles existantes.
 
@@ -48,7 +48,7 @@ Une feuille d’exemple peut être ajoutée depuis une feuille vide. Elle conser
 - Les PDF sont ajoutés au carnet, avec une feuille par page. Limites : 30 Mo et 30 pages. Les documents protégés par mot de passe doivent être déverrouillés au préalable.
 - Les pages PDF sont converties localement en images, avec une définition plafonnée à 1 800 pixels sur leur plus grand côté. Elles ne deviennent pas des objets sélectionnables : seuls les annotations et dessins sont modifiables.
 - Les images sont ajoutées comme objets à la feuille active. Limite : 15 Mo.
-- L’ouverture d’un projet Drawit l’ajoute comme nouveau carnet dans la bibliothèque et l’ouvre. Limite d’import : 100 Mo.
+- L’ouverture d’un fichier Drawit l’ajoute comme nouveau livre au projet courant et l’ouvre. Limite d’import : 100 Mo.
 
 Le menu **Exporter** propose le carnet entier en PDF, la feuille courante en PNG et le projet modifiable Drawit. Le PDF exporté est aplati en images : le texte du document d’origine n’y est pas sélectionnable et les annotations ne sont pas des commentaires PDF éditables. Gardez le projet Drawit pour continuer à les modifier. Les exports de pages PDF respectent les bords de la page ; ceux des feuilles libres incluent les objets hors de la vue.
 
@@ -77,12 +77,13 @@ Sur Mac, utiliser ⌘ à la place de Ctrl. Les raccourcis sont suspendus pendant
 
 ## Conservation
 
-La bibliothèque de carnets, leurs documents et leurs feuilles supprimées récupérables sont enregistrés dans **IndexedDB**, sur cet appareil et pour cette adresse de l’application. Le carnet unique des versions précédentes est repris automatiquement lors du premier lancement. L’historique des dessins est limité à 60 étapes par feuille et reste en mémoire jusqu’au rechargement.
+Les projets, livres, documents et feuilles supprimées récupérables sont enregistrés dans **IndexedDB**, sur cet appareil et pour cette adresse de l’application. Les anciens carnets sont repris automatiquement : chacun devient un projet contenant un livre, sans déplacer ses données. L’historique des dessins est limité à 60 étapes par feuille et reste en mémoire jusqu’au rechargement.
 
 Le stockage dépend du navigateur, de son quota et de l’adresse utilisée. Effacer les données du navigateur efface cette copie. Le fichier de projet téléchargé constitue une copie indépendante. Un échec de sauvegarde est indiqué dans l’en-tête. Les fichiers autonomes peuvent bénéficier de règles de stockage différentes selon le navigateur.
 
 ## Organisation
 
+- `src/LibraryHome.tsx` et `src/home.css` : accueil et navigation entre projets et livres.
 - `src/App.tsx` et `src/styles.css` : atelier, outils, réglages et disposition mobile.
 - `src/useDrawing.ts` : coordination du canevas, des feuilles, de l’historique et des commandes.
 - `src/brushes.ts` : aperçu du crayon, pression, événements regroupés et masques de gomme.

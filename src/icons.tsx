@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 
 const paths = {
+  home: "M3 10.5 12 3l9 7.5V21h-7v-7h-4v7H3V10.5Z",
+  edit: "M4 20h4l11.5-11.5a2.1 2.1 0 0 0-3-3L5 17l-1 3Zm10.5-12.5 3 3",
   books:
     "M3.5 5.5A2 2 0 0 1 5.5 3.5h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-14Zm9 0a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-14ZM6 8h4m5 0h3M6 17h4m5 0h3",
   panelClose:
@@ -53,6 +55,146 @@ const paths = {
 };
 
 export type IconName = keyof typeof paths;
+type ToolIllustrationName =
+  "cursor" | "hand" | "marker" | "rectangle" | "circle" | "text" | "table";
+function ToolIllustration({
+  name,
+  size,
+  style,
+}: {
+  name: ToolIllustrationName;
+  size: number;
+  style?: CSSProperties;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      style={style}
+    >
+      {name === "cursor" && (
+        <>
+          <path
+            d="M4 2.8 19 12l-6.3 1.2L10 20.8 4 2.8Z"
+            fill="#8caaf2"
+            stroke="#536eb7"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="m9.8 11.7 3.2 7"
+            stroke="#ffffff"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {name === "hand" && (
+        <>
+          <path
+            d="M5 12.2V10a1.3 1.3 0 0 1 2.6 0V5.5a1.3 1.3 0 0 1 2.6 0v4-5.2a1.3 1.3 0 0 1 2.6 0V9V5.8a1.3 1.3 0 0 1 2.6 0V11a1.3 1.3 0 0 1 2.6 0v4.3c0 3.7-2.5 6-6.3 6h-1c-2.6 0-4-1.2-5.6-3.5l-2-2.9a1.5 1.5 0 0 1 2.1-2.1L6 14"
+            fill="#f4d1b7"
+            stroke="#af7e68"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+      {name === "marker" && (
+        <>
+          <path
+            d="M8 3h8l1.8 3.4v6.2L12 20l-5.8-7.4V6.4L8 3Z"
+            fill="#74c8b6"
+            stroke="#428f88"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M7 8h10M9 20h6"
+            stroke="#315e6b"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M9 5h6"
+            stroke="#d5fff1"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {name === "rectangle" && (
+        <>
+          <rect
+            x="3.3"
+            y="4"
+            width="17.4"
+            height="16"
+            rx="2.3"
+            fill="#dce9ff"
+            stroke="#648bdf"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M6.5 7h11"
+            stroke="#ffffff"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {name === "circle" && (
+        <>
+          <circle
+            cx="12"
+            cy="12"
+            r="8.5"
+            fill="#f0e4ff"
+            stroke="#9a74c7"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M7.5 8a6 6 0 0 1 4-2"
+            stroke="#ffffff"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {name === "text" && (
+        <>
+          <path
+            d="M4 5h16v3H4V5Zm6 3h4v11h-4V8Zm-3 11h10v2H7v-2Z"
+            fill="#8874ca"
+          />
+          <path d="M5.5 6.2h13" stroke="#dcd3ff" strokeWidth=".8" />
+        </>
+      )}
+      {name === "table" && (
+        <>
+          <rect
+            x="3"
+            y="4"
+            width="18"
+            height="16"
+            rx="2"
+            fill="#dceefa"
+            stroke="#559dc2"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M3.5 9h17M9 4.5v15m6-15v15M3.5 15h17"
+            stroke="#559dc2"
+            strokeWidth="1.3"
+          />
+          <path d="M4.7 5.7h15" stroke="#ffffff" strokeWidth="1" />
+        </>
+      )}
+    </svg>
+  );
+}
 function IllustratedIcon({
   name,
   size,
@@ -144,6 +286,16 @@ export function Icon({
 }) {
   if (name === "pencil" || name === "eraser")
     return <IllustratedIcon name={name} size={size} style={style} />;
+  if (
+    name === "cursor" ||
+    name === "hand" ||
+    name === "marker" ||
+    name === "rectangle" ||
+    name === "circle" ||
+    name === "text" ||
+    name === "table"
+  )
+    return <ToolIllustration name={name} size={size} style={style} />;
   return (
     <svg
       width={size}

@@ -6,11 +6,12 @@ Palette : papier #ffffff, bureau #f3f5f9, encre #26324b, accent #4264e8, bordure
 
 Les commandes utilisent Avenir Next lorsqu’elle est disponible, puis Segoe UI et la police sans sérif du système. Georgia apporte un contraste ponctuel dans la feuille d’accueil et l’exemple ; elle ne remplace pas les libellés des outils.
 
-Disposition retenue : en-tête avec le carnet et les fichiers, rail vertical à gauche, réglages de l’outil sur sa droite, grande feuille blanche, puis historique, navigation et zoom en bas. Les réglages ne recouvrent pas le dessin sur ordinateur. Sur mobile, le rail reste à gauche et les réglages passent dans une bande horizontale en bas.
+Disposition retenue : accueil avec une grille de projets, page de projet avec ses livres, puis atelier de dessin. Dans l’atelier, un rail vertical à gauche contient les outils. Les réglages sont repliés au départ ; leur bouton les ouvre à côté de la feuille. Sur mobile, les réglages ouverts passent dans une bande horizontale en bas.
 
 ```text
-Drawit       Carnet              Mes carnets  Importer  Exporter
-Outil Réglages ┌─────────────────────────────────────────┐
+Accueil → Projet → Livre → Feuilles
+Drawit       Livre               Mes livres  Importer  Exporter
+Outil [Réglages] ┌─────────────────────────────────────────┐
   │     │     │                                         │
   │     │     │                 Feuille                 │
   │     │     │                                         │
@@ -18,7 +19,7 @@ Outil Réglages ┌────────────────────�
 Historique       Feuilles                    Vue et zoom
 ```
 
-La première intention, une barre complète avec des panneaux flottants multiples, aurait masqué le papier à mesure que les outils s’ajoutent. La version retenue stabilise les réglages à gauche et réserve les fenêtres temporaires aux fichiers, feuilles et tableaux. Les animations répondent à une action et respectent la réduction des mouvements du système.
+Les réglages s’ouvrent à la demande. Les animations répondent à une action et respectent la réduction des mouvements du système. Les icônes des outils sont des SVG locaux colorés, cohérents avec le crayon et la gomme illustrés.
 
 ## Choix fonctionnels
 
@@ -42,16 +43,18 @@ Les PDF sont rasterisés localement à une définition bornée. Les pages sont a
 
 ### Sauvegarde et chargement
 
-IndexedDB accueille plusieurs carnets dans un index local. Le carnet unique de la version précédente est migré à la première ouverture. Chaque carnet conserve ses feuilles et les fonds de documents ; ces fonds sont exclus des instantanés d’historique, afin de ne pas répéter les images PDF à chaque trait. Le chargement prépare le fond avant de remplacer la feuille ; un document illisible ne doit pas détruire le dessin courant. Les bibliothèques PDF sont chargées à la demande dans la version web et embarquées dans le fichier autonome.
+IndexedDB conserve un index local des projets et des livres. Les livres des versions précédentes deviennent chacun un projet à un seul livre, sans déplacer leurs données. Chaque livre conserve ses feuilles et les fonds de documents ; ces fonds sont exclus des instantanés d’historique, afin de ne pas répéter les images PDF à chaque trait. Les changements sont écrits avant de quitter l’atelier pour éviter la perte d’un nom ou d’une feuille lors d’un rechargement immédiat. Le chargement prépare le fond avant de remplacer la feuille ; un document illisible ne doit pas détruire le dessin courant. Les bibliothèques PDF sont chargées à la demande dans la version web et embarquées dans le fichier autonome.
 
 Les tableaux sont des groupes Fabric contenant les lignes et un texte par cellule. Le formulaire de remplissage met à jour ces textes sans détacher les cases du tableau. Les anciens tableaux dépourvus de textes peuvent aussi recevoir des cellules lors de leur première édition.
 
-## Vérifications de la version 0.3
+## Vérifications
 
 Les tests de logique couvrent les lignes, rectangles, gestes à conserver libres, contours avec pression, diamètre constant de la gomme, projets historiques et métadonnées de documents.
 
 Les scénarios navigateur contrôlent les pixels d’un rectangle avant et après effacement, annuler/rétablir, deux effacements successifs, déplacement d’un objet masqué, sauvegarde et réouverture, activation/désactivation du trait assisté, création d’un tableau, import de deux pages PDF et conservation du fond après gommage. Les fichiers PDF et projet exportés sont aussi relus. La disposition est vérifiée sur ordinateur et à 390 pixels de large, avec le réglage du lissage accessible par défilement. Un import endommagé conserve le dessin courant. Le fichier autonome est également testé sans réseau pour l’import PDF et l’export PNG.
 
 Le parcours des carnets vérifie création, renommage de deux feuilles, saisie des quatre cellules d’un tableau, changement de carnet, réouverture et persistance après rechargement. L’édition du même tableau après rechargement et la suppression confirmée d’un carnet actif en présence d’un autre carnet sont également vérifiées. La disposition mobile ne produit pas de débordement horizontal à 390 pixels.
+
+Le parcours de l’accueil vérifie création d’un projet, création et renommage d’un livre, ajout et renommage d’une feuille, puis rechargement immédiat. Le projet, le livre et la feuille restent accessibles après rechargement. Le rail d’outils s’ouvre avec les réglages repliés ; l’accueil mobile reste sans débordement horizontal à 390 pixels.
 
 Le ressenti avec une tablette graphique physique et les limites de très gros carnets restent à éprouver sur les appareils d’utilisation.

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./icons";
+import LibraryHome from "./LibraryHome";
 import { useDrawing, type Tool } from "./useDrawing";
 
 const COLORS = [
@@ -25,10 +26,6 @@ const TOOLS: { id: Tool; icon: IconName; label: string; key: string }[] = [
   { id: "text", icon: "text", label: "Texte", key: "T" },
 ];
 type Menu = "export" | "sheets" | "table" | null;
-const SHORT_DATE = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "short",
-});
 
 function IconButton({
   icon,
@@ -64,17 +61,15 @@ export default function App() {
   const [grid, setGrid] = useState(false);
   const [help, setHelp] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
-  const [settingsCollapsed, setSettingsCollapsed] = useState(false);
-  const [libraryOpen, setLibraryOpen] = useState(false);
-  const [newProjectName, setNewProjectName] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [settingsCollapsed, setSettingsCollapsed] = useState(true);
+  const [screen, setScreen] = useState<"home" | "project" | "book">("home");
+  const [folderId, setFolderId] = useState<string | null>(null);
   const [tableEditorOpen, setTableEditorOpen] = useState(false);
   const [tableDraft, setTableDraft] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
   const [rows, setRows] = useState(3);
   const [columns, setColumns] = useState(3);
   const helpDialog = useRef<HTMLDialogElement>(null);
-  const libraryDialog = useRef<HTMLDialogElement>(null);
   const tableDialog = useRef<HTMLDialogElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
   const currentIndex = d.pages.findIndex((page) => page.id === d.activePage);
@@ -95,9 +90,11 @@ export default function App() {
     if (help) helpDialog.current?.showModal();
   }, [help]);
   useEffect(() => {
-    if (libraryOpen && !libraryDialog.current?.open)
-      libraryDialog.current?.showModal();
-  }, [libraryOpen]);
+    document.body.dataset.drawitScreen = screen;
+    return () => {
+      delete document.body.dataset.drawitScreen;
+    };
+  }, [screen]);
   useEffect(() => {
     if (tableEditorOpen && !tableDialog.current?.open)
       tableDialog.current?.showModal();
@@ -155,6 +152,22 @@ export default function App() {
     setMenu(null);
     setTableEditorOpen(true);
   }
+  function openBook(id: string) {
+    void d.openProject(id).then((opened) => {
+      if (opened) {
+        setFolderId(d.library.find((book) => book.id === id)?.folderId || null);
+        setScreen("book");
+      }
+    });
+  }
+  async function createBook(name: string, projectId: string) {
+    const created = await d.createProject(name, projectId);
+    if (created) {
+      setFolderId(projectId);
+      setScreen("book");
+    }
+    return created;
+  }
 
   return (
     <div
@@ -191,21 +204,30 @@ export default function App() {
 
       {!uiHidden && (
         <>
-          <header className="app-header">
-            <div className="brand">
+          <header className="app-header" inert={screen !== "book"}>
+            <button
+              className="brand"
+              onClick={() => {
+                void d.flushProject().then((saved) => {
+                  if (saved) setScreen("home");
+                });
+              }}
+              aria-label="Accueil"
+            >
               <span className="brand-mark">
                 <Icon name="pencil" size={22} />
               </span>
               <span>
                 drawit<span className="brand-dot">.</span>
               </span>
-            </div>
+            </button>
             <div className="project-info">
               <input
                 value={d.name}
                 maxLength={60}
                 onChange={(event) => d.rename(event.target.value)}
-                aria-label="Nom du carnet"
+                onBlur={() => void d.flushProject()}
+                aria-label="Nom du livre"
                 disabled={d.loading}
               />
               <span
@@ -222,15 +244,22 @@ export default function App() {
               <button
                 className="secondary-button library-button"
                 onClick={() => {
-                  setMenu(null);
-                  setLibraryOpen(true);
+                  void d.flushProject().then((saved) => {
+                    if (!saved) return;
+                    setMenu(null);
+                    setFolderId(
+                      d.library.find((book) => book.id === d.projectId)
+                        ?.folderId || null,
+                    );
+                    setScreen("project");
+                  });
                 }}
-                aria-label="Mes carnets"
-                title="Mes carnets"
+                aria-label="Livres du projet"
+                title="Livres du projet"
                 disabled={d.loading}
               >
-                <Icon name="books" size={18} />
-                <span>Mes carnets</span>
+                <Icon name="folder" size={18} />
+                <span>Mes livres</span>
               </button>
               <button
                 className="secondary-button import-button"
@@ -254,7 +283,7 @@ export default function App() {
                 {menu === "export" && (
                   <section
                     className="popover export-popover"
-                    aria-label="Exporter le carnet"
+                    aria-label="Exporter le livre"
                   >
                     <h2>Emportez vos idées</h2>
                     <button
@@ -266,7 +295,7 @@ export default function App() {
                     >
                       <Icon name="page" />
                       <span>
-                        Tout le carnet en PDF
+                        Tout le livre en PDF
                         <small>Documents et annotations réunis</small>
                       </span>
                     </button>
@@ -304,7 +333,11 @@ export default function App() {
             </div>
           </header>
 
-          <aside className="studio-sidebar" aria-label="Outils et réglages">
+          <aside
+            className="studio-sidebar"
+            aria-label="Outils et réglages"
+            inert={screen !== "book"}
+          >
             <div
               className="tool-rail"
               role="toolbar"
@@ -705,6 +738,7 @@ export default function App() {
         className="workspace"
         aria-label="Feuille de dessin"
         aria-busy={d.loading}
+        inert={screen !== "book"}
       >
         <div className="workspace-caption">
           <span>
@@ -795,7 +829,7 @@ export default function App() {
       </main>
 
       {!uiHidden && (
-        <footer className="statusbar">
+        <footer className="statusbar" inert={screen !== "book"}>
           <div className="history-controls">
             <IconButton
               icon="undo"
@@ -853,7 +887,7 @@ export default function App() {
                 aria-label="Choisir une feuille"
               >
                 <h2>
-                  Votre carnet <span>{d.pages.length} feuilles</span>
+                  Votre livre <span>{d.pages.length} feuilles</span>
                 </h2>
                 <label className="sheet-rename">
                   Nom de cette feuille
@@ -863,6 +897,7 @@ export default function App() {
                     onChange={(event) =>
                       d.renamePage(d.activePage, event.target.value)
                     }
+                    onBlur={() => void d.flushProject()}
                     aria-label="Nom de la feuille"
                     disabled={d.loading}
                   />
@@ -989,125 +1024,6 @@ export default function App() {
           <h2>Posez votre document ici</h2>
           <p>PDF, image ou projet Drawit</p>
         </div>
-      )}
-      {libraryOpen && (
-        <dialog
-          ref={libraryDialog}
-          className="library-dialog"
-          aria-labelledby="library-title"
-          onCancel={() => setLibraryOpen(false)}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setLibraryOpen(false);
-          }}
-        >
-          <div className="dialog-heading">
-            <div>
-              <span className="dialog-eyebrow">Sur cet appareil</span>
-              <h2 id="library-title">Mes carnets</h2>
-            </div>
-            <IconButton
-              icon="close"
-              label="Fermer les carnets"
-              onClick={() => setLibraryOpen(false)}
-            />
-          </div>
-          <p className="dialog-intro">
-            Chaque carnet garde ses feuilles et ses documents. Retrouvez-les ici
-            quand vous revenez.
-          </p>
-          <form
-            className="new-project-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void d.createProject(newProjectName).then((created) => {
-                if (created) {
-                  setNewProjectName("");
-                  setLibraryOpen(false);
-                }
-              });
-            }}
-          >
-            <label>
-              Nouveau carnet
-              <input
-                value={newProjectName}
-                maxLength={60}
-                onChange={(event) => setNewProjectName(event.target.value)}
-                placeholder="Nom du carnet"
-                aria-label="Nom du nouveau carnet"
-                disabled={d.loading}
-              />
-            </label>
-            <button className="primary-button" disabled={d.loading}>
-              <Icon name="plus" size={17} />
-              Créer
-            </button>
-          </form>
-          <div className="library-list" aria-label="Carnets enregistrés">
-            {d.library.map((entry) => (
-              <div
-                className={`library-entry ${entry.id === d.projectId ? "active" : ""}`}
-                key={entry.id}
-              >
-                <button
-                  className="library-entry-open"
-                  onClick={() => {
-                    void d.openProject(entry.id).then((opened) => {
-                      if (opened) setLibraryOpen(false);
-                    });
-                  }}
-                  disabled={d.loading}
-                  aria-current={entry.id === d.projectId ? "page" : undefined}
-                >
-                  <span className="library-entry-icon">
-                    <Icon name="books" size={22} />
-                  </span>
-                  <span className="library-entry-copy">
-                    <strong>{entry.name}</strong>
-                    <small>
-                      {entry.pageCount} feuille{entry.pageCount > 1 ? "s" : ""}
-                      {" · "}
-                      {SHORT_DATE.format(entry.updatedAt)}
-                    </small>
-                  </span>
-                  {entry.id === d.projectId && (
-                    <span className="library-current">Ouvert</span>
-                  )}
-                </button>
-                {confirmDelete === entry.id ? (
-                  <div className="library-confirm">
-                    <span>Supprimer ce carnet ?</span>
-                    <button onClick={() => setConfirmDelete(null)}>
-                      Annuler
-                    </button>
-                    <button
-                      className="danger-text"
-                      onClick={() => {
-                        void d.removeProject(entry.id).then((removed) => {
-                          if (removed) setConfirmDelete(null);
-                        });
-                      }}
-                      disabled={d.loading}
-                    >
-                      Supprimer
-                    </button>
-                  </div>
-                ) : (
-                  <IconButton
-                    icon="trash"
-                    label={`Supprimer ${entry.name}`}
-                    onClick={() => setConfirmDelete(entry.id)}
-                    disabled={d.loading}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-          <p className="library-footnote">
-            Les carnets sont enregistrés dans ce navigateur. Exportez un projet
-            pour en garder une copie indépendante.
-          </p>
-        </dialog>
       )}
       {tableEditorOpen && d.selectedTable && (
         <dialog
@@ -1238,6 +1154,20 @@ export default function App() {
             Revenir à mes idées
           </button>
         </dialog>
+      )}
+      {screen !== "book" && (
+        <LibraryHome
+          drawing={d}
+          view={screen}
+          folderId={folderId}
+          onHome={() => setScreen("home")}
+          onProject={(id) => {
+            setFolderId(id);
+            setScreen("project");
+          }}
+          onOpenBook={openBook}
+          onCreateBook={createBook}
+        />
       )}
     </div>
   );

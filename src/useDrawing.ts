@@ -16,11 +16,17 @@ import {
 import { InkBrush } from "./brushes";
 import {
   createStoredProject,
+  createStoredFolder,
+  deleteEmptyStoredFolder,
   deleteStoredProject,
   loadStoredLibrary,
+  renameStoredBook,
+  renameStoredFolder,
   selectStoredProject,
   storeProject,
+  type FolderEntry,
   type LibraryEntry,
+  type LibraryIndex,
   type LibrarySnapshot,
 } from "./storage";
 import { createPdf, readPdf, renderPage, loadPage } from "./documents";
@@ -171,6 +177,7 @@ export function useDrawing() {
   const [projectId, setProjectId] = useState<string>(() => crypto.randomUUID());
   const projectIdRef = useRef(projectId);
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
+  const [folders, setFolders] = useState<FolderEntry[]>([]);
   const [pages, setPages] = useState(initial.pages);
   const pagesRef = useRef(pages);
   const [activePage, setActivePage] = useState(initial.activePage);
@@ -209,7 +216,7 @@ export function useDrawing() {
     undo: false,
     redo: false,
   });
-  const [saveState, setSaveState] = useState("Ouverture du carnet…");
+  const [saveState, setSaveState] = useState("Ouverture du livre…");
   const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(true);
   const histories = useRef<Record<string, History>>({});
@@ -243,9 +250,10 @@ export function useDrawing() {
   const saveNow = useCallback(async () => {
     const revision = saveRevision.current;
     try {
-      const entries = await storeProject(projectData(), projectIdRef.current);
+      const index = await storeProject(projectData(), projectIdRef.current);
       if (revision === saveRevision.current) {
-        setLibrary(entries);
+        setLibrary(index.entries);
+        setFolders(index.folders);
         setSaveState("Sauvegardé sur cet appareil");
       }
       return true;
@@ -487,6 +495,7 @@ export function useDrawing() {
           projectIdRef.current = stored.activeId;
           setProjectId(stored.activeId);
           setLibrary(stored.entries);
+          setFolders(stored.folders);
         }
         pagesRef.current = project.pages;
         setPages(project.pages);
@@ -708,6 +717,7 @@ export function useDrawing() {
       projectIdRef.current = stored.activeId;
       setProjectId(stored.activeId);
       setLibrary(stored.entries);
+      setFolders(stored.folders);
       nameRef.current = project.name;
       setName(project.name);
       pagesRef.current = project.pages;
@@ -739,7 +749,7 @@ export function useDrawing() {
         busy.current = false;
         configure();
         commit();
-        notify("Carnet ouvert.");
+        notify("Livre ouvert.");
         return true;
       } catch {
         notify(
@@ -756,7 +766,7 @@ export function useDrawing() {
     [activateProject, commit, configure, notify, saveNow],
   );
   const createProject = useCallback(
-    async (requestedName: string): Promise<boolean> => {
+    async (requestedName: string, folderId: string): Promise<boolean> => {
       const c = canvas.current;
       if (!c || busy.current) return false;
       busy.current = true;
@@ -770,23 +780,23 @@ export function useDrawing() {
         const project: Project = {
           version: 1,
           mode: "paper",
-          name: requestedName.trim().slice(0, 60) || "Nouveau carnet",
+          name: requestedName.trim().slice(0, 60) || "Nouveau livre",
           activePage: page.id,
           pages: [page],
           deletedPages: [],
           nextPageNumber: 2,
         };
-        const stored = await createStoredProject(project);
+        const stored = await createStoredProject(project, folderId);
         restoring.current = true;
         await activateProject(stored);
         restoring.current = false;
         busy.current = false;
         configure();
         commit();
-        notify("Nouveau carnet créé.");
+        notify("Nouveau livre créé.");
         return true;
       } catch {
-        notify("Impossible de créer le carnet. Vérifiez le stockage local.");
+        notify("Impossible de créer le livre. Vérifiez le stockage local.");
         return false;
       } finally {
         restoring.current = false;
@@ -802,22 +812,97 @@ export function useDrawing() {
       if (busy.current) return false;
       if (id === projectIdRef.current) {
         const other = library.find((entry) => entry.id !== id);
+        const folderId = library.find((entry) => entry.id === id)?.folderId;
         const moved = other
           ? await openProject(other.id)
-          : await createProject("Nouveau carnet");
+          : folderId
+            ? await createProject("Nouveau livre", folderId)
+            : false;
         if (!moved) return false;
       }
       try {
-        setLibrary(await deleteStoredProject(id));
-        notify("Carnet supprimé de cet appareil.");
+        const index = await deleteStoredProject(id);
+        setLibrary(index.entries);
+        setFolders(index.folders);
+        notify("Livre supprimé de cet appareil.");
         return true;
       } catch {
-        notify("Ce carnet ne peut pas être supprimé.");
+        notify("Ce livre ne peut pas être supprimé.");
         return false;
       }
     },
     [createProject, library, notify, openProject],
   );
+  const createFolder = useCallback(
+    async (name: string): Promise<string | null> => {
+      try {
+        const index = await createStoredFolder(name);
+        setFolders(index.folders);
+        notify("Projet créé.");
+        return index.folders[0].id;
+      } catch {
+        notify("Impossible de créer le projet.");
+        return null;
+      }
+    },
+    [notify],
+  );
+  const renameFolder = useCallback(
+    async (id: string, name: string): Promise<boolean> => {
+      try {
+        const index = await renameStoredFolder(id, name);
+        setFolders(index.folders);
+        return true;
+      } catch {
+        notify("Le projet ne peut pas être renommé.");
+        return false;
+      }
+    },
+    [notify],
+  );
+  const deleteFolder = useCallback(
+    async (id: string): Promise<boolean> => {
+      try {
+        const index = await deleteEmptyStoredFolder(id);
+        setFolders(index.folders);
+        notify("Projet vide supprimé.");
+        return true;
+      } catch {
+        notify("Supprimez les livres du projet avant de le supprimer.");
+        return false;
+      }
+    },
+    [notify],
+  );
+  const renameBook = useCallback(
+    async (id: string, value: string): Promise<boolean> => {
+      if (id === projectIdRef.current) {
+        rename(value);
+        clearTimeout(saveTimer.current);
+        const saved = await saveNow();
+        if (!saved) notify("Le nom du livre n’a pas été enregistré.");
+        return saved;
+      }
+      try {
+        const index: LibraryIndex = await renameStoredBook(id, value);
+        setLibrary(index.entries);
+        return true;
+      } catch {
+        notify("Le livre ne peut pas être renommé.");
+        return false;
+      }
+    },
+    [notify, rename, saveNow],
+  );
+  const flushProject = useCallback(async (): Promise<boolean> => {
+    if (busy.current) return false;
+    commit(false);
+    clearTimeout(saveTimer.current);
+    const saved = await saveNow();
+    if (!saved)
+      notify("Sauvegarde impossible. Restez dans ce livre et exportez-le.");
+    return saved;
+  }, [commit, notify, saveNow]);
   const zoom = useCallback(
     (factor: number) => {
       const c = canvas.current;
@@ -1145,12 +1230,12 @@ export function useDrawing() {
       const bytes = await createPdf(pagesRef.current, setOperation);
       download(
         new Blob([bytes as BlobPart], { type: "application/pdf" }),
-        `${nameRef.current || "Mon carnet"}.pdf`,
+        `${nameRef.current || "Mon livre"}.pdf`,
       );
       notify("Carnet PDF téléchargé.");
     } catch {
       notify(
-        "L’export PDF a échoué. Réessayez avec un carnet moins volumineux.",
+        "L’export PDF a échoué. Réessayez avec un livre moins volumineux.",
       );
     } finally {
       busy.current = false;
@@ -1216,14 +1301,18 @@ export function useDrawing() {
         commit(false);
         clearTimeout(saveTimer.current);
         if (!(await saveNow())) throw new Error("storage");
-        const stored = await createStoredProject(project);
+        const folderId = library.find(
+          (entry) => entry.id === projectIdRef.current,
+        )?.folderId;
+        if (!folderId) throw new Error("Projet introuvable");
+        const stored = await createStoredProject(project, folderId);
         restoring.current = true;
         await activateProject(stored);
         restoring.current = false;
         busy.current = false;
         configure();
         commit();
-        notify("Projet ajouté à vos carnets.");
+        notify("Livre ajouté à ce projet.");
       } catch {
         notify(
           "Import impossible. Vérifiez le fichier .drawit.json et le stockage local.",
@@ -1235,7 +1324,7 @@ export function useDrawing() {
         configure();
       }
     },
-    [activateProject, configure, commit, notify, saveNow],
+    [activateProject, configure, commit, library, notify, saveNow],
   );
   const importImage = useCallback(
     async (file: File) => {
@@ -1530,11 +1619,12 @@ export function useDrawing() {
     configure();
     commit();
     fit();
-    notify("Une feuille d’exemple a été ajoutée à votre carnet.");
+    notify("Une feuille d’exemple a été ajoutée à votre livre.");
   }, [switchPage, configure, commit, fit, notify]);
 
   useEffect(() => {
     const handleDown = (e: KeyboardEvent) => {
+      if (document.body.dataset.drawitScreen !== "book") return;
       const target = e.target as HTMLElement;
       if (
         target.closest(
@@ -1665,11 +1755,17 @@ export function useDrawing() {
     name,
     projectId,
     library,
+    folders,
     rename,
     renamePage,
     openProject,
     createProject,
     removeProject,
+    createFolder,
+    renameFolder,
+    deleteFolder,
+    renameBook,
+    flushProject,
     pages,
     activePage,
     deletedPages,
