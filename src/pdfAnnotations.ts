@@ -12,6 +12,7 @@ import {
   type FabricObject,
 } from "fabric";
 import {
+  BlendMode,
   rgb,
   concatTransformationMatrix,
   pushGraphicsState,
@@ -22,6 +23,7 @@ import {
   type PDFPage,
   type PDFImage,
 } from "pdf-lib";
+import { PDF_TEXT_HIGHLIGHT } from "./pdfHighlights";
 import type { DrawingPage } from "./project";
 import { drawTextLines, prepareText, type PdfFonts } from "./pdfText";
 
@@ -54,12 +56,20 @@ function imageOnPage(
   width: number,
   height: number,
   opacity = 1,
+  blendMode?: BlendMode,
 ) {
   page.pushOperators(
     pushGraphicsState(),
     concatTransformationMatrix(1, 0, 0, -1, x, y),
   );
-  page.drawImage(image, { x: 0, y: -height, width, height, opacity });
+  page.drawImage(image, {
+    x: 0,
+    y: -height,
+    width,
+    height,
+    opacity,
+    blendMode,
+  });
   page.pushOperators(popGraphicsState());
 }
 
@@ -67,6 +77,7 @@ async function drawRasterObject(
   page: PDFPage,
   object: FabricObject,
   sheet: DrawingPage,
+  blendMode?: BlendMode,
 ) {
   const box = object.getBoundingRect();
   const shadow = object.shadow;
@@ -102,6 +113,8 @@ async function drawRasterObject(
       top,
       width,
       height,
+      1,
+      blendMode,
     );
   } finally {
     canvas.width = 0;
@@ -148,11 +161,16 @@ async function drawObject(
   images: Images,
 ): Promise<void> {
   if (!object.visible || !object.opacity) return;
+  const blendMode =
+    object instanceof Rect && object.label === PDF_TEXT_HIGHLIGHT
+      ? BlendMode.Multiply
+      : undefined;
   const simple =
     !object.clipPath &&
     !object.shadow &&
     !object.backgroundColor &&
-    object.globalCompositeOperation === "source-over" &&
+    (object.globalCompositeOperation === "source-over" ||
+      (blendMode && object.globalCompositeOperation === "multiply")) &&
     object.fillRule !== "evenodd" &&
     (!object.strokeUniform || !object.stroke);
   if (simple && object instanceof Group && object.opacity === 1) {
@@ -160,7 +178,7 @@ async function drawObject(
       await drawObject(page, child, sheet, fonts, images);
     return;
   }
-  if (!simple) return drawRasterObject(page, object, sheet);
+  if (!simple) return drawRasterObject(page, object, sheet, blendMode);
   const fill = paint(object.fill);
   const stroke = paint(object.stroke);
   if (!fill || !stroke) return drawRasterObject(page, object, sheet);
@@ -184,6 +202,7 @@ async function drawObject(
 
   const style = {
     color: fill.color,
+    blendMode,
     opacity: object.opacity * fill.alpha,
     borderColor: object.strokeWidth ? stroke.color : undefined,
     borderOpacity: object.opacity * stroke.alpha,

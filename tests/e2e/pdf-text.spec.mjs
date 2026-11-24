@@ -211,3 +211,25 @@ test("snaps to each touched line and records the gesture as one edit", async ({
     expect(mark.left + mark.width).toBeLessThan(210);
   }
 });
+
+test("exports snapped highlights as rounded vector paths with multiply blending", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const results = await page.evaluate(
+    async (bytes) => {
+      const { highlightFixture } = await import("/tests/e2e/pdf-browser.mjs");
+      return highlightFixture(bytes);
+    },
+    Array.from(await pdfFixture()),
+  );
+  expect(results).toHaveLength(2);
+  for (const [index, result] of results.entries()) {
+    expect(result.images).toBe(0);
+    expect(result.paths).toBeGreaterThanOrEqual(2);
+    expect(result.graphics).toContainEqual(["BM", "multiply"]);
+    expect(result.graphics).toContainEqual(["ca", 0.3]);
+    expect(result.text).toBe(`Original page ${index + 1}`);
+    expect(result.mismatch).toBeLessThan(0.003);
+  }
+});

@@ -295,3 +295,38 @@ export async function manyPages(bytes, compareRaster = false) {
     };
   });
 }
+
+export async function highlightFixture(bytes) {
+  const { PdfTextCache } = await import("../../src/pdfPageText");
+  const { pdfHighlights } = await import("../../src/pdfHighlights");
+  const sheets = (await readSheets(bytes)).slice(0, 2);
+  const cache = new PdfTextCache();
+  try {
+    for (const sheet of sheets) {
+      const text = await cache.get(sheet);
+      const [line] = text.lines;
+      sheet.json.objects = pdfHighlights(text, [line], 12, "#ffe14d").map(
+        (mark) => mark.toObject(),
+      );
+    }
+  } finally {
+    cache.clear();
+  }
+  return pdfDocument(await createPdf(sheets, noop), async (pdf) => {
+    const output = [];
+    for (let index = 1; index <= pdf.numPages; index++) {
+      const page = await pdf.getPage(index);
+      const { fnArray, argsArray } = await page.getOperatorList();
+      output.push({
+        images: fnArray.filter((fn) => fn === OPS.paintImageXObject).length,
+        paths: fnArray.filter((fn) => fn === OPS.constructPath).length,
+        graphics: argsArray
+          .filter((_, i) => fnArray[i] === OPS.setGState)
+          .flat(2),
+        text: (await page.getTextContent()).items[0].str,
+        ...(await pixels(page, sheets[index - 1])),
+      });
+    }
+    return output;
+  });
+}

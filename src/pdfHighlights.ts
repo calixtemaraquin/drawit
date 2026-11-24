@@ -62,6 +62,7 @@ export function pdfHighlights(
         fill: color,
         strokeWidth: 0,
         opacity: 0.3,
+        globalCompositeOperation: "multiply",
         selectable: false,
         label: PDF_TEXT_HIGHLIGHT,
       });
