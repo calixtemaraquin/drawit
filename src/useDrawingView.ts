@@ -1,0 +1,70 @@
+import { useCallback, useState } from "react";
+import { Point } from "fabric";
+import type { DrawingSession } from "./useDrawingSession";
+
+export type DrawingView = ReturnType<typeof useDrawingView>;
+
+export function useDrawingView({
+  canvas,
+  pagesRef,
+  activeRef,
+}: DrawingSession) {
+  const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
+  const syncView = useCallback(() => {
+    const c = canvas.current;
+    if (!c) return;
+    setView({
+      zoom: c.getZoom(),
+      x: c.viewportTransform[4],
+      y: c.viewportTransform[5],
+    });
+  }, []);
+  const fit = useCallback(() => {
+    const c = canvas.current;
+    if (!c) return;
+    const page = pagesRef.current.find((p) => p.id === activeRef.current);
+    if (!c.getObjects().length && !page?.document)
+      c.setViewportTransform([1, 0, 0, 1, 0, 0]);
+    else {
+      const bounds = c.getObjects().map((o) => o.getBoundingRect());
+      const left = Math.min(0, ...bounds.map((b) => b.left));
+      const top = Math.min(0, ...bounds.map((b) => b.top));
+      const width =
+        Math.max(
+          page?.width || c.width,
+          ...bounds.map((b) => b.left + b.width),
+        ) - left;
+      const height =
+        Math.max(
+          page?.height || c.height,
+          ...bounds.map((b) => b.top + b.height),
+        ) - top;
+      const z = Math.max(
+        0.1,
+        Math.min((c.width - 64) / width, (c.height - 64) / height, 1),
+      );
+      c.setViewportTransform([
+        z,
+        0,
+        0,
+        z,
+        -left * z + (c.width - width * z) / 2,
+        -top * z + (c.height - height * z) / 2,
+      ]);
+    }
+    syncView();
+  }, [syncView]);
+  const zoom = useCallback(
+    (factor: number) => {
+      const c = canvas.current;
+      if (!c) return;
+      c.zoomToPoint(
+        new Point(c.width / 2, c.height / 2),
+        Math.max(0.1, Math.min(4, c.getZoom() * factor)),
+      );
+      syncView();
+    },
+    [syncView],
+  );
+  return { view, syncView, fit, zoom };
+}

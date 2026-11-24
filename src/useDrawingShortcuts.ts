@@ -1,0 +1,139 @@
+import { useEffect } from "react";
+import type { IText } from "fabric";
+import type { DrawingSession } from "./useDrawingSession";
+import type { DrawingView } from "./useDrawingView";
+import type { DrawingTools, Tool } from "./useDrawingTools";
+import type { DrawingPages } from "./useDrawingPages";
+import type { DrawingFiles } from "./useDrawingFiles";
+
+export function useDrawingShortcuts({
+  canvas,
+  space,
+  configure,
+  fit,
+  setTool,
+  syncSelection,
+  setEraserSize,
+  addPage,
+  deletePage,
+  adjacentPage,
+  undo,
+  redo,
+  duplicate,
+  remove,
+  exportProject,
+}: DrawingSession & DrawingView & DrawingTools & DrawingPages & DrawingFiles) {
+  useEffect(() => {
+    const handleDown = (e: KeyboardEvent) => {
+      if (document.body.dataset.drawitScreen !== "book") return;
+      const target = e.target as HTMLElement;
+      if (
+        target.closest(
+          'input, textarea, select, dialog, [contenteditable="true"]',
+        ) ||
+        (canvas.current?.getActiveObject() as IText | undefined)?.isEditing
+      )
+        return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key === "Enter") {
+        e.preventDefault();
+        if (!e.repeat) addPage();
+        return;
+      }
+      if (mod && e.shiftKey && e.key === "Backspace") {
+        e.preventDefault();
+        if (!e.repeat) void deletePage();
+        return;
+      }
+      if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        if (!e.repeat) adjacentPage(e.key === "ArrowUp" ? -1 : 1);
+        return;
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        space.current = true;
+        configure();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        void duplicate();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        exportProject();
+        return;
+      }
+      if (e.key === "Delete" || e.key === "Backspace") {
+        e.preventDefault();
+        remove();
+        return;
+      }
+      if (e.key === "Escape") {
+        canvas.current?.discardActiveObject();
+        canvas.current?.requestRenderAll();
+        setTool("select");
+        syncSelection();
+        return;
+      }
+      if (mod || e.altKey) return;
+      const shortcuts: Record<string, Tool> = {
+        v: "select",
+        h: "hand",
+        b: "pencil",
+        r: "rectangle",
+        o: "ellipse",
+        t: "text",
+        e: "eraser",
+        m: "marker",
+      };
+      if (shortcuts[e.key.toLowerCase()])
+        setTool(shortcuts[e.key.toLowerCase()]);
+      if (e.key === "0") fit();
+      if (e.key === "[" || e.key === "]")
+        setEraserSize((size) =>
+          Math.max(4, Math.min(120, size + (e.key === "]" ? 4 : -4))),
+        );
+    };
+    const release = () => {
+      space.current = false;
+      configure();
+    };
+    const handleUp = (e: KeyboardEvent) => {
+      if (e.code === "Space") release();
+    };
+    window.addEventListener("keydown", handleDown);
+    window.addEventListener("keyup", handleUp);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", handleDown);
+      window.removeEventListener("keyup", handleUp);
+      window.removeEventListener("blur", release);
+    };
+  }, [
+    configure,
+    duplicate,
+    exportProject,
+    fit,
+    remove,
+    redo,
+    syncSelection,
+    addPage,
+    deletePage,
+    adjacentPage,
+    undo,
+  ]);
+}

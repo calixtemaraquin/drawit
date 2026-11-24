@@ -1,0 +1,281 @@
+import { Icon } from "./icons";
+import { DEFAULT_HIGHLIGHTER_COLOR } from "./useDrawing";
+import { IconButton, TOOLS, type StudioDrawing } from "./studioControls";
+
+const COLORS = [
+  "#26324b",
+  "#4264e8",
+  "#8b62c2",
+  "#d96572",
+  "#df9357",
+  "#e9bd45",
+  "#4f9978",
+  "#4b9eb0",
+  "#8f9aaf",
+  "#ffffff",
+];
+const HIGHLIGHTER_COLORS = COLORS.map((color) =>
+  color === "#e9bd45" ? DEFAULT_HIGHLIGHTER_COLOR : color,
+);
+
+export function StudioToolSettings({
+  d,
+  settingsCollapsed,
+  openTableEditor,
+}: {
+  d: StudioDrawing;
+  settingsCollapsed: boolean;
+  openTableEditor: () => void;
+}) {
+  const currentTool = TOOLS.find((tool) => tool.id === d.tool)!;
+  const erasing = d.tool === "eraser";
+  const highlighting = d.tool === "marker";
+  const isShape =
+    d.tool === "rectangle" ||
+    d.tool === "ellipse" ||
+    ["rect", "ellipse", "circle"].includes(
+      d.selected?.type.toLowerCase() || "",
+    );
+  return (
+    <section
+      id="tool-settings"
+      className="tool-settings"
+      aria-label="Tool settings"
+      hidden={settingsCollapsed}
+    >
+      <div className="settings-title">
+        <h1>{currentTool.label}</h1>
+        <kbd>{currentTool.key}</kbd>
+      </div>
+      {d.selectedTable && (
+        <button className="table-edit-button" onClick={openTableEditor}>
+          <Icon name="table" size={17} />
+          Edit cells
+        </button>
+      )}
+      {erasing ? (
+        <>
+          <div className="brush-preview eraser-preview">
+            <Icon name="eraser" size={56} />
+          </div>
+          <label className="range-label">
+            Diameter<span>{d.eraserSize} px</span>
+            <input
+              type="range"
+              min="4"
+              max="120"
+              step="1"
+              value={d.eraserSize}
+              onChange={(e) => d.setEraserSize(Number(e.target.value))}
+              aria-label="Eraser size"
+            />
+          </label>
+          <div className="size-presets">
+            {[12, 28, 60, 100].map((size) => (
+              <button
+                key={size}
+                className={d.eraserSize === size ? "active" : ""}
+                onClick={() => d.setEraserSize(size)}
+                aria-label={`${size} px eraser`}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+          <p className="settings-note">
+            Release to apply the eraser. It affects annotations only on PDF
+            sheets.
+          </p>
+          <div className="shortcut-tip">
+            <kbd>[</kbd>
+            <kbd>]</kbd>
+            <span>Resize eraser</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="brush-preview">
+            <svg
+              width="150"
+              height="66"
+              viewBox="0 0 150 66"
+              aria-hidden="true"
+            >
+              <path
+                d="M14 44 C34 50 38 12 60 25 S91 54 103 32 S124 13 137 24"
+                fill="none"
+                stroke={d.color}
+                strokeWidth={
+                  highlighting ? Math.max(12, d.strokeWidth * 4) : d.strokeWidth
+                }
+                strokeLinecap="round"
+                opacity={highlighting ? 0.3 : 1}
+              />
+            </svg>
+          </div>
+          <label className="range-label">
+            Width<span>{d.strokeWidth} px</span>
+            <input
+              type="range"
+              min="1"
+              max="40"
+              value={d.strokeWidth}
+              onChange={(e) => d.changeWidth(Number(e.target.value))}
+              aria-label="Stroke width"
+            />
+          </label>
+          <div className="size-presets">
+            {[1, 3, 8, 16].map((size) => (
+              <button
+                key={size}
+                className={d.strokeWidth === size ? "active" : ""}
+                onClick={() => d.changeWidth(size)}
+                aria-label={`${size} px stroke`}
+              >
+                <span
+                  style={{
+                    width: Math.min(size, 13),
+                    height: Math.min(size, 13),
+                  }}
+                />
+              </button>
+            ))}
+          </div>
+          <div className="settings-heading">
+            Color
+            <span className="color-code">{d.color.toUpperCase()}</span>
+          </div>
+          <div className="color-palette">
+            {(highlighting ? HIGHLIGHTER_COLORS : COLORS).map((color) => (
+              <button
+                key={color}
+                className={`swatch ${d.color === color ? "selected" : ""}`}
+                style={{ background: color }}
+                onClick={() => d.changeColor(color)}
+                aria-label={`Color ${color}`}
+                aria-pressed={d.color === color}
+              >
+                {d.color === color && (
+                  <Icon
+                    name="check"
+                    size={13}
+                    style={{
+                      color:
+                        color === "#ffffff" ||
+                        color === "#e9bd45" ||
+                        color === DEFAULT_HIGHLIGHTER_COLOR
+                          ? "#26324b"
+                          : "#ffffff",
+                    }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+          <label className="custom-color">
+            <Icon name="plus" size={14} />
+            <span>Pick a custom color</span>
+            <input
+              type="color"
+              value={d.color}
+              onChange={(event) => d.changeColor(event.target.value)}
+              aria-label="Custom color"
+            />
+          </label>
+          {isShape && (
+            <div className="segmented-control">
+              <button
+                className={!d.filled ? "active" : ""}
+                aria-pressed={!d.filled}
+                onClick={() => d.setFilled(false)}
+              >
+                Outline
+              </button>
+              <button
+                className={d.filled ? "active" : ""}
+                aria-pressed={d.filled}
+                onClick={() => d.setFilled(true)}
+              >
+                Fill
+              </button>
+            </div>
+          )}
+          {(d.tool === "pencil" || d.tool === "marker") && (
+            <div className="smoothing-settings">
+              <label className="range-label">
+                Smoothing<span>{Math.round(d.smoothing * 100)} %</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={d.smoothing}
+                  onChange={(e) => d.setSmoothing(Number(e.target.value))}
+                  aria-label="Stroke smoothing"
+                />
+              </label>
+              <div className="range-extremes">
+                <span>Direct</span>
+                <span>Smooth</span>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+      {d.selected && (
+        <section className="selection-settings">
+          <label className="range-label">
+            Opacity<span>{d.opacity} %</span>
+            <input
+              type="range"
+              min="5"
+              max="100"
+              step="5"
+              value={d.opacity}
+              onChange={(e) => d.changeOpacity(Number(e.target.value))}
+              aria-label="Selection opacity"
+            />
+          </label>
+          <div className="selection-actions">
+            <IconButton
+              icon="copy"
+              label="Duplicate selection"
+              onClick={() => void d.duplicate()}
+            />
+            <IconButton
+              icon="arrowUp"
+              label="Bring selection forward"
+              onClick={() => d.reorder(true)}
+            />
+            <IconButton
+              icon="arrowDown"
+              label="Send selection backward"
+              onClick={() => d.reorder(false)}
+            />
+            <IconButton
+              icon="trash"
+              label="Delete selection"
+              onClick={d.remove}
+            />
+          </div>
+        </section>
+      )}
+      <section className={`assist-card ${d.assist ? "enabled" : ""}`}>
+        <div className="assist-title">
+          <Icon name="spark" size={17} />
+          <span>Shape assist</span>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={d.assist}
+              onChange={(e) => d.setAssist(e.target.checked)}
+              aria-label="Enable shape assistance"
+            />
+            <span />
+          </label>
+        </div>
+        <p>Straightens pencil lines and rectangles when you finish a stroke.</p>
+      </section>
+    </section>
+  );
+}

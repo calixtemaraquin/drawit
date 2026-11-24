@@ -1,0 +1,117 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Project } from "./project";
+import { storeProject } from "./storage";
+import type { Commit, DrawingSession } from "./useDrawingSession";
+
+export type DrawingPersistence = ReturnType<typeof useDrawingPersistence>;
+
+export function useDrawingPersistence({
+  nameRef,
+  activeRef,
+  pagesRef,
+  deletedRef,
+  nextPageNumber,
+  projectIdRef,
+  setLibrary,
+  setFolders,
+  busy,
+  setName,
+  notify,
+  commit,
+}: DrawingSession & { commit: Commit }) {
+  const [saveState, setSaveState] = useState("Opening book…");
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const saveRevision = useRef(0);
+
+  const projectData = useCallback(
+    (): Project => ({
+      version: 1,
+      mode: "paper",
+      name: nameRef.current,
+      activePage: activeRef.current,
+      pages: pagesRef.current,
+      deletedPages: deletedRef.current,
+      nextPageNumber: nextPageNumber.current,
+    }),
+    [],
+  );
+  const saveNow = useCallback(async () => {
+    const revision = saveRevision.current;
+    try {
+      const index = await storeProject(projectData(), projectIdRef.current);
+      if (revision === saveRevision.current) {
+        setLibrary(index.entries);
+        setFolders(index.folders);
+        setSaveState("Saved on this device");
+      }
+      return true;
+    } catch {
+      if (revision === saveRevision.current)
+        setSaveState("Storage unavailable. Download a copy.");
+      return false;
+    }
+  }, [projectData]);
+  const persist = useCallback(() => {
+    clearTimeout(saveTimer.current);
+    saveRevision.current++;
+    setSaveState("Saving…");
+    setLibrary((entries) =>
+      entries.map((entry) =>
+        entry.id === projectIdRef.current
+          ? {
+              ...entry,
+              name: nameRef.current || "Untitled book",
+              pageCount: pagesRef.current.length,
+              updatedAt: Date.now(),
+            }
+          : entry,
+      ),
+    );
+    saveTimer.current = setTimeout(() => {
+      void saveNow();
+    }, 600);
+  }, [saveNow]);
+  useEffect(() => {
+    const flush = () => {
+      if (busy.current) return;
+      clearTimeout(saveTimer.current);
+      void saveNow();
+    };
+    const visibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [saveNow]);
+  const rename = useCallback(
+    (value: string) => {
+      setName(value);
+      nameRef.current = value;
+      persist();
+    },
+    [persist],
+  );
+  const flushProject = useCallback(async (): Promise<boolean> => {
+    if (busy.current) return false;
+    commit(false);
+    clearTimeout(saveTimer.current);
+    const saved = await saveNow();
+    if (!saved) notify("Could not save. Export this book to keep a copy.");
+    return saved;
+  }, [commit, notify, saveNow]);
+  return {
+    projectData,
+    saveNow,
+    persist,
+    rename,
+    flushProject,
+    saveState,
+    saveTimer,
+  };
+}

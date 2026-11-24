@@ -1,0 +1,312 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Ellipse, IText, Rect, type FabricObject } from "fabric";
+import type { InkBrush } from "./brushes";
+import type { Commit, DrawingSession } from "./useDrawingSession";
+
+export type Tool =
+  | "select"
+  | "hand"
+  | "pencil"
+  | "rectangle"
+  | "ellipse"
+  | "text"
+  | "eraser"
+  | "marker";
+export const DEFAULT_HIGHLIGHTER_COLOR = "#ffe14d";
+const HIGHLIGHTER_COLOR_KEY = "drawit.highlighter-color";
+const TOOL_NAMES: Record<Tool, string> = {
+  select: "Select",
+  hand: "Pan",
+  pencil: "Pencil",
+  rectangle: "Rectangle",
+  ellipse: "Ellipse",
+  text: "Text",
+  eraser: "Eraser",
+  marker: "Highlighter",
+};
+function readHighlighterColor() {
+  try {
+    const saved = localStorage.getItem(HIGHLIGHTER_COLOR_KEY);
+    if (saved && /^#[0-9a-f]{6}$/i.test(saved)) return saved.toLowerCase();
+  } catch {}
+  return DEFAULT_HIGHLIGHTER_COLOR;
+}
+
+export type DrawingTools = ReturnType<typeof useDrawingTools>;
+
+export function useDrawingTools({
+  canvas,
+  busy,
+  notify,
+  commit,
+}: DrawingSession & { commit: Commit }) {
+  const [tool, setTool] = useState<Tool>("pencil");
+  const toolRef = useRef<Tool>(tool);
+  const [color, setColor] = useState("#26324b");
+  const colorRef = useRef(color);
+  const [highlighterColor, setHighlighterColor] =
+    useState(readHighlighterColor);
+  const highlighterColorRef = useRef(highlighterColor);
+  const [strokeWidth, setStrokeWidth] = useState(3);
+  const widthRef = useRef(strokeWidth);
+  const [eraserSize, setEraserSize] = useState(28);
+  const eraserRef = useRef(eraserSize);
+  const [smoothing, setSmoothing] = useState(0.3);
+  const smoothingRef = useRef(smoothing);
+  const [assist, setAssist] = useState(false);
+  const assistRef = useRef(assist);
+  const cursorEl = useRef<HTMLDivElement>(null);
+  const [filled, setFilled] = useState(false);
+  const filledRef = useRef(filled);
+  const [opacity, setOpacity] = useState(100);
+  const [selected, setSelected] = useState<FabricObject | null>(null);
+  const [objects, setObjects] = useState<FabricObject[]>([]);
+  const space = useRef(false);
+  const configure = useCallback(() => {
+    const c = canvas.current;
+    if (!c) return;
+    const t = space.current ? "hand" : toolRef.current;
+    c.isDrawingMode =
+      !busy.current && ["pencil", "marker", "eraser"].includes(t);
+    c.selection = t === "select";
+    c.skipTargetFind =
+      t === "hand" ||
+      t === "pencil" ||
+      t === "eraser" ||
+      t === "marker" ||
+      t === "rectangle" ||
+      t === "ellipse" ||
+      t === "text";
+    c.defaultCursor =
+      t === "hand"
+        ? "grab"
+        : t === "select"
+          ? "default"
+          : t === "eraser"
+            ? "none"
+            : "crosshair";
+    c.freeDrawingCursor = t === "eraser" ? "none" : "crosshair";
+    c.hoverCursor =
+      t === "eraser"
+        ? "not-allowed"
+        : t === "select"
+          ? "move"
+          : c.defaultCursor;
+    c.getObjects().forEach((o) => {
+      o.selectable = t === "select";
+    });
+    const brush = c.freeDrawingBrush as InkBrush;
+    if (brush) {
+      brush.color =
+        t === "marker" ? highlighterColorRef.current : colorRef.current;
+      brush.width =
+        t === "eraser"
+          ? eraserRef.current
+          : t === "marker"
+            ? Math.max(12, widthRef.current * 4)
+            : widthRef.current;
+      brush.erasing = t === "eraser";
+      brush.marker = t === "marker";
+      brush.smoothing = smoothingRef.current;
+      brush.assist = assistRef.current;
+    }
+    if (cursorEl.current && t !== "eraser")
+      cursorEl.current.style.display = "none";
+    c.requestRenderAll();
+  }, []);
+  const syncSelection = useCallback(() => {
+    const c = canvas.current;
+    if (!c) return;
+    const obj = c.getActiveObject() || null;
+    setSelected(obj);
+    setObjects([...c.getObjects()].reverse());
+    if (obj) {
+      setOpacity(Math.round(obj.opacity * 100));
+      const paint =
+        obj instanceof IText || (obj.fill && obj.fill !== "transparent")
+          ? obj.fill
+          : obj.stroke;
+      if (typeof paint === "string" && /^#[0-9a-f]{6}$/i.test(paint)) {
+        setColor(paint);
+        colorRef.current = paint;
+      }
+    }
+  }, []);
+  useEffect(() => {
+    toolRef.current = tool;
+    if (tool !== "select") canvas.current?.discardActiveObject();
+    configure();
+    syncSelection();
+  }, [tool, configure, syncSelection]);
+  useEffect(() => {
+    colorRef.current = color;
+    widthRef.current = strokeWidth;
+    filledRef.current = filled;
+    configure();
+  }, [color, strokeWidth, filled, configure]);
+
+  useEffect(() => {
+    eraserRef.current = eraserSize;
+    smoothingRef.current = smoothing;
+    assistRef.current = assist;
+    configure();
+  }, [eraserSize, smoothing, assist, configure]);
+  const changeColor = useCallback(
+    (value: string) => {
+      if (busy.current) return;
+      if (toolRef.current === "marker") {
+        highlighterColorRef.current = value;
+        setHighlighterColor(value);
+        configure();
+        try {
+          localStorage.setItem(HIGHLIGHTER_COLOR_KEY, value);
+        } catch {}
+        return;
+      }
+      setColor(value);
+      colorRef.current = value;
+      const c = canvas.current;
+      c?.getActiveObjects().forEach((o) => {
+        if (o instanceof IText || (o.fill && o.fill !== "transparent"))
+          o.set("fill", value);
+        else o.set("stroke", value);
+      });
+      c?.requestRenderAll();
+      if (c?.getActiveObject()) commit();
+    },
+    [commit, configure],
+  );
+  const changeOpacity = useCallback(
+    (value: number) => {
+      if (busy.current) return;
+      setOpacity(value);
+      const c = canvas.current;
+      c?.getActiveObjects().forEach((o) => o.set("opacity", value / 100));
+      c?.requestRenderAll();
+      if (c?.getActiveObject()) commit();
+    },
+    [commit],
+  );
+  const changeWidth = useCallback(
+    (value: number) => {
+      if (busy.current) return;
+      setStrokeWidth(value);
+      widthRef.current = value;
+      const c = canvas.current;
+      c?.getActiveObjects().forEach((o) => {
+        if (o.stroke) o.set("strokeWidth", value);
+      });
+      c?.requestRenderAll();
+      if (c?.getActiveObject()) commit();
+    },
+    [commit],
+  );
+  const remove = useCallback(() => {
+    const c = canvas.current;
+    if (!c || busy.current) return;
+    c.remove(...c.getActiveObjects());
+    c.discardActiveObject();
+    commit();
+  }, [commit]);
+  const duplicate = useCallback(async () => {
+    const c = canvas.current,
+      o = c?.getActiveObject();
+    if (!c || !o || busy.current) return;
+    const copy = await o.clone();
+    copy.set({ left: o.left + 24, top: o.top + 24, id: crypto.randomUUID() });
+    if (copy.type === "activeselection") {
+      notify("Select one object at a time to duplicate it.");
+      return;
+    }
+    c.add(copy);
+    c.setActiveObject(copy);
+    commit();
+  }, [commit, notify]);
+  const selectObject = useCallback(
+    (obj: FabricObject) => {
+      const c = canvas.current;
+      if (!c) return;
+      toolRef.current = "select";
+      setTool("select");
+      configure();
+      c.setActiveObject(obj);
+      c.requestRenderAll();
+      syncSelection();
+    },
+    [configure, syncSelection],
+  );
+  const toggleVisibility = useCallback(
+    (obj: FabricObject) => {
+      obj.set("visible", !obj.visible);
+      canvas.current?.requestRenderAll();
+      commit();
+    },
+    [commit],
+  );
+  const reorder = useCallback(
+    (front: boolean) => {
+      if (busy.current) return;
+      const c = canvas.current,
+        o = c?.getActiveObject();
+      if (!c || !o) return;
+      if (front) c.bringObjectForward(o);
+      else c.sendObjectBackwards(o);
+      commit();
+    },
+    [commit],
+  );
+  const changeFilled = useCallback(
+    (value: boolean) => {
+      if (busy.current) return;
+      setFilled(value);
+      filledRef.current = value;
+      const c = canvas.current;
+      c?.getActiveObjects().forEach((object) => {
+        if (object instanceof Rect || object instanceof Ellipse)
+          object.set({
+            fill: value ? colorRef.current : "transparent",
+            stroke: value ? undefined : colorRef.current,
+            strokeWidth: value ? 0 : widthRef.current,
+          });
+      });
+      c?.requestRenderAll();
+      if (c?.getActiveObject()) commit();
+    },
+    [commit],
+  );
+  return {
+    tool,
+    setTool,
+    toolName: TOOL_NAMES[tool],
+    color: tool === "marker" ? highlighterColor : color,
+    toolRef,
+    colorRef,
+    widthRef,
+    eraserRef,
+    filledRef,
+    cursorEl,
+    eraserSize,
+    setEraserSize,
+    smoothing,
+    setSmoothing,
+    assist,
+    setAssist,
+    configure,
+    syncSelection,
+    changeColor,
+    changeOpacity,
+    changeWidth,
+    strokeWidth,
+    filled,
+    setFilled: changeFilled,
+    opacity,
+    selected,
+    objects,
+    remove,
+    duplicate,
+    selectObject,
+    toggleVisibility,
+    reorder,
+    space,
+  };
+}

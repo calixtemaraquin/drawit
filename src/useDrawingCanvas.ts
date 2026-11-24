@@ -1,0 +1,295 @@
+import { useEffect } from "react";
+import {
+  BaseFabricObject,
+  Canvas,
+  Ellipse,
+  InteractiveFabricObject,
+  IText,
+  Point,
+  Rect,
+} from "fabric";
+import { InkBrush } from "./brushes";
+import { loadStoredLibrary } from "./storage";
+import { loadPage } from "./documents";
+import type { DrawingSession } from "./useDrawingSession";
+import type { DrawingView } from "./useDrawingView";
+import type { DrawingTools } from "./useDrawingTools";
+import type { DrawingPersistence } from "./useDrawingPersistence";
+import type { DrawingHistory } from "./useDrawingHistory";
+
+declare module "fabric" {
+  interface FabricObject {
+    id?: string;
+    label?: string;
+    tableRows?: number;
+    tableColumns?: number;
+  }
+  interface SerializedObjectProps {
+    id?: string;
+    label?: string;
+    tableRows?: number;
+    tableColumns?: number;
+  }
+}
+BaseFabricObject.customProperties = [
+  "id",
+  "label",
+  "tableRows",
+  "tableColumns",
+];
+Object.assign(BaseFabricObject.ownDefaults, {
+  originX: "left",
+  originY: "top",
+});
+Object.assign(InteractiveFabricObject.ownDefaults, {
+  cornerColor: "#ffffff",
+  cornerStrokeColor: "#526fde",
+  borderColor: "#526fde",
+  cornerSize: 9,
+  transparentCorners: false,
+  borderScaleFactor: 1.5,
+  padding: 4,
+});
+
+export function useDrawingCanvas({
+  initial,
+  canvasEl,
+  stageEl,
+  canvas,
+  busy,
+  pagesRef,
+  setPages,
+  activeRef,
+  setActivePage,
+  nameRef,
+  setName,
+  projectIdRef,
+  setProjectId,
+  setLibrary,
+  setFolders,
+  deletedRef,
+  setDeletedPages,
+  nextPageNumber,
+  setLoading,
+  notify,
+  commit,
+  configure,
+  fit,
+  syncView,
+  syncSelection,
+  space,
+  toolRef,
+  colorRef,
+  filledRef,
+  widthRef,
+  cursorEl,
+  eraserRef,
+  setTool,
+  saveTimer,
+}: DrawingSession &
+  DrawingView &
+  DrawingTools &
+  DrawingPersistence &
+  DrawingHistory) {
+  useEffect(() => {
+    if (!canvasEl.current || !stageEl.current) return;
+    const stage = stageEl.current;
+    const c = new Canvas(canvasEl.current, {
+      width: stage.clientWidth,
+      height: stage.clientHeight,
+      preserveObjectStacking: true,
+      selectionColor: "#526fde18",
+      selectionBorderColor: "#526fde",
+      enableRetinaScaling: true,
+      stopContextMenu: true,
+      enablePointerEvents: true,
+    });
+    canvas.current = c;
+    c.upperCanvasEl.tabIndex = 0;
+    c.upperCanvasEl.setAttribute(
+      "aria-label",
+      "Drawing canvas. Press Tab to toggle tools.",
+    );
+    const brush = new InkBrush(c);
+    brush.onComplete = () => commit();
+    brush.onRecognized = (label) => notify(`${label} · Ctrl+Z to undo`);
+    c.freeDrawingBrush = brush;
+    let disposed = false;
+    const initialize = async () => {
+      try {
+        const stored = await loadStoredLibrary(initial).catch(() => null);
+        if (disposed) return;
+        const project = stored?.project || initial;
+        if (stored) {
+          projectIdRef.current = stored.activeId;
+          setProjectId(stored.activeId);
+          setLibrary(stored.entries);
+          setFolders(stored.folders);
+        }
+        pagesRef.current = project.pages;
+        setPages(project.pages);
+        activeRef.current = project.activePage;
+        setActivePage(project.activePage);
+        nameRef.current = project.name;
+        setName(project.name);
+        deletedRef.current = project.deletedPages;
+        setDeletedPages(project.deletedPages);
+        nextPageNumber.current = project.nextPageNumber;
+        const page =
+          project.pages.find((p) => p.id === project.activePage) ||
+          project.pages[0];
+        await loadPage(c, page);
+        if (disposed) return;
+        c.clipPath = undefined;
+        busy.current = false;
+        fit();
+        configure();
+        commit();
+        setLoading(false);
+      } catch {
+        if (!disposed) {
+          notify(
+            "This book could not be opened. Try importing a different file.",
+          );
+          busy.current = false;
+          setLoading(false);
+        }
+      }
+    };
+    void initialize();
+    const resize = new ResizeObserver(() => {
+      c.setDimensions({ width: stage.clientWidth, height: stage.clientHeight });
+      syncView();
+    });
+    resize.observe(stage);
+    c.on("selection:created", syncSelection);
+    c.on("selection:updated", syncSelection);
+    c.on("selection:cleared", syncSelection);
+    c.on("object:modified", () => commit());
+    c.on("text:editing:exited", () => commit());
+
+    let pan: { x: number; y: number } | null = null;
+    let shape: Rect | Ellipse | null = null;
+    let origin = new Point();
+    c.on("mouse:down", ({ e, target }) => {
+      if (busy.current) return;
+      const t = space.current ? "hand" : toolRef.current;
+      const event = "touches" in e ? e.touches[0] || e.changedTouches[0] : e;
+      if (t === "hand" || ("button" in e && e.button === 1)) {
+        e.preventDefault();
+        pan = { x: event.clientX, y: event.clientY };
+        c.setCursor("grabbing");
+        return;
+      }
+      const p = c.getScenePoint(e);
+
+      if (t === "text") {
+        const text = new IText("Your text", {
+          left: p.x,
+          top: p.y,
+          fontSize: 36,
+          fontFamily: "sans-serif",
+          fill: colorRef.current,
+        });
+        c.add(text);
+        toolRef.current = "select";
+        setTool("select");
+        configure();
+        c.setActiveObject(text);
+        text.enterEditing();
+        text.selectAll();
+        commit();
+      }
+      if (t === "rectangle" || t === "ellipse") {
+        origin = p;
+        const props = {
+          left: p.x,
+          top: p.y,
+          fill: filledRef.current ? colorRef.current : "transparent",
+          stroke: filledRef.current ? undefined : colorRef.current,
+          strokeWidth: filledRef.current ? 0 : widthRef.current,
+          selectable: false,
+          evented: false,
+        };
+        shape =
+          t === "rectangle"
+            ? new Rect({ ...props, width: 1, height: 1, rx: 3, ry: 3 })
+            : new Ellipse({ ...props, rx: 1, ry: 1 });
+        c.add(shape);
+      }
+    });
+    c.on("mouse:move", ({ e }) => {
+      const cursor = cursorEl.current;
+      if (cursor && toolRef.current === "eraser" && !space.current) {
+        const p = c.getViewportPoint(e),
+          diameter = eraserRef.current * c.getZoom();
+        cursor.style.display = "block";
+        cursor.style.width = `${diameter}px`;
+        cursor.style.height = `${diameter}px`;
+        cursor.style.transform = `translate(${p.x - diameter / 2}px, ${p.y - diameter / 2}px)`;
+      }
+      if (pan) {
+        const event = "touches" in e ? e.touches[0] || e.changedTouches[0] : e;
+        const v = [...c.viewportTransform] as typeof c.viewportTransform;
+        v[4] += event.clientX - pan.x;
+        v[5] += event.clientY - pan.y;
+        pan = { x: event.clientX, y: event.clientY };
+        c.setViewportTransform(v);
+        syncView();
+      }
+      if (shape) {
+        const p = c.getScenePoint(e);
+        const w = Math.abs(p.x - origin.x),
+          h = Math.abs(p.y - origin.y);
+        shape.set({
+          left: Math.min(p.x, origin.x),
+          top: Math.min(p.y, origin.y),
+        });
+        if (shape instanceof Ellipse) shape.set({ rx: w / 2, ry: h / 2 });
+        else shape.set({ width: w, height: h });
+        c.requestRenderAll();
+      }
+    });
+    c.on("mouse:up", () => {
+      if (pan) {
+        pan = null;
+        configure();
+      }
+      if (shape) {
+        if (shape.width < 3 || shape.height < 3) c.remove(shape);
+        else {
+          shape.evented = true;
+          shape.setCoords();
+          c.setActiveObject(shape);
+        }
+        shape = null;
+        toolRef.current = "select";
+        setTool("select");
+        configure();
+        commit();
+      }
+    });
+    c.on("mouse:wheel", ({ e }) => {
+      e.preventDefault();
+      e.stopPropagation();
+      c.zoomToPoint(
+        c.getViewportPoint(e),
+        Math.min(4, Math.max(0.1, c.getZoom() * 0.998 ** e.deltaY)),
+      );
+      syncView();
+    });
+    const hideCursor = () => {
+      if (cursorEl.current) cursorEl.current.style.display = "none";
+    };
+    stage.addEventListener("pointerleave", hideCursor);
+    return () => {
+      disposed = true;
+      brush.cancel();
+      stage.removeEventListener("pointerleave", hideCursor);
+      resize.disconnect();
+      clearTimeout(saveTimer.current);
+      void c.dispose();
+      canvas.current = null;
+    };
+  }, [initial, fit, configure, commit, syncSelection, syncView, notify]);
+}

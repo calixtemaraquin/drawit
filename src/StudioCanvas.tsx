@@ -1,0 +1,107 @@
+import { Icon } from "./icons";
+import type { StudioDrawing, StudioScreen } from "./studioControls";
+import type { DrawingPage } from "./project";
+
+export function StudioCanvas({
+  d,
+  screen,
+  currentPage,
+  grid,
+  uiHidden,
+  openImport,
+}: {
+  d: StudioDrawing;
+  screen: StudioScreen;
+  currentPage?: DrawingPage;
+  grid: boolean;
+  uiHidden: boolean;
+  openImport: () => void;
+}) {
+  const empty = !d.objects.length && !currentPage?.document && !d.loading;
+  return (
+    <main
+      className="workspace"
+      aria-label="Drawing sheet"
+      aria-busy={d.loading}
+      inert={screen !== "book"}
+    >
+      <div className="workspace-caption">
+        <span>
+          <Icon name={currentPage?.document ? "page" : "pencil"} size={13} />
+          {currentPage?.name}
+        </span>
+        {currentPage?.document && <span>PDF background is locked</span>}
+      </div>
+      <div
+        className={`sheet-surface ${grid ? "paper-grid" : ""} ${d.pageMotion ? `motion-${d.pageMotion}` : ""} ${d.loading ? "sheet-busy" : ""}`}
+        ref={d.stageEl}
+        style={
+          grid
+            ? {
+                backgroundSize: `${24 * d.view.zoom}px ${24 * d.view.zoom}px`,
+                backgroundPosition: `${d.view.x}px ${d.view.y}px`,
+              }
+            : undefined
+        }
+      >
+        <canvas ref={d.canvasEl} aria-label="Drawing canvas" />
+        {currentPage?.document && (
+          <div
+            className="document-boundary"
+            style={{
+              left: d.view.x,
+              top: d.view.y,
+              width: currentPage.width * d.view.zoom,
+              height: currentPage.height * d.view.zoom,
+            }}
+          />
+        )}
+        <div ref={d.cursorEl} className="eraser-cursor" />
+        {empty && !uiHidden && (
+          <div className="empty-canvas">
+            <div className="empty-doodle">
+              <svg
+                width="96"
+                height="64"
+                viewBox="0 0 96 64"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 48C24 52 20 9 41 17S39 56 60 43 69 12 87 20"
+                  stroke="#a7b6e7"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="m77 9 10 11-14 2"
+                  stroke="#a7b6e7"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <h2>Start drawing</h2>
+            <div className="empty-actions">
+              <button onClick={openImport}>
+                <Icon name="import" size={15} />
+                Annotate a file
+              </button>
+              <button onClick={() => void d.createExample()}>
+                Open sample sheet
+                <Icon name="right" size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      {d.loading && (
+        <div className="operation-overlay" role="status">
+          <span className="spinner" />
+          <span>{d.operation || "Loading sheet…"}</span>
+        </div>
+      )}
+    </main>
+  );
+}

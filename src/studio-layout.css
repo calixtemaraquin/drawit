@@ -1,0 +1,213 @@
+.dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.dialog-heading h2 {
+  font-size: 25px;
+  font-weight: 720;
+  letter-spacing: -0.8px;
+  margin-top: 4px;
+}
+.dialog-eyebrow {
+  color: #6279a0;
+  font-size: 11px;
+}
+.cell-editor-grid input {
+  width: 100%;
+  height: 38px;
+  margin-top: 7px;
+  padding: 0 11px;
+  border: 1px solid #cfdbef;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+.cell-editor-scroll {
+  overflow: auto;
+  max-height: 52dvh;
+  padding: 2px 2px 12px;
+}
+.cell-editor-grid {
+  display: grid;
+  gap: 9px;
+  min-width: max-content;
+}
+.cell-editor-grid label {
+  min-width: 120px;
+  color: #7787a0;
+  font-size: 10px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.help-dialog::backdrop {
+  background: #26324b30;
+  backdrop-filter: blur(4px);
+}
+.help-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.help-heading h2 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+}
+.help-dialog > p {
+  font-size: 11px;
+  color: #8d99af;
+  line-height: 1.8;
+  margin: 10px 0 18px;
+}
+.shortcut-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  padding: 11px 0;
+  border-bottom: 1px solid #edf0f7;
+  color: #7887a1;
+}
+.shortcut-list kbd {
+  font-size: 9px;
+  padding: 4px 7px;
+  border: 1px solid #e4e9f4;
+  border-radius: 4px;
+  background: #f6f8fc;
+  white-space: nowrap;
+  color: #627495;
+}
+.hide-controls .workspace {
+  inset: 0;
+}
+.hide-controls .workspace-caption {
+  display: none;
+}
+.hide-controls .sheet-surface {
+  inset: 0;
+  border-radius: 0;
+  border: 0;
+}
+.reveal-tools {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #8b9abb;
+  box-shadow: 0 2px 15px #26324b15;
+}
+.motion-deleting {
+  animation: paper-away 0.3s ease-in forwards;
+  pointer-events: none;
+}
+.motion-arriving {
+  animation: paper-arrive 0.18s ease-out both;
+  pointer-events: none;
+}
+@keyframes paper-away {
+  to {
+    transform: translateY(110%) rotate(5deg);
+    opacity: 0;
+  }
+}
+@keyframes paper-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 1180px) {
+  .canvas-hint {
+    display: none;
+  }
+  .brand {
+    width: 226px;
+  }
+  .app-header {
+    gap: 20px;
+  }
+  .header-actions .secondary-button {
+    padding: 0 11px;
+  }
+  .header-actions {
+    gap: 7px;
+  }
+}
+@media (max-width: 900px) {
+  .settings-collapsed .workspace {
+    left: 82px;
+  }
+  .studio-sidebar {
+    width: 217px;
+    gap: 12px;
+    left: 12px;
+  }
+  .tool-settings {
+    width: 152px;
+  }
+  .brand {
+    width: 204px;
+  }
+  .workspace {
+    left: 246px;
+    right: 18px;
+  }
+  .app-header {
+    padding-left: 17px;
+    padding-right: 18px;
+    gap: 25px;
+  }
+  .history-controls {
+    width: 207px;
+  }
+  .import-button span {
+    display: none;
+  }
+  .workspace-caption > span:nth-child(2) {
+    display: none;
+  }
+  .workspace-caption > span:first-child {
+    max-width: 100%;
+  }
+  .assist-title {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .assist-card {
+    padding: 12px 9px;
+  }
+  .empty-actions {
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 18px;
+  }
+  .statusbar {
+    left: 17px;
+    right: 17px;
+    gap: 8px;
+  }
+}

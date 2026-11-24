@@ -1,0 +1,361 @@
+@media (max-width: 700px) {
+  .app {
+    --dock-bottom: max(8px, env(safe-area-inset-bottom));
+    --dock-height: 44px;
+    --status-bottom: calc(var(--dock-bottom) + var(--dock-height) + 3px);
+    --settings-bottom: calc(var(--status-bottom) + 35px);
+    --settings-height: 108px;
+  }
+  .app-header {
+    height: 62px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .brand {
+    width: auto;
+    font-size: 24px;
+    gap: 3px;
+  }
+  .brand-mark {
+    width: 26px;
+  }
+  .brand-mark svg {
+    width: 19px;
+  }
+  .project-info {
+    gap: 3px;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .project-info input {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+  }
+  .save-status {
+    font-size: 9px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .header-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .library-button span {
+    display: none;
+  }
+  .table-dialog {
+    padding: 19px;
+  }
+  .tool-settings .table-edit-button {
+    min-width: 135px;
+    width: auto;
+    margin: 0;
+    font-size: 10px;
+  }
+  .primary-button,
+  .secondary-button {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 10px;
+    gap: 5px;
+  }
+  .header-actions .primary-button > svg:first-child {
+    display: none;
+  }
+  .studio-sidebar,
+  .settings-collapsed .studio-sidebar {
+    top: auto;
+    left: 9px;
+    right: 9px;
+    bottom: var(--dock-bottom);
+    width: auto;
+  }
+  .tool-rail {
+    width: 100%;
+    height: var(--dock-height);
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    padding: 3px;
+    gap: 0;
+  }
+  .tool-button {
+    width: 100%;
+    height: 36px;
+  }
+  .tool-button.selected::before {
+    inset: auto 25% 1px;
+    width: auto;
+    height: 2px;
+    border-radius: 2px;
+  }
+  .tool-section-start {
+    margin-top: 0;
+  }
+  .tool-section-start::after,
+  .tool-rail .tool-button:hover .tool-tooltip {
+    display: none;
+  }
+  .tool-settings {
+    position: fixed;
+    left: 9px;
+    right: 9px;
+    bottom: var(--settings-bottom);
+    width: auto;
+    height: var(--settings-height);
+    max-height: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: safe center;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    overflow-y: auto;
+  }
+  .settings-title {
+    min-width: 60px;
+  }
+  .settings-title h1 {
+    font-size: 11px;
+  }
+  .settings-title kbd,
+  .tool-description,
+  .brush-preview,
+  .size-presets,
+  .settings-heading,
+  .custom-color,
+  .smoothing-settings,
+  .assist-card p,
+  .assist-caption,
+  .settings-note,
+  .shortcut-tip,
+  .selection-settings {
+    display: none;
+  }
+  .tool-settings .custom-color {
+    display: flex;
+    min-width: 25px;
+    height: 34px;
+    margin: 0;
+  }
+  .tool-settings .custom-color > span {
+    display: none;
+  }
+  .tool-settings .smoothing-settings {
+    display: block;
+    min-width: 110px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .tool-settings .smoothing-settings input {
+    margin-bottom: 8px;
+  }
+  .tool-settings .range-extremes {
+    display: none;
+  }
+  .tool-settings .selection-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .tool-settings .selection-settings .range-label {
+    min-width: 100px;
+  }
+  .tool-settings .selection-settings input {
+    margin-bottom: 8px;
+  }
+  .tool-settings > .range-label {
+    min-width: 105px;
+    width: 105px;
+    font-size: 10px;
+  }
+  .tool-settings > .range-label input {
+    margin-bottom: 7px;
+  }
+  .color-palette {
+    min-width: 102px;
+    gap: 8px;
+  }
+  .swatch {
+    width: 15px;
+    height: 15px;
+  }
+  .swatch.selected {
+    outline-offset: 2px;
+  }
+  .swatch svg {
+    width: 10px;
+  }
+  .assist-card {
+    margin: 0;
+    padding: 11px 9px;
+    min-width: 122px;
+  }
+  .assist-title {
+    font-size: 10px;
+  }
+  .assist-title > svg {
+    width: 13px;
+  }
+  .segmented-control {
+    margin: 0;
+    min-width: 100px;
+  }
+  .workspace {
+    left: 9px;
+    right: 9px;
+    top: 66px;
+    bottom: calc(var(--settings-bottom) + var(--settings-height) + 5px);
+  }
+  .settings-collapsed .workspace {
+    left: 9px;
+    bottom: var(--settings-bottom);
+  }
+  .workspace-caption {
+    height: 22px;
+    font-size: 9px;
+  }
+  .sheet-surface {
+    top: 22px;
+    border-radius: 8px;
+  }
+  .empty-canvas {
+    padding: 10px;
+  }
+  .empty-canvas h2 {
+    font-size: 25px;
+    text-align: center;
+  }
+  .empty-canvas p {
+    font-size: 10px;
+  }
+  .empty-doodle {
+    margin-bottom: 5px;
+  }
+  .statusbar {
+    left: 9px;
+    right: 9px;
+    bottom: var(--status-bottom);
+    gap: 5px;
+  }
+  .history-controls {
+    width: auto;
+    gap: 0;
+  }
+  .history-controls .status-divider,
+  .history-controls .icon-button:last-child,
+  .view-controls .status-divider,
+  .view-controls > .icon-button:first-child,
+  .view-controls > .icon-button:last-child,
+  .sheet-picker > span:first-of-type,
+  .sheet-picker > svg {
+    display: none;
+  }
+  .sheet-controls {
+    gap: 0;
+  }
+  .sheet-picker {
+    padding: 0 2px;
+  }
+  .icon-button {
+    width: 27px;
+    height: 30px;
+  }
+  .zoom-value {
+    min-width: 37px;
+    font-size: 9px;
+  }
+  .view-controls {
+    gap: 0;
+  }
+  .sheet-count {
+    font-size: 9px;
+  }
+  .sheets-popover {
+    left: -55px;
+    width: 280px;
+    bottom: 45px;
+    max-height: calc(100dvh - var(--status-bottom) - 55px);
+    overflow-y: auto;
+  }
+  .table-anchor {
+    position: static;
+  }
+  .table-popover {
+    bottom: calc(100% + 36px);
+    left: auto;
+    right: 0;
+    width: min(245px, 100%);
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+  .toast {
+    bottom: calc(var(--settings-bottom) + 8px);
+    font-size: 10px;
+  }
+  .app:not(.settings-collapsed) .toast {
+    bottom: calc(var(--settings-bottom) + var(--settings-height) + 8px);
+  }
+  .export-popover {
+    top: 44px;
+    width: 266px;
+  }
+  .help-dialog {
+    padding: 17px;
+  }
+  .shortcut-list > div {
+    font-size: 9px;
+  }
+  .shortcut-list kbd {
+    font-size: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .brand > span:last-child {
+    display: none;
+  }
+}
+@media (max-height: 640px) and (min-width: 701px) {
+  .studio-sidebar {
+    top: 85px;
+  }
+  .tool-button {
+    height: 33px;
+  }
+  .tool-section-start {
+    margin-top: 8px;
+  }
+  .brush-preview {
+    height: 55px;
+    margin: 10px 0 15px;
+  }
+}
+@media (max-height: 650px) and (max-width: 700px) {
+  .empty-doodle {
+    display: none;
+  }
+  .empty-canvas h2 {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .motion-deleting {
+    visibility: hidden;
+  }
+}

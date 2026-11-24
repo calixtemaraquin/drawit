@@ -1,0 +1,260 @@
+import { useCallback } from "react";
+import { blankPage, type Project } from "./project";
+import { loadPage } from "./documents";
+import {
+  createStoredFolder,
+  createStoredProject,
+  deleteEmptyStoredFolder,
+  deleteStoredProject,
+  renameStoredBook,
+  renameStoredFolder,
+  selectStoredProject,
+  type LibraryIndex,
+  type LibrarySnapshot,
+} from "./storage";
+import type { DrawingSession } from "./useDrawingSession";
+import type { DrawingView } from "./useDrawingView";
+import type { DrawingTools } from "./useDrawingTools";
+import type { DrawingPersistence } from "./useDrawingPersistence";
+import type { DrawingHistory } from "./useDrawingHistory";
+
+export type DrawingBooks = ReturnType<typeof useDrawingBooks>;
+
+export function useDrawingBooks({
+  canvas,
+  busy,
+  restoring,
+  histories,
+  pagesRef,
+  setPages,
+  activeRef,
+  setActivePage,
+  deletedRef,
+  setDeletedPages,
+  nextPageNumber,
+  setLoading,
+  recentDeletion,
+  restoredDeletion,
+  pageViews,
+  nameRef,
+  setName,
+  projectIdRef,
+  setProjectId,
+  library,
+  setLibrary,
+  setFolders,
+  notify,
+  sheetSize,
+  fit,
+  configure,
+  saveTimer,
+  saveNow,
+  rename,
+  commit,
+}: DrawingSession &
+  DrawingView &
+  DrawingTools &
+  DrawingPersistence &
+  DrawingHistory) {
+  const activateProject = useCallback(
+    async (stored: LibrarySnapshot) => {
+      const c = canvas.current;
+      if (!c) throw new Error("Canvas unavailable");
+      const project = stored.project;
+      const page =
+        project.pages.find((item) => item.id === project.activePage) ||
+        project.pages[0];
+      await loadPage(c, page);
+      histories.current = {};
+      restoredDeletion.current = null;
+      pageViews.current = {};
+      recentDeletion.current = false;
+      projectIdRef.current = stored.activeId;
+      setProjectId(stored.activeId);
+      setLibrary(stored.entries);
+      setFolders(stored.folders);
+      nameRef.current = project.name;
+      setName(project.name);
+      pagesRef.current = project.pages;
+      setPages(project.pages);
+      deletedRef.current = project.deletedPages;
+      setDeletedPages(project.deletedPages);
+      nextPageNumber.current = project.nextPageNumber;
+      activeRef.current = page.id;
+      setActivePage(page.id);
+      fit();
+    },
+    [fit],
+  );
+  const openProject = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (busy.current) return false;
+      if (id === projectIdRef.current) return true;
+      busy.current = true;
+      setLoading(true);
+      configure();
+      commit(false);
+      clearTimeout(saveTimer.current);
+      try {
+        if (!(await saveNow())) throw new Error("Could not save");
+        const stored = await selectStoredProject(id);
+        restoring.current = true;
+        await activateProject(stored);
+        restoring.current = false;
+        busy.current = false;
+        configure();
+        commit();
+        notify("Book opened.");
+        return true;
+      } catch {
+        notify("Could not open the book. Check browser storage.");
+        return false;
+      } finally {
+        restoring.current = false;
+        busy.current = false;
+        setLoading(false);
+        configure();
+      }
+    },
+    [activateProject, commit, configure, notify, saveNow],
+  );
+  const createProject = useCallback(
+    async (requestedName: string, folderId: string): Promise<boolean> => {
+      const c = canvas.current;
+      if (!c || busy.current) return false;
+      busy.current = true;
+      setLoading(true);
+      configure();
+      commit(false);
+      clearTimeout(saveTimer.current);
+      try {
+        if (!(await saveNow())) throw new Error("Could not save");
+        const page = blankPage(1, sheetSize);
+        const project: Project = {
+          version: 1,
+          mode: "paper",
+          name: requestedName.trim().slice(0, 60) || "New book",
+          activePage: page.id,
+          pages: [page],
+          deletedPages: [],
+          nextPageNumber: 2,
+        };
+        const stored = await createStoredProject(project, folderId);
+        restoring.current = true;
+        await activateProject(stored);
+        restoring.current = false;
+        busy.current = false;
+        configure();
+        commit();
+        notify("Book created.");
+        return true;
+      } catch {
+        notify("Could not create the book. Check browser storage.");
+        return false;
+      } finally {
+        restoring.current = false;
+        busy.current = false;
+        setLoading(false);
+        configure();
+      }
+    },
+    [activateProject, commit, configure, notify, saveNow, sheetSize],
+  );
+  const removeProject = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (busy.current) return false;
+      if (id === projectIdRef.current) {
+        const other = library.find((entry) => entry.id !== id);
+        const folderId = library.find((entry) => entry.id === id)?.folderId;
+        const moved = other
+          ? await openProject(other.id)
+          : folderId
+            ? await createProject("New book", folderId)
+            : false;
+        if (!moved) return false;
+      }
+      try {
+        const index = await deleteStoredProject(id);
+        setLibrary(index.entries);
+        setFolders(index.folders);
+        notify("Book deleted from this device.");
+        return true;
+      } catch {
+        notify("Could not delete the book.");
+        return false;
+      }
+    },
+    [createProject, library, notify, openProject],
+  );
+  const createFolder = useCallback(
+    async (name: string): Promise<string | null> => {
+      try {
+        const index = await createStoredFolder(name);
+        setFolders(index.folders);
+        notify("Project created.");
+        return index.folders[0].id;
+      } catch {
+        notify("Could not create the project.");
+        return null;
+      }
+    },
+    [notify],
+  );
+  const renameFolder = useCallback(
+    async (id: string, name: string): Promise<boolean> => {
+      try {
+        const index = await renameStoredFolder(id, name);
+        setFolders(index.folders);
+        return true;
+      } catch {
+        notify("Could not rename the project.");
+        return false;
+      }
+    },
+    [notify],
+  );
+  const deleteFolder = useCallback(
+    async (id: string): Promise<boolean> => {
+      try {
+        const index = await deleteEmptyStoredFolder(id);
+        setFolders(index.folders);
+        notify("Empty project deleted.");
+        return true;
+      } catch {
+        notify("Remove the books before deleting the project.");
+        return false;
+      }
+    },
+    [notify],
+  );
+  const renameBook = useCallback(
+    async (id: string, value: string): Promise<boolean> => {
+      if (id === projectIdRef.current) {
+        rename(value);
+        clearTimeout(saveTimer.current);
+        const saved = await saveNow();
+        if (!saved) notify("Could not save the book name.");
+        return saved;
+      }
+      try {
+        const index: LibraryIndex = await renameStoredBook(id, value);
+        setLibrary(index.entries);
+        return true;
+      } catch {
+        notify("Could not rename the book.");
+        return false;
+      }
+    },
+    [notify, rename, saveNow],
+  );
+  return {
+    activateProject,
+    openProject,
+    createProject,
+    removeProject,
+    createFolder,
+    renameFolder,
+    deleteFolder,
+    renameBook,
+  };
+}
