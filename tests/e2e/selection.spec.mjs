@@ -74,3 +74,69 @@ test("Select can use a concave lasso and switch back to rectangle selection", as
   await key(canvas, "Delete");
   expect((await marks(page)).map(({ left }) => left)).toEqual([235, 235]);
 });
+
+test("group and ungroup each undo in one step, and intersecting erasures stay vector", async ({
+  page,
+}) => {
+  const canvas = await openDrawing(page);
+  await sweep(
+    canvas,
+    Array.from({ length: 22 }, (_, i) => [105 + i * 10, 140]),
+  );
+  await rectangle(page, canvas, [155, 180], [225, 215]);
+  await key(canvas, "e");
+  await sweep(canvas, [
+    [210, 110],
+    [210, 140],
+    [210, 172],
+  ]);
+  await sweep(canvas, [
+    [219, 111],
+    [219, 140],
+    [219, 170],
+  ]);
+  await key(canvas, "v");
+  await sweep(canvas, [
+    [70, 100],
+    [340, 245],
+  ]);
+  await key(canvas, "Control+g");
+
+  const [group] = await marks(page);
+  expect(group).toMatchObject({ type: "Group", userGroup: true });
+  expect(group.objects.map(({ type }) => type)).toEqual(["Path", "Rect"]);
+  expect(group.objects[0].clipPath).toMatchObject({
+    inverted: true,
+    softEraser: true,
+  });
+
+  await key(canvas, "Control+z");
+  expect((await marks(page)).map(({ type }) => type)).toEqual(["Path", "Rect"]);
+  await key(canvas, "Control+Shift+z");
+  expect((await marks(page))[0].id).toBe(group.id);
+
+  const pdf = await page.evaluate(
+    async (bytes) => {
+      const { groupPdfPixels } = await import("/tests/e2e/pdf-browser.mjs");
+      return groupPdfPixels(bytes);
+    },
+    Array.from(await downloadBook(page, /^Book as PDF/)),
+  );
+  expect(pdf.images).toBe(0);
+  expect(pdf.paths).toBeGreaterThanOrEqual(4);
+  expect(pdf.ink).toBeLessThan(70);
+  expect(pdf.erased).toBe(255);
+
+  const box = await canvas.boundingBox();
+  await page.mouse.click(box.x + 155, box.y + 140);
+  await key(canvas, "Control+Shift+g");
+  expect((await marks(page)).map(({ type }) => type)).toEqual(["Path", "Rect"]);
+  await key(canvas, "Control+z");
+  expect((await marks(page))[0].id).toBe(group.id);
+  await key(canvas, "Control+Shift+z");
+  const objects = await marks(page);
+  expect(objects.map(({ id }) => id)).toEqual(
+    group.objects.map(({ id }) => id),
+  );
+  expect(objects[0].clipPath.path).toEqual(group.objects[0].clipPath.path);
+});

@@ -352,3 +352,20 @@ export async function annotationPDFSummary(bytes) {
     return pages;
   });
 }
+
+export async function groupPdfPixels(bytes) {
+  return pdfDocument(Uint8Array.from(bytes), async (pdf) => {
+    const page = await pdf.getPage(1);
+    const { fnArray } = await page.getOperatorList();
+    const viewport = page.getViewport({ scale: 1 });
+    const canvas = imageCanvas(viewport.width, viewport.height);
+    const ctx = canvas.getContext("2d");
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    return {
+      images: fnArray.filter((fn) => fn === OPS.paintImageXObject).length,
+      paths: fnArray.filter((fn) => fn === OPS.constructPath).length,
+      ink: ctx.getImageData(172, 140, 1, 1).data[0],
+      erased: ctx.getImageData(215, 140, 1, 1).data[0],
+    };
+  });
+}

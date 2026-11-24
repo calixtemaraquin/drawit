@@ -3,6 +3,7 @@ import { useDrawingSession, type Commit } from "./useDrawingSession";
 import { useDrawingPersistence } from "./useDrawingPersistence";
 import { useDrawingView } from "./useDrawingView";
 import { useDrawingTools } from "./useDrawingTools";
+import { useDrawingGroups } from "./useDrawingGroups";
 import { useDrawingHistory } from "./useDrawingHistory";
 import { useDrawingPages } from "./useDrawingPages";
 import { useDrawingBooks } from "./useDrawingBooks";
@@ -35,6 +36,7 @@ export function useDrawing() {
     commitRef.current = record;
   }, [record]);
   const drawing = { ...configured, ...history };
+  const groups = useDrawingGroups(drawing);
   const pages = useDrawingPages(drawing);
   const books = useDrawingBooks(drawing);
   const files = useDrawingFiles({ ...drawing, ...pages, ...books });
@@ -46,11 +48,12 @@ export function useDrawing() {
     annotationRef.current = annotations;
   }, [annotations]);
   useDrawingCanvas({ ...drawing, ...pdf, annotationRef });
-  useDrawingShortcuts({ ...drawing, ...pages, ...files });
+  useDrawingShortcuts({ ...drawing, ...pages, ...files, ...groups });
 
   return {
     ...pdf,
     annotations,
+    ...groups,
     ...tables,
     ...example,
     canvasEl: session.canvasEl,

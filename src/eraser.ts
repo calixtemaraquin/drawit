@@ -1,5 +1,6 @@
 import {
   classRegistry,
+  Group,
   Path,
   Point,
   util,
@@ -92,10 +93,24 @@ function maskObject(object: FabricObject, path: Path) {
   return true;
 }
 
+function erasableObjects(objects: FabricObject[]): FabricObject[] {
+  return objects.flatMap((object) =>
+    !object.visible
+      ? []
+      : object instanceof Group && object.userGroup
+        ? erasableObjects(object.getObjects())
+        : [object],
+  );
+}
+
 export function eraseGesture(canvas: Canvas, data: string, mode: EraserMode) {
   const path = new Path(data, { strokeWidth: 0 });
   const bounds = path.getBoundingRect();
-  const candidates = canvas.getObjects().flatMap((object) => {
+  const objects =
+    mode === "partial"
+      ? erasableObjects(canvas.getObjects())
+      : canvas.getObjects();
+  const candidates = objects.flatMap((object) => {
     if (!object.visible) return [];
     const region = overlap(bounds, object.getBoundingRect());
     return region ? [{ object, region }] : [];

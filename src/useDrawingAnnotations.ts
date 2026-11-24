@@ -7,7 +7,7 @@ import {
 } from "react";
 import { Point, type FabricObject } from "fabric";
 import type { Coordinate, LineHeads, LineStyle } from "./annotationGeometry";
-import { createNote, signatureObject, STAMPS } from "./annotations";
+import { createNote, sheetNotes, signatureObject, STAMPS } from "./annotations";
 import { loadSignature, writeSignature } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -106,7 +106,9 @@ export function useDrawingAnnotations({
     if (!text) return;
     const c = canvas.current;
     const object =
-      draft.id && c?.getObjects().find((item) => item.id === draft.id);
+      draft.id &&
+      c &&
+      sheetNotes(c.getObjects()).find((item) => item.id === draft.id);
     if (object) {
       object.noteText = text;
       commit();

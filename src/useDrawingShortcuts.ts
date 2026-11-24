@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { useDrawingGroups } from "./useDrawingGroups";
 import type { IText } from "fabric";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingView } from "./useDrawingView";
@@ -22,7 +23,13 @@ export function useDrawingShortcuts({
   duplicate,
   remove,
   exportProject,
-}: DrawingSession & DrawingView & DrawingTools & DrawingPages & DrawingFiles) {
+  changeGroup,
+}: DrawingSession &
+  DrawingView &
+  DrawingTools &
+  DrawingPages &
+  DrawingFiles &
+  ReturnType<typeof useDrawingGroups>) {
   useEffect(() => {
     const handleDown = (e: KeyboardEvent) => {
       if (document.body.dataset.drawitScreen !== "book") return;
@@ -65,6 +72,11 @@ export function useDrawingShortcuts({
       if (mod && e.key.toLowerCase() === "y") {
         e.preventDefault();
         redo();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "g") {
+        e.preventDefault();
+        if (!e.repeat) changeGroup(e.shiftKey);
         return;
       }
       if (mod && e.key.toLowerCase() === "d") {
@@ -128,6 +140,7 @@ export function useDrawingShortcuts({
     };
   }, [
     configure,
+    changeGroup,
     duplicate,
     exportProject,
     fit,

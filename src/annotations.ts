@@ -36,6 +36,18 @@ declare module "fabric" {
   }
 }
 
+export function sheetNotes(objects: FabricObject[]): FabricObject[] {
+  return objects.flatMap((object) =>
+    !object.visible
+      ? []
+      : object.annotationKind === "note"
+        ? [object]
+        : object instanceof Group && object.userGroup
+          ? sheetNotes(object.getObjects())
+          : [],
+  );
+}
+
 function annotation(
   kind: AnnotationKind,
   label: string,

@@ -10,8 +10,8 @@ export async function loadSource(path) {
     },
   });
   const resolved = outputText.replace(
-    /from (["'])perfect-freehand\1/,
-    `from '${import.meta.resolve("perfect-freehand")}'`,
+    /from (["'])(fabric|pdf-lib|perfect-freehand)\1/g,
+    (_, quote, name) => `from ${quote}${import.meta.resolve(name)}${quote}`,
   );
   return import(
     `data:text/javascript;base64,${Buffer.from(resolved).toString("base64")}`

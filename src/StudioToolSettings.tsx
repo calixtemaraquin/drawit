@@ -1,3 +1,4 @@
+import { ActiveSelection } from "fabric";
 import { AnnotationSettings } from "./AnnotationSettings";
 import { Icon } from "./icons";
 import { DEFAULT_HIGHLIGHTER_COLOR } from "./useDrawing";
@@ -298,6 +299,14 @@ export function StudioToolSettings({
               aria-label="Selection opacity"
             />
           </label>
+          {(d.selected instanceof ActiveSelection || d.selected.userGroup) && (
+            <button
+              className="secondary-button"
+              onClick={() => d.changeGroup(!!d.selected?.userGroup)}
+            >
+              {d.selected.userGroup ? "Ungroup selection" : "Group selection"}
+            </button>
+          )}
           <div className="selection-actions">
             <IconButton
               icon="copy"

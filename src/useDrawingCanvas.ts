@@ -44,6 +44,7 @@ BaseFabricObject.customProperties = [
   "tableColumns",
   "annotationKind",
   "noteText",
+  "userGroup",
 ];
 Object.assign(BaseFabricObject.ownDefaults, {
   originX: "left",

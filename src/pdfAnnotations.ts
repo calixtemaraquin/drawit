@@ -26,12 +26,14 @@ import {
   type PDFImage,
 } from "pdf-lib";
 import { PDF_TEXT_HIGHLIGHT } from "./pdfHighlights";
+import { vectorClip } from "./pdfClipping";
 import { drawPdfNote } from "./pdfNotes";
 import { sheetBounds } from "./sheetBounds";
 import type { DrawingPage } from "./project";
 import { drawTextLines, prepareText, type PdfFonts } from "./pdfText";
 
 type Bounds = ReturnType<typeof sheetBounds>;
+type Layer = { transform: TMat2D; grouped: boolean; opacity: number };
 type Images = Map<string, Promise<PDFImage>>;
 const caps = {
   butt: LineCapStyle.Butt,
@@ -170,23 +172,58 @@ async function drawObject(
   bounds: Bounds,
   fonts: PdfFonts,
   images: Images,
-): Promise<void> {
+  layer: Layer,
+) {
   if (!object.visible || !object.opacity) return;
+  if (object.annotationKind === "note" && object.noteText) {
+    drawPdfNote(page, object, layer.transform);
+    return;
+  }
+  const clip =
+    layer.grouped || object instanceof Group
+      ? vectorClip(object, bounds)
+      : undefined;
+  if (clip) page.pushOperators(pushGraphicsState(), ...clip);
+  try {
+    await paintObject(page, object, bounds, fonts, images, layer, !!clip);
+  } finally {
+    if (clip) page.pushOperators(popGraphicsState());
+  }
+}
+
+async function paintObject(
+  page: PDFPage,
+  object: FabricObject,
+  bounds: Bounds,
+  fonts: PdfFonts,
+  images: Images,
+  layer: Layer,
+  clipped: boolean,
+): Promise<void> {
+  const opacity = object.opacity * layer.opacity;
   const blendMode =
     object instanceof Rect && object.label === PDF_TEXT_HIGHLIGHT
       ? BlendMode.Multiply
       : undefined;
   const simple =
-    !object.clipPath &&
+    (!object.clipPath || clipped) &&
     !object.shadow &&
     !object.backgroundColor &&
     (object.globalCompositeOperation === "source-over" ||
       (blendMode && object.globalCompositeOperation === "multiply")) &&
     object.fillRule !== "evenodd" &&
     (!object.strokeUniform || !object.stroke);
-  if (simple && object instanceof Group && object.opacity === 1) {
+  if (
+    simple &&
+    object instanceof Group &&
+    (object.opacity === 1 || object.userGroup || layer.grouped)
+  ) {
     for (const child of object.getObjects())
-      await drawObject(page, child, bounds, fonts, images);
+      await drawObject(page, child, bounds, fonts, images, {
+        ...layer,
+        grouped: true,
+        opacity,
+      });
     return;
   }
   if (!simple) return drawRasterObject(page, object, bounds, blendMode);
@@ -214,9 +251,9 @@ async function drawObject(
   const style = {
     color: fill.color,
     blendMode,
-    opacity: object.opacity * fill.alpha,
+    opacity: opacity * fill.alpha,
     borderColor: object.strokeWidth ? stroke.color : undefined,
-    borderOpacity: object.opacity * stroke.alpha,
+    borderOpacity: opacity * stroke.alpha,
     borderWidth: stroke.color ? object.strokeWidth : 0,
     borderDashArray: object.strokeDashArray ?? undefined,
     borderDashPhase: object.strokeDashOffset,
@@ -280,15 +317,7 @@ async function drawObject(
   } else if (object instanceof Text && text && fill.color) {
     drawTextLines(page, object, text, fill.color, style.opacity);
   } else if (image) {
-    imageOnPage(
-      page,
-      image,
-      -width / 2,
-      -height / 2,
-      width,
-      height,
-      object.opacity,
-    );
+    imageOnPage(page, image, -width / 2, -height / 2, width, height, opacity);
   }
   page.pushOperators(popGraphicsState());
 }
@@ -325,16 +354,9 @@ export async function drawPDFAnnotations(
       pushGraphicsState(),
       concatTransformationMatrix(...transform),
     );
-    for (const object of objects) {
-      if (
-        object.annotationKind === "note" &&
-        object.visible &&
-        object.opacity &&
-        object.noteText
-      ) {
-        drawPdfNote(page, object, transform);
-      } else await drawObject(page, object, bounds, fonts, images);
-    }
+    const layer = { transform, grouped: false, opacity: 1 };
+    for (const object of objects)
+      await drawObject(page, object, bounds, fonts, images, layer);
     page.pushOperators(popGraphicsState());
   } finally {
     objects.forEach((object) => object.dispose());

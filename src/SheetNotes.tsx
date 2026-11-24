@@ -1,11 +1,10 @@
+import { sheetNotes } from "./annotations";
 import { useState } from "react";
 import { IconButton, type StudioDrawing } from "./studioControls";
 
 export function SheetNotes({ d }: { d: StudioDrawing }) {
   const [openSheet, setOpenSheet] = useState<string>();
-  const notes = d.objects.filter(
-    (item) => item.annotationKind === "note" && item.visible,
-  );
+  const notes = sheetNotes(d.objects);
   if (!notes.length) return null;
   const sheetKey = `${d.projectId}:${d.activePage}`;
   const open = openSheet === sheetKey;
