@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { clipboardImage } from "./imageClipboard";
 import type { useDrawingClipboard } from "./useDrawingClipboard";
 import type { useDrawingGroups } from "./useDrawingGroups";
 import type { IText } from "fabric";
@@ -24,6 +25,7 @@ export function useDrawingShortcuts({
   duplicate,
   remove,
   exportProject,
+  importImage,
   changeGroup,
   copyObjects,
   pasteObjects,
@@ -45,7 +47,12 @@ export function useDrawingShortcuts({
       ) &&
       !(canvas.current?.getActiveObject() as IText | undefined)?.isEditing;
     const handlePaste = (event: ClipboardEvent) => {
-      if (acceptsEditing(event) && pasteObjects()) event.preventDefault();
+      if (!acceptsEditing(event)) return;
+      const image = clipboardImage(event.clipboardData);
+      if (image) {
+        event.preventDefault();
+        void importImage(image);
+      } else if (pasteObjects()) event.preventDefault();
     };
     const handleDown = (e: KeyboardEvent) => {
       if (!acceptsEditing(e)) return;
@@ -160,6 +167,7 @@ export function useDrawingShortcuts({
     pasteObjects,
     duplicate,
     exportProject,
+    importImage,
     fit,
     remove,
     redo,

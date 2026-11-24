@@ -292,3 +292,72 @@ test("PDF text copy uses native text selection without replacing the internal cl
   await expect(page.getByRole("button", { name: /^Undo/ })).toBeEnabled();
   expect((await marks(page)).map(({ type }) => type)).toEqual(["Rect"]);
 });
+
+test("pastes PNG and JPEG files at the center without overwriting copied objects", async ({
+  page,
+}) => {
+  const canvas = await openDrawing(page);
+  await rectangle(page, canvas, [65, 75], [115, 120]);
+  await key(canvas, "Control+c");
+  const viewport = await canvas.boundingBox();
+  for (const type of ["image/png", "image/jpeg"]) {
+    const handled = await canvas.evaluate(async (element, type) => {
+      const source = document.createElement("canvas");
+      source.width = 28;
+      source.height = 24;
+      const context = source.getContext("2d");
+      context.fillStyle = "#c1243b";
+      context.fillRect(0, 0, 28, 24);
+      const image = await new Promise((resolve) =>
+        source.toBlob(resolve, type),
+      );
+      const data = new DataTransfer();
+      data.setData("text/plain", "System clipboard text");
+      data.items.add(
+        new File([image], type === "image/png" ? "clip.png" : "clip.jpg", {
+          type,
+        }),
+      );
+      const event = new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+      });
+      Object.defineProperty(event, "clipboardData", { value: data });
+      return !element.dispatchEvent(event);
+    }, type);
+    expect(handled).toBe(true);
+    await expect(
+      page.getByRole("button", { name: "Export", exact: true }),
+    ).toBeEnabled();
+    const pasted = (await marks(page)).at(-1);
+    expect(pasted.type).toBe("Image");
+    expect(pasted.src).toContain(`data:${type};base64,`);
+    expect(pasted.left + (pasted.width * pasted.scaleX) / 2).toBeCloseTo(
+      viewport.width / 2,
+    );
+    expect(pasted.top + (pasted.height * pasted.scaleY) / 2).toBeCloseTo(
+      viewport.height / 2,
+    );
+  }
+  await key(canvas, "Control+z");
+  expect((await marks(page)).map(({ type }) => type)).toEqual([
+    "Rect",
+    "Image",
+  ]);
+  await canvas.evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "Only system clipboard text");
+    element.dispatchEvent(
+      new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      }),
+    );
+  });
+  expect((await marks(page)).map(({ type }) => type)).toEqual([
+    "Rect",
+    "Image",
+    "Rect",
+  ]);
+});
