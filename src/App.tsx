@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./icons";
 import LibraryHome from "./LibraryHome";
-import { useDrawing, type Tool } from "./useDrawing";
+import { DEFAULT_HIGHLIGHTER_COLOR, useDrawing, type Tool } from "./useDrawing";
 
 const COLORS = [
   "#26324b",
@@ -15,6 +15,9 @@ const COLORS = [
   "#8f9aaf",
   "#ffffff",
 ];
+const HIGHLIGHTER_COLORS = COLORS.map((color) =>
+  color === "#e9bd45" ? DEFAULT_HIGHLIGHTER_COLOR : color,
+);
 const TOOLS: { id: Tool; icon: IconName; label: string; key: string }[] = [
   { id: "select", icon: "cursor", label: "Select", key: "V" },
   { id: "hand", icon: "hand", label: "Pan", key: "H" },
@@ -76,6 +79,7 @@ export default function App() {
   const currentPage = d.pages[currentIndex];
   const currentTool = TOOLS.find((tool) => tool.id === d.tool)!;
   const erasing = d.tool === "eraser";
+  const highlighting = d.tool === "marker";
   const isShape =
     d.tool === "rectangle" ||
     d.tool === "ellipse" ||
@@ -212,7 +216,7 @@ export default function App() {
                   if (saved) setScreen("home");
                 });
               }}
-              aria-label="Home"
+              aria-label="Library"
             >
               <span className="brand-mark">
                 <Icon name="pencil" size={22} />
@@ -234,8 +238,8 @@ export default function App() {
                 className={`save-status ${d.saveState === "Saved on this device" ? "saved" : ""}`}
                 title={d.saveState}
               >
-                <span />
-                {d.saveState}
+                <span aria-hidden="true" />
+                <span>{d.saveState}</span>
               </span>
             </div>
             <div className="header-actions">
@@ -320,7 +324,7 @@ export default function App() {
                     >
                       <Icon name="folder" />
                       <span>
-                        Editable Drawit file
+                        Editable Drawit book
                         <small>Reopen in Drawit to keep editing</small>
                       </span>
                       <kbd>⌃ S</kbd>
@@ -537,12 +541,12 @@ export default function App() {
                         fill="none"
                         stroke={d.color}
                         strokeWidth={
-                          d.tool === "marker"
+                          highlighting
                             ? Math.max(12, d.strokeWidth * 4)
                             : d.strokeWidth
                         }
                         strokeLinecap="round"
-                        opacity={d.tool === "marker" ? 0.35 : 1}
+                        opacity={highlighting ? 0.3 : 1}
                       />
                     </svg>
                   </div>
@@ -579,29 +583,33 @@ export default function App() {
                     <span className="color-code">{d.color.toUpperCase()}</span>
                   </div>
                   <div className="color-palette">
-                    {COLORS.map((color) => (
-                      <button
-                        key={color}
-                        className={`swatch ${d.color === color ? "selected" : ""}`}
-                        style={{ background: color }}
-                        onClick={() => d.changeColor(color)}
-                        aria-label={`Color ${color}`}
-                        aria-pressed={d.color === color}
-                      >
-                        {d.color === color && (
-                          <Icon
-                            name="check"
-                            size={13}
-                            style={{
-                              color:
-                                color === "#ffffff" || color === "#e9bd45"
-                                  ? "#26324b"
-                                  : "#ffffff",
-                            }}
-                          />
-                        )}
-                      </button>
-                    ))}
+                    {(highlighting ? HIGHLIGHTER_COLORS : COLORS).map(
+                      (color) => (
+                        <button
+                          key={color}
+                          className={`swatch ${d.color === color ? "selected" : ""}`}
+                          style={{ background: color }}
+                          onClick={() => d.changeColor(color)}
+                          aria-label={`Color ${color}`}
+                          aria-pressed={d.color === color}
+                        >
+                          {d.color === color && (
+                            <Icon
+                              name="check"
+                              size={13}
+                              style={{
+                                color:
+                                  color === "#ffffff" ||
+                                  color === "#e9bd45" ||
+                                  color === DEFAULT_HIGHLIGHTER_COLOR
+                                    ? "#26324b"
+                                    : "#ffffff",
+                              }}
+                            />
+                          )}
+                        </button>
+                      ),
+                    )}
                   </div>
                   <label className="custom-color">
                     <Icon name="plus" size={14} />
@@ -835,6 +843,7 @@ export default function App() {
               className="sheet-picker"
               onClick={() => toggleMenu("sheets")}
               aria-expanded={menu === "sheets"}
+              aria-label={`Sheets ${currentIndex + 1} / ${d.pages.length}`}
             >
               <Icon name="layers" size={16} />
               <span>Sheets</span>
@@ -878,6 +887,21 @@ export default function App() {
                     aria-label="Sheet name"
                     disabled={d.loading}
                   />
+                </label>
+                <label className="sheet-rename">
+                  New sheet size
+                  <select
+                    value={d.sheetSize}
+                    onChange={(event) =>
+                      d.setSheetSize(
+                        event.target.value === "a4" ? "a4" : "landscape",
+                      )
+                    }
+                    disabled={d.loading}
+                  >
+                    <option value="landscape">Landscape (1600 × 1000)</option>
+                    <option value="a4">A4 portrait (595 × 842)</option>
+                  </select>
                 </label>
                 <div className="sheet-list">
                   {d.pages.map((page, index) => (
@@ -983,15 +1007,16 @@ export default function App() {
       {d.toast && (
         <div role="status" className="toast">
           <Icon name="check" size={16} />
-          <span>{d.toast}</span>
-          {d.toast.startsWith("Sheet deleted") && d.deletedPages.length > 0 && (
-            <button
-              onClick={() => void d.restoreDeletedPage()}
-              disabled={d.loading}
-            >
-              Restore
-            </button>
-          )}
+          <span>{d.toast.message}</span>
+          {d.toast.deletedSheetId &&
+            d.toast.deletedSheetId === d.deletedPages.at(-1)?.page.id && (
+              <button
+                onClick={() => void d.restoreDeletedPage()}
+                disabled={d.loading}
+              >
+                Restore
+              </button>
+            )}
         </div>
       )}
       {dragging && (

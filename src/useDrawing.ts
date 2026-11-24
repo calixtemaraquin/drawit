@@ -36,6 +36,7 @@ import {
   readProject,
   type DeletedPage,
   type Project,
+  type SheetSize,
 } from "./project";
 
 declare module "fabric" {
@@ -82,6 +83,9 @@ export type Tool =
   | "eraser"
   | "marker";
 type History = { entries: string[]; index: number };
+type Toast = { message: string; deletedSheetId?: string };
+export const DEFAULT_HIGHLIGHTER_COLOR = "#ffe14d";
+const HIGHLIGHTER_COLOR_KEY = "drawit.highlighter-color";
 const TOOL_NAMES: Record<Tool, string> = {
   select: "Select",
   hand: "Pan",
@@ -92,22 +96,14 @@ const TOOL_NAMES: Record<Tool, string> = {
   eraser: "Eraser",
   marker: "Highlighter",
 };
-
-function objectLabel(obj: FabricObject): string {
-  if (obj instanceof IText)
-    return obj.text.replace(/\n/g, " ").slice(0, 27) || "Text";
-  return (
-    obj.label ||
-    {
-      rect: "Rectangle",
-      ellipse: "Ellipse",
-      circle: "Circle",
-      path: "Drawing",
-      image: "Image",
-    }[obj.type.toLowerCase()] ||
-    "Object"
-  );
+function readHighlighterColor() {
+  try {
+    const saved = localStorage.getItem(HIGHLIGHTER_COLOR_KEY);
+    if (saved && /^#[0-9a-f]{6}$/i.test(saved)) return saved.toLowerCase();
+  } catch {}
+  return DEFAULT_HIGHLIGHTER_COLOR;
 }
+
 export type TableInfo = { rows: number; columns: number; cells: string[] };
 function tableInfo(obj: FabricObject | null): TableInfo | null {
   if (!(obj instanceof Group)) return null;
@@ -185,6 +181,7 @@ export function useDrawing() {
   const [deletedPages, setDeletedPages] = useState(initial.deletedPages);
   const deletedRef = useRef(deletedPages);
   const nextPageNumber = useRef(initial.nextPageNumber);
+  const [sheetSize, setSheetSize] = useState<SheetSize>("landscape");
   const recentDeletion = useRef(false);
   const pageViews = useRef<
     Record<string, [number, number, number, number, number, number]>
@@ -196,6 +193,9 @@ export function useDrawing() {
   const toolRef = useRef<Tool>(tool);
   const [color, setColor] = useState("#26324b");
   const colorRef = useRef(color);
+  const [highlighterColor, setHighlighterColor] =
+    useState(readHighlighterColor);
+  const highlighterColorRef = useRef(highlighterColor);
   const [strokeWidth, setStrokeWidth] = useState(3);
   const widthRef = useRef(strokeWidth);
   const [eraserSize, setEraserSize] = useState(28);
@@ -217,7 +217,7 @@ export function useDrawing() {
     redo: false,
   });
   const [saveState, setSaveState] = useState("Opening book…");
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<Toast | null>(null);
   const [loading, setLoading] = useState(true);
   const histories = useRef<Record<string, History>>({});
   const restoring = useRef(false);
@@ -228,10 +228,14 @@ export function useDrawing() {
   const space = useRef(false);
   const saveRevision = useRef(0);
 
-  const notify = useCallback((message: string) => setToast(message), []);
+  const notify = useCallback(
+    (message: string, deletedSheetId?: string) =>
+      setToast({ message, deletedSheetId }),
+    [],
+  );
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 3500);
+    const timer = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -378,7 +382,8 @@ export function useDrawing() {
     });
     const brush = c.freeDrawingBrush as InkBrush;
     if (brush) {
-      brush.color = colorRef.current;
+      brush.color =
+        t === "marker" ? highlighterColorRef.current : colorRef.current;
       brush.width =
         t === "eraser"
           ? eraserRef.current
@@ -774,7 +779,7 @@ export function useDrawing() {
       clearTimeout(saveTimer.current);
       try {
         if (!(await saveNow())) throw new Error("Could not save");
-        const page = blankPage(1, c.width, c.height);
+        const page = blankPage(1, sheetSize);
         const project: Project = {
           version: 1,
           mode: "paper",
@@ -803,7 +808,7 @@ export function useDrawing() {
         configure();
       }
     },
-    [activateProject, commit, configure, notify, saveNow],
+    [activateProject, commit, configure, notify, saveNow, sheetSize],
   );
   const removeProject = useCallback(
     async (id: string): Promise<boolean> => {
@@ -915,6 +920,15 @@ export function useDrawing() {
   const changeColor = useCallback(
     (value: string) => {
       if (busy.current) return;
+      if (toolRef.current === "marker") {
+        highlighterColorRef.current = value;
+        setHighlighterColor(value);
+        configure();
+        try {
+          localStorage.setItem(HIGHLIGHTER_COLOR_KEY, value);
+        } catch {}
+        return;
+      }
       setColor(value);
       colorRef.current = value;
       const c = canvas.current;
@@ -926,7 +940,7 @@ export function useDrawing() {
       c?.requestRenderAll();
       if (c?.getActiveObject()) commit();
     },
-    [commit],
+    [commit, configure],
   );
   const changeOpacity = useCallback(
     (value: number) => {
@@ -1038,15 +1052,11 @@ export function useDrawing() {
   );
   const addPage = useCallback(() => {
     if (busy.current) return;
-    const page = blankPage(
-      nextPageNumber.current++,
-      canvas.current?.width,
-      canvas.current?.height,
-    );
+    const page = blankPage(nextPageNumber.current++, sheetSize);
     pagesRef.current = [...pagesRef.current, page];
     setPages(pagesRef.current);
     void switchPage(page.id);
-  }, [switchPage]);
+  }, [sheetSize, switchPage]);
   const adjacentPage = useCallback(
     (direction: -1 | 1) => {
       const index = pagesRef.current.findIndex(
@@ -1075,11 +1085,7 @@ export function useDrawing() {
         (p) => p.id !== deleted.page.id,
       );
       if (!remaining.length) {
-        const replacement = blankPage(
-          nextPageNumber.current++,
-          c.width,
-          c.height,
-        );
+        const replacement = blankPage(nextPageNumber.current++, sheetSize);
         remaining.push(replacement);
         deleted.replacementId = replacement.id;
       }
@@ -1104,7 +1110,7 @@ export function useDrawing() {
       commit(!histories.current[next.id]);
       recentDeletion.current = true;
       syncHistory();
-      notify("Sheet deleted. Press Ctrl+Z to restore it.");
+      notify("Sheet deleted. Press Ctrl+Z to restore it.", deleted.page.id);
     } catch {
       notify("Could not delete the sheet.");
     } finally {
@@ -1116,7 +1122,7 @@ export function useDrawing() {
         configure();
       }
     }
-  }, [commit, configure, fit, syncView, syncHistory, notify]);
+  }, [commit, configure, fit, syncView, syncHistory, notify, sheetSize]);
   const restoreDeletedPage = useCallback(async () => {
     const c = canvas.current,
       deleted = deletedRef.current.at(-1);
@@ -1253,7 +1259,7 @@ export function useDrawing() {
         busy.current = false;
         await switchPage(imported[0].id);
         notify(
-          `Added ${imported.length} PDF page${imported.length === 1 ? "" : "s"}.`,
+          `Added ${imported.length} PDF sheet${imported.length === 1 ? "" : "s"}.`,
         );
       } catch (error) {
         notify(
@@ -1471,7 +1477,7 @@ export function useDrawing() {
   );
   const createExample = useCallback(async () => {
     if (busy.current) return;
-    const page = blankPage(nextPageNumber.current++, 1000, 700);
+    const page = blankPage(nextPageNumber.current++);
     page.name = "Drawit sample sheet";
     pagesRef.current = [...pagesRef.current, page];
     setPages(pagesRef.current);
@@ -1746,13 +1752,15 @@ export function useDrawing() {
     renameBook,
     flushProject,
     pages,
+    sheetSize,
+    setSheetSize,
     activePage,
     deletedPages,
     pageMotion,
     tool,
     setTool,
     toolName: TOOL_NAMES[tool],
-    color,
+    color: tool === "marker" ? highlighterColor : color,
     changeColor,
     strokeWidth,
     changeWidth,
@@ -1763,7 +1771,6 @@ export function useDrawing() {
     selected,
     selectedTable: tableInfo(selected),
     objects,
-    objectLabel,
     view,
     fit,
     zoom,

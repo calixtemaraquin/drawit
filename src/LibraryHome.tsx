@@ -128,7 +128,7 @@ export default function LibraryHome({
         <button
           className="library-wordmark"
           onClick={onHome}
-          aria-label="Drawit home"
+          aria-label="Drawit library"
         >
           <Icon name="pencil" size={24} /> Drawit
         </button>

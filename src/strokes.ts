@@ -37,7 +37,6 @@ export function strokePath(
   );
 }
 
-// Conservative recognition: handwriting and curved marks should stay untouched.
 export function recognizeShape(
   points: InkPoint[],
   zoom = 1,

@@ -65,7 +65,6 @@ function normalizeIndex(value: unknown): LibraryIndex | null {
     )
   )
     return index;
-  // Existing local books become one-book projects without changing their data.
   const folders = index.entries.map((entry) => ({
     id: crypto.randomUUID(),
     name: entry.name || "Untitled project",
@@ -169,9 +168,7 @@ export async function loadStoredLibrary(
                 return { ...current, activeId: id };
               });
         return { ...index, project };
-      } catch {
-        // Try another saved book before falling back to the legacy copy.
-      }
+      } catch {}
     }
   }
   const old = await getValue("current");
@@ -179,9 +176,7 @@ export async function loadStoredLibrary(
   if (old) {
     try {
       project = normalizeProject(old);
-    } catch {
-      // Keep a usable blank book if the legacy copy is damaged.
-    }
+    } catch {}
   }
   const id = crypto.randomUUID();
   const folder: FolderEntry = {

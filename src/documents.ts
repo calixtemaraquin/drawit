@@ -17,8 +17,6 @@ async function documentBackground(page: DrawingPage) {
   return background;
 }
 
-// Decode the document before replacing the canvas, so a damaged import cannot
-// erase the user's current drawing. Fabric enlivens objects before clearing too.
 export async function loadPage(
   canvas: Canvas | StaticCanvas,
   page: DrawingPage,

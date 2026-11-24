@@ -122,7 +122,7 @@ export class InkBrush extends BaseBrush {
             objectCaching: false,
           },
         );
-        object.label = this.marker ? "Surlignage" : "Trait de crayon";
+        object.label = this.marker ? "Highlighter stroke" : "Pencil stroke";
       }
       object.selectable = false;
       this.canvas.add(object);
@@ -222,8 +222,6 @@ export class InkBrush extends BaseBrush {
         b.top + b.height < bounds.top
       )
         continue;
-      // Our inverted masks live in object coordinates, so erased areas follow
-      // an object when it is moved, resized, duplicated, or exported.
       const previous = object.clipPath;
       if (previous && (!(previous instanceof Path) || !previous.inverted))
         continue;

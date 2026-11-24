@@ -23,18 +23,21 @@ export type Project = {
   nextPageNumber: number;
 };
 export const STORAGE_KEY = "drawit.project.v1";
+export const SHEET_SIZES = {
+  landscape: { width: 1600, height: 1000 },
+  a4: { width: 595, height: 842 },
+};
+export type SheetSize = keyof typeof SHEET_SIZES;
 
 export function blankPage(
   number: number,
-  width = window.innerWidth,
-  height = window.innerHeight,
+  size: SheetSize = "landscape",
 ): DrawingPage {
   return {
     id: crypto.randomUUID(),
     name: `Sheet ${number}`,
     json: { objects: [] },
-    width,
-    height,
+    ...SHEET_SIZES[size],
   };
 }
 
@@ -60,12 +63,15 @@ function validPage(value: unknown): value is DrawingPage {
   );
 }
 function normalizePage(page: DrawingPage): DrawingPage {
+  const { landscape, a4 } = SHEET_SIZES;
+  const size =
+    page.width === a4.width && page.height === a4.height ? a4 : landscape;
   return {
     id: page.id,
     name: page.name,
     json: page.json,
-    width: page.width || 1000,
-    height: page.height || 700,
+    width: page.document ? (page.width ?? 1000) : size.width,
+    height: page.document ? (page.height ?? 700) : size.height,
     ...(page.document ? { document: page.document } : {}),
   };
 }
@@ -121,14 +127,12 @@ export function readProject(): Project {
       localStorage.getItem(STORAGE_KEY) || "null",
     );
     if (stored) return normalizeProject(stored, true);
-  } catch {
-    /* A fresh sheet is also available without browser storage. */
-  }
+  } catch {}
   const page = blankPage(1);
   return {
     version: 1,
     mode: "paper",
-    name: "My sketchbook",
+    name: "My book",
     activePage: page.id,
     pages: [page],
     deletedPages: [],
