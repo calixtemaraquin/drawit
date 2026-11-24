@@ -52,3 +52,40 @@ test("places vector annotations on an oversized page", async ({ page }) => {
   expect(result.inside).toEqual([228, 0, 32, 255]);
   expect(result.outside).toEqual([255, 255, 255, 255]);
 });
+
+test("keeps legacy PDF sheets and free sheets rasterized in a mixed book", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("button", { name: "Resume drawing" }),
+  ).toBeEnabled();
+  const result = await page.evaluate(
+    async (bytes) =>
+      (await import("/tests/e2e/pdf-browser.mjs")).mixedFixture(bytes),
+    Array.from(await pdfFixture(1)),
+  );
+  expect(result).toEqual([
+    { width: 460, height: 340, text: "", images: 1 },
+    { width: 460, height: 340, text: "Original page 1", images: 0 },
+    { width: 1600, height: 1000, text: "", images: 1 },
+  ]);
+});
+
+test("exports a 30-page source in order", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("button", { name: "Resume drawing" }),
+  ).toBeEnabled();
+  const result = await page.evaluate(
+    async (bytes) =>
+      (await import("/tests/e2e/pdf-browser.mjs")).manyPages(bytes),
+    Array.from(await pdfFixture(30)),
+  );
+  expect(result).toEqual({
+    count: 30,
+    first: "Original page 1",
+    last: "Original page 30",
+  });
+});

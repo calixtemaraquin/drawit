@@ -1,6 +1,7 @@
 import { Ellipse, FabricImage, Group, Line, Path, Rect, Text } from "fabric";
 import { OPS, GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import { createPdf, readPdf, renderPage } from "../../src/documents";
+import { blankPage, normalizeProject } from "../../src/project";
 
 const noop = () => {};
 
@@ -219,5 +220,78 @@ export async function largeFixture(bytes) {
     const inside = [...context.getImageData(160, 100, 1, 1).data];
     const outside = [...context.getImageData(110, 100, 1, 1).data];
     return { inside, outside };
+  });
+}
+
+function oldSheet(sheet) {
+  const { original, ...document } = sheet.document;
+  return { ...sheet, document };
+}
+
+export async function mixedFixture(bytes) {
+  const [source] = await readSheets(bytes);
+  const free = blankPage(1);
+  free.json.objects = [
+    new Rect({
+      left: 80,
+      top: 100,
+      width: 40,
+      height: 35,
+      fill: "#773300",
+    }).toObject(),
+  ];
+  const old = normalizeProject(
+    JSON.parse(
+      JSON.stringify({
+        version: 1,
+        mode: "paper",
+        name: "Legacy book",
+        activePage: source.id,
+        pages: [oldSheet(source)],
+      }),
+    ),
+  ).pages[0];
+  const vector = { ...source, id: crypto.randomUUID() };
+  const result = await createPdf([old, vector, free], noop);
+  return pdfDocument(result, async (pdf) => {
+    const pages = [];
+    for (let index = 1; index <= pdf.numPages; index++) {
+      const page = await pdf.getPage(index);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const operators = await page.getOperatorList();
+      pages.push({
+        width: viewport.width,
+        height: viewport.height,
+        text: content.items.map(({ str }) => str).join(" "),
+        images: operators.fnArray.filter((fn) => fn === OPS.paintImageXObject)
+          .length,
+      });
+    }
+    return pages;
+  });
+}
+
+export async function manyPages(bytes, compareRaster = false) {
+  const sheets = await readSheets(bytes);
+  sheets[0].json.objects = [
+    new Path("M 90 155 Q 115 130 155 155 L 154 159 Q 115 138 90 158 Z", {
+      fill: "#172133",
+      strokeWidth: 0,
+    }).toObject(),
+  ];
+  const vector = await createPdf(sheets, noop);
+  if (compareRaster) {
+    const raster = await createPdf(sheets.map(oldSheet), noop);
+    return { vectorBytes: vector.byteLength, rasterBytes: raster.byteLength };
+  }
+  return pdfDocument(vector, async (pdf) => {
+    const first = await (await pdf.getPage(1)).getTextContent();
+    const last = await (await pdf.getPage(pdf.numPages)).getTextContent();
+    return {
+      count: pdf.numPages,
+      first: first.items.map(({ str }) => str).join(" "),
+      last: last.items.map(({ str }) => str).join(" "),
+    };
   });
 }

@@ -41,6 +41,30 @@ async function originals(pdf: PDFDocument, sheets: DrawingPage[]) {
   return pages;
 }
 
+async function appendRasterSheet(
+  pdf: PDFDocument,
+  sheet: DrawingPage,
+  renderPage: RenderPage,
+) {
+  const rendered = await renderPage(sheet);
+  try {
+    const png = await pdf.embedPng(rendered.toDataURL("image/png"));
+    const page = pdf.addPage(
+      sheet.document
+        ? [sheet.width, sheet.height]
+        : [rendered.width / 2, rendered.height / 2],
+    );
+    page.drawImage(png, {
+      x: 0,
+      y: 0,
+      width: page.getWidth(),
+      height: page.getHeight(),
+    });
+  } finally {
+    rendered.width = 0;
+  }
+}
+
 export async function exportBookPDF(
   pages: DrawingPage[],
   onProgress: (message: string) => void,
@@ -59,20 +83,7 @@ export async function exportBookPDF(
       await drawPDFAnnotations(vector, sheet, fonts, images);
       continue;
     }
-    const rendered = await renderPage(sheet);
-    const png = await pdf.embedPng(rendered.toDataURL("image/png"));
-    const page = pdf.addPage(
-      sheet.document
-        ? [sheet.width, sheet.height]
-        : [rendered.width / 2, rendered.height / 2],
-    );
-    page.drawImage(png, {
-      x: 0,
-      y: 0,
-      width: page.getWidth(),
-      height: page.getHeight(),
-    });
-    rendered.width = 0;
+    await appendRasterSheet(pdf, sheet, renderPage);
   }
   return pdf.save();
 }
