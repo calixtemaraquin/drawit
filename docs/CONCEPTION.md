@@ -17,3 +17,13 @@ IndexedDB stores the project and book index, book contents, and recoverable dele
 Fabric renders the canvas. Pencil previews use grouped pointer samples and update at most once per animation frame. The highlighter keeps its own color in local browser preferences. The partial eraser stores masks in object coordinates. Undo and redo keep up to 60 object operations per sheet. Only affected objects are restored. Ctrl+Z also restores a sheet immediately after deletion.
 
 PDF.js and pdf-lib run locally. Each imported PDF page is rasterized as a locked sheet background. PDF export flattens artwork and annotations into images. Editable book files retain separate drawing objects.
+
+## Rendering benchmark
+
+Firefox, 1280 × 900 viewport, 500 visible synthetic pencil strokes of 72 pointer samples each. Frame time is the median of 80 calls to Fabric's renderer after warm-up. Undo time is the median of 20 Ctrl+Z actions through the first completed frame with the stroke removed. The save size is the UTF-8 JSON size of the single IndexedDB book record.
+
+| Metric | Before stroke caching | After stroke caching |
+| ------ | --------------------: | -------------------: |
+| Frame  |                 39 ms |                19 ms |
+| Undo   |               76.5 ms |              48.5 ms |
+| Save   |       5,712,520 bytes |      5,712,520 bytes |

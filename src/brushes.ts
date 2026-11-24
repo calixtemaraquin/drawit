@@ -1,5 +1,6 @@
 import {
   BaseBrush,
+  config,
   FabricObject,
   Line,
   Path,
@@ -10,6 +11,8 @@ import {
   type TEvent,
 } from "fabric";
 import { recognizeShape, strokePath, type InkPoint } from "./strokes";
+
+config.configure({ minCacheSideLimit: 48 });
 
 export class InkBrush extends BaseBrush {
   smoothing = 0.3;
@@ -106,22 +109,22 @@ export class InkBrush extends BaseBrush {
         });
         object.label = "Rectangle straightened";
       } else {
-        object = new Path(
-          strokePath(
-            this.points,
-            this.width,
-            this.smoothing,
-            this.pen,
-            true,
-            this.marker,
-          ),
-          {
-            fill: this.color,
-            strokeWidth: 0,
-            opacity: this.marker ? 0.3 : 1,
-            objectCaching: false,
-          },
+        const path = strokePath(
+          this.points,
+          this.width,
+          this.smoothing,
+          this.pen,
+          true,
+          this.marker,
         );
+        object = new Path(path, {
+          fill: this.color,
+          strokeWidth: 0,
+          opacity: this.marker ? 0.3 : 1,
+          objectCaching: true,
+        });
+        object.objectCaching =
+          this.points.length >= 24 && object.width * object.height <= 250_000;
         object.label = this.marker ? "Highlighter stroke" : "Pencil stroke";
       }
       object.selectable = false;
