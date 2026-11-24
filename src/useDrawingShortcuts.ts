@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { useDrawingClipboard } from "./useDrawingClipboard";
 import type { useDrawingGroups } from "./useDrawingGroups";
 import type { IText } from "fabric";
 import type { DrawingSession } from "./useDrawingSession";
@@ -24,23 +25,30 @@ export function useDrawingShortcuts({
   remove,
   exportProject,
   changeGroup,
+  copyObjects,
+  pasteObjects,
 }: DrawingSession &
   DrawingView &
   DrawingTools &
   DrawingPages &
   DrawingFiles &
-  ReturnType<typeof useDrawingGroups>) {
+  ReturnType<typeof useDrawingGroups> &
+  ReturnType<typeof useDrawingClipboard>) {
   useEffect(() => {
-    const handleDown = (e: KeyboardEvent) => {
-      if (document.body.dataset.drawitScreen !== "book") return;
-      const target = e.target as HTMLElement;
-      if (
-        target.closest(
+    const acceptsEditing = (event: Event) =>
+      document.body.dataset.drawitScreen === "book" &&
+      !(
+        event.target instanceof Element &&
+        event.target.closest(
           'input, textarea, select, dialog, [contenteditable="true"]',
-        ) ||
-        (canvas.current?.getActiveObject() as IText | undefined)?.isEditing
-      )
-        return;
+        )
+      ) &&
+      !(canvas.current?.getActiveObject() as IText | undefined)?.isEditing;
+    const handlePaste = (event: ClipboardEvent) => {
+      if (acceptsEditing(event) && pasteObjects()) event.preventDefault();
+    };
+    const handleDown = (e: KeyboardEvent) => {
+      if (!acceptsEditing(e)) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key === "Enter") {
         e.preventDefault();
@@ -72,6 +80,11 @@ export function useDrawingShortcuts({
       if (mod && e.key.toLowerCase() === "y") {
         e.preventDefault();
         redo();
+        return;
+      }
+      if (mod && ["c", "x"].includes(e.key.toLowerCase())) {
+        if (!e.repeat && copyObjects(e.key.toLowerCase() === "x"))
+          e.preventDefault();
         return;
       }
       if (mod && e.key.toLowerCase() === "g") {
@@ -130,10 +143,12 @@ export function useDrawingShortcuts({
     const handleUp = (e: KeyboardEvent) => {
       if (e.code === "Space") release();
     };
+    window.addEventListener("paste", handlePaste);
     window.addEventListener("keydown", handleDown);
     window.addEventListener("keyup", handleUp);
     window.addEventListener("blur", release);
     return () => {
+      window.removeEventListener("paste", handlePaste);
       window.removeEventListener("keydown", handleDown);
       window.removeEventListener("keyup", handleUp);
       window.removeEventListener("blur", release);
@@ -141,6 +156,8 @@ export function useDrawingShortcuts({
   }, [
     configure,
     changeGroup,
+    copyObjects,
+    pasteObjects,
     duplicate,
     exportProject,
     fit,

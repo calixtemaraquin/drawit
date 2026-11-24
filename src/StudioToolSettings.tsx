@@ -79,6 +79,15 @@ export function StudioToolSettings({
           </button>
         </div>
       )}
+      {d.tool === "select" && d.hasClipboard && (
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => d.pasteObjects()}
+        >
+          Paste objects
+        </button>
+      )}
       {d.selectedTable && (
         <button className="table-edit-button" onClick={openTableEditor}>
           <Icon name="table" size={17} />
@@ -307,6 +316,14 @@ export function StudioToolSettings({
               {d.selected.userGroup ? "Ungroup selection" : "Group selection"}
             </button>
           )}
+          <div className="segmented-control">
+            <button type="button" onClick={() => d.copyObjects()}>
+              Copy
+            </button>
+            <button type="button" onClick={() => d.copyObjects(true)}>
+              Cut
+            </button>
+          </div>
           <div className="selection-actions">
             <IconButton
               icon="copy"

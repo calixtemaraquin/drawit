@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { openDrawing, pointer } from "./drawing.mjs";
+import { pdfFixture } from "./pdf-fixture.mjs";
 
 export async function key(canvas, shortcut) {
   await canvas.focus();
@@ -139,4 +140,155 @@ test("group and ungroup each undo in one step, and intersecting erasures stay ve
     group.objects.map(({ id }) => id),
   );
   expect(objects[0].clipPath.path).toEqual(group.objects[0].clipPath.path);
+});
+
+test("copies between sheets and cuts between books with independent notes and preserved objects", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  const canvas = await openDrawing(page);
+  const source = await page.evaluate(async () =>
+    (await import("/tests/e2e/selection-browser.mjs")).clipboardFixture(),
+  );
+  await page.getByTestId("import-file").setInputFiles({
+    name: "source.drawit.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(source),
+  });
+  const bookName = page
+    .locator(".app-header")
+    .getByRole("textbox", { name: "Book name" });
+  await expect(bookName).toHaveValue("Clipboard source");
+  await expect(bookName).toBeEnabled();
+  await key(canvas, "v");
+  const box = await canvas.boundingBox();
+  await sweep(canvas, [
+    [12, 12],
+    [box.width - 12, box.height - 12],
+  ]);
+  await key(canvas, "Control+c");
+  await key(canvas, "Control+Enter");
+  await expect(
+    page.getByRole("button", { name: "Sheets 2 / 2" }),
+  ).toBeVisible();
+  await key(canvas, "Control+v");
+  await expect(page.getByRole("button", { name: "Sheet notes" })).toBeVisible();
+
+  const [ink, table, group, signature] = await marks(page);
+  expect(ink.clipPath).toMatchObject({
+    type: "Path",
+    inverted: true,
+    softEraser: true,
+  });
+  expect(ink.id).not.toBe("ink");
+  expect(table).toMatchObject({
+    tableRows: 1,
+    tableColumns: 1,
+    objects: [{ text: "Cell A1" }],
+  });
+  expect(group).toMatchObject({
+    userGroup: true,
+    objects: [
+      { annotationKind: "note", noteText: "Source note" },
+      {
+        annotationKind: "stamp",
+        objects: [{ type: "Rect" }, { text: "REVIEWED" }],
+      },
+    ],
+  });
+  expect(group.objects[0].id).not.toBe("note");
+  expect(signature).toMatchObject({
+    annotationKind: "signature",
+    objects: [{ type: "Path" }],
+  });
+
+  await page.getByRole("button", { name: "Sheet notes" }).click();
+  await page.getByRole("button", { name: "Source note" }).click();
+  const editor = page.getByRole("form", { name: "Edit sheet note" });
+  await editor.getByLabel("Note").fill("Edited on the second sheet");
+  await editor.getByRole("button", { name: "Save note" }).click();
+  await key(canvas, "Control+x");
+  expect(await marks(page)).toEqual([]);
+
+  await page.getByRole("button", { name: "Previous sheet" }).click();
+  await expect(
+    page.getByRole("button", { name: "Sheets 1 / 2" }),
+  ).toBeVisible();
+  const original = await marks(page);
+  expect(original[2].objects[0]).toMatchObject({
+    id: "note",
+    noteText: "Source note",
+  });
+
+  await page.getByRole("button", { name: "Project books" }).click();
+  await page.getByRole("button", { name: "New book", exact: true }).click();
+  await page
+    .getByPlaceholder("Book name", { exact: true })
+    .fill("Clipboard destination");
+  await page.getByRole("button", { name: "Create book", exact: true }).click();
+  await expect(bookName).toHaveValue("Clipboard destination");
+  await expect(bookName).toBeEnabled();
+  await key(canvas, "Control+v");
+  await expect(page.getByRole("button", { name: "Sheet notes" })).toBeVisible();
+  const pasted = await marks(page);
+  expect(pasted.map(({ label }) => label)).toEqual([
+    ink.label,
+    table.label,
+    group.label,
+    signature.label,
+  ]);
+  expect(pasted[0].clipPath).toEqual(ink.clipPath);
+  expect(pasted[2].objects[0].id).not.toBe(group.objects[0].id);
+  expect(pasted[2].objects[0].noteText).toBe("Edited on the second sheet");
+});
+
+test("PDF text copy uses native text selection without replacing the internal clipboard", async ({
+  page,
+}) => {
+  const canvas = await openDrawing(page);
+  await rectangle(page, canvas, [115, 125], [175, 166]);
+  await page.evaluate(() => {
+    window.nativeCopies = 0;
+    document.addEventListener("copy", () => window.nativeCopies++);
+  });
+  await key(canvas, "Control+c");
+  expect(await page.evaluate(() => window.nativeCopies)).toBe(0);
+
+  await page.getByTestId("import-file").setInputFiles({
+    name: "text.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await pdfFixture(1)),
+  });
+  await expect(
+    page.getByRole("button", { name: "Sheets 2 / 2" }),
+  ).toBeVisible();
+  await key(canvas, "s");
+  const text = page.getByText("Original page 1", { exact: true });
+  await expect(text).toBeAttached();
+  await text.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = document.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  await page.keyboard.press("Control+c");
+  expect(await page.evaluate(() => window.nativeCopies)).toBe(1);
+  await page.evaluate(() => {
+    const input = document.createElement("textarea");
+    input.id = "pdf-clipboard-check";
+    document.body.append(input);
+    input.focus();
+  });
+  await page.keyboard.press("Control+v");
+  await expect(page.locator("#pdf-clipboard-check")).toHaveValue(
+    "Original page 1",
+  );
+  await page
+    .locator("#pdf-clipboard-check")
+    .evaluate((element) => element.remove());
+  await key(canvas, "v");
+  await key(canvas, "Control+v");
+  await expect(page.getByRole("button", { name: /^Undo/ })).toBeEnabled();
+  expect((await marks(page)).map(({ type }) => type)).toEqual(["Rect"]);
 });
