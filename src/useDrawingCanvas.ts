@@ -8,6 +8,8 @@ import {
   Point,
   Rect,
 } from "fabric";
+import { pdfHighlights } from "./pdfHighlights";
+import type { usePdfText } from "./usePdfText";
 import { InkBrush } from "./brushes";
 import { attachCanvasPointers, isPdfTextTarget } from "./canvasPointers";
 import { loadStoredLibrary } from "./storage";
@@ -88,11 +90,14 @@ export function useDrawingCanvas({
   eraserRef,
   setTool,
   saveTimer,
+  snapToTextRef,
+  pdfTextRef,
 }: DrawingSession &
   DrawingView &
   DrawingTools &
   DrawingPersistence &
-  DrawingHistory) {
+  DrawingHistory &
+  Pick<ReturnType<typeof usePdfText>, "pdfTextRef">) {
   useEffect(() => {
     if (!canvasEl.current || !stageEl.current) return;
     const stage = stageEl.current;
@@ -113,6 +118,11 @@ export function useDrawingCanvas({
       "Drawing canvas. Press Tab to toggle tools.",
     );
     const brush = new InkBrush(c);
+    brush.snapText = (points, width, color) => {
+      const active = pdfTextRef.current;
+      if (snapToTextRef.current && active?.sheet === activeRef.current)
+        return pdfHighlights(active.text, points, width, color);
+    };
     brush.onComplete = () => commit();
     brush.onRecognized = (label) => notify(`${label} · Ctrl+Z to undo`);
     c.freeDrawingBrush = brush;

@@ -20,6 +20,11 @@ export class InkBrush extends BaseBrush {
   marker = false;
   erasing = false;
   eraserMode: EraserMode = "partial";
+  snapText?: (
+    points: InkPoint[],
+    width: number,
+    color: string,
+  ) => Rect[] | undefined;
   onComplete: () => void = () => {};
   onRecognized: (label: string) => void = () => {};
   private points: InkPoint[] = [];
@@ -77,6 +82,14 @@ export class InkBrush extends BaseBrush {
         this.onComplete();
       }
     } else {
+      const snapped = this.marker
+        ? this.snapText?.(this.points, this.width, this.color)
+        : undefined;
+      if (snapped?.length) {
+        this.canvas.add(...snapped);
+        this.onComplete();
+        return false;
+      }
       const recognized =
         this.assist && !this.marker
           ? recognizeShape(this.points, this.canvas.getZoom())

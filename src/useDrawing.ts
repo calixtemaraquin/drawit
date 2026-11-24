@@ -39,7 +39,7 @@ export function useDrawing() {
   const files = useDrawingFiles({ ...drawing, ...pages, ...books });
   const tables = useDrawingTables(drawing);
   const example = useDrawingExample({ ...drawing, ...pages });
-  useDrawingCanvas(drawing);
+  useDrawingCanvas({ ...drawing, ...pdf });
   useDrawingShortcuts({ ...drawing, ...pages, ...files });
 
   return {
@@ -79,6 +79,8 @@ export function useDrawing() {
     setEraserSize: tools.setEraserSize,
     eraserMode: tools.eraserMode,
     setEraserMode: tools.setEraserMode,
+    snapToText: tools.snapToText,
+    setSnapToText: tools.setSnapToText,
     smoothing: tools.smoothing,
     setSmoothing: tools.setSmoothing,
     assist: tools.assist,

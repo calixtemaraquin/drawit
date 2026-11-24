@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DrawingSession } from "./useDrawingSession";
 import { PdfTextCache, type PdfPageText } from "./pdfPageText";
 
@@ -8,6 +8,7 @@ export function usePdfText({
   projectId,
   loading,
 }: DrawingSession) {
+  const pdfTextRef = useRef<{ sheet: string; text: PdfPageText } | null>(null);
   const cache = useMemo(() => new PdfTextCache(), [projectId]);
   const [loaded, setLoaded] = useState<{
     sheet: string;
@@ -36,5 +37,8 @@ export function usePdfText({
     !loading && loaded?.cache === cache && loaded.sheet === activePage
       ? loaded.text
       : undefined;
-  return { pdfText, pdfTextCache: cache };
+  useLayoutEffect(() => {
+    pdfTextRef.current = pdfText ? { sheet: activePage, text: pdfText } : null;
+  }, [activePage, pdfText]);
+  return { pdfText, pdfTextRef, pdfTextCache: cache };
 }

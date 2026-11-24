@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { pdfFixture } from "./pdf-fixture.mjs";
 import { openDrawing, pointer } from "./drawing.mjs";
@@ -100,16 +101,17 @@ test("selects PDF text with the mouse and copies it with the keyboard", async ({
   await expect(page.getByRole("region", { name: "PDF text" })).toHaveCount(0);
 });
 
-async function openPdf(page) {
-  await openDrawing(page);
+async function openPdf(page, bytes) {
+  const canvas = await openDrawing(page);
   await page.getByTestId("import-file").setInputFiles({
     name: "fixture.pdf",
     mimeType: "application/pdf",
-    buffer: Buffer.from(await pdfFixture()),
+    buffer: Buffer.from(bytes ?? (await pdfFixture())),
   });
   await expect(
     page.getByRole("button", { name: "Sheets 2 / 4" }),
   ).toBeVisible();
+  return canvas;
 }
 
 test("selects PDF text by touch and clears the selection when a pinch starts", async ({
@@ -140,4 +142,72 @@ test("selects PDF text by touch and clears the selection when a pinch starts", a
     .toBeGreaterThan(box.width * 1.25);
   await pointer(line, "pointerup", 45, y, second);
   await pointer(line, "pointerup", 1, y);
+});
+
+test("snaps to each touched line and records the gesture as one edit", async ({
+  page,
+}) => {
+  const canvas = await openPdf(page, await pdfFixture(3, true));
+  await page.keyboard.press("s");
+  const first = page.getByText("Original page 1", { exact: true });
+  const second = page.getByText("Second line", { exact: true });
+  await expect(second).toBeAttached();
+  const box = await first.boundingBox();
+  const next = await second.boundingBox();
+  await page.keyboard.press("m");
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(next.x + 20, next.y + next.height / 2);
+  await page.mouse.up();
+  const undo = page.getByRole("button", { name: "Undo (Ctrl+Z)" });
+  await expect(undo).toBeEnabled();
+  await page.keyboard.press("Control+z");
+  await expect(undo).toBeDisabled();
+  await page.keyboard.press("Control+Shift+z");
+  await expect(page.getByRole("button", { name: /^Redo/ })).toBeDisabled();
+
+  const mouse = { pointerType: "mouse" };
+  await pointer(canvas, "pointerdown", 45, 55, mouse);
+  await pointer(canvas, "pointermove", 55, 57, mouse);
+  await pointer(canvas, "pointerup", 75, 60, mouse);
+
+  await page.getByRole("button", { name: "Show tool settings" }).click();
+  const snap = page.getByRole("checkbox", { name: "Snap to text" });
+  await expect(snap).toBeChecked();
+  await snap.uncheck();
+  await page.getByRole("button", { name: "Hide tool settings" }).click();
+  const sheet = await page.locator(".document-boundary").boundingBox();
+  const stage = await canvas.boundingBox();
+  const x = sheet.x - stage.x + (sheet.width * 70) / 460;
+  const y = sheet.y - stage.y + (sheet.height * 94) / 340;
+  await pointer(canvas, "pointerdown", x, y, mouse);
+  await pointer(canvas, "pointermove", x + 30, y, mouse);
+  await pointer(canvas, "pointerup", x + 45, y, mouse);
+
+  const download = page.waitForEvent("download");
+  await page.keyboard.press("Control+s");
+  const book = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  const marks = book.pages.find(({ id }) => id === book.activePage).json
+    .objects;
+  expect(marks.map(({ type }) => type)).toEqual([
+    "Rect",
+    "Rect",
+    "Path",
+    "Path",
+  ]);
+  for (const [index, mark] of marks.slice(0, 2).entries()) {
+    expect(mark).toMatchObject({
+      label: "PDF text highlight",
+      fill: "#ffe14d",
+      opacity: 0.3,
+    });
+    expect(mark.rx).toBeGreaterThan(0);
+    expect(mark.left).toBeLessThanOrEqual(62);
+    expect(mark.top).toBeLessThan((index === 0 ? 99 : 128) - 10);
+    expect(mark.top + mark.height).toBeGreaterThan(index === 0 ? 99 : 128);
+    expect(mark.left + mark.width).toBeGreaterThan(index === 0 ? 162 : 139);
+    expect(mark.left + mark.width).toBeLessThan(210);
+  }
 });

@@ -198,6 +198,19 @@ export function StudioToolSettings({
               aria-label="Custom color"
             />
           </label>
+          {highlighting && (
+            <label className="assist-title">
+              <span>Snap to text</span>
+              <span className="switch">
+                <input
+                  type="checkbox"
+                  checked={d.snapToText}
+                  onChange={(e) => d.setSnapToText(e.target.checked)}
+                />
+                <span />
+              </span>
+            </label>
+          )}
           {isShape && (
             <div className="segmented-control">
               <button

@@ -7,7 +7,7 @@ import {
   rgb,
 } from "pdf-lib";
 
-export async function pdfFixture(count = 3) {
+export async function pdfFixture(count = 3, extraText = false) {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const pages = Array.from({ length: count }, () => pdf.addPage([460, 340]));
@@ -20,6 +20,10 @@ export async function pdfFixture(count = 3) {
       height: 25,
       color: rgb(0.91, 0.94, 0.96),
     });
+  }
+  if (extraText) {
+    pages[0].drawText("Second line", { font, x: 62, y: 212, size: 16 });
+    pages[0].drawText("Right column", { font, x: 285, y: 241, size: 16 });
   }
   if (count === 3) {
     pages[1].setCropBox(20, 30, 390, 280);

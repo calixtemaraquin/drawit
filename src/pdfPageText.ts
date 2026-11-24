@@ -1,6 +1,7 @@
 import type { PDFDocumentLoadingTask } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api";
 import type { PageViewport } from "pdfjs-dist/types/src/display/display_utils";
+import { textLines, type PdfTextLine } from "./pdfTextGeometry";
 import { startPdf } from "./pdfReader";
 import type { DrawingPage } from "./project";
 
@@ -22,6 +23,7 @@ export type PdfPageText = {
   scaleX: number;
   scaleY: number;
   runs: PdfTextRun[];
+  lines: PdfTextLine[];
 };
 
 async function extractRuns(
@@ -101,7 +103,8 @@ export class PdfTextCache {
     const viewport = page.getViewport({ scale: 1 });
     try {
       const content = await page.getTextContent();
-      return { content, viewport, runs: await extractRuns(content, viewport) };
+      const runs = await extractRuns(content, viewport);
+      return { content, viewport, runs, lines: textLines(runs) };
     } finally {
       page.cleanup();
     }

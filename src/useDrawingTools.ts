@@ -56,6 +56,11 @@ export function useDrawingTools({
   const eraserRef = useRef(eraserSize);
   const [eraserMode, setEraserMode] = useState<EraserMode>("partial");
   const eraserModeRef = useRef(eraserMode);
+  const [snapToText, setSnapToText] = useState(true);
+  const snapToTextRef = useRef(snapToText);
+  useEffect(() => {
+    snapToTextRef.current = snapToText;
+  }, [snapToText]);
   const [smoothing, setSmoothing] = useState(0.3);
   const smoothingRef = useRef(smoothing);
   const [assist, setAssist] = useState(false);
@@ -318,6 +323,9 @@ export function useDrawingTools({
     setEraserMode,
     smoothing,
     setSmoothing,
+    snapToText,
+    setSnapToText,
+    snapToTextRef,
     assist,
     setAssist,
     configure,
