@@ -127,12 +127,10 @@ function putBook(
   store: IDBObjectStore,
   book: Awaited<ReturnType<typeof externalizeImages<Project>>>,
   id: string,
-  active: boolean,
 ) {
   if (book.blobs.size)
     writeImages(store.transaction.objectStore("images"), book.blobs);
   store.put(book.value, projectKey(id));
-  if (active) store.put(book.value, "current");
 }
 
 function writeIndex(
@@ -195,10 +193,7 @@ export async function loadStoredLibrary(
         const index =
           id === normalized.activeId
             ? normalized
-            : await writeIndex((current, store) => {
-                store.put(value, "current");
-                return { ...current, activeId: id };
-              });
+            : await writeIndex((current) => ({ ...current, activeId: id }));
         return { ...index, project };
       } catch {}
     }
@@ -229,7 +224,7 @@ export async function loadStoredLibrary(
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(["projects", "images"], "readwrite");
       const store = transaction.objectStore("projects");
-      putBook(store, book, id, true);
+      putBook(store, book, id);
       store.put(index, LIBRARY_KEY);
       transaction.oncomplete = () => resolve();
       transaction.onabort = () => reject(transaction.error);
@@ -249,7 +244,7 @@ export async function storeProject(
     return writeIndex((current, store) => {
       const entry = current.entries.find((entry) => entry.id === id);
       if (!entry) throw new Error("Book not found");
-      putBook(store, book, id, current.activeId === id);
+      putBook(store, book, id);
       return {
         activeId: current.activeId,
         entries: current.entries.map((item) =>
@@ -279,7 +274,7 @@ export async function createStoredProject(
   const index = await writeIndex((current, store) => {
     if (!current.folders.some((folder) => folder.id === folderId))
       throw new Error("Project not found");
-    putBook(store, book, id, true);
+    putBook(store, book, id);
     return {
       activeId: id,
       entries: [entryFor(id, folderId, project), ...current.entries],
@@ -297,10 +292,9 @@ export async function selectStoredProject(
   const value = await getValue(projectKey(id));
   if (!value) throw new Error("Book not found");
   const project = await readBook(value);
-  const index = await writeIndex((current, store) => {
+  const index = await writeIndex((current) => {
     if (!current.entries.some((entry) => entry.id === id))
       throw new Error("Book not found");
-    store.put(value, "current");
     return { ...current, activeId: id };
   });
   return { ...index, project };
@@ -378,7 +372,6 @@ export async function renameStoredBook(
         if (!request.result) throw new Error("Book not found");
         const project = { ...request.result, name: nextName };
         store.put(project, projectKey(id));
-        if (current.activeId === id) store.put(project, "current");
       } catch {
         store.transaction.abort();
       }
