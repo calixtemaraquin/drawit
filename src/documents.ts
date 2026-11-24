@@ -41,7 +41,7 @@ export async function readPdf(
   onProgress: (message: string) => void,
 ): Promise<DrawingPage[]> {
   if (file.size > 30 * 1024 * 1024)
-    throw new Error("Choisissez un PDF de moins de 30 Mo.");
+    throw new Error("Choose a PDF under 30 MB.");
   const pdfjs = await import("pdfjs-dist");
   const { default: workerSource } =
     await import("pdfjs-dist/build/pdf.worker.min.mjs?raw");
@@ -58,11 +58,11 @@ export async function readPdf(
     const document = await task.promise;
     if (document.numPages > 30)
       throw new Error(
-        "Ce PDF contient plus de 30 pages. Importez un extrait plus court.",
+        "This PDF has more than 30 pages. Import a shorter excerpt.",
       );
     const pages: DrawingPage[] = [];
     for (let index = 1; index <= document.numPages; index++) {
-      onProgress(`Préparation du PDF · ${index} / ${document.numPages}`);
+      onProgress(`Preparing PDF · ${index} / ${document.numPages}`);
       const page = await document.getPage(index);
       const base = page.getViewport({ scale: 1 });
       const scale = Math.min(2, 1800 / Math.max(base.width, base.height));
@@ -92,7 +92,7 @@ export async function readPdf(
   } catch (error) {
     if (error instanceof Error && error.name === "PasswordException")
       throw new Error(
-        "Ce PDF est protégé par un mot de passe. Importez une copie déverrouillée.",
+        "This PDF is password protected. Import an unlocked copy.",
       );
     throw error;
   } finally {
@@ -158,7 +158,7 @@ export async function createPdf(
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   for (let index = 0; index < pages.length; index++) {
-    onProgress(`Export du carnet · ${index + 1} / ${pages.length}`);
+    onProgress(`Exporting book · ${index + 1} / ${pages.length}`);
     const rendered = await renderPage(pages[index]);
     const png = await pdf.embedPng(rendered.toDataURL("image/png"));
     const page = pdf.addPage(

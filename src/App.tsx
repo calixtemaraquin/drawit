@@ -16,14 +16,14 @@ const COLORS = [
   "#ffffff",
 ];
 const TOOLS: { id: Tool; icon: IconName; label: string; key: string }[] = [
-  { id: "select", icon: "cursor", label: "Sélection", key: "V" },
-  { id: "hand", icon: "hand", label: "Déplacer la vue", key: "H" },
-  { id: "pencil", icon: "pencil", label: "Crayon", key: "B" },
-  { id: "marker", icon: "marker", label: "Surligneur", key: "M" },
-  { id: "eraser", icon: "eraser", label: "Gomme", key: "E" },
+  { id: "select", icon: "cursor", label: "Select", key: "V" },
+  { id: "hand", icon: "hand", label: "Pan", key: "H" },
+  { id: "pencil", icon: "pencil", label: "Pencil", key: "B" },
+  { id: "marker", icon: "marker", label: "Highlighter", key: "M" },
+  { id: "eraser", icon: "eraser", label: "Eraser", key: "E" },
   { id: "rectangle", icon: "rectangle", label: "Rectangle", key: "R" },
   { id: "ellipse", icon: "circle", label: "Ellipse", key: "O" },
-  { id: "text", icon: "text", label: "Texte", key: "T" },
+  { id: "text", icon: "text", label: "Text", key: "T" },
 ];
 type Menu = "export" | "sheets" | "table" | null;
 
@@ -136,14 +136,14 @@ export default function App() {
       await d.importPdf(file);
     else if (/\.json$/i.test(file.name)) await d.importProject(file);
     else if (file.type.startsWith("image/")) await d.importImage(file);
-    else d.notify("Choisissez un PDF, une image ou un projet .drawit.json.");
+    else d.notify("Choose a PDF, an image, or a .drawit.json file.");
   }
   async function toggleFullscreen() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      d.notify("Le plein écran est indisponible. Essayez F11.");
+      d.notify("Full screen is unavailable. Try F11.");
     }
   }
   function openTableEditor() {
@@ -212,7 +212,7 @@ export default function App() {
                   if (saved) setScreen("home");
                 });
               }}
-              aria-label="Accueil"
+              aria-label="Home"
             >
               <span className="brand-mark">
                 <Icon name="pencil" size={22} />
@@ -227,17 +227,15 @@ export default function App() {
                 maxLength={60}
                 onChange={(event) => d.rename(event.target.value)}
                 onBlur={() => void d.flushProject()}
-                aria-label="Nom du livre"
+                aria-label="Book name"
                 disabled={d.loading}
               />
               <span
-                className={`save-status ${d.saveState.startsWith("Sauvegardé") ? "saved" : ""}`}
+                className={`save-status ${d.saveState === "Saved on this device" ? "saved" : ""}`}
                 title={d.saveState}
               >
                 <span />
-                {d.saveState.startsWith("Sauvegardé")
-                  ? "Enregistré sur cet appareil"
-                  : d.saveState}
+                {d.saveState}
               </span>
             </div>
             <div className="header-actions">
@@ -254,38 +252,41 @@ export default function App() {
                     setScreen("project");
                   });
                 }}
-                aria-label="Livres du projet"
-                title="Livres du projet"
+                aria-label="Project books"
+                title="Project books"
                 disabled={d.loading}
               >
                 <Icon name="folder" size={18} />
-                <span>Mes livres</span>
+                <span>Project books</span>
               </button>
               <button
                 className="secondary-button import-button"
                 onClick={openImport}
                 disabled={d.loading}
+                aria-label="Import a file"
+                title="Import a file"
               >
                 <Icon name="import" size={17} />
-                <span>Importer un document</span>
+                <span>Import</span>
               </button>
               <div className="export-anchor">
                 <button
                   className="primary-button"
                   onClick={() => toggleMenu("export")}
                   aria-expanded={menu === "export"}
+                  aria-label="Export"
                   disabled={d.loading}
                 >
                   <Icon name="download" size={17} />
-                  <span>Exporter</span>
+                  <span>Export</span>
                   <Icon name="chevron" size={14} />
                 </button>
                 {menu === "export" && (
                   <section
                     className="popover export-popover"
-                    aria-label="Exporter le livre"
+                    aria-label="Export book"
                   >
-                    <h2>Emportez vos idées</h2>
+                    <h2>Export</h2>
                     <button
                       className="menu-item"
                       onClick={() => {
@@ -295,8 +296,8 @@ export default function App() {
                     >
                       <Icon name="page" />
                       <span>
-                        Tout le livre en PDF
-                        <small>Documents et annotations réunis</small>
+                        Book as PDF
+                        <small>Includes all sheets and annotations</small>
                       </span>
                     </button>
                     <button
@@ -307,10 +308,7 @@ export default function App() {
                       }}
                     >
                       <Icon name="image" />
-                      <span>
-                        Cette feuille en PNG
-                        <small>Une image prête à partager</small>
-                      </span>
+                      <span>Current sheet as PNG</span>
                     </button>
                     <div className="menu-separator" />
                     <button
@@ -322,8 +320,8 @@ export default function App() {
                     >
                       <Icon name="folder" />
                       <span>
-                        Projet Drawit
-                        <small>Pour continuer à modifier plus tard</small>
+                        Editable Drawit file
+                        <small>Reopen in Drawit to keep editing</small>
                       </span>
                       <kbd>⌃ S</kbd>
                     </button>
@@ -335,13 +333,13 @@ export default function App() {
 
           <aside
             className="studio-sidebar"
-            aria-label="Outils et réglages"
+            aria-label="Tools and settings"
             inert={screen !== "book"}
           >
             <div
               className="tool-rail"
               role="toolbar"
-              aria-label="Outils de dessin"
+              aria-label="Drawing tools"
               aria-orientation="vertical"
             >
               {TOOLS.map((tool, index) => (
@@ -369,23 +367,23 @@ export default function App() {
                 <button
                   type="button"
                   className={`tool-button ${menu === "table" ? "selected" : ""}`}
-                  aria-label="Créer un tableau"
+                  aria-label="Insert table"
                   aria-expanded={menu === "table"}
                   onClick={() => toggleMenu("table")}
                   disabled={d.loading}
                 >
                   <Icon name="table" size={21} />
-                  <span className="tool-tooltip">Tableau</span>
+                  <span className="tool-tooltip">Table</span>
                 </button>
                 {menu === "table" && (
                   <section
                     className="popover table-popover"
-                    aria-label="Créer un tableau"
+                    aria-label="Insert table"
                   >
-                    <h2>Un tableau, tout simplement</h2>
+                    <h2>Insert table</h2>
                     <div className="table-inputs">
                       <label>
-                        Lignes
+                        Rows
                         <input
                           type="number"
                           min="1"
@@ -402,7 +400,7 @@ export default function App() {
                         />
                       </label>
                       <label>
-                        Colonnes
+                        Columns
                         <input
                           type="number"
                           min="1"
@@ -434,7 +432,7 @@ export default function App() {
                         setMenu(null);
                       }}
                     >
-                      Ajouter le tableau
+                      Insert table
                     </button>
                   </section>
                 )}
@@ -448,15 +446,15 @@ export default function App() {
                 }}
                 aria-label={
                   settingsCollapsed
-                    ? "Afficher les réglages"
-                    : "Masquer les réglages"
+                    ? "Show tool settings"
+                    : "Hide tool settings"
                 }
                 aria-expanded={!settingsCollapsed}
                 aria-controls="tool-settings"
                 title={
                   settingsCollapsed
-                    ? "Afficher les réglages"
-                    : "Masquer les réglages"
+                    ? "Show tool settings"
+                    : "Hide tool settings"
                 }
               >
                 <Icon
@@ -465,40 +463,25 @@ export default function App() {
                 />
                 <span className="tool-tooltip">
                   {settingsCollapsed
-                    ? "Afficher les réglages"
-                    : "Masquer les réglages"}
+                    ? "Show tool settings"
+                    : "Hide tool settings"}
                 </span>
               </button>
             </div>
             <section
               id="tool-settings"
               className="tool-settings"
-              aria-label="Réglages de l’outil"
+              aria-label="Tool settings"
               hidden={settingsCollapsed}
             >
               <div className="settings-title">
                 <h1>{currentTool.label}</h1>
                 <kbd>{currentTool.key}</kbd>
               </div>
-              <p className="tool-description">
-                {erasing
-                  ? "Effacez juste ce qu’il faut."
-                  : d.tool === "marker"
-                    ? "Faites ressortir l’essentiel."
-                    : d.tool === "pencil"
-                      ? "Laissez vos idées prendre forme."
-                      : d.tool === "select"
-                        ? "Déplacez, ajustez, composez."
-                        : d.tool === "hand"
-                          ? "Explorez votre feuille."
-                          : d.tool === "text"
-                            ? "Cliquez pour poser vos mots."
-                            : "Une forme, mille possibilités."}
-              </p>
               {d.selectedTable && (
                 <button className="table-edit-button" onClick={openTableEditor}>
                   <Icon name="table" size={17} />
-                  Remplir les cases
+                  Edit cells
                 </button>
               )}
               {erasing ? (
@@ -507,7 +490,7 @@ export default function App() {
                     <Icon name="eraser" size={56} />
                   </div>
                   <label className="range-label">
-                    Diamètre<span>{d.eraserSize} px</span>
+                    Diameter<span>{d.eraserSize} px</span>
                     <input
                       type="range"
                       min="4"
@@ -515,7 +498,7 @@ export default function App() {
                       step="1"
                       value={d.eraserSize}
                       onChange={(e) => d.setEraserSize(Number(e.target.value))}
-                      aria-label="Taille de la gomme"
+                      aria-label="Eraser size"
                     />
                   </label>
                   <div className="size-presets">
@@ -524,20 +507,20 @@ export default function App() {
                         key={size}
                         className={d.eraserSize === size ? "active" : ""}
                         onClick={() => d.setEraserSize(size)}
-                        aria-label={`Gomme de ${size} pixels`}
+                        aria-label={`${size} px eraser`}
                       >
                         {size}
                       </button>
                     ))}
                   </div>
                   <p className="settings-note">
-                    Suivez la trace, puis relâchez pour effacer. Le fond PDF
-                    reste intact.
+                    Release to apply the eraser. It affects annotations only on
+                    PDF sheets.
                   </p>
                   <div className="shortcut-tip">
                     <kbd>[</kbd>
                     <kbd>]</kbd>
-                    <span>Changer la taille</span>
+                    <span>Resize eraser</span>
                   </div>
                 </>
               ) : (
@@ -564,14 +547,14 @@ export default function App() {
                     </svg>
                   </div>
                   <label className="range-label">
-                    Épaisseur<span>{d.strokeWidth} px</span>
+                    Width<span>{d.strokeWidth} px</span>
                     <input
                       type="range"
                       min="1"
                       max="40"
                       value={d.strokeWidth}
                       onChange={(e) => d.changeWidth(Number(e.target.value))}
-                      aria-label="Épaisseur du trait"
+                      aria-label="Stroke width"
                     />
                   </label>
                   <div className="size-presets">
@@ -580,7 +563,7 @@ export default function App() {
                         key={size}
                         className={d.strokeWidth === size ? "active" : ""}
                         onClick={() => d.changeWidth(size)}
-                        aria-label={`Trait de ${size} pixels`}
+                        aria-label={`${size} px stroke`}
                       >
                         <span
                           style={{
@@ -592,7 +575,7 @@ export default function App() {
                     ))}
                   </div>
                   <div className="settings-heading">
-                    Couleur
+                    Color
                     <span className="color-code">{d.color.toUpperCase()}</span>
                   </div>
                   <div className="color-palette">
@@ -602,7 +585,7 @@ export default function App() {
                         className={`swatch ${d.color === color ? "selected" : ""}`}
                         style={{ background: color }}
                         onClick={() => d.changeColor(color)}
-                        aria-label={`Couleur ${color}`}
+                        aria-label={`Color ${color}`}
                         aria-pressed={d.color === color}
                       >
                         {d.color === color && (
@@ -622,12 +605,12 @@ export default function App() {
                   </div>
                   <label className="custom-color">
                     <Icon name="plus" size={14} />
-                    <span>Une autre couleur</span>
+                    <span>Pick a custom color</span>
                     <input
                       type="color"
                       value={d.color}
                       onChange={(event) => d.changeColor(event.target.value)}
-                      aria-label="Couleur personnalisée"
+                      aria-label="Custom color"
                     />
                   </label>
                   {isShape && (
@@ -637,21 +620,21 @@ export default function App() {
                         aria-pressed={!d.filled}
                         onClick={() => d.setFilled(false)}
                       >
-                        Contour
+                        Outline
                       </button>
                       <button
                         className={d.filled ? "active" : ""}
                         aria-pressed={d.filled}
                         onClick={() => d.setFilled(true)}
                       >
-                        Plein
+                        Fill
                       </button>
                     </div>
                   )}
                   {(d.tool === "pencil" || d.tool === "marker") && (
                     <div className="smoothing-settings">
                       <label className="range-label">
-                        Lissage<span>{Math.round(d.smoothing * 100)} %</span>
+                        Smoothing<span>{Math.round(d.smoothing * 100)} %</span>
                         <input
                           type="range"
                           min="0"
@@ -661,12 +644,12 @@ export default function App() {
                           onChange={(e) =>
                             d.setSmoothing(Number(e.target.value))
                           }
-                          aria-label="Lissage du trait"
+                          aria-label="Stroke smoothing"
                         />
                       </label>
                       <div className="range-extremes">
                         <span>Direct</span>
-                        <span>Doux</span>
+                        <span>Smooth</span>
                       </div>
                     </div>
                   )}
@@ -675,7 +658,7 @@ export default function App() {
               {d.selected && (
                 <section className="selection-settings">
                   <label className="range-label">
-                    Opacité<span>{d.opacity} %</span>
+                    Opacity<span>{d.opacity} %</span>
                     <input
                       type="range"
                       min="5"
@@ -683,28 +666,28 @@ export default function App() {
                       step="5"
                       value={d.opacity}
                       onChange={(e) => d.changeOpacity(Number(e.target.value))}
-                      aria-label="Opacité de la sélection"
+                      aria-label="Selection opacity"
                     />
                   </label>
                   <div className="selection-actions">
                     <IconButton
                       icon="copy"
-                      label="Dupliquer la sélection"
+                      label="Duplicate selection"
                       onClick={() => void d.duplicate()}
                     />
                     <IconButton
                       icon="arrowUp"
-                      label="Avancer la sélection"
+                      label="Bring selection forward"
                       onClick={() => d.reorder(true)}
                     />
                     <IconButton
                       icon="arrowDown"
-                      label="Reculer la sélection"
+                      label="Send selection backward"
                       onClick={() => d.reorder(false)}
                     />
                     <IconButton
                       icon="trash"
-                      label="Supprimer la sélection"
+                      label="Delete selection"
                       onClick={d.remove}
                     />
                   </div>
@@ -713,21 +696,21 @@ export default function App() {
               <section className={`assist-card ${d.assist ? "enabled" : ""}`}>
                 <div className="assist-title">
                   <Icon name="spark" size={17} />
-                  <span>Trait assisté</span>
+                  <span>Shape assist</span>
                   <label className="switch">
                     <input
                       type="checkbox"
                       checked={d.assist}
                       onChange={(e) => d.setAssist(e.target.checked)}
-                      aria-label="Activer le trait assisté"
+                      aria-label="Enable shape assistance"
                     />
                     <span />
                   </label>
                 </div>
-                <p>Vos lignes et rectangles se redressent à la fin du trait.</p>
-                <span className="assist-caption">
-                  Au crayon · traitement sur cet appareil
-                </span>
+                <p>
+                  Straightens pencil lines and rectangles when you finish a
+                  stroke.
+                </p>
               </section>
             </section>
           </aside>
@@ -736,7 +719,7 @@ export default function App() {
 
       <main
         className="workspace"
-        aria-label="Feuille de dessin"
+        aria-label="Drawing sheet"
         aria-busy={d.loading}
         inert={screen !== "book"}
       >
@@ -745,11 +728,7 @@ export default function App() {
             <Icon name={currentPage?.document ? "page" : "pencil"} size={13} />
             {currentPage?.name}
           </span>
-          <span>
-            {currentPage?.document
-              ? "Document protégé · annotations libres"
-              : "Votre espace, sans limites"}
-          </span>
+          {currentPage?.document && <span>PDF background is locked</span>}
         </div>
         <div
           className={`sheet-surface ${grid ? "paper-grid" : ""} ${d.pageMotion ? `motion-${d.pageMotion}` : ""} ${d.loading ? "sheet-busy" : ""}`}
@@ -763,7 +742,7 @@ export default function App() {
               : undefined
           }
         >
-          <canvas ref={d.canvasEl} aria-label="Feuille blanche interactive" />
+          <canvas ref={d.canvasEl} aria-label="Drawing canvas" />
           {currentPage?.document && (
             <div
               className="document-boundary"
@@ -801,19 +780,14 @@ export default function App() {
                   />
                 </svg>
               </div>
-              <h2>Une idée ? C’est ici.</h2>
-              <p>
-                Dessinez librement, ou donnez une
-                <br />
-                nouvelle vie à vos documents.
-              </p>
+              <h2>Start drawing</h2>
               <div className="empty-actions">
                 <button onClick={openImport}>
                   <Icon name="import" size={15} />
-                  Annoter un document
+                  Annotate a file
                 </button>
                 <button onClick={() => void d.createExample()}>
-                  Essayer un exemple
+                  Open sample sheet
                   <Icon name="right" size={14} />
                 </button>
               </div>
@@ -823,7 +797,7 @@ export default function App() {
         {d.loading && (
           <div className="operation-overlay" role="status">
             <span className="spinner" />
-            <span>{d.operation || "Préparation de la feuille…"}</span>
+            <span>{d.operation || "Loading sheet…"}</span>
           </div>
         )}
       </main>
@@ -833,27 +807,27 @@ export default function App() {
           <div className="history-controls">
             <IconButton
               icon="undo"
-              label="Annuler (Ctrl+Z)"
+              label="Undo (Ctrl+Z)"
               onClick={d.undo}
               disabled={!d.historyState.undo || d.loading}
             />
             <IconButton
               icon="redo"
-              label="Rétablir (Ctrl+Maj+Z)"
+              label="Redo (Ctrl+Shift+Z)"
               onClick={d.redo}
               disabled={!d.historyState.redo || d.loading}
             />
             <span className="status-divider" />
             <IconButton
               icon="help"
-              label="Aide et raccourcis"
+              label="Help and shortcuts"
               onClick={() => setHelp(true)}
             />
           </div>
           <div className="sheet-controls">
             <IconButton
               icon="left"
-              label="Feuille précédente"
+              label="Previous sheet"
               onClick={() => d.adjacentPage(-1)}
               disabled={currentIndex === 0 || d.loading}
             />
@@ -863,7 +837,7 @@ export default function App() {
               aria-expanded={menu === "sheets"}
             >
               <Icon name="layers" size={16} />
-              <span>Feuilles</span>
+              <span>Sheets</span>
               <span className="sheet-count">
                 {currentIndex + 1} / {d.pages.length}
               </span>
@@ -871,26 +845,29 @@ export default function App() {
             </button>
             <IconButton
               icon="right"
-              label="Feuille suivante"
+              label="Next sheet"
               onClick={() => d.adjacentPage(1)}
               disabled={currentIndex === d.pages.length - 1 || d.loading}
             />
             <IconButton
               icon="plus"
-              label="Nouvelle feuille (Ctrl+Entrée)"
+              label="New sheet (Ctrl+Enter)"
               onClick={d.addPage}
               disabled={d.loading}
             />
             {menu === "sheets" && (
               <section
                 className="popover sheets-popover"
-                aria-label="Choisir une feuille"
+                aria-label="Choose a sheet"
               >
                 <h2>
-                  Votre livre <span>{d.pages.length} feuilles</span>
+                  Sheets
+                  <span>
+                    {d.pages.length} {d.pages.length === 1 ? "sheet" : "sheets"}
+                  </span>
                 </h2>
                 <label className="sheet-rename">
-                  Nom de cette feuille
+                  Sheet name
                   <input
                     value={currentPage?.name || ""}
                     maxLength={60}
@@ -898,7 +875,7 @@ export default function App() {
                       d.renamePage(d.activePage, event.target.value)
                     }
                     onBlur={() => void d.flushProject()}
-                    aria-label="Nom de la feuille"
+                    aria-label="Sheet name"
                     disabled={d.loading}
                   />
                 </label>
@@ -933,7 +910,7 @@ export default function App() {
                   disabled={d.loading}
                 >
                   <Icon name="trash" size={16} />
-                  Supprimer cette feuille
+                  Delete this sheet
                 </button>
                 {d.deletedPages.length > 0 && (
                   <button
@@ -945,43 +922,43 @@ export default function App() {
                     disabled={d.loading}
                   >
                     <Icon name="undo" size={16} />
-                    Récupérer la dernière feuille
+                    Restore last deleted sheet
                   </button>
                 )}
               </section>
             )}
           </div>
           <span className="canvas-hint">
-            Espace pour déplacer <span>·</span> Molette pour zoomer
+            Space to pan <span>·</span> Scroll to zoom
           </span>
           <div className="view-controls">
             <IconButton
               icon="grid"
-              label="Afficher le quadrillage"
+              label="Toggle grid"
               onClick={() => setGrid((value) => !value)}
               active={grid}
             />
             <span className="status-divider" />
             <IconButton
               icon="minus"
-              label="Dézoomer"
+              label="Zoom out"
               onClick={() => d.zoom(1 / 1.2)}
             />
             <button
               className="zoom-value"
               onClick={d.fit}
-              title="Recentrer (0)"
+              title="Reset view (0)"
             >
               {Math.round(d.view.zoom * 100)} %
             </button>
             <IconButton
               icon="plus"
-              label="Zoomer"
+              label="Zoom in"
               onClick={() => d.zoom(1.2)}
             />
             <IconButton
               icon="expand"
-              label="Plein écran"
+              label="Full screen"
               onClick={() => void toggleFullscreen()}
             />
           </div>
@@ -991,7 +968,7 @@ export default function App() {
         <button
           className="reveal-tools"
           onClick={() => setUiHidden(false)}
-          aria-label="Afficher les outils (Tab)"
+          aria-label="Show tools (Tab)"
         >
           <Icon name="more" size={20} />
         </button>
@@ -999,7 +976,7 @@ export default function App() {
       {menu && (
         <button
           className="menu-backdrop"
-          aria-label="Fermer le menu"
+          aria-label="Close menu"
           onClick={() => setMenu(null)}
         />
       )}
@@ -1007,22 +984,21 @@ export default function App() {
         <div role="status" className="toast">
           <Icon name="check" size={16} />
           <span>{d.toast}</span>
-          {d.toast.startsWith("Feuille supprimée") &&
-            d.deletedPages.length > 0 && (
-              <button
-                onClick={() => void d.restoreDeletedPage()}
-                disabled={d.loading}
-              >
-                Récupérer
-              </button>
-            )}
+          {d.toast.startsWith("Sheet deleted") && d.deletedPages.length > 0 && (
+            <button
+              onClick={() => void d.restoreDeletedPage()}
+              disabled={d.loading}
+            >
+              Restore
+            </button>
+          )}
         </div>
       )}
       {dragging && (
         <div className="drop-overlay">
           <Icon name="import" size={40} />
-          <h2>Posez votre document ici</h2>
-          <p>PDF, image ou projet Drawit</p>
+          <h2>Drop a file here</h2>
+          <p>PDF, image, or Drawit file</p>
         </div>
       )}
       {tableEditorOpen && d.selectedTable && (
@@ -1037,19 +1013,16 @@ export default function App() {
         >
           <div className="dialog-heading">
             <div>
-              <span className="dialog-eyebrow">Tableau sélectionné</span>
-              <h2 id="table-editor-title">Remplir les cases</h2>
+              <span className="dialog-eyebrow">Selected table</span>
+              <h2 id="table-editor-title">Edit cells</h2>
             </div>
             <IconButton
               icon="close"
-              label="Fermer le tableau"
+              label="Close table editor"
               onClick={() => setTableEditorOpen(false)}
             />
           </div>
-          <p className="dialog-intro">
-            Écrivez dans chaque case. Le contenu suivra le tableau quand vous le
-            déplacerez.
-          </p>
+          <p className="dialog-intro">Text moves with the table.</p>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -1070,7 +1043,7 @@ export default function App() {
                   return (
                     <label key={index}>
                       <span>
-                        Ligne {row} · Colonne {column}
+                        Row {row} · Column {column}
                       </span>
                       <input
                         value={value}
@@ -1082,7 +1055,7 @@ export default function App() {
                             ),
                           )
                         }
-                        aria-label={`Ligne ${row}, colonne ${column}`}
+                        aria-label={`Row ${row}, column ${column}`}
                       />
                     </label>
                   );
@@ -1095,9 +1068,9 @@ export default function App() {
                 className="secondary-button"
                 onClick={() => setTableEditorOpen(false)}
               >
-                Annuler
+                Cancel
               </button>
-              <button className="primary-button">Appliquer au tableau</button>
+              <button className="primary-button">Apply</button>
             </div>
           </form>
         </dialog>
@@ -1113,27 +1086,26 @@ export default function App() {
           }}
         >
           <div className="help-heading">
-            <h2 id="help-title">Le geste et le raccourci</h2>
+            <h2 id="help-title">Keyboard shortcuts</h2>
             <IconButton
               icon="close"
-              label="Fermer l’aide"
+              label="Close help"
               onClick={() => setHelp(false)}
             />
           </div>
-          <p>Tout ce qu’il faut pour rester dans vos idées.</p>
           <div className="shortcut-list">
             {[
-              ["Crayon / Gomme / Surligneur", "B / E / M"],
-              ["Sélection / Déplacer la vue", "V / H"],
-              ["Rectangle / Ellipse / Texte", "R / O / T"],
-              ["Annuler / Rétablir", "Ctrl Z / Ctrl Maj Z"],
-              ["Taille de la gomme", "[ / ]"],
-              ["Nouvelle feuille", "Ctrl Entrée"],
-              ["Feuille précédente / suivante", "Alt ↑ / Alt ↓"],
-              ["Supprimer la feuille", "Ctrl Maj Retour arrière"],
-              ["Déplacer la vue / Recentrer", "Espace / 0"],
-              ["Masquer les outils depuis le dessin", "Tab"],
-              ["Dupliquer / Enregistrer le projet", "Ctrl D / Ctrl S"],
+              ["Pencil / Eraser / Highlighter", "B / E / M"],
+              ["Select / Pan", "V / H"],
+              ["Rectangle / Ellipse / Text", "R / O / T"],
+              ["Undo / redo", "Ctrl Z / Ctrl Shift Z"],
+              ["Eraser size", "[ / ]"],
+              ["New sheet", "Ctrl Enter"],
+              ["Previous / next sheet", "Alt ↑ / Alt ↓"],
+              ["Delete sheet", "Ctrl Shift Backspace"],
+              ["Pan / reset view", "Space / 0"],
+              ["Toggle tools from the canvas", "Tab"],
+              ["Duplicate / download book file", "Ctrl D / Ctrl S"],
             ].map(([label, key]) => (
               <div key={label}>
                 <span>{label}</span>
@@ -1142,16 +1114,15 @@ export default function App() {
             ))}
           </div>
           <p className="help-note">
-            Sur Mac, utilisez ⌘ à la place de Ctrl. Le trait assisté ajuste les
-            lignes et les rectangles au crayon, localement. Les PDF exportés
-            réunissent le document et vos annotations en images ; gardez le
-            projet Drawit pour les modifier.
+            On Mac, use ⌘ in place of Ctrl. PDF export flattens the document and
+            its annotations. Export a Drawit file to keep the annotations
+            editable.
           </p>
           <button
             className="primary-button full-width"
             onClick={() => setHelp(false)}
           >
-            Revenir à mes idées
+            Done
           </button>
         </dialog>
       )}

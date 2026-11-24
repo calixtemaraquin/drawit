@@ -93,7 +93,7 @@ export class InkBrush extends BaseBrush {
           ],
           style,
         );
-        object.label = "Ligne ajustée";
+        object.label = "Line straightened";
       } else if (recognized?.kind === "rectangle") {
         object = new Rect({
           ...style,
@@ -104,7 +104,7 @@ export class InkBrush extends BaseBrush {
           rx: 2,
           ry: 2,
         });
-        object.label = "Rectangle ajusté";
+        object.label = "Rectangle straightened";
       } else {
         object = new Path(
           strokePath(
@@ -128,7 +128,9 @@ export class InkBrush extends BaseBrush {
       this.canvas.add(object);
       if (recognized)
         this.onRecognized(
-          recognized.kind === "line" ? "Ligne ajustée" : "Rectangle ajusté",
+          recognized.kind === "line"
+            ? "Line straightened"
+            : "Rectangle straightened",
         );
       this.canvas.requestRenderAll();
       this.onComplete();

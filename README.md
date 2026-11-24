@@ -33,24 +33,24 @@ Le crayon produit un contour lissé avec une épaisseur légèrement variable. L
 
 La **gomme** efface des portions des objets, de 4 à 120 pixels. Son cercle suit le zoom. Une trace bleue discrète montre le passage de la gomme pendant le geste ; l’effacement est appliqué au relâchement, en une seule opération pour garder le déplacement fluide. Les zones effacées restent attachées à l’objet lorsqu’il est déplacé ou redimensionné, et sont conservées dans l’historique, les projets et les exports. Les images importées comme objets peuvent aussi être gommées. Le fond d’un PDF reste protégé.
 
-Le **trait assisté**, désactivé au départ, reconnaît les lignes approximativement droites et les rectangles au relâchement du crayon. Il rapproche les lignes presque horizontales ou verticales de leur axe. C’est une reconnaissance géométrique locale, sans modèle d’IA ni appel réseau. Les courbes, petits gestes et écritures restent libres. Le bouton **Tableau** crée aussi une grille de 1 à 12 lignes et de 1 à 8 colonnes, déplaçable et redimensionnable. Sélectionnez le tableau puis **Remplir les cases** pour saisir chaque cellule ; les textes restent dans le groupe quand vous déplacez ou redimensionnez le tableau.
+Le **trait assisté**, désactivé au départ, reconnaît les lignes approximativement droites et les rectangles au relâchement du crayon. Il rapproche les lignes presque horizontales ou verticales de leur axe. C’est une reconnaissance géométrique locale, sans modèle d’IA ni appel réseau. Les courbes, petits gestes et écritures restent libres. Le bouton **Tableau** crée aussi une grille de 1 à 12 lignes et de 1 à 8 colonnes, déplaçable et redimensionnable. Sélectionnez le tableau puis **Edit cells** pour saisir chaque cellule ; les textes restent dans le groupe quand vous déplacez ou redimensionnez le tableau.
 
 ## Accueil, projets, livres et feuilles
 
-Drawit s’ouvre sur l’**accueil**. Créez un **projet**, puis ajoutez-y un ou plusieurs **livres**. Chaque livre contient ses propres feuilles, dessins et documents. Vous pouvez renommer les projets et les livres, changer de livre depuis **Mes livres**, et supprimer un livre après confirmation. Un projet vide peut aussi être supprimé. Le livre ouvert se renomme dans l’en-tête. Pour nommer une feuille, ouvrez **Feuilles** en bas puis modifiez **Nom de la feuille**. Les feuilles restent indépendantes et leur ordre est conservé.
+Drawit s’ouvre sur **Library**. Créez un projet avec **New project**, puis ajoutez des livres avec **New book**. Cliquez sur une couverture pour ouvrir son livre. Chaque livre contient ses propres feuilles, dessins et documents. Vous pouvez renommer les projets et les livres, changer de livre depuis **Project books**, et supprimer un livre après confirmation. Un projet vide peut aussi être supprimé. Le livre ouvert se renomme dans l’en-tête. Pour nommer une feuille, ouvrez **Sheets** en bas puis modifiez **Sheet name**. Les feuilles restent indépendantes et leur ordre est conservé.
 
 Une feuille d’exemple peut être ajoutée depuis une feuille vide. Elle conserve toutes les feuilles existantes.
 
 ## Annoter un document
 
-**Importer un document** ou un glisser-déposer accepte les PDF, PNG, JPEG, WebP, SVG et les projets `.drawit.json`.
+**Import** ou un glisser-déposer accepte les PDF, PNG, JPEG, WebP, SVG et les projets `.drawit.json`.
 
 - Les PDF sont ajoutés au carnet, avec une feuille par page. Limites : 30 Mo et 30 pages. Les documents protégés par mot de passe doivent être déverrouillés au préalable.
 - Les pages PDF sont converties localement en images, avec une définition plafonnée à 1 800 pixels sur leur plus grand côté. Elles ne deviennent pas des objets sélectionnables : seuls les annotations et dessins sont modifiables.
 - Les images sont ajoutées comme objets à la feuille active. Limite : 15 Mo.
 - L’ouverture d’un fichier Drawit l’ajoute comme nouveau livre au projet courant et l’ouvre. Limite d’import : 100 Mo.
 
-Le menu **Exporter** propose le carnet entier en PDF, la feuille courante en PNG et le projet modifiable Drawit. Le PDF exporté est aplati en images : le texte du document d’origine n’y est pas sélectionnable et les annotations ne sont pas des commentaires PDF éditables. Gardez le projet Drawit pour continuer à les modifier. Les exports de pages PDF respectent les bords de la page ; ceux des feuilles libres incluent les objets hors de la vue.
+Le menu **Export** propose le carnet entier en PDF, la feuille courante en PNG et le projet modifiable Drawit. Le PDF exporté est aplati en images : le texte du document d’origine n’y est pas sélectionnable et les annotations ne sont pas des commentaires PDF éditables. Gardez le projet Drawit pour continuer à les modifier. Les exports de pages PDF respectent les bords de la page ; ceux des feuilles libres incluent les objets hors de la vue.
 
 L’annotation d’une page web en place via une extension de navigateur ne fait pas partie de cette version. Pour annoter un contenu web, importez une capture ou un PDF enregistré depuis le navigateur.
 

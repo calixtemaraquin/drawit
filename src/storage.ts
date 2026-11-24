@@ -65,10 +65,10 @@ function normalizeIndex(value: unknown): LibraryIndex | null {
     )
   )
     return index;
-  // Existing local carnets become one-book projects without changing their data.
+  // Existing local books become one-book projects without changing their data.
   const folders = index.entries.map((entry) => ({
     id: crypto.randomUUID(),
-    name: entry.name || "Projet sans titre",
+    name: entry.name || "Untitled project",
     updatedAt: entry.updatedAt,
   }));
   return {
@@ -89,7 +89,7 @@ function entryFor(
   return {
     id,
     folderId,
-    name: project.name || "Sans titre",
+    name: project.name || "Untitled book",
     pageCount: project.pages.length,
     updatedAt: Date.now(),
   };
@@ -130,7 +130,7 @@ function writeIndex(
         transaction.oncomplete = () => resolve(result);
         transaction.onerror = () => reject(transaction.error);
         transaction.onabort = () =>
-          reject(transaction.error || new Error("Carnet introuvable"));
+          reject(transaction.error || new Error("Book not found"));
       }),
   );
 }
@@ -170,7 +170,7 @@ export async function loadStoredLibrary(
               });
         return { ...index, project };
       } catch {
-        // Try another saved carnet before falling back to the legacy copy.
+        // Try another saved book before falling back to the legacy copy.
       }
     }
   }
@@ -180,13 +180,13 @@ export async function loadStoredLibrary(
     try {
       project = normalizeProject(old);
     } catch {
-      // Keep a usable blank carnet if the legacy copy is damaged.
+      // Keep a usable blank book if the legacy copy is damaged.
     }
   }
   const id = crypto.randomUUID();
   const folder: FolderEntry = {
     id: crypto.randomUUID(),
-    name: project.name || "Mon projet",
+    name: project.name || "My project",
     updatedAt: Date.now(),
   };
   const entry = entryFor(id, folder.id, project);
@@ -214,7 +214,7 @@ export async function storeProject(
 ): Promise<LibraryIndex> {
   const index = await writeIndex((current, store) => {
     if (!current.entries.some((entry) => entry.id === id))
-      throw new Error("Carnet introuvable");
+      throw new Error("Book not found");
     const book = current.entries.find((entry) => entry.id === id)!;
     store.put(project, projectKey(id));
     if (current.activeId === id) store.put(project, "current");
@@ -240,7 +240,7 @@ export async function createStoredProject(
   const id = crypto.randomUUID();
   const index = await writeIndex((current, store) => {
     if (!current.folders.some((folder) => folder.id === folderId))
-      throw new Error("Projet introuvable");
+      throw new Error("Project not found");
     store.put(project, projectKey(id));
     store.put(project, "current");
     return {
@@ -258,11 +258,11 @@ export async function selectStoredProject(
   id: string,
 ): Promise<LibrarySnapshot> {
   const value = await getValue(projectKey(id));
-  if (!value) throw new Error("Carnet introuvable");
+  if (!value) throw new Error("Book not found");
   const project = normalizeProject(value);
   const index = await writeIndex((current, store) => {
     if (!current.entries.some((entry) => entry.id === id))
-      throw new Error("Carnet introuvable");
+      throw new Error("Book not found");
     store.put(project, "current");
     return { ...current, activeId: id };
   });
@@ -272,7 +272,7 @@ export async function selectStoredProject(
 export async function deleteStoredProject(id: string): Promise<LibraryIndex> {
   const index = await writeIndex((current, store) => {
     if (current.activeId === id || current.entries.length < 2)
-      throw new Error("Ouvrez un autre carnet avant de supprimer celui-ci");
+      throw new Error("Open another book before deleting this one");
     store.delete(projectKey(id));
     return {
       ...current,
@@ -288,7 +288,7 @@ export async function createStoredFolder(name: string): Promise<LibraryIndex> {
     folders: [
       {
         id: crypto.randomUUID(),
-        name: name.trim().slice(0, 60) || "Nouveau projet",
+        name: name.trim().slice(0, 60) || "New project",
         updatedAt: Date.now(),
       },
       ...current.folders,
@@ -302,7 +302,7 @@ export async function renameStoredFolder(
 ): Promise<LibraryIndex> {
   return writeIndex((current) => {
     if (!current.folders.some((folder) => folder.id === id))
-      throw new Error("Projet introuvable");
+      throw new Error("Project not found");
     return {
       ...current,
       folders: current.folders.map((folder) =>
@@ -319,7 +319,7 @@ export async function deleteEmptyStoredFolder(
 ): Promise<LibraryIndex> {
   return writeIndex((current) => {
     if (current.entries.some((entry) => entry.folderId === id))
-      throw new Error("Supprimez les livres du projet d’abord");
+      throw new Error("Remove the books before deleting the project");
     return {
       ...current,
       folders: current.folders.filter((folder) => folder.id !== id),
@@ -333,7 +333,7 @@ export async function renameStoredBook(
 ): Promise<LibraryIndex> {
   return writeIndex((current, store) => {
     const book = current.entries.find((entry) => entry.id === id);
-    if (!book) throw new Error("Livre introuvable");
+    if (!book) throw new Error("Book not found");
     const nextName = name.trim().slice(0, 60) || book.name;
     const request = store.get(projectKey(id));
     request.onsuccess = () => {

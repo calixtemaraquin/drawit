@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "./icons";
 import type { useDrawing } from "./useDrawing";
+import shelf from "./art/shelf.webp";
+import moss from "./art/moss.webp";
+import rust from "./art/rust.webp";
+import ink from "./art/ink.webp";
 import "./home.css";
 
-type Drawing = ReturnType<typeof useDrawing>;
 type Props = {
-  drawing: Drawing;
+  drawing: ReturnType<typeof useDrawing>;
   view: "home" | "project";
   folderId: string | null;
   onHome: () => void;
@@ -13,10 +16,10 @@ type Props = {
   onOpenBook: (id: string) => void;
   onCreateBook: (name: string, folderId: string) => Promise<boolean>;
 };
-const date = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "short",
-});
+type Edit = { kind: "project" | "book"; id: string };
+const covers = [moss, rust, ink];
+const countOf = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 export default function LibraryHome({
   drawing: d,
@@ -27,349 +30,320 @@ export default function LibraryHome({
   onOpenBook,
   onCreateBook,
 }: Props) {
-  const root = useRef<HTMLDivElement>(null);
-  const [newProject, setNewProject] = useState("");
-  const [newBook, setNewBook] = useState("");
-  const [editingProject, setEditingProject] = useState(false);
-  const [projectDraft, setProjectDraft] = useState("");
-  const [editingBook, setEditingBook] = useState<string | null>(null);
-  const [bookDraft, setBookDraft] = useState("");
-  const [deletingBook, setDeletingBook] = useState<string | null>(null);
-  const folder = d.folders.find((item) => item.id === folderId);
-  const books = d.library.filter((item) => item.folderId === folderId);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [edit, setEdit] = useState<Edit | null>(null);
+  const [draft, setDraft] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const folder =
+    view === "project"
+      ? d.folders.find((item) => item.id === folderId)
+      : undefined;
+  const books = folder
+    ? d.library.filter((book) => book.folderId === folder.id)
+    : [];
+  const active = d.library.find((book) => book.id === d.projectId);
+  const disabled = pending || d.loading;
 
-  useEffect(() => root.current?.focus(), [view]);
   useEffect(() => {
-    setEditingProject(false);
-    setEditingBook(null);
-    setDeletingBook(null);
-  }, [folderId]);
+    heading.current?.focus();
+    setEdit(null);
+    setCreating(false);
+    setDeleting(null);
+  }, [view, folderId]);
 
-  async function createFolder(event: FormEvent) {
+  function create() {
+    setDraft("");
+    setEdit(null);
+    setDeleting(null);
+    setCreating(true);
+  }
+
+  function rename(kind: Edit["kind"], id: string, name: string) {
+    setDraft(name);
+    setCreating(false);
+    setDeleting(null);
+    setEdit({ kind, id });
+  }
+
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    const id = await d.createFolder(newProject);
-    if (id) {
-      setNewProject("");
-      onProject(id);
+    if (disabled || !draft.trim()) return;
+    setPending(true);
+    try {
+      if (edit) {
+        const saved =
+          edit.kind === "book"
+            ? await d.renameBook(edit.id, draft)
+            : await d.renameFolder(edit.id, draft);
+        if (saved) setEdit(null);
+      } else if (folder) {
+        if (await onCreateBook(draft, folder.id)) setCreating(false);
+      } else {
+        const id = await d.createFolder(draft);
+        if (id) onProject(id);
+      }
+    } finally {
+      setPending(false);
     }
   }
-  async function saveProjectName(event: FormEvent) {
-    event.preventDefault();
-    if (!folder) return;
-    if (await d.renameFolder(folder.id, projectDraft)) setEditingProject(false);
-  }
-  async function saveBookName(event: FormEvent, id: string) {
-    event.preventDefault();
-    if (await d.renameBook(id, bookDraft)) setEditingBook(null);
+
+  function nameForm(label: string, action: string) {
+    return (
+      <form className="library-form" onSubmit={(event) => void submit(event)}>
+        <input
+          autoFocus
+          required
+          aria-label={label}
+          placeholder={label}
+          value={draft}
+          maxLength={60}
+          onChange={(event) => setDraft(event.target.value)}
+          disabled={disabled}
+        />
+        <button
+          className="library-primary"
+          disabled={disabled || !draft.trim()}
+        >
+          {action}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            setEdit(null);
+            setCreating(false);
+          }}
+        >
+          Cancel
+        </button>
+      </form>
+    );
   }
 
   return (
-    <div
-      ref={root}
-      tabIndex={-1}
-      className="library-home"
-      onKeyDown={(event) => event.stopPropagation()}
-    >
-      <header className="home-header">
+    <div className="library-home">
+      <header className="library-toolbar">
         <button
-          className="home-brand"
+          className="library-wordmark"
           onClick={onHome}
-          aria-label="Accueil Drawit"
+          aria-label="Drawit home"
         >
-          <Icon name="pencil" size={27} />
-          <span>
-            drawit<span className="brand-dot">.</span>
-          </span>
+          <Icon name="pencil" size={24} /> Drawit
         </button>
-        <nav className="home-crumbs" aria-label="Emplacement">
+        <nav className="library-crumbs" aria-label="Location">
           <button
             onClick={onHome}
             aria-current={view === "home" ? "page" : undefined}
           >
-            <Icon name="home" size={17} /> Accueil
+            Library
           </button>
-          {view === "project" && folder && (
+          {folder && (
             <>
-              <Icon name="right" size={14} />
+              <Icon name="right" size={13} />
               <span aria-current="page">{folder.name}</span>
             </>
           )}
         </nav>
         <button
-          className="home-resume"
-          onClick={() => onOpenBook(d.projectId)}
-          disabled={d.loading || !d.library.length}
+          className="library-primary"
+          disabled={disabled || !active}
+          onClick={() => active && onOpenBook(active.id)}
         >
-          Reprendre le dessin <Icon name="right" size={16} />
+          <Icon name="pencil" size={18} /> Resume drawing
         </button>
       </header>
 
-      <main className="home-content">
-        {view === "home" ? (
-          <>
-            <section className="home-hero">
+      <div className="library-layout">
+        <aside className="library-sidebar" aria-label="Project navigation">
+          <div className="library-sidebar-heading">
+            <h2>Projects</h2>
+          </div>
+          <nav aria-label="Projects">
+            {d.folders.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => onProject(item.id)}
+                disabled={pending}
+                aria-current={folder?.id === item.id ? "page" : undefined}
+              >
+                <Icon name="folder" size={17} /> <span>{item.name}</span>
+              </button>
+            ))}
+          </nav>
+          <small>Stored on this device</small>
+        </aside>
+
+        <main className="library-content">
+          <div className="library-title">
+            <div>
+              <h1 ref={heading} tabIndex={-1}>
+                {view === "home"
+                  ? "Library"
+                  : (folder?.name ?? "Project unavailable")}
+              </h1>
+              <p>
+                {view === "home"
+                  ? countOf(d.folders.length, "project")
+                  : countOf(books.length, "book")}
+              </p>
+            </div>
+            {folder && (
+              <button
+                disabled={disabled}
+                onClick={() => rename("project", folder.id, folder.name)}
+              >
+                <Icon name="edit" size={16} /> Rename project
+              </button>
+            )}
+            {(view === "home" || folder) && (
+              <button
+                className="library-primary"
+                onClick={create}
+                disabled={disabled}
+              >
+                <Icon name="plus" size={17} />{" "}
+                {folder ? "New book" : "New project"}
+              </button>
+            )}
+          </div>
+
+          {creating &&
+            nameForm(
+              folder ? "Book name" : "Project name",
+              folder ? "Create book" : "Create project",
+            )}
+          {edit?.kind === "project" && nameForm("Project name", "Save name")}
+
+          {view === "home" ? (
+            <div className="library-overview">
               <div>
-                <span className="home-kicker">Votre atelier</span>
-                <h1>Chaque idée trouve sa place.</h1>
-                <p>
-                  Organisez vos projets en livres, puis donnez un nom à chaque
-                  feuille. Votre travail reste ici, prêt à reprendre.
-                </p>
-                <div className="home-stat">
-                  <span>
-                    {d.folders.length} projet{d.folders.length > 1 ? "s" : ""}
-                  </span>
-                  <span>
-                    {d.library.length} livre{d.library.length > 1 ? "s" : ""}
-                  </span>
-                </div>
-              </div>
-              <div className="home-books-art" aria-hidden="true">
-                <span className="art-sheet art-sheet-one" />
-                <span className="art-sheet art-sheet-two" />
-                <span className="art-book art-book-blue" />
-                <span className="art-book art-book-pink" />
-                <span className="art-book art-book-yellow" />
-                <span className="art-pencil">
-                  <Icon name="pencil" size={77} />
-                </span>
-              </div>
-            </section>
-            <section className="home-section">
-              <div className="home-section-heading">
-                <div>
-                  <span className="home-kicker">01 / Organiser</span>
-                  <h2>Mes projets</h2>
-                </div>
-                <span>Choisissez un projet pour voir ses livres.</span>
-              </div>
-              <div className="project-grid">
-                <form
-                  className="new-project-card"
-                  onSubmit={(event) => void createFolder(event)}
-                >
-                  <span className="new-card-icon">
-                    <Icon name="plus" size={24} />
-                  </span>
-                  <strong>Nouveau projet</strong>
-                  <p>Un espace pour rassembler plusieurs livres.</p>
-                  <input
-                    value={newProject}
-                    onChange={(event) => setNewProject(event.target.value)}
-                    maxLength={60}
-                    placeholder="Nom du projet"
-                    aria-label="Nom du nouveau projet"
-                    disabled={d.loading}
-                  />
-                  <button className="primary-button" disabled={d.loading}>
-                    Créer le projet
-                  </button>
-                </form>
-                {d.folders.map((item, index) => {
-                  const count = d.library.filter(
-                    (book) => book.folderId === item.id,
-                  ).length;
-                  return (
-                    <button
-                      className={`project-card project-color-${index % 4}`}
-                      key={item.id}
-                      onClick={() => onProject(item.id)}
-                    >
-                      <span className="project-card-art" aria-hidden="true">
-                        <span />
-                        <span />
-                        <span />
-                      </span>
-                      <span className="project-card-copy">
+                <ul className="project-list">
+                  {d.folders.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        onClick={() => onProject(item.id)}
+                        disabled={pending}
+                      >
+                        <Icon name="folder" size={21} />
                         <strong>{item.name}</strong>
                         <small>
-                          {count} livre{count > 1 ? "s" : ""} · Modifié le{" "}
-                          {date.format(item.updatedAt)}
+                          {countOf(
+                            d.library.filter(
+                              (book) => book.folderId === item.id,
+                            ).length,
+                            "book",
+                          )}
                         </small>
-                      </span>
-                      <Icon name="right" size={19} />
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          </>
-        ) : folder ? (
-          <>
-            <section className="project-heading">
-              <button className="back-home" onClick={onHome}>
-                <Icon name="left" size={17} /> Tous les projets
-              </button>
-              <div className="project-heading-main">
-                <div>
-                  <span className="home-kicker">
-                    Projet / {books.length} livre{books.length > 1 ? "s" : ""}
-                  </span>
-                  {editingProject ? (
-                    <form
-                      className="rename-project-form"
-                      onSubmit={(event) => void saveProjectName(event)}
-                    >
-                      <input
-                        autoFocus
-                        value={projectDraft}
-                        onChange={(event) =>
-                          setProjectDraft(event.target.value)
-                        }
-                        maxLength={60}
-                        aria-label="Nouveau nom du projet"
-                      />
-                      <button className="primary-button">Enregistrer</button>
-                    </form>
-                  ) : (
-                    <h1>{folder.name}</h1>
-                  )}
-                  <p>
-                    Ouvrez un livre pour dessiner, annoter et parcourir ses
-                    feuilles.
+                        <Icon name="right" size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {active && (
+                  <p className="library-recent">
+                    Last open <strong>{active.name}</strong>
                   </p>
-                </div>
-                {!editingProject && (
-                  <button
-                    className="secondary-button"
-                    onClick={() => {
-                      setProjectDraft(folder.name);
-                      setEditingProject(true);
-                    }}
-                  >
-                    <Icon name="edit" size={16} /> Renommer
-                  </button>
                 )}
               </div>
-            </section>
-            <section className="home-section">
-              <div className="home-section-heading">
-                <div>
-                  <span className="home-kicker">02 / Composer</span>
-                  <h2>Les livres du projet</h2>
-                </div>
-                <span>Chaque livre contient ses propres feuilles.</span>
-              </div>
-              <div className="book-grid">
-                <form
-                  className="new-book-card"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void onCreateBook(newBook, folder.id).then((created) => {
-                      if (created) setNewBook("");
-                    });
-                  }}
-                >
-                  <span className="new-card-icon">
-                    <Icon name="plus" size={24} />
-                  </span>
-                  <strong>Ajouter un livre</strong>
-                  <p>Commencez avec une première feuille vierge.</p>
-                  <input
-                    value={newBook}
-                    onChange={(event) => setNewBook(event.target.value)}
-                    maxLength={60}
-                    placeholder="Nom du livre"
-                    aria-label="Nom du nouveau livre"
-                    disabled={d.loading}
-                  />
-                  <button className="primary-button" disabled={d.loading}>
-                    Créer le livre
-                  </button>
-                </form>
+              <img className="library-photo" src={shelf} alt="" />
+            </div>
+          ) : folder ? (
+            books.length ? (
+              <ul className="book-shelf">
                 {books.map((book, index) => (
-                  <article className="book-card" key={book.id}>
+                  <li key={book.id}>
                     <button
-                      className={`book-cover book-cover-${index % 4}`}
+                      className="book-pick"
+                      aria-label={`Open ${book.name}`}
+                      disabled={disabled}
                       onClick={() => onOpenBook(book.id)}
-                      aria-label={`Ouvrir ${book.name}`}
                     >
-                      <span className="book-cover-spine" />
-                      <Icon name="books" size={29} />
-                      <span className="book-cover-lines" />
-                    </button>
-                    {editingBook === book.id ? (
-                      <form
-                        className="book-rename"
-                        onSubmit={(event) => void saveBookName(event, book.id)}
-                      >
-                        <input
-                          autoFocus
-                          value={bookDraft}
-                          onChange={(event) => setBookDraft(event.target.value)}
-                          maxLength={60}
-                          aria-label={`Nouveau nom de ${book.name}`}
-                        />
-                        <button className="primary-button">OK</button>
-                      </form>
-                    ) : (
+                      <img
+                        src={covers[(books.length - 1 - index) % covers.length]}
+                        alt=""
+                      />
                       <strong>{book.name}</strong>
-                    )}
-                    <small>
-                      {book.pageCount} feuille{book.pageCount > 1 ? "s" : ""} ·{" "}
-                      {date.format(book.updatedAt)}
-                    </small>
-                    <div className="book-actions">
-                      <button onClick={() => onOpenBook(book.id)}>
-                        Ouvrir <Icon name="right" size={15} />
-                      </button>
+                    </button>
+                    <div className="book-details">
+                      <small>{countOf(book.pageCount, "sheet")}</small>
                       <button
-                        aria-label={`Renommer ${book.name}`}
-                        onClick={() => {
-                          setEditingBook(book.id);
-                          setBookDraft(book.name);
-                        }}
+                        className="library-icon-button"
+                        title="Rename book"
+                        aria-label={`Rename ${book.name}`}
+                        disabled={disabled}
+                        onClick={() => rename("book", book.id, book.name)}
                       >
                         <Icon name="edit" size={16} />
                       </button>
                       <button
-                        aria-label={`Supprimer ${book.name}`}
-                        onClick={() => setDeletingBook(book.id)}
+                        className="library-icon-button"
+                        title="Delete book"
+                        aria-label={`Delete ${book.name}`}
+                        disabled={disabled}
+                        onClick={() => {
+                          setEdit(null);
+                          setDeleting(book.id);
+                        }}
                       >
                         <Icon name="trash" size={16} />
                       </button>
                     </div>
-                    {deletingBook === book.id && (
-                      <div className="book-delete-confirm">
-                        <span>Supprimer ce livre et ses feuilles ?</span>
-                        <button onClick={() => setDeletingBook(null)}>
-                          Annuler
+                    {edit?.id === book.id && nameForm("Book name", "Save name")}
+                    {deleting === book.id && (
+                      <div className="book-confirm">
+                        <p>Delete this book and its sheets?</p>
+                        <button
+                          disabled={pending}
+                          onClick={() => setDeleting(null)}
+                        >
+                          Cancel
                         </button>
                         <button
-                          onClick={() => {
-                            void d.removeProject(book.id).then((removed) => {
-                              if (removed) setDeletingBook(null);
-                            });
+                          className="library-danger"
+                          disabled={disabled}
+                          onClick={async () => {
+                            setPending(true);
+                            try {
+                              if (await d.removeProject(book.id))
+                                setDeleting(null);
+                            } finally {
+                              setPending(false);
+                            }
                           }}
                         >
-                          Supprimer
+                          Delete book
                         </button>
                       </div>
                     )}
-                  </article>
+                  </li>
                 ))}
-              </div>
-              {books.length === 0 && (
+              </ul>
+            ) : (
+              <div className="library-empty">
+                <p>This project has no books yet.</p>
                 <button
-                  className="delete-empty-project"
-                  onClick={() => {
-                    void d.deleteFolder(folder.id).then((deleted) => {
-                      if (deleted) onHome();
-                    });
+                  className="library-danger"
+                  disabled={disabled}
+                  onClick={async () => {
+                    setPending(true);
+                    try {
+                      if (await d.deleteFolder(folder.id)) onHome();
+                    } finally {
+                      setPending(false);
+                    }
                   }}
                 >
-                  <Icon name="trash" size={15} /> Supprimer ce projet vide
+                  Delete empty project
                 </button>
-              )}
-            </section>
-          </>
-        ) : (
-          <div className="home-missing">
-            Ce projet n’est plus disponible.{" "}
-            <button onClick={onHome}>Retour à l’accueil</button>
-          </div>
-        )}
-      </main>
+              </div>
+            )
+          ) : (
+            <button onClick={onHome}>Back to library</button>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

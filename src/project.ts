@@ -31,7 +31,7 @@ export function blankPage(
 ): DrawingPage {
   return {
     id: crypto.randomUUID(),
-    name: `Feuille ${number}`,
+    name: `Sheet ${number}`,
     json: { objects: [] },
     width,
     height,
@@ -73,7 +73,8 @@ export function normalizeProject(
   value: unknown,
   startBlankOnUpgrade = false,
 ): Project {
-  if (!value || typeof value !== "object") throw new Error("Projet invalide");
+  if (!value || typeof value !== "object")
+    throw new Error("Invalid Drawit file");
   const p = value as Project;
   if (
     p.version !== 1 ||
@@ -83,9 +84,9 @@ export function normalizeProject(
     p.pages.length > 1000 ||
     !p.pages.every(validPage)
   )
-    throw new Error("Projet invalide");
+    throw new Error("Invalid Drawit file");
   if (new Set(p.pages.map((page) => page.id)).size !== p.pages.length)
-    throw new Error("Identifiants de feuilles invalides");
+    throw new Error("Duplicate sheet IDs");
   const pages = p.pages.map(normalizePage);
   const deletedPages = (Array.isArray(p.deletedPages) ? p.deletedPages : [])
     .filter(
@@ -127,7 +128,7 @@ export function readProject(): Project {
   return {
     version: 1,
     mode: "paper",
-    name: "Mon carnet",
+    name: "My sketchbook",
     activePage: page.id,
     pages: [page],
     deletedPages: [],

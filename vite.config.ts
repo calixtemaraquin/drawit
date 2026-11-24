@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => ({
     mode === "standalone"
       ? {
           outDir: "dist/portable",
+          assetsInlineLimit: (filePath) => filePath.endsWith(".webp"),
           rollupOptions: { output: { inlineDynamicImports: true } },
           chunkSizeWarningLimit: 3000,
         }

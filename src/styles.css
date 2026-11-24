@@ -1,12 +1,12 @@
 :root {
   font-family: "Avenir Next", "Segoe UI", sans-serif;
   color: #26324b;
-  background: #f3f5f9;
+  background: #f1eee7;
   font-synthesis: none;
   --ink: #26324b;
   --muted: #6b7890;
-  --line: #e2e7f0;
-  --accent: #4264e8;
+  --line: #dcd7cc;
+  --accent: #365547;
 }
 * {
   box-sizing: border-box;
@@ -149,10 +149,10 @@ input[type="file"][hidden] {
 .primary-button {
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 2px 3px #233e9f14;
+  border: 1px solid #2e4b3e;
 }
 .primary-button:hover:not(:disabled) {
-  background: #3354d7;
+  background: #284538;
 }
 .secondary-button {
   background: #fff;
@@ -196,16 +196,13 @@ input[type="file"][hidden] {
   padding: 6px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 15px;
-  box-shadow:
-    0 8px 28px #26324b0b,
-    0 1px 2px #26324b08;
+  border-radius: 6px;
 }
 .tool-button {
   position: relative;
   width: 39px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 5px;
   display: grid;
   place-items: center;
   background: transparent;
@@ -213,11 +210,11 @@ input[type="file"][hidden] {
   padding: 0;
 }
 .tool-button:hover:not(:disabled) {
-  background: #f3f5fb;
+  background: #f0ede6;
   color: var(--ink);
 }
 .tool-button.selected {
-  background: #e9efff;
+  background: #e2e9df;
   color: var(--accent);
 }
 .settings-toggle {
@@ -598,7 +595,7 @@ input[type="range"]::-moz-range-thumb {
   justify-content: center;
   gap: 7px;
   border-radius: 8px;
-  background: #e9efff;
+  background: #e2e9df;
   color: var(--accent);
   font-size: 11px;
   font-weight: 650;
@@ -644,9 +641,8 @@ input[type="range"]::-moz-range-thumb {
   inset: 27px 0 0;
   background: #fff;
   overflow: hidden;
-  border: 1px solid #e2e7ef;
-  border-radius: 11px;
-  box-shadow: 0 3px 12px #26324b03;
+  border: 1px solid var(--line);
+  border-radius: 3px;
   touch-action: none;
   transform-origin: 70% 100%;
 }
@@ -676,7 +672,7 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 50%;
   box-shadow:
     0 0 0 2px #ffffffbb,
-    0 2px 8px #4264e833;
+    0 2px 8px #36554733;
   background: #b8cdf51a;
   will-change: transform;
   z-index: 4;
@@ -1011,7 +1007,7 @@ input[type="range"]::-moz-range-thumb {
   bottom: 67px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 70;
+  z-index: 120;
   display: flex;
   align-items: center;
   gap: 11px;

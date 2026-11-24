@@ -83,35 +83,35 @@ export type Tool =
   | "marker";
 type History = { entries: string[]; index: number };
 const TOOL_NAMES: Record<Tool, string> = {
-  select: "Sélection",
-  hand: "Déplacer la vue",
-  pencil: "Crayon",
+  select: "Select",
+  hand: "Pan",
+  pencil: "Pencil",
   rectangle: "Rectangle",
   ellipse: "Ellipse",
-  text: "Texte",
-  eraser: "Gomme",
-  marker: "Surligneur",
+  text: "Text",
+  eraser: "Eraser",
+  marker: "Highlighter",
 };
 
 function objectLabel(obj: FabricObject): string {
   if (obj instanceof IText)
-    return obj.text.replace(/\n/g, " ").slice(0, 27) || "Texte";
+    return obj.text.replace(/\n/g, " ").slice(0, 27) || "Text";
   return (
     obj.label ||
     {
       rect: "Rectangle",
       ellipse: "Ellipse",
-      circle: "Cercle",
-      path: "Dessin",
+      circle: "Circle",
+      path: "Drawing",
       image: "Image",
     }[obj.type.toLowerCase()] ||
-    "Élément"
+    "Object"
   );
 }
 export type TableInfo = { rows: number; columns: number; cells: string[] };
 function tableInfo(obj: FabricObject | null): TableInfo | null {
   if (!(obj instanceof Group)) return null;
-  const match = obj.label?.match(/^Tableau (\d+) × (\d+)$/);
+  const match = obj.label?.match(/^(?:Table|Tableau) (\d+) × (\d+)$/);
   const rows = obj.tableRows || Number(match?.[1]);
   const columns = obj.tableColumns || Number(match?.[2]);
   if (!rows || !columns || rows > 12 || columns > 8) return null;
@@ -216,7 +216,7 @@ export function useDrawing() {
     undo: false,
     redo: false,
   });
-  const [saveState, setSaveState] = useState("Ouverture du livre…");
+  const [saveState, setSaveState] = useState("Opening book…");
   const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(true);
   const histories = useRef<Record<string, History>>({});
@@ -254,25 +254,25 @@ export function useDrawing() {
       if (revision === saveRevision.current) {
         setLibrary(index.entries);
         setFolders(index.folders);
-        setSaveState("Sauvegardé sur cet appareil");
+        setSaveState("Saved on this device");
       }
       return true;
     } catch {
       if (revision === saveRevision.current)
-        setSaveState("Stockage indisponible · téléchargez le projet");
+        setSaveState("Storage unavailable. Download a copy.");
       return false;
     }
   }, [projectData]);
   const persist = useCallback(() => {
     clearTimeout(saveTimer.current);
     saveRevision.current++;
-    setSaveState("Sauvegarde…");
+    setSaveState("Saving…");
     setLibrary((entries) =>
       entries.map((entry) =>
         entry.id === projectIdRef.current
           ? {
               ...entry,
-              name: nameRef.current || "Sans titre",
+              name: nameRef.current || "Untitled book",
               pageCount: pagesRef.current.length,
               updatedAt: Date.now(),
             }
@@ -479,11 +479,11 @@ export function useDrawing() {
     c.upperCanvasEl.tabIndex = 0;
     c.upperCanvasEl.setAttribute(
       "aria-label",
-      "Surface de dessin. Tab pour masquer ou afficher les outils.",
+      "Drawing canvas. Press Tab to toggle tools.",
     );
     const brush = new InkBrush(c);
     brush.onComplete = () => commit();
-    brush.onRecognized = (label) => notify(`${label} · Ctrl + Z pour annuler`);
+    brush.onRecognized = (label) => notify(`${label} · Ctrl+Z to undo`);
     c.freeDrawingBrush = brush;
     let disposed = false;
     const initialize = async () => {
@@ -520,7 +520,7 @@ export function useDrawing() {
       } catch {
         if (!disposed) {
           notify(
-            "Ce projet ne peut pas être ouvert. Vous pouvez importer un autre fichier.",
+            "This book could not be opened. Try importing a different file.",
           );
           busy.current = false;
           setLoading(false);
@@ -555,7 +555,7 @@ export function useDrawing() {
       const p = c.getScenePoint(e);
 
       if (t === "text") {
-        const text = new IText("Votre idée", {
+        const text = new IText("Your text", {
           left: p.x,
           top: p.y,
           fontSize: 36,
@@ -705,7 +705,7 @@ export function useDrawing() {
   const activateProject = useCallback(
     async (stored: LibrarySnapshot) => {
       const c = canvas.current;
-      if (!c) throw new Error("Canvas indisponible");
+      if (!c) throw new Error("Canvas unavailable");
       const project = stored.project;
       const page =
         project.pages.find((item) => item.id === project.activePage) ||
@@ -741,7 +741,7 @@ export function useDrawing() {
       commit(false);
       clearTimeout(saveTimer.current);
       try {
-        if (!(await saveNow())) throw new Error("Sauvegarde impossible");
+        if (!(await saveNow())) throw new Error("Could not save");
         const stored = await selectStoredProject(id);
         restoring.current = true;
         await activateProject(stored);
@@ -749,12 +749,10 @@ export function useDrawing() {
         busy.current = false;
         configure();
         commit();
-        notify("Livre ouvert.");
+        notify("Book opened.");
         return true;
       } catch {
-        notify(
-          "Ce carnet ne peut pas être ouvert. Vérifiez le stockage local.",
-        );
+        notify("Could not open the book. Check browser storage.");
         return false;
       } finally {
         restoring.current = false;
@@ -775,12 +773,12 @@ export function useDrawing() {
       commit(false);
       clearTimeout(saveTimer.current);
       try {
-        if (!(await saveNow())) throw new Error("Sauvegarde impossible");
+        if (!(await saveNow())) throw new Error("Could not save");
         const page = blankPage(1, c.width, c.height);
         const project: Project = {
           version: 1,
           mode: "paper",
-          name: requestedName.trim().slice(0, 60) || "Nouveau livre",
+          name: requestedName.trim().slice(0, 60) || "New book",
           activePage: page.id,
           pages: [page],
           deletedPages: [],
@@ -793,10 +791,10 @@ export function useDrawing() {
         busy.current = false;
         configure();
         commit();
-        notify("Nouveau livre créé.");
+        notify("Book created.");
         return true;
       } catch {
-        notify("Impossible de créer le livre. Vérifiez le stockage local.");
+        notify("Could not create the book. Check browser storage.");
         return false;
       } finally {
         restoring.current = false;
@@ -816,7 +814,7 @@ export function useDrawing() {
         const moved = other
           ? await openProject(other.id)
           : folderId
-            ? await createProject("Nouveau livre", folderId)
+            ? await createProject("New book", folderId)
             : false;
         if (!moved) return false;
       }
@@ -824,10 +822,10 @@ export function useDrawing() {
         const index = await deleteStoredProject(id);
         setLibrary(index.entries);
         setFolders(index.folders);
-        notify("Livre supprimé de cet appareil.");
+        notify("Book deleted from this device.");
         return true;
       } catch {
-        notify("Ce livre ne peut pas être supprimé.");
+        notify("Could not delete the book.");
         return false;
       }
     },
@@ -838,10 +836,10 @@ export function useDrawing() {
       try {
         const index = await createStoredFolder(name);
         setFolders(index.folders);
-        notify("Projet créé.");
+        notify("Project created.");
         return index.folders[0].id;
       } catch {
-        notify("Impossible de créer le projet.");
+        notify("Could not create the project.");
         return null;
       }
     },
@@ -854,7 +852,7 @@ export function useDrawing() {
         setFolders(index.folders);
         return true;
       } catch {
-        notify("Le projet ne peut pas être renommé.");
+        notify("Could not rename the project.");
         return false;
       }
     },
@@ -865,10 +863,10 @@ export function useDrawing() {
       try {
         const index = await deleteEmptyStoredFolder(id);
         setFolders(index.folders);
-        notify("Projet vide supprimé.");
+        notify("Empty project deleted.");
         return true;
       } catch {
-        notify("Supprimez les livres du projet avant de le supprimer.");
+        notify("Remove the books before deleting the project.");
         return false;
       }
     },
@@ -880,7 +878,7 @@ export function useDrawing() {
         rename(value);
         clearTimeout(saveTimer.current);
         const saved = await saveNow();
-        if (!saved) notify("Le nom du livre n’a pas été enregistré.");
+        if (!saved) notify("Could not save the book name.");
         return saved;
       }
       try {
@@ -888,7 +886,7 @@ export function useDrawing() {
         setLibrary(index.entries);
         return true;
       } catch {
-        notify("Le livre ne peut pas être renommé.");
+        notify("Could not rename the book.");
         return false;
       }
     },
@@ -899,8 +897,7 @@ export function useDrawing() {
     commit(false);
     clearTimeout(saveTimer.current);
     const saved = await saveNow();
-    if (!saved)
-      notify("Sauvegarde impossible. Restez dans ce livre et exportez-le.");
+    if (!saved) notify("Could not save. Export this book to keep a copy.");
     return saved;
   }, [commit, notify, saveNow]);
   const zoom = useCallback(
@@ -970,7 +967,7 @@ export function useDrawing() {
     const copy = await o.clone();
     copy.set({ left: o.left + 24, top: o.top + 24, id: crypto.randomUUID() });
     if (copy.type === "activeselection") {
-      notify("Dupliquez les éléments un par un dans cette version.");
+      notify("Select one object at a time to duplicate it.");
       return;
     }
     c.add(copy);
@@ -996,7 +993,7 @@ export function useDrawing() {
         );
         h.index = next;
       } catch {
-        notify("Cette étape ne peut pas être restaurée.");
+        notify("Could not restore this step.");
       } finally {
         restoring.current = false;
         busy.current = false;
@@ -1028,7 +1025,7 @@ export function useDrawing() {
           syncView();
         } else fit();
       } catch {
-        notify("Cette feuille ne peut pas être ouverte.");
+        notify("Could not open the sheet.");
       } finally {
         busy.current = false;
         restoring.current = false;
@@ -1107,9 +1104,9 @@ export function useDrawing() {
       commit(!histories.current[next.id]);
       recentDeletion.current = true;
       syncHistory();
-      notify("Feuille supprimée. Ctrl + Z pour la récupérer.");
+      notify("Sheet deleted. Press Ctrl+Z to restore it.");
     } catch {
-      notify("La feuille n’a pas pu être supprimée.");
+      notify("Could not delete the sheet.");
     } finally {
       if (canvas.current === c) {
         restoring.current = false;
@@ -1154,9 +1151,9 @@ export function useDrawing() {
       configure();
       restoring.current = false;
       commit(!histories.current[deleted.page.id]);
-      notify("Feuille restaurée.");
+      notify("Sheet restored.");
     } catch {
-      notify("Cette feuille ne peut pas être restaurée.");
+      notify("Could not restore the sheet.");
     } finally {
       restoring.current = false;
       busy.current = false;
@@ -1211,13 +1208,11 @@ export function useDrawing() {
         output.toBlob(resolve, "image/png"),
       );
       if (!blob) throw new Error("export");
-      download(blob, `${nameRef.current || "Mon dessin"}.png`);
-      notify("Image PNG téléchargée.");
+      download(blob, `${nameRef.current || "My drawing"}.png`);
+      notify("PNG downloaded.");
       output.width = 0;
     } catch {
-      notify(
-        "L’export PNG a échoué. Réessayez avec une feuille moins volumineuse.",
-      );
+      notify("Could not export the PNG. Try a smaller sheet.");
     }
   }, [commit, notify]);
   const exportPdf = useCallback(async () => {
@@ -1230,13 +1225,11 @@ export function useDrawing() {
       const bytes = await createPdf(pagesRef.current, setOperation);
       download(
         new Blob([bytes as BlobPart], { type: "application/pdf" }),
-        `${nameRef.current || "Mon livre"}.pdf`,
+        `${nameRef.current || "My book"}.pdf`,
       );
-      notify("Carnet PDF téléchargé.");
+      notify("PDF downloaded.");
     } catch {
-      notify(
-        "L’export PDF a échoué. Réessayez avec un livre moins volumineux.",
-      );
+      notify("Could not export the PDF. Try a smaller book.");
     } finally {
       busy.current = false;
       setLoading(false);
@@ -1250,7 +1243,7 @@ export function useDrawing() {
       commit(false);
       busy.current = true;
       setLoading(true);
-      setOperation("Ouverture du PDF…");
+      setOperation("Opening PDF…");
       configure();
       try {
         const imported = await readPdf(file, setOperation);
@@ -1260,13 +1253,11 @@ export function useDrawing() {
         busy.current = false;
         await switchPage(imported[0].id);
         notify(
-          `${imported.length} page${imported.length > 1 ? "s" : ""} ajoutée${imported.length > 1 ? "s" : ""}. Vous pouvez annoter le PDF.`,
+          `Added ${imported.length} PDF page${imported.length === 1 ? "" : "s"}.`,
         );
       } catch (error) {
         notify(
-          error instanceof Error
-            ? error.message
-            : "Ce PDF ne peut pas être ouvert.",
+          error instanceof Error ? error.message : "Could not open the PDF.",
         );
       } finally {
         busy.current = false;
@@ -1284,9 +1275,9 @@ export function useDrawing() {
       new Blob([JSON.stringify(projectData(), null, 2)], {
         type: "application/json",
       }),
-      `${nameRef.current || "Mon dessin"}.drawit.json`,
+      `${nameRef.current || "My drawing"}.drawit.json`,
     );
-    notify("Projet téléchargé. Vous pourrez le rouvrir ici.");
+    notify("Drawit file downloaded. You can reopen it here.");
   }, [commit, notify, projectData]);
   const importProject = useCallback(
     async (file: File) => {
@@ -1304,7 +1295,7 @@ export function useDrawing() {
         const folderId = library.find(
           (entry) => entry.id === projectIdRef.current,
         )?.folderId;
-        if (!folderId) throw new Error("Projet introuvable");
+        if (!folderId) throw new Error("Project not found");
         const stored = await createStoredProject(project, folderId);
         restoring.current = true;
         await activateProject(stored);
@@ -1312,10 +1303,10 @@ export function useDrawing() {
         busy.current = false;
         configure();
         commit();
-        notify("Livre ajouté à ce projet.");
+        notify("Book added to this project.");
       } catch {
         notify(
-          "Import impossible. Vérifiez le fichier .drawit.json et le stockage local.",
+          "Could not import the book. Check the .drawit.json file and browser storage.",
         );
       } finally {
         busy.current = false;
@@ -1329,7 +1320,7 @@ export function useDrawing() {
   const importImage = useCallback(
     async (file: File) => {
       if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
-        notify("Choisissez une image de moins de 15 Mo.");
+        notify("Choose an image under 15 MB.");
         return;
       }
       const c = canvas.current;
@@ -1359,9 +1350,7 @@ export function useDrawing() {
         c.setActiveObject(image);
         commit();
       } catch {
-        notify(
-          "Cette image ne peut pas être ouverte. Essayez un fichier PNG ou JPEG.",
-        );
+        notify("Could not open the image. Try a PNG or JPEG.");
       } finally {
         busy.current = false;
         setLoading(false);
@@ -1406,7 +1395,7 @@ export function useDrawing() {
         left: center.x - width / 2,
         top: center.y - height / 2,
       });
-      table.label = `Tableau ${rows} × ${columns}`;
+      table.label = `Table ${rows} × ${columns}`;
       table.tableRows = rows;
       table.tableColumns = columns;
       c.add(table);
@@ -1415,7 +1404,7 @@ export function useDrawing() {
       configure();
       c.setActiveObject(table);
       commit();
-      notify("Tableau ajouté. Sélectionnez-le pour remplir ses cases.");
+      notify("Table added. Select it to edit its cells.");
     },
     [configure, commit, notify],
   );
@@ -1457,7 +1446,7 @@ export function useDrawing() {
       table.setCoords();
       c.requestRenderAll();
       commit();
-      notify("Cases du tableau mises à jour.");
+      notify("Table cells updated.");
     },
     [commit, notify],
   );
@@ -1483,7 +1472,7 @@ export function useDrawing() {
   const createExample = useCallback(async () => {
     if (busy.current) return;
     const page = blankPage(nextPageNumber.current++, 1000, 700);
-    page.name = "Un projet prend forme";
+    page.name = "Drawit sample sheet";
     pagesRef.current = [...pagesRef.current, page];
     setPages(pagesRef.current);
     await switchPage(page.id);
@@ -1504,18 +1493,15 @@ export function useDrawing() {
         fill,
         fontFamily: font,
       });
+    c.add(text("Notes for a field sketch", 75, 65, 37, "#26324b", "Georgia"));
     c.add(
       text(
-        "Les bonnes idées commencent ici.",
-        75,
-        65,
-        37,
-        "#26324b",
-        "Georgia",
+        "A sample of pencil, text, shapes, and tables.",
+        77,
+        120,
+        17,
+        "#778299",
       ),
-    );
-    c.add(
-      text("Un peu de structure. Beaucoup de liberté.", 77, 120, 17, "#778299"),
     );
     c.add(
       new Line([77, 163, 315, 161], {
@@ -1545,10 +1531,10 @@ export function useDrawing() {
         ),
       );
     const cells = [
-      ["L’idée", "À essayer", "Ce qu’on garde"],
-      ["Un carnet vivant", "Dessiner sans attendre", "Le plaisir du trait"],
-      ["Des documents à soi", "Annoter un PDF", "Les idées en marge"],
-      ["Moins de friction", "Ajuster les lignes", "Le geste à main levée"],
+      ["Subject", "Tool", "Note"],
+      ["Leaf rubbing", "Pencil", "Trace the edges"],
+      ["Trail map", "Highlighter", "Mark the creek crossing"],
+      ["Weather log", "Table", "Record temperature"],
     ];
     cells.forEach((row, ri) =>
       row.forEach((value, ci) =>
@@ -1575,24 +1561,17 @@ export function useDrawing() {
         angle: -1,
       }),
     );
-    c.add(text("À vous de jouer", 105, 525, 28, "#4264e8", "Georgia"));
+    c.add(text("Try the tools", 105, 525, 28, "#4264e8", "Georgia"));
     c.add(
       text(
-        "Essayez la gomme, déplacez un élément,\nou laissez une note dans la marge.",
+        "Erase part of a stroke, move a shape,\nor add a note in the margin.",
         108,
         569,
         17,
         "#778299",
       ),
     );
-    const note = text(
-      "Et si on essayait ?",
-      665,
-      539,
-      25,
-      "#b67540",
-      "Georgia",
-    );
+    const note = text("Add a note here", 665, 539, 25, "#b67540", "Georgia");
     note.angle = -5;
     c.add(note);
     c.add(
@@ -1619,7 +1598,7 @@ export function useDrawing() {
     configure();
     commit();
     fit();
-    notify("Une feuille d’exemple a été ajoutée à votre livre.");
+    notify("Sample sheet added to your book.");
   }, [switchPage, configure, commit, fit, notify]);
 
   useEffect(() => {
