@@ -1,4 +1,10 @@
-import { FabricImage, StaticCanvas, type Canvas } from "fabric";
+import {
+  FabricImage,
+  StaticCanvas,
+  util,
+  type Canvas,
+  type FabricObject,
+} from "fabric";
 import type { DrawingPage } from "./project";
 
 async function documentBackground(page: DrawingPage) {
@@ -29,6 +35,29 @@ export async function loadPage(
     canvas.backgroundImage = background;
     canvas.clipPath = undefined;
     canvas.requestRenderAll();
+  } finally {
+    canvas.renderOnAddRemove = renderOnAddRemove;
+  }
+}
+
+export async function restorePage(canvas: Canvas, page: DrawingPage) {
+  const [background, objects, decorations] = await Promise.all([
+    documentBackground(page),
+    util.enlivenObjects<FabricObject>(page.json?.objects ?? []),
+    util.enlivenObjectEnlivables({
+      backgroundColor: page.json?.background,
+      overlayColor: page.json?.overlay,
+      overlayImage: page.json?.overlayImage,
+    }),
+  ]);
+  const renderOnAddRemove = canvas.renderOnAddRemove;
+  canvas.renderOnAddRemove = false;
+  try {
+    canvas.clear();
+    canvas.add(...objects);
+    canvas.set(decorations);
+    canvas.backgroundImage = background;
+    canvas.clipPath = undefined;
   } finally {
     canvas.renderOnAddRemove = renderOnAddRemove;
   }

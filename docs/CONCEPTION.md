@@ -14,6 +14,6 @@ IndexedDB stores the project and book index, book contents, and recoverable dele
 
 ## Tools and files
 
-Fabric renders the canvas. Pencil previews use grouped pointer samples and update at most once per animation frame. The highlighter keeps its own color in local browser preferences. The partial eraser stores masks in object coordinates. Undo and redo use up to 60 snapshots per sheet and exclude the PDF background.
+Fabric renders the canvas. Pencil previews use grouped pointer samples and update at most once per animation frame. The highlighter keeps its own color in local browser preferences. The partial eraser stores masks in object coordinates. Undo and redo keep up to 60 object operations per sheet. Only affected objects are restored. Ctrl+Z also restores a sheet immediately after deletion.
 
 PDF.js and pdf-lib run locally. Each imported PDF page is rasterized as a locked sheet background. PDF export flattens artwork and annotations into images. Editable book files retain separate drawing objects.

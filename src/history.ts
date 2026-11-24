@@ -1,0 +1,73 @@
+type Identified = { id: string };
+type Position<T> = { index: number; value: T };
+export type ObjectChange<T> = {
+  id: string;
+  before?: Position<T>;
+  after?: Position<T>;
+  updated: boolean;
+};
+
+export class ObjectHistory<T extends Identified> {
+  private steps: ObjectChange<T>[][] = [];
+  private index = 0;
+  private fingerprints = new WeakMap<T, string>();
+
+  constructor(private objects: T[]) {}
+
+  get canUndo() {
+    return this.index > 0;
+  }
+
+  get canRedo() {
+    return this.index < this.steps.length;
+  }
+
+  private fingerprint(object: T) {
+    let value = this.fingerprints.get(object);
+    if (value === undefined) {
+      value = JSON.stringify(object);
+      this.fingerprints.set(object, value);
+    }
+    return value;
+  }
+
+  record(objects: T[]) {
+    const before = new Map(
+      this.objects.map((value, index) => [value.id, { index, value }]),
+    );
+    const after = new Map(
+      objects.map((value, index) => [value.id, { index, value }]),
+    );
+    const commonBefore = [...before.keys()].filter((id) => after.has(id));
+    const commonAfter = [...after.keys()].filter((id) => before.has(id));
+    const moved = new Set(
+      commonAfter.filter((id, index) => id !== commonBefore[index]),
+    );
+    const changes: ObjectChange<T>[] = [];
+    for (const id of new Set([...before.keys(), ...after.keys()])) {
+      const previous = before.get(id);
+      const next = after.get(id);
+      const updated =
+        !!previous &&
+        !!next &&
+        this.fingerprint(previous.value) !== this.fingerprint(next.value);
+      if (!previous || !next || updated || moved.has(id))
+        changes.push({ id, before: previous, after: next, updated });
+    }
+    this.objects = objects;
+    if (!changes.length) return false;
+    this.steps.splice(this.index, this.steps.length, changes);
+    if (this.steps.length > 60) this.steps.shift();
+    this.index = this.steps.length;
+    return true;
+  }
+
+  peek(direction: -1 | 1): readonly ObjectChange<T>[] | undefined {
+    return this.steps[direction === -1 ? this.index - 1 : this.index];
+  }
+
+  advance(direction: -1 | 1, objects: T[]) {
+    this.index += direction;
+    this.objects = objects;
+  }
+}

@@ -14,6 +14,8 @@ import {
   Text,
 } from "fabric";
 import { InkBrush } from "./brushes";
+import { ObjectHistory } from "./history";
+import { applyObjectChanges, type SerializedObject } from "./canvasHistory";
 import {
   createStoredProject,
   createStoredFolder,
@@ -29,12 +31,19 @@ import {
   type LibraryIndex,
   type LibrarySnapshot,
 } from "./storage";
-import { createPdf, readPdf, renderPage, loadPage } from "./documents";
+import {
+  createPdf,
+  readPdf,
+  renderPage,
+  loadPage,
+  restorePage,
+} from "./documents";
 import {
   blankPage,
   normalizeProject,
   readProject,
   type DeletedPage,
+  type DrawingPage,
   type Project,
   type SheetSize,
 } from "./project";
@@ -82,7 +91,7 @@ export type Tool =
   | "text"
   | "eraser"
   | "marker";
-type History = { entries: string[]; index: number };
+type SheetDeletion = { sheetId: string; replacement?: DrawingPage };
 type Toast = { message: string; deletedSheetId?: string };
 export const DEFAULT_HIGHLIGHTER_COLOR = "#ffe14d";
 const HIGHLIGHTER_COLOR_KEY = "drawit.highlighter-color";
@@ -183,6 +192,7 @@ export function useDrawing() {
   const nextPageNumber = useRef(initial.nextPageNumber);
   const [sheetSize, setSheetSize] = useState<SheetSize>("landscape");
   const recentDeletion = useRef(false);
+  const restoredDeletion = useRef<SheetDeletion | null>(null);
   const pageViews = useRef<
     Record<string, [number, number, number, number, number, number]>
   >({});
@@ -219,7 +229,7 @@ export function useDrawing() {
   const [saveState, setSaveState] = useState("Opening book…");
   const [toast, setToast] = useState<Toast | null>(null);
   const [loading, setLoading] = useState(true);
-  const histories = useRef<Record<string, History>>({});
+  const histories = useRef<Record<string, ObjectHistory<SerializedObject>>>({});
   const restoring = useRef(false);
   const busy = useRef(true);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -420,8 +430,9 @@ export function useDrawing() {
   const syncHistory = useCallback(() => {
     const h = histories.current[activeRef.current];
     setHistoryState({
-      undo: recentDeletion.current || (!!h && h.index > 0),
-      redo: !!h && h.index < h.entries.length - 1,
+      undo: recentDeletion.current || !!h?.canUndo,
+      redo:
+        restoredDeletion.current?.sheetId === activeRef.current || !!h?.canRedo,
     });
   }, []);
   const snapshot = useCallback(() => {
@@ -433,27 +444,23 @@ export function useDrawing() {
     return data;
   }, []);
   const commit = useCallback(
-    (addHistory = true) => {
+    (addHistory = true, replay?: -1 | 1) => {
       const c = canvas.current;
       if (!c || restoring.current) return;
-      c.getObjects().forEach((o) => {
-        o.id ||= crypto.randomUUID();
-      });
+      const ids = new Set<string>();
+      for (const object of c.getObjects()) {
+        if (!object.id || ids.has(object.id)) object.id = crypto.randomUUID();
+        ids.add(object.id);
+      }
       const json = snapshot();
       if (!json) return;
-      const serialized = JSON.stringify(json);
-      if (addHistory) {
-        const h = (histories.current[activeRef.current] ||= {
-          entries: [],
-          index: -1,
-        });
-        if (h.entries[h.index] !== serialized) {
-          if (h.index >= 0) recentDeletion.current = false;
-          h.entries = h.entries.slice(0, h.index + 1);
-          h.entries.push(serialized);
-          if (h.entries.length > 60) h.entries.shift();
-          h.index = h.entries.length - 1;
-        }
+      const objects = json.objects as SerializedObject[];
+      const h = histories.current[activeRef.current];
+      if (!h) histories.current[activeRef.current] = new ObjectHistory(objects);
+      else if (replay) h.advance(replay, objects);
+      else if (addHistory && h.record(objects)) {
+        recentDeletion.current = false;
+        restoredDeletion.current = null;
       }
       pageViews.current[activeRef.current] = [...c.viewportTransform];
       pagesRef.current = pagesRef.current.map((p) =>
@@ -717,6 +724,7 @@ export function useDrawing() {
         project.pages[0];
       await loadPage(c, page);
       histories.current = {};
+      restoredDeletion.current = null;
       pageViews.current = {};
       recentDeletion.current = false;
       projectIdRef.current = stored.activeId;
@@ -993,28 +1001,22 @@ export function useDrawing() {
       const c = canvas.current,
         h = histories.current[activeRef.current];
       if (!c || !h || busy.current) return;
-      const next = h.index + direction;
-      if (next < 0 || next >= h.entries.length) return;
+      const changes = h.peek(direction);
+      if (!changes) return;
       busy.current = true;
       restoring.current = true;
-      setLoading(true);
       configure();
       try {
-        await loadPage(
-          c,
-          pagesRef.current.find((p) => p.id === activeRef.current)!,
-          JSON.parse(h.entries[next]),
-        );
-        h.index = next;
+        await applyObjectChanges(c, changes, direction);
+        restoring.current = false;
+        commit(false, direction);
       } catch {
         notify("Could not restore this step.");
       } finally {
         restoring.current = false;
         busy.current = false;
-        setLoading(false);
         configure();
       }
-      commit(false);
     },
     [configure, commit, notify],
   );
@@ -1032,6 +1034,7 @@ export function useDrawing() {
         activeRef.current = id;
         setActivePage(id);
         recentDeletion.current = false;
+        restoredDeletion.current = null;
         configure();
         const previousView = pageViews.current[id];
         if (previousView) {
@@ -1067,62 +1070,74 @@ export function useDrawing() {
     },
     [switchPage],
   );
-  const deletePage = useCallback(async () => {
-    const c = canvas.current;
-    if (!c || busy.current) return;
-    commit(false);
-    const index = pagesRef.current.findIndex((p) => p.id === activeRef.current);
-    const deleted: DeletedPage = { page: pagesRef.current[index], index };
-    busy.current = true;
-    restoring.current = true;
-    setLoading(true);
-    setPageMotion("deleting");
-    c.isDrawingMode = false;
-    try {
-      await motionDelay(300);
-      if (canvas.current !== c) return;
-      const remaining = pagesRef.current.filter(
-        (p) => p.id !== deleted.page.id,
+  const deletePage = useCallback(
+    async (replay?: SheetDeletion) => {
+      const c = canvas.current;
+      if (!c || busy.current) return;
+      commit(false);
+      const index = pagesRef.current.findIndex(
+        (p) => p.id === activeRef.current,
       );
-      if (!remaining.length) {
-        const replacement = blankPage(nextPageNumber.current++, sheetSize);
-        remaining.push(replacement);
-        deleted.replacementId = replacement.id;
+      const deleted: DeletedPage = { page: pagesRef.current[index], index };
+      busy.current = true;
+      restoring.current = true;
+      if (!replay) {
+        setLoading(true);
+        setPageMotion("deleting");
       }
-      const next = remaining[Math.min(index, remaining.length - 1)];
-      await loadPage(c, next);
-      pagesRef.current = remaining;
-      setPages(remaining);
-      deletedRef.current = [...deletedRef.current, deleted];
-      setDeletedPages(deletedRef.current);
-      activeRef.current = next.id;
-      setActivePage(next.id);
-      const previousView = pageViews.current[next.id];
-      if (previousView) {
-        c.setViewportTransform(previousView);
-        syncView();
-      } else fit();
-      setPageMotion("arriving");
-      await motionDelay(180);
-      if (canvas.current !== c) return;
-      restoring.current = false;
-      configure();
-      commit(!histories.current[next.id]);
-      recentDeletion.current = true;
-      syncHistory();
-      notify("Sheet deleted. Press Ctrl+Z to restore it.", deleted.page.id);
-    } catch {
-      notify("Could not delete the sheet.");
-    } finally {
-      if (canvas.current === c) {
+      c.isDrawingMode = false;
+      try {
+        if (!replay) await motionDelay(300);
+        if (canvas.current !== c) return;
+        const remaining = pagesRef.current.filter(
+          (p) => p.id !== deleted.page.id,
+        );
+        if (!remaining.length) {
+          const replacement =
+            replay?.replacement ??
+            blankPage(nextPageNumber.current++, sheetSize);
+          remaining.push(replacement);
+          deleted.replacementId = replacement.id;
+        }
+        const next = remaining[Math.min(index, remaining.length - 1)];
+        await (replay ? restorePage : loadPage)(c, next);
+        pagesRef.current = remaining;
+        setPages(remaining);
+        deletedRef.current = [...deletedRef.current, deleted];
+        setDeletedPages(deletedRef.current);
+        activeRef.current = next.id;
+        setActivePage(next.id);
+        const previousView = pageViews.current[next.id];
+        if (previousView) {
+          c.setViewportTransform(previousView);
+          syncView();
+        } else fit();
+        if (!replay) {
+          setPageMotion("arriving");
+          await motionDelay(180);
+        }
+        if (canvas.current !== c) return;
         restoring.current = false;
-        busy.current = false;
-        setLoading(false);
-        setPageMotion(null);
         configure();
+        commit(!histories.current[next.id]);
+        recentDeletion.current = true;
+        restoredDeletion.current = null;
+        syncHistory();
+        notify("Sheet deleted. Press Ctrl+Z to restore it.", deleted.page.id);
+      } catch {
+        notify("Could not delete the sheet.");
+      } finally {
+        if (canvas.current === c) {
+          restoring.current = false;
+          busy.current = false;
+          setLoading(false);
+          setPageMotion(null);
+          configure();
+        }
       }
-    }
-  }, [commit, configure, fit, syncView, syncHistory, notify, sheetSize]);
+    },
+    [commit, configure, fit, syncView, syncHistory, notify, sheetSize],
+  );
   const restoreDeletedPage = useCallback(async () => {
     const c = canvas.current,
       deleted = deletedRef.current.at(-1);
@@ -1130,9 +1145,13 @@ export function useDrawing() {
     commit(false);
     busy.current = true;
     restoring.current = true;
-    setLoading(true);
+    configure();
     try {
-      await loadPage(c, deleted.page);
+      await restorePage(c, deleted.page);
+      const replacement = pagesRef.current.find(
+        (page) =>
+          page.id === deleted.replacementId && !page.json?.objects?.length,
+      );
       const restoredPages = pagesRef.current.filter(
         (p) =>
           p.id !== deleted.replacementId || (p.json?.objects?.length || 0) > 0,
@@ -1157,20 +1176,26 @@ export function useDrawing() {
       configure();
       restoring.current = false;
       commit(!histories.current[deleted.page.id]);
+      restoredDeletion.current = { sheetId: deleted.page.id, replacement };
+      syncHistory();
       notify("Sheet restored.");
     } catch {
       notify("Could not restore the sheet.");
     } finally {
       restoring.current = false;
       busy.current = false;
-      setLoading(false);
       configure();
     }
-  }, [commit, configure, fit, syncView, notify]);
+  }, [commit, configure, fit, syncView, syncHistory, notify]);
   const undo = useCallback(() => {
     if (recentDeletion.current) void restoreDeletedPage();
     else void restore(-1);
   }, [restoreDeletedPage, restore]);
+  const redo = useCallback(() => {
+    const deletion = restoredDeletion.current;
+    if (deletion?.sheetId === activeRef.current) void deletePage(deletion);
+    else void restore(1);
+  }, [deletePage, restore]);
   const selectObject = useCallback(
     (obj: FabricObject) => {
       const c = canvas.current;
@@ -1642,13 +1667,13 @@ export function useDrawing() {
       }
       if (mod && e.key.toLowerCase() === "z") {
         e.preventDefault();
-        if (e.shiftKey) void restore(1);
+        if (e.shiftKey) redo();
         else undo();
         return;
       }
       if (mod && e.key.toLowerCase() === "y") {
         e.preventDefault();
-        void restore(1);
+        redo();
         return;
       }
       if (mod && e.key.toLowerCase() === "d") {
@@ -1713,7 +1738,7 @@ export function useDrawing() {
     exportProject,
     fit,
     remove,
-    restore,
+    redo,
     syncSelection,
     addPage,
     deletePage,
@@ -1776,14 +1801,14 @@ export function useDrawing() {
     zoom,
     historyState,
     undo,
-    redo: () => void restore(1),
+    redo,
     saveState,
     toast,
     loading,
     addPage,
     switchPage,
     adjacentPage,
-    deletePage,
+    deletePage: () => void deletePage(),
     restoreDeletedPage,
     remove,
     duplicate,
