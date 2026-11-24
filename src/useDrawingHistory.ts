@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { moveSheet } from "./sheetOrder";
 import { ObjectHistory } from "./history";
 import { applyObjectChanges, type SerializedObject } from "./canvasHistory";
 import type { DrawingSession } from "./useDrawingSession";
@@ -48,25 +49,35 @@ export function useDrawingHistory({
       const c = canvas.current;
       if (!c || restoring.current) return;
       const ids = new Set<string>();
+      let idsChanged = false;
       for (const object of c.getObjects()) {
-        if (!object.id || ids.has(object.id)) object.id = crypto.randomUUID();
+        if (!object.id || ids.has(object.id)) {
+          object.id = crypto.randomUUID();
+          idsChanged = true;
+        }
         ids.add(object.id);
       }
       const json = snapshot();
       if (!json) return;
       const objects = json.objects as SerializedObject[];
       const h = histories.current[activeRef.current];
+      let changed = idsChanged || !!replay;
       if (!h) histories.current[activeRef.current] = new ObjectHistory(objects);
       else if (replay) h.advance(replay, objects);
-      else if (addHistory && h.record(objects)) {
-        recentDeletion.current = false;
-        restoredDeletion.current = null;
-      }
+      else if (addHistory) {
+        changed = h.record(objects);
+        if (changed) {
+          recentDeletion.current = false;
+          restoredDeletion.current = null;
+        }
+      } else changed = !h.matches(objects);
       pageViews.current[activeRef.current] = [...c.viewportTransform];
-      pagesRef.current = pagesRef.current.map((p) =>
-        p.id === activeRef.current ? { ...p, json } : p,
-      );
-      setPages(pagesRef.current);
+      if (changed) {
+        pagesRef.current = pagesRef.current.map((p) =>
+          p.id === activeRef.current ? { ...p, json } : p,
+        );
+        setPages(pagesRef.current);
+      }
       syncSelection();
       syncHistory();
       persist();
@@ -74,11 +85,43 @@ export function useDrawingHistory({
     [snapshot, syncSelection, syncHistory, persist],
   );
 
+  const reorderPage = useCallback(
+    (id: string, to: number) => {
+      const h = histories.current[activeRef.current];
+      if (busy.current || !h) return;
+      const pages = pagesRef.current;
+      const next = moveSheet(pages, id, to);
+      if (next === pages) return;
+      h.recordMove({ id, from: pages.findIndex((page) => page.id === id), to });
+      pagesRef.current = next;
+      setPages(next);
+      recentDeletion.current = false;
+      restoredDeletion.current = null;
+      syncHistory();
+      persist();
+    },
+    [syncHistory, persist],
+  );
+
   const restore = useCallback(
     async (direction: -1 | 1) => {
       const c = canvas.current,
         h = histories.current[activeRef.current];
       if (!c || !h || busy.current) return;
+      const move = h.peekMove(direction);
+      if (move) {
+        const next = moveSheet(
+          pagesRef.current,
+          move.id,
+          direction === -1 ? move.from : move.to,
+        );
+        pagesRef.current = next;
+        setPages(next);
+        h.advance(direction);
+        syncHistory();
+        persist();
+        return;
+      }
       const changes = h.peek(direction);
       if (!changes) return;
       busy.current = true;
@@ -96,7 +139,7 @@ export function useDrawingHistory({
         configure();
       }
     },
-    [configure, commit, notify],
+    [configure, commit, notify, syncHistory, persist],
   );
-  return { commit, syncHistory, restore, historyState };
+  return { commit, syncHistory, restore, historyState, reorderPage };
 }

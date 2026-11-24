@@ -1,3 +1,6 @@
+import { useEffect, useMemo } from "react";
+import { SheetPanel } from "./SheetPanel";
+import { SheetThumbnails } from "./sheetThumbnails";
 import { Icon } from "./icons";
 import type { DrawingPage } from "./project";
 import {
@@ -34,6 +37,8 @@ export function StudioFooter({
   setGrid: Setter<boolean>;
   toggleFullscreen: () => Promise<void>;
 }) {
+  const thumbnails = useMemo(() => new SheetThumbnails(), [d.projectId]);
+  useEffect(() => () => thumbnails.clear(), [thumbnails]);
   return (
     <footer className="statusbar" inert={screen !== "book"}>
       <div className="history-controls">
@@ -89,88 +94,12 @@ export function StudioFooter({
           disabled={d.loading}
         />
         {menu === "sheets" && (
-          <section
-            className="popover sheets-popover"
-            aria-label="Choose a sheet"
-          >
-            <h2>
-              Sheets
-              <span>
-                {d.pages.length} {d.pages.length === 1 ? "sheet" : "sheets"}
-              </span>
-            </h2>
-            <label className="sheet-rename">
-              Sheet name
-              <input
-                value={currentPage?.name || ""}
-                maxLength={60}
-                onChange={(event) =>
-                  d.renamePage(d.activePage, event.target.value)
-                }
-                onBlur={() => void d.flushProject()}
-                aria-label="Sheet name"
-                disabled={d.loading}
-              />
-            </label>
-            <label className="sheet-rename">
-              New sheet size
-              <select
-                value={d.sheetSize}
-                onChange={(event) =>
-                  d.setSheetSize(
-                    event.target.value === "a4" ? "a4" : "landscape",
-                  )
-                }
-                disabled={d.loading}
-              >
-                <option value="landscape">Landscape (1600 × 1000)</option>
-                <option value="a4">A4 portrait (595 × 842)</option>
-              </select>
-            </label>
-            <div className="sheet-list">
-              {d.pages.map((page, index) => (
-                <button
-                  className={`sheet-list-item ${page.id === d.activePage ? "selected" : ""}`}
-                  key={page.id}
-                  disabled={d.loading}
-                  onClick={() => {
-                    void d.switchPage(page.id);
-                    setMenu(null);
-                  }}
-                  aria-pressed={page.id === d.activePage}
-                >
-                  <Icon name={page.document ? "page" : "pencil"} size={16} />
-                  <span>{page.name}</span>
-                  <small>{index + 1}</small>
-                </button>
-              ))}
-            </div>
-            <div className="menu-separator" />
-            <button
-              className="menu-item"
-              onClick={() => {
-                void d.deletePage();
-                setMenu(null);
-              }}
-              disabled={d.loading}
-            >
-              <Icon name="trash" size={16} />
-              Delete this sheet
-            </button>
-            {d.deletedPages.length > 0 && (
-              <button
-                className="menu-item"
-                onClick={() => {
-                  void d.restoreDeletedPage();
-                  setMenu(null);
-                }}
-                disabled={d.loading}
-              >
-                <Icon name="undo" size={16} />
-                Restore last deleted sheet
-              </button>
-            )}
-          </section>
+          <SheetPanel
+            d={d}
+            currentPage={currentPage}
+            cache={thumbnails}
+            close={() => setMenu(null)}
+          />
         )}
       </div>
       <span className="canvas-hint">

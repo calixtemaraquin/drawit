@@ -92,7 +92,7 @@ export function useDrawing() {
     deleteFolder: books.deleteFolder,
     renameBook: books.renameBook,
     ...pages,
-    deletePage: () => void pages.deletePage(),
+    deletePage: (id?: string) => void pages.deletePage(undefined, id),
     cursorEl: tools.cursorEl,
     eraserSize: tools.eraserSize,
     setEraserSize: tools.setEraserSize,

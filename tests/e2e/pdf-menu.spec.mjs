@@ -130,10 +130,11 @@ test("reimports and reloads a 30-page PDF book in both portable formats", async 
       name,
     );
     await page.getByRole("button", { name: "Sheets 1 / 30" }).click();
-    await page
-      .locator(".sheet-list")
-      .getByText("fixture · 30", { exact: true })
-      .click();
+    const list = page.locator(".sheet-list");
+    await list.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await list.getByText("fixture · 30", { exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Sheets 30 / 30" }),
     ).toBeVisible();

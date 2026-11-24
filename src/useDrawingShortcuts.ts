@@ -20,6 +20,7 @@ export function useDrawingShortcuts({
   addPage,
   deletePage,
   adjacentPage,
+  movePageBy,
   undo,
   redo,
   duplicate,
@@ -55,7 +56,7 @@ export function useDrawingShortcuts({
       } else if (pasteObjects()) event.preventDefault();
     };
     const handleDown = (e: KeyboardEvent) => {
-      if (!acceptsEditing(e)) return;
+      if (e.defaultPrevented || !acceptsEditing(e)) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key === "Enter") {
         e.preventDefault();
@@ -69,7 +70,10 @@ export function useDrawingShortcuts({
       }
       if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
         e.preventDefault();
-        if (!e.repeat) adjacentPage(e.key === "ArrowUp" ? -1 : 1);
+        if (!e.repeat)
+          (e.shiftKey ? movePageBy : adjacentPage)(
+            e.key === "ArrowUp" ? -1 : 1,
+          );
         return;
       }
       if (e.code === "Space") {
@@ -175,6 +179,7 @@ export function useDrawingShortcuts({
     addPage,
     deletePage,
     adjacentPage,
+    movePageBy,
     undo,
   ]);
 }

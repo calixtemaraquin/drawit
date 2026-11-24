@@ -1,0 +1,295 @@
+import { memo, useEffect, useLayoutEffect, useState } from "react";
+import { Icon } from "./icons";
+import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
+import { useSheetDrag } from "./useSheetDrag";
+import type { SheetThumbnails } from "./sheetThumbnails";
+import type { DrawingPage } from "./project";
+import type { StudioDrawing } from "./studioControls";
+
+const SheetPreview = memo(function SheetPreview({
+  cache,
+  page,
+}: {
+  cache: SheetThumbnails;
+  page: DrawingPage;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const { id, json, document, width, height } = page;
+  useEffect(
+    () => cache.watch(page, setUrl),
+    [cache, id, json, document, width, height],
+  );
+  return (
+    <span className="sheet-thumbnail">
+      {url ? (
+        <img src={url} alt="" draggable={false} />
+      ) : (
+        <Icon name="page" size={14} />
+      )}
+    </span>
+  );
+});
+
+export function SheetPanel({
+  d,
+  currentPage,
+  cache,
+  close,
+}: {
+  d: StudioDrawing;
+  currentPage?: DrawingPage;
+  cache: SheetThumbnails;
+  close: () => void;
+}) {
+  const { pages, activePage, reorderPage, loading } = d;
+  const drag = useSheetDrag(pages, reorderPage);
+  const [metrics, setMetrics] = useState({
+    top: 0,
+    height: SHEET_ROW_HEIGHT * 5,
+  });
+  const [actions, setActions] = useState<string>();
+  const [rename, setRename] = useState<string>();
+
+  function updateRange(node: HTMLDivElement) {
+    setMetrics({ top: node.scrollTop, height: node.clientHeight });
+  }
+
+  useLayoutEffect(() => {
+    const node = drag.list.current;
+    if (!node) return;
+    const current = pages.findIndex((page) => page.id === activePage);
+    node.scrollTop = Math.max(
+      0,
+      current * SHEET_ROW_HEIGHT - (node.clientHeight - SHEET_ROW_HEIGHT) / 2,
+    );
+    updateRange(node);
+    const observer = new ResizeObserver(() => updateRange(node));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const { start, end } = sheetWindow(pages.length, metrics.top, metrics.height);
+  const menuPage = pages.find((page) => page.id === actions);
+
+  return (
+    <section className="popover sheets-popover" aria-label="Choose a sheet">
+      <h2>
+        Sheets{" "}
+        <span>
+          {pages.length} {pages.length === 1 ? "sheet" : "sheets"}
+        </span>
+      </h2>
+      <label className="sheet-rename">
+        Sheet name
+        <input
+          value={currentPage?.name || ""}
+          maxLength={60}
+          disabled={loading}
+          onChange={(event) => d.renamePage(activePage, event.target.value)}
+          onBlur={() => void d.flushProject()}
+          aria-label="Sheet name"
+        />
+      </label>
+      <label className="sheet-rename">
+        New sheet size
+        <select
+          value={d.sheetSize}
+          onChange={(event) =>
+            d.setSheetSize(event.target.value === "a4" ? "a4" : "landscape")
+          }
+          disabled={loading}
+        >
+          <option value="landscape">Landscape (1600 × 1000)</option>
+          <option value="a4">A4 portrait (595 × 842)</option>
+        </select>
+      </label>
+      <div
+        className="sheet-list"
+        ref={drag.list}
+        onScroll={(event) => updateRange(event.currentTarget)}
+        onPointerMove={drag.update}
+        onPointerUp={(event) => drag.finish(event, true)}
+        onPointerCancel={drag.finish}
+        onLostPointerCapture={drag.finish}
+        onKeyDown={(event) => {
+          if (
+            !event.altKey ||
+            !event.shiftKey ||
+            (event.key !== "ArrowUp" && event.key !== "ArrowDown")
+          )
+            return;
+          const id = (event.target as HTMLElement).closest<HTMLElement>(
+            "[data-sheet-id]",
+          )?.dataset.sheetId;
+          if (!id) return;
+          event.preventDefault();
+          if (event.repeat) return;
+          const index = pages.findIndex((page) => page.id === id);
+          const to = index + (event.key === "ArrowUp" ? -1 : 1);
+          if (to < 0 || to >= pages.length) return;
+          reorderPage(id, to);
+          const node = drag.list.current!;
+          if (to * SHEET_ROW_HEIGHT < node.scrollTop)
+            node.scrollTop = to * SHEET_ROW_HEIGHT;
+          else if (
+            (to + 1) * SHEET_ROW_HEIGHT >
+            node.scrollTop + node.clientHeight
+          )
+            node.scrollTop = (to + 1) * SHEET_ROW_HEIGHT - node.clientHeight;
+          updateRange(node);
+        }}
+      >
+        <div
+          className="sheet-scroll-space"
+          style={{ height: pages.length * SHEET_ROW_HEIGHT }}
+        >
+          {pages.slice(start, end).map((page, offset) => {
+            const index = start + offset;
+            return (
+              <div
+                className={`sheet-row ${page.id === activePage ? "selected" : ""} ${page.id === drag.dragged ? "dragging" : ""}`}
+                data-sheet-id={page.id}
+                key={page.id}
+                style={{
+                  top: index * SHEET_ROW_HEIGHT,
+                  height: SHEET_ROW_HEIGHT,
+                }}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  setActions(page.id);
+                  setRename(undefined);
+                }}
+              >
+                <button
+                  type="button"
+                  className="sheet-reorder"
+                  aria-label={`Reorder ${page.name}`}
+                  aria-keyshortcuts="Alt+Shift+ArrowUp Alt+Shift+ArrowDown"
+                  disabled={loading}
+                  onPointerDown={(event) => {
+                    setActions(undefined);
+                    drag.begin(event, page.id);
+                  }}
+                >
+                  <Icon name="grip" size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="sheet-list-item"
+                  aria-pressed={page.id === activePage}
+                  disabled={loading}
+                  onClick={() => {
+                    void d.switchPage(page.id);
+                    close();
+                  }}
+                >
+                  <SheetPreview cache={cache} page={page} />
+                  <span>{page.name}</span>
+                  <small>{index + 1}</small>
+                </button>
+                <button
+                  type="button"
+                  className="sheet-row-menu"
+                  aria-label={`Actions for ${page.name}`}
+                  aria-expanded={actions === page.id}
+                  disabled={loading}
+                  onClick={() => {
+                    setActions(actions === page.id ? undefined : page.id);
+                    setRename(undefined);
+                  }}
+                >
+                  <Icon name="more" size={16} />
+                </button>
+              </div>
+            );
+          })}
+          {drag.slot !== undefined && (
+            <div
+              className="sheet-insertion"
+              style={{
+                top: Math.min(
+                  drag.slot * SHEET_ROW_HEIGHT,
+                  pages.length * SHEET_ROW_HEIGHT - 2,
+                ),
+              }}
+            />
+          )}
+        </div>
+      </div>
+      {menuPage && (
+        <div
+          className="sheet-actions"
+          role="group"
+          aria-label={`Actions for ${menuPage.name}`}
+        >
+          {rename !== undefined ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                d.renamePage(menuPage.id, rename.trim() || menuPage.name);
+                setRename(undefined);
+                setActions(undefined);
+              }}
+            >
+              <input
+                autoFocus
+                aria-label="Rename sheet"
+                value={rename}
+                maxLength={60}
+                onChange={(event) => setRename(event.target.value)}
+              />
+              <button type="submit">Save name</button>
+            </form>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  d.duplicatePage(menuPage.id);
+                  close();
+                }}
+              >
+                Duplicate sheet
+              </button>
+              <button type="button" onClick={() => setRename(menuPage.name)}>
+                Rename sheet
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  d.deletePage(menuPage.id);
+                  close();
+                }}
+              >
+                Delete sheet
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <div className="menu-separator" />
+      <button
+        className="menu-item"
+        onClick={() => {
+          d.deletePage();
+          close();
+        }}
+        disabled={loading}
+      >
+        <Icon name="trash" size={16} /> Delete this sheet
+      </button>
+      {d.deletedPages.length > 0 && (
+        <button
+          className="menu-item"
+          onClick={() => {
+            void d.restoreDeletedPage();
+            close();
+          }}
+          disabled={loading}
+        >
+          <Icon name="undo" size={16} /> Restore last deleted sheet
+        </button>
+      )}
+    </section>
+  );
+}

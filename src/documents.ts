@@ -10,9 +10,9 @@ import { sheetBounds } from "./sheetBounds";
 import { startPdf } from "./pdfReader";
 import { dataUrl } from "./storageAssets";
 
-async function documentBackground(page: DrawingPage) {
+async function documentBackground(page: DrawingPage, signal?: AbortSignal) {
   if (!page.document) return undefined;
-  const background = await FabricImage.fromURL(page.document.src);
+  const background = await FabricImage.fromURL(page.document.src, { signal });
   background.set({
     left: 0,
     top: 0,
@@ -30,11 +30,12 @@ export async function loadPage(
   canvas: Canvas | StaticCanvas,
   page: DrawingPage,
   json = page.json,
+  signal?: AbortSignal,
 ) {
-  const background = await documentBackground(page);
+  const background = await documentBackground(page, signal);
   const renderOnAddRemove = canvas.renderOnAddRemove;
   try {
-    await canvas.loadFromJSON(json || { objects: [] });
+    await canvas.loadFromJSON(json || { objects: [] }, undefined, { signal });
     canvas.backgroundImage = background;
     canvas.clipPath = undefined;
     canvas.requestRenderAll();

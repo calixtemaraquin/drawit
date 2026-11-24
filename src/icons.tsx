@@ -45,6 +45,7 @@ const paths = {
   layers: "m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5",
   page: "M14 2H5v20h14V7l-5-5Zm0 0v6h5",
   grid: "M4 4h16v16H4V4Zm8 0v16M4 12h16",
+  grip: "M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01",
   more: "M5 12h.01M12 12h.01M19 12h.01",
   trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
   copy: "M9 9h12v12H9V9Zm7-4V2H2v14h3",

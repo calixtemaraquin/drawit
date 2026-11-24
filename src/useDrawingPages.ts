@@ -46,6 +46,7 @@ export function useDrawingPages({
   commit,
   restore,
   syncHistory,
+  reorderPage,
 }: DrawingSession &
   DrawingView &
   DrawingTools &
@@ -114,15 +115,60 @@ export function useDrawingPages({
     },
     [switchPage],
   );
+  const duplicatePage = useCallback(
+    (id: string) => {
+      if (busy.current) return;
+      const index = pagesRef.current.findIndex((page) => page.id === id);
+      if (index < 0) return;
+      const original = pagesRef.current[index];
+      const copy = {
+        ...original,
+        id: crypto.randomUUID(),
+        name: `Copy of ${original.name}`.slice(0, 60),
+        json: structuredClone(original.json),
+      };
+      const pages = pagesRef.current.slice();
+      pages.splice(index + 1, 0, copy);
+      pagesRef.current = pages;
+      setPages(pages);
+      persist();
+      void switchPage(copy.id);
+    },
+    [persist, switchPage],
+  );
+
+  const movePageBy = useCallback(
+    (direction: -1 | 1, id = activeRef.current) => {
+      const index = pagesRef.current.findIndex((page) => page.id === id);
+      if (index >= 0) reorderPage(id, index + direction);
+    },
+    [reorderPage],
+  );
+
   const deletePage = useCallback(
-    async (replay?: SheetDeletion) => {
+    async (
+      replay?: SheetDeletion,
+      id = replay?.sheetId ?? activeRef.current,
+    ) => {
       const c = canvas.current;
       if (!c || busy.current) return;
       commit(false);
-      const index = pagesRef.current.findIndex(
-        (p) => p.id === activeRef.current,
-      );
+      const index = pagesRef.current.findIndex((p) => p.id === id);
+      if (index < 0) return;
       const deleted: DeletedPage = { page: pagesRef.current[index], index };
+      if (id !== activeRef.current) {
+        const remaining = pagesRef.current.filter((page) => page.id !== id);
+        pagesRef.current = remaining;
+        setPages(remaining);
+        deletedRef.current = [...deletedRef.current, deleted];
+        setDeletedPages(deletedRef.current);
+        recentDeletion.current = true;
+        restoredDeletion.current = null;
+        syncHistory();
+        persist();
+        notify("Sheet deleted. Press Ctrl+Z to restore it.", id);
+        return;
+      }
       busy.current = true;
       restoring.current = true;
       if (!replay) {
@@ -180,7 +226,7 @@ export function useDrawingPages({
         }
       }
     },
-    [commit, configure, fit, syncView, syncHistory, notify, sheetSize],
+    [commit, configure, fit, syncView, syncHistory, notify, sheetSize, persist],
   );
   const restoreDeletedPage = useCallback(async () => {
     const c = canvas.current,
@@ -242,6 +288,9 @@ export function useDrawingPages({
   }, [deletePage, restore]);
   return {
     renamePage,
+    duplicatePage,
+    reorderPage,
+    movePageBy,
     addPage,
     adjacentPage,
     switchPage,

@@ -122,6 +122,7 @@ export function StudioDialogs({
               ["Select PDF text", "S"],
               ["Group / Ungroup", "Ctrl+G / Ctrl+Shift+G"],
               ["Copy / Cut / Paste", "Ctrl+C / Ctrl+X / Ctrl+V"],
+              ["Move sheet", "Alt+Shift+↑ / ↓"],
               ["Line / Arrow", "L / A"],
               ["Constrain line to 15° increments", "Shift"],
               ["Find in PDF book", "Ctrl+F"],

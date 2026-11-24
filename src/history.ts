@@ -1,3 +1,5 @@
+import type { SheetMove } from "./sheetOrder";
+
 type Identified = { id: string };
 type Position<T> = { index: number; value: T };
 export type ObjectChange<T> = {
@@ -8,7 +10,7 @@ export type ObjectChange<T> = {
 };
 
 export class ObjectHistory<T extends Identified> {
-  private steps: ObjectChange<T>[][] = [];
+  private steps: (ObjectChange<T>[] | SheetMove)[] = [];
   private index = 0;
   private fingerprints = new WeakMap<T, string>();
 
@@ -29,6 +31,27 @@ export class ObjectHistory<T extends Identified> {
       this.fingerprints.set(object, value);
     }
     return value;
+  }
+
+  matches(objects: T[]) {
+    return (
+      objects.length === this.objects.length &&
+      objects.every(
+        (object, index) =>
+          object.id === this.objects[index].id &&
+          this.fingerprint(object) === this.fingerprint(this.objects[index]),
+      )
+    );
+  }
+
+  recordMove(move: SheetMove) {
+    this.push(move);
+  }
+
+  private push(step: ObjectChange<T>[] | SheetMove) {
+    this.steps.splice(this.index, this.steps.length, step);
+    if (this.steps.length > 60) this.steps.shift();
+    this.index = this.steps.length;
   }
 
   record(objects: T[]) {
@@ -56,17 +79,21 @@ export class ObjectHistory<T extends Identified> {
     }
     this.objects = objects;
     if (!changes.length) return false;
-    this.steps.splice(this.index, this.steps.length, changes);
-    if (this.steps.length > 60) this.steps.shift();
-    this.index = this.steps.length;
+    this.push(changes);
     return true;
   }
 
   peek(direction: -1 | 1): readonly ObjectChange<T>[] | undefined {
-    return this.steps[direction === -1 ? this.index - 1 : this.index];
+    const step = this.steps[direction === -1 ? this.index - 1 : this.index];
+    return Array.isArray(step) ? step : undefined;
   }
 
-  advance(direction: -1 | 1, objects: T[]) {
+  peekMove(direction: -1 | 1) {
+    const step = this.steps[direction === -1 ? this.index - 1 : this.index];
+    return Array.isArray(step) ? undefined : step;
+  }
+
+  advance(direction: -1 | 1, objects = this.objects) {
     this.index += direction;
     this.objects = objects;
   }
