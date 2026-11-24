@@ -7,6 +7,8 @@ import type { DrawingPage } from "./project";
 
 export type PdfTextRun = {
   text: string;
+  fontFamily: string;
+  rtl: boolean;
   x: number;
   y: number;
   width: number;
@@ -43,6 +45,8 @@ async function extractRuns(
     return [
       {
         text: item.str,
+        fontFamily: style.fontFamily,
+        rtl: item.dir === "rtl",
         x: matrix[4] + ascent * Math.sin(angle),
         y: matrix[5] - ascent * Math.cos(angle),
         width: unit * (style.vertical ? item.height : item.width),
@@ -55,8 +59,10 @@ async function extractRuns(
 }
 
 function openSource(source: string) {
-  const base64 = source.slice(source.indexOf(",") + 1);
-  return startPdf(Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)));
+  const raw = atob(source.slice(source.indexOf(",") + 1));
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return startPdf(bytes);
 }
 
 export class PdfTextCache {

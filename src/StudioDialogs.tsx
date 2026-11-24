@@ -120,6 +120,7 @@ export function StudioDialogs({
             {[
               ["Pencil / Eraser / Highlighter", "B / E / M"],
               ["Select PDF text", "S"],
+              ["Find in PDF book", "Ctrl+F"],
               ["Select / Pan", "V / H"],
               ["Rectangle / Ellipse / Text", "R / O / T"],
               ["Undo / redo", "Ctrl Z / Ctrl Shift Z"],

@@ -1,6 +1,12 @@
+import { PdfSearchBar } from "./PdfSearchBar";
+import { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
 import { Icon } from "./icons";
-import type { StudioDrawing, StudioScreen } from "./studioControls";
+import {
+  IconButton,
+  type StudioDrawing,
+  type StudioScreen,
+} from "./studioControls";
 import type { DrawingPage } from "./project";
 
 export function StudioCanvas({
@@ -18,6 +24,8 @@ export function StudioCanvas({
   uiHidden: boolean;
   openImport: () => void;
 }) {
+  const search = usePdfSearch(d, screen === "book", !!currentPage?.document);
+  const hit = search.highlight;
   const empty = !d.objects.length && !currentPage?.document && !d.loading;
   return (
     <main
@@ -31,7 +39,17 @@ export function StudioCanvas({
           <Icon name={currentPage?.document ? "page" : "pencil"} size={13} />
           {currentPage?.name}
         </span>
-        {currentPage?.document && <span>PDF background is locked</span>}
+        {currentPage?.document && (
+          <div className="pdf-sheet-actions">
+            <span>PDF background is locked</span>
+            <IconButton
+              icon="search"
+              label="Find in PDF book (Ctrl+F)"
+              onClick={search.show}
+              active={search.open}
+            />
+          </div>
+        )}
       </div>
       <div
         className={`sheet-surface ${grid ? "paper-grid" : ""} ${d.pageMotion ? `motion-${d.pageMotion}` : ""} ${d.loading ? "sheet-busy" : ""}`}
@@ -54,6 +72,17 @@ export function StudioCanvas({
               top: d.view.y,
               width: currentPage.width * d.view.zoom,
               height: currentPage.height * d.view.zoom,
+            }}
+          />
+        )}
+        {hit && (
+          <div
+            className="pdf-search-highlight"
+            aria-hidden="true"
+            style={{
+              width: hit.width,
+              height: hit.height,
+              transform: `translate(${d.view.x}px, ${d.view.y}px) scale(${d.view.zoom * hit.scaleX}, ${d.view.zoom * hit.scaleY}) translate(${hit.x}px, ${hit.y}px) rotate(${hit.angle}rad)`,
             }}
           />
         )}
@@ -102,6 +131,7 @@ export function StudioCanvas({
           </div>
         )}
       </div>
+      {search.open && <PdfSearchBar search={search} loading={d.loading} />}
       {d.loading && (
         <div className="operation-overlay" role="status">
           <span className="spinner" />

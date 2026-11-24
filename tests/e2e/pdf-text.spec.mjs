@@ -233,3 +233,66 @@ test("exports snapped highlights as rounded vector paths with multiply blending"
     expect(result.mismatch).toBeLessThan(0.003);
   }
 });
+
+test("finds matches across a three-page PDF and centers the active match", async ({
+  page,
+}) => {
+  const canvas = await openPdf(page);
+  await page.keyboard.press("Control+f");
+  const search = page.getByRole("searchbox", { name: "Find in PDF book" });
+  await expect(search).toBeFocused();
+  await search.fill("ORIGINAL page");
+  const marker = page.locator(".pdf-search-highlight");
+  async function centered() {
+    const box = await canvas.boundingBox();
+    if (!(await marker.count())) return Number.POSITIVE_INFINITY;
+    const hit = await marker.boundingBox();
+    return Math.hypot(
+      hit.x + hit.width / 2 - box.x - box.width / 2,
+      hit.y + hit.height / 2 - box.y - box.height / 2,
+    );
+  }
+
+  await expect(page.getByText("1 of 3", { exact: true })).toBeVisible();
+  await expect.poll(centered).toBeLessThan(2);
+  await search.press("Enter");
+  await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sheets 3 / 4" }),
+  ).toBeVisible();
+  await expect.poll(centered).toBeLessThan(2);
+  const rotated = await marker.boundingBox();
+  expect(rotated.height).toBeGreaterThan(rotated.width * 3);
+
+  await page.getByRole("button", { name: "Next result" }).click();
+  await expect(page.getByText("3 of 3", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sheets 4 / 4" }),
+  ).toBeVisible();
+  await expect.poll(centered).toBeLessThan(2);
+  await search.press("Shift+Enter");
+  await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
+
+  await search.fill("not in the book");
+  await expect(page.getByText("No results", { exact: true })).toBeVisible();
+  await expect(marker).toHaveCount(0);
+  await search.press("Escape");
+  await expect(search).toHaveCount(0);
+});
+
+test("keeps PDF search within the workspace at 390 pixels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPdf(page);
+  await page.getByRole("button", { name: "Find in PDF book (Ctrl+F)" }).click();
+  const search = page.getByRole("searchbox");
+  await search.fill("Original");
+  await expect(page.getByText("1 of 3", { exact: true })).toBeVisible();
+  const bounds = await page.getByRole("search").boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});

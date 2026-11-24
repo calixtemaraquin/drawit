@@ -1,7 +1,13 @@
 import type { PdfTextRun } from "./pdfPageText";
 
-export type PdfTextBox = Omit<PdfTextRun, "text" | "end">;
-export type PdfTextLine = PdfTextBox & { text: string };
+export type PdfTextBox = Pick<
+  PdfTextRun,
+  "x" | "y" | "width" | "height" | "angle"
+>;
+export type PdfTextLine = PdfTextBox & {
+  text: string;
+  runs: { run: PdfTextRun; start: number }[];
+};
 
 export function positionInBox(
   box: PdfTextBox,
@@ -46,6 +52,7 @@ export function textLines(runs: PdfTextRun[]) {
           !/\s$/.test(line.text)
             ? " "
             : "";
+        line.runs.push({ run, start: line.text.length + separator.length });
         Object.assign(line, positionOnPage(line, left, top), {
           width: Math.max(line.width, offset.x + run.width) - left,
           height: Math.max(line.height, offset.y + run.height) - top,
@@ -59,6 +66,7 @@ export function textLines(runs: PdfTextRun[]) {
           width: run.width,
           height: run.height,
           text: run.text,
+          runs: [{ run, start: 0 }],
         };
         lines.push(line);
       }

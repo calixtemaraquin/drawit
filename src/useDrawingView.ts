@@ -66,5 +66,22 @@ export function useDrawingView({
     },
     [syncView],
   );
-  return { view, syncView, fit, zoom };
+  const centerOn = useCallback(
+    (x: number, y: number) => {
+      const c = canvas.current;
+      if (!c) return;
+      const zoom = c.getZoom();
+      c.setViewportTransform([
+        zoom,
+        0,
+        0,
+        zoom,
+        c.width / 2 - x * zoom,
+        c.height / 2 - y * zoom,
+      ]);
+      syncView();
+    },
+    [syncView],
+  );
+  return { view, syncView, fit, zoom, centerOn };
 }

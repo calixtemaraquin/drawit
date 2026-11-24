@@ -66,7 +66,8 @@ export function useDrawingPages({
     async (id: string) => {
       const c = canvas.current,
         page = pagesRef.current.find((p) => p.id === id);
-      if (!c || !page || busy.current || id === activeRef.current) return;
+      if (!c || !page || busy.current) return false;
+      if (id === activeRef.current) return true;
       commit(false);
       busy.current = true;
       restoring.current = true;
@@ -92,6 +93,7 @@ export function useDrawingPages({
         configure();
       }
       commit(!histories.current[id]);
+      return activeRef.current === id;
     },
     [commit, configure, fit, syncView, notify],
   );

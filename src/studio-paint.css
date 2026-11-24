@@ -366,3 +366,55 @@
   background: #4065df55;
   color: transparent;
 }
+
+.pdf-sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+}
+.pdf-sheet-actions .icon-button {
+  width: 26px;
+  height: 24px;
+}
+.pdf-search-bar {
+  position: absolute;
+  z-index: 5;
+  top: 34px;
+  right: 7px;
+  max-width: calc(100% - 14px);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 12px #26324b18;
+}
+.pdf-search-bar input {
+  width: 174px;
+  min-width: 0;
+  padding: 5px 6px;
+}
+.pdf-search-bar output {
+  padding: 0 3px;
+  color: var(--ink);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.pdf-search-bar .icon-button {
+  width: 26px;
+  height: 27px;
+  flex-shrink: 0;
+}
+.pdf-search-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  border-radius: 2px;
+  background: #ffaf3f80;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}

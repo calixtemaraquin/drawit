@@ -106,6 +106,7 @@ export function useDrawing() {
     view: view.view,
     fit: view.fit,
     zoom: view.zoom,
+    centerOn: view.centerOn,
     historyState: history.historyState,
     ...files,
   };

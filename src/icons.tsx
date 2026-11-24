@@ -48,6 +48,7 @@ const paths = {
   arrowUp: "M12 20V4m-6 6 6-6 6 6",
   arrowDown: "M12 4v16m-6-6 6 6 6-6",
   fit: "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8h8v8H8V8Z",
+  search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1.8 4.2L20 20",
   help: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3h.01",
   folder: "M3 5h6l2 2h10v13H3V5Z",
   close: "m6 6 12 12M6 18 18 6",
