@@ -12,6 +12,7 @@ import { pdfHighlights } from "./pdfHighlights";
 import type { usePdfText } from "./usePdfText";
 import { attachAnnotationGestures } from "./annotationGestures";
 import type { DrawingAnnotations } from "./useDrawingAnnotations";
+import { attachLasso } from "./selectionGesture";
 import { InkBrush } from "./brushes";
 import { attachCanvasPointers, isPdfTextTarget } from "./canvasPointers";
 import { loadStoredLibrary } from "./storage";
@@ -97,6 +98,7 @@ export function useDrawingCanvas({
   snapToTextRef,
   pdfTextRef,
   annotationRef,
+  selectionModeRef,
 }: DrawingSession &
   DrawingView &
   DrawingTools &
@@ -198,6 +200,13 @@ export function useDrawingCanvas({
       () => busy.current,
       () => commit(),
     );
+    const lasso = attachLasso(
+      c,
+      () =>
+        !busy.current &&
+        activeTool() === "select" &&
+        selectionModeRef.current === "lasso",
+    );
     const releasePointers = attachCanvasPointers(c, {
       busy: () => busy.current,
       viewChanged: syncView,
@@ -205,6 +214,7 @@ export function useDrawingCanvas({
       cancelDrawing: () => {
         brush.cancel();
         annotationGestures.cancel();
+        lasso.cancel();
         pan = null;
         textOrigin = undefined;
         if (shape) {
@@ -342,6 +352,7 @@ export function useDrawingCanvas({
       disposed = true;
       releasePointers();
       annotationGestures.release();
+      lasso.release();
       brush.cancel();
       stage.removeEventListener("pointerleave", hideCursor);
       stage.removeEventListener("wheel", textWheel);

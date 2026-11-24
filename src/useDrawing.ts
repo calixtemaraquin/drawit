@@ -104,6 +104,8 @@ export function useDrawing() {
     opacity: tools.opacity,
     changeOpacity: tools.changeOpacity,
     selected: tools.selected,
+    selectionMode: tools.selectionMode,
+    changeSelectionMode: tools.changeSelectionMode,
     objects: tools.objects,
     remove: tools.remove,
     duplicate: tools.duplicate,

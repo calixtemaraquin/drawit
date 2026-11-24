@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ellipse, IText, Rect, type FabricObject } from "fabric";
 import type { AnnotationKind } from "./annotations";
+import type { SelectionMode } from "./selectionGesture";
 import type { InkBrush } from "./brushes";
 import type { EraserMode } from "./eraser";
 import type { Commit, DrawingSession } from "./useDrawingSession";
@@ -52,6 +53,9 @@ export function useDrawingTools({
   commit,
 }: DrawingSession & { commit: Commit }) {
   const [tool, setTool] = useState<Tool>("pencil");
+  const [selectionMode, setSelectionMode] =
+    useState<SelectionMode>("rectangle");
+  const selectionModeRef = useRef<SelectionMode>(selectionMode);
   const toolRef = useRef<Tool>(tool);
   const [color, setColor] = useState("#26324b");
   const colorRef = useRef(color);
@@ -96,7 +100,7 @@ export function useDrawingTools({
     const t = activeTool();
     c.isDrawingMode =
       !busy.current && ["pencil", "marker", "eraser"].includes(t);
-    c.selection = t === "select";
+    c.selection = t === "select" && selectionModeRef.current === "rectangle";
     c.skipTargetFind =
       t === "hand" ||
       t === "pencil" ||
@@ -148,6 +152,14 @@ export function useDrawingTools({
       cursorEl.current.style.display = "none";
     c.requestRenderAll();
   }, [activeTool]);
+  const changeSelectionMode = useCallback(
+    (mode: SelectionMode) => {
+      selectionModeRef.current = mode;
+      setSelectionMode(mode);
+      configure();
+    },
+    [configure],
+  );
   const setTemporaryEraser = useCallback(
     (enabled: boolean) => {
       temporaryEraser.current = enabled;
@@ -322,6 +334,9 @@ export function useDrawingTools({
     toolName: TOOL_NAMES[tool],
     color: tool === "marker" ? highlighterColor : color,
     toolRef,
+    selectionMode,
+    selectionModeRef,
+    changeSelectionMode,
     activeTool,
     setTemporaryEraser,
     colorRef,

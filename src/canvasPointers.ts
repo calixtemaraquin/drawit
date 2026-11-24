@@ -186,7 +186,9 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
   document.addEventListener("pointermove", move, capture);
   document.addEventListener("pointerup", end, capture);
   document.addEventListener("pointercancel", end, capture);
-  document.defaultView?.addEventListener("blur", reset, capture);
+  document.defaultView?.addEventListener("blur", reset, {
+    signal: listeners.signal,
+  });
   return () => {
     listeners.abort();
     reset();

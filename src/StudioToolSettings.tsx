@@ -54,6 +54,30 @@ export function StudioToolSettings({
         <h1>{currentTool.label}</h1>
         {"key" in currentTool && <kbd>{currentTool.key}</kbd>}
       </div>
+      {d.tool === "select" && (
+        <div
+          className="segmented-control"
+          role="group"
+          aria-label="Selection mode"
+        >
+          <button
+            type="button"
+            className={d.selectionMode === "rectangle" ? "active" : ""}
+            aria-pressed={d.selectionMode === "rectangle"}
+            onClick={() => d.changeSelectionMode("rectangle")}
+          >
+            Rectangle
+          </button>
+          <button
+            type="button"
+            className={d.selectionMode === "lasso" ? "active" : ""}
+            aria-pressed={d.selectionMode === "lasso"}
+            onClick={() => d.changeSelectionMode("lasso")}
+          >
+            Lasso
+          </button>
+        </div>
+      )}
       {d.selectedTable && (
         <button className="table-edit-button" onClick={openTableEditor}>
           <Icon name="table" size={17} />
