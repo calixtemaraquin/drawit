@@ -59,3 +59,35 @@ test("invalid duplicate page identifiers and document sources are rejected", () 
   };
   assert.throws(() => normalizeProject(invalid));
 });
+
+test("portable books embed each PDF once and hydrate all its sheets", async () => {
+  const { portableProject } = await loadSource("../src/project.ts");
+  const data = project();
+  const base = data.pages[0];
+  const src = "data:application/pdf;base64,JVBERg==";
+  base.document = {
+    src: "data:image/jpeg;base64,AA==",
+    filename: "original.pdf",
+    pageNumber: 1,
+    original: { src, transform: [0, 1, 1, 0, -15, -20] },
+  };
+  data.pages.push({
+    ...base,
+    id: "b",
+    document: { ...base.document, pageNumber: 2 },
+  });
+  data.deletedPages = [{ page: { ...base, id: "c" }, index: 1 }];
+  const book = normalizeProject(data);
+  const portable = portableProject(book);
+  assert.deepEqual(portable.pdfSources, [src]);
+  assert.equal(portable.pages[1].document.original.src, "drawit-pdf:0");
+  assert.deepEqual(
+    normalizeProject(JSON.parse(JSON.stringify(portable))),
+    book,
+  );
+  portable.pdfSources = [];
+  assert.equal(
+    normalizeProject(portable).pages[0].document.original,
+    undefined,
+  );
+});

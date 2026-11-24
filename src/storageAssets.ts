@@ -1,5 +1,5 @@
 const PREFIX = "drawit-asset:";
-const DATA_IMAGE = /^data:image\//i;
+const DATA_ASSET = /^data:(?:image\/|application\/pdf;base64,)/i;
 function mapSources<T>(value: T, map: (source: string) => string): T {
   if (!value || typeof value !== "object") return value;
   if (Array.isArray(value)) {
@@ -43,7 +43,7 @@ async function toAsset(source: string) {
 export async function externalizeImages<T>(value: T) {
   const sources = new Map<string, string>();
   mapSources(value, (source) => {
-    if (DATA_IMAGE.test(source)) sources.set(source, "");
+    if (DATA_ASSET.test(source)) sources.set(source, "");
     return source;
   });
   const blobs = new Map<string, Blob>();
@@ -61,7 +61,7 @@ export async function externalizeImages<T>(value: T) {
   };
 }
 
-async function dataUrl(blob: Blob) {
+export async function dataUrl(blob: Blob) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const chunks = [];
   for (let i = 0; i < bytes.length; i += 8192)

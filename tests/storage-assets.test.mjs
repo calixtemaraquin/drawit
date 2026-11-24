@@ -75,3 +75,19 @@ test("existing blobs are skipped on subsequent saves", async () => {
   }
   assert.equal(writes, 1);
 });
+
+test("original PDFs share one content-addressed Blob across their sheets", async () => {
+  const src = "data:application/pdf;base64,JVBERg==";
+  const value = {
+    pages: [1, 2, 3].map((pageNumber) => ({
+      document: { pageNumber, original: { src } },
+    })),
+  };
+  const saved = await externalizeImages(value);
+  assert.equal(saved.blobs.size, 1);
+  assert.equal([...saved.blobs.values()][0].type, "application/pdf");
+  assert.deepEqual(
+    await embedImages(saved.value, async (key) => saved.blobs.get(key)),
+    value,
+  );
+});

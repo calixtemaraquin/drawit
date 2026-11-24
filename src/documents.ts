@@ -5,7 +5,8 @@ import {
   type Canvas,
   type FabricObject,
 } from "fabric";
-import type { DrawingPage } from "./project";
+import type { DrawingPage, PdfOriginal } from "./project";
+import { dataUrl } from "./storageAssets";
 
 async function documentBackground(page: DrawingPage) {
   if (!page.document) return undefined;
@@ -69,6 +70,7 @@ export async function readPdf(
 ): Promise<DrawingPage[]> {
   if (file.size > 30 * 1024 * 1024)
     throw new Error("Choose a PDF under 30 MB.");
+  const source = await dataUrl(file.slice(0, file.size, "application/pdf"));
   const pdfjs = await import("pdfjs-dist");
   const { default: workerSource } =
     await import("pdfjs-dist/build/pdf.worker.min.mjs?raw");
@@ -109,6 +111,10 @@ export async function readPdf(
           src: canvas.toDataURL("image/jpeg", 0.92),
           filename: file.name,
           pageNumber: index,
+          original: {
+            src: source,
+            transform: base.transform as PdfOriginal["transform"],
+          },
         },
       });
       canvas.width = 0;

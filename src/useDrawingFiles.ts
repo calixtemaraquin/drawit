@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { FabricImage } from "fabric";
 import { createPdf, readPdf, renderPage } from "./documents";
-import { normalizeProject } from "./project";
+import { normalizeProject, portableProject } from "./project";
 import { createStoredProject } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -122,7 +122,7 @@ export function useDrawingFiles({
     if (busy.current) return;
     commit(false);
     download(
-      new Blob([JSON.stringify(projectData(), null, 2)], {
+      new Blob([JSON.stringify(portableProject(projectData()), null, 2)], {
         type: "application/json",
       }),
       `${nameRef.current || "My drawing"}.drawit.json`,

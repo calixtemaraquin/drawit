@@ -1,12 +1,22 @@
 import type { Canvas } from "fabric";
 
+export type PdfOriginal = {
+  src: string;
+  transform: [number, number, number, number, number, number];
+};
+
 export type DrawingPage = {
   id: string;
   name: string;
   json: ReturnType<Canvas["toObject"]> | null;
   width: number;
   height: number;
-  document?: { src: string; filename: string; pageNumber: number };
+  document?: {
+    src: string;
+    filename: string;
+    pageNumber: number;
+    original?: PdfOriginal;
+  };
 };
 export type DeletedPage = {
   page: DrawingPage;
@@ -62,7 +72,71 @@ function validPage(value: unknown): value is DrawingPage {
         Number.isInteger(page.document.pageNumber)))
   );
 }
-function normalizePage(page: DrawingPage): DrawingPage {
+function mapOriginal(
+  page: DrawingPage,
+  map: (src: string) => string,
+): DrawingPage {
+  const document = page.document;
+  if (!document?.original || typeof document.original.src !== "string")
+    return page;
+  return {
+    ...page,
+    document: {
+      ...document,
+      original: { ...document.original, src: map(document.original.src) },
+    },
+  };
+}
+
+export function portableProject(project: Project) {
+  const pdfSources: string[] = [];
+  const indices = new Map<string, number>();
+  const pack = (page: DrawingPage) =>
+    mapOriginal(page, (src) => {
+      let index = indices.get(src);
+      if (index === undefined) {
+        index = pdfSources.push(src) - 1;
+        indices.set(src, index);
+      }
+      return `drawit-pdf:${index}`;
+    });
+  return {
+    ...project,
+    pages: project.pages.map(pack),
+    deletedPages: project.deletedPages.map((item) => ({
+      ...item,
+      page: pack(item.page),
+    })),
+    ...(pdfSources.length ? { pdfSources } : {}),
+  };
+}
+
+function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
+  page = mapOriginal(page, (src) => {
+    const match = src.match(/^drawit-pdf:(\d+)$/);
+    const source: unknown =
+      match && Array.isArray(pdfSources) ? pdfSources[Number(match[1])] : src;
+    return typeof source === "string" ? source : "";
+  });
+  const document = page.document;
+  const original = document?.original;
+  const transform = original?.transform;
+  if (
+    document &&
+    original &&
+    (typeof original.src !== "string" ||
+      !original.src.startsWith("data:application/pdf;base64,") ||
+      !Array.isArray(transform) ||
+      transform.length !== 6 ||
+      !transform.every(Number.isFinite) ||
+      !Number.isFinite(
+        transform[0] * transform[3] - transform[1] * transform[2],
+      ) ||
+      transform[0] * transform[3] === transform[1] * transform[2])
+  ) {
+    const { original: _, ...background } = document;
+    page = { ...page, document: background };
+  }
   const { landscape, a4 } = SHEET_SIZES;
   const size =
     page.width === a4.width && page.height === a4.height ? a4 : landscape;
@@ -81,7 +155,7 @@ export function normalizeProject(
 ): Project {
   if (!value || typeof value !== "object")
     throw new Error("Invalid Drawit file");
-  const p = value as Project;
+  const p = value as Project & { pdfSources?: unknown };
   if (
     p.version !== 1 ||
     typeof p.name !== "string" ||
@@ -93,12 +167,12 @@ export function normalizeProject(
     throw new Error("Invalid Drawit file");
   if (new Set(p.pages.map((page) => page.id)).size !== p.pages.length)
     throw new Error("Duplicate sheet IDs");
-  const pages = p.pages.map(normalizePage);
+  const pages = p.pages.map((page) => normalizePage(page, p.pdfSources));
   const deletedPages = (Array.isArray(p.deletedPages) ? p.deletedPages : [])
     .filter(
       (item) => item && validPage(item.page) && Number.isInteger(item.index),
     )
-    .map((item) => ({ ...item, page: normalizePage(item.page) }));
+    .map((item) => ({ ...item, page: normalizePage(item.page, p.pdfSources) }));
   let nextPageNumber =
     Number.isInteger(p.nextPageNumber) && p.nextPageNumber > pages.length
       ? p.nextPageNumber
