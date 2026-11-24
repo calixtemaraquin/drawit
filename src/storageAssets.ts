@@ -1,3 +1,6 @@
+type BinaryAsset = { bytes: Uint8Array<ArrayBuffer>; type: string };
+export type StoredAsset = Blob | BinaryAsset;
+
 const PREFIX = "drawit-asset:";
 const DATA_ASSET = /^data:(?:image\/|application\/pdf;base64,)/i;
 function mapSources<T>(value: T, map: (source: string) => string): T {
@@ -37,7 +40,7 @@ async function toAsset(source: string) {
   const hash = Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-  return { hash, blob: new Blob([bytes], { type }) };
+  return { hash, asset: { bytes, type } };
 }
 
 export async function externalizeImages<T>(value: T) {
@@ -46,32 +49,35 @@ export async function externalizeImages<T>(value: T) {
     if (DATA_ASSET.test(source)) sources.set(source, "");
     return source;
   });
-  const blobs = new Map<string, Blob>();
+  const assets = new Map<string, BinaryAsset>();
   for (const source of sources.keys()) {
-    const { hash, blob } = await toAsset(source);
-    const id = blob.type + "/" + hash;
+    const { hash, asset } = await toAsset(source);
+    const id = asset.type + "/" + hash;
     sources.set(source, id);
-    blobs.set(id, blob);
+    assets.set(id, asset);
   }
   return {
     value: mapSources(value, (source) =>
       sources.has(source) ? PREFIX + sources.get(source) : source,
     ),
-    blobs,
+    assets,
   };
 }
 
-export async function dataUrl(blob: Blob) {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
+export async function dataUrl(asset: StoredAsset) {
+  const bytes =
+    asset instanceof Blob
+      ? new Uint8Array(await asset.arrayBuffer())
+      : asset.bytes;
   const chunks = [];
   for (let i = 0; i < bytes.length; i += 8192)
     chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)));
-  return `data:${blob.type};base64,${btoa(chunks.join(""))}`;
+  return `data:${asset.type};base64,${btoa(chunks.join(""))}`;
 }
 
 export async function embedImages<T>(
   value: T,
-  getBlob: (id: string) => Promise<Blob | undefined>,
+  getAsset: (id: string) => Promise<StoredAsset | undefined>,
 ): Promise<T> {
   const references = new Map<string, string>();
   mapSources(value, (source) => {
@@ -80,19 +86,26 @@ export async function embedImages<T>(
   });
   await Promise.all(
     [...references.keys()].map(async (key) => {
-      const blob = await getBlob(key.slice(PREFIX.length));
-      if (!(blob instanceof Blob)) throw new Error("Stored image not found");
-      references.set(key, await dataUrl(blob));
+      const asset = await getAsset(key.slice(PREFIX.length));
+      if (
+        !asset ||
+        (!(asset instanceof Blob) && !(asset.bytes instanceof Uint8Array))
+      )
+        throw new Error("Stored image not found");
+      references.set(key, await dataUrl(asset));
     }),
   );
   return mapSources(value, (source) => references.get(source) ?? source);
 }
 
-export function writeImages(store: IDBObjectStore, blobs: Map<string, Blob>) {
-  for (const [id, blob] of blobs) {
+export function writeImages(
+  store: IDBObjectStore,
+  assets: Map<string, BinaryAsset>,
+) {
+  for (const [id, asset] of assets) {
     const request = store.getKey(id);
     request.onsuccess = () => {
-      if (request.result === undefined) store.add(blob, id);
+      if (request.result === undefined) store.add(asset, id);
     };
   }
 }

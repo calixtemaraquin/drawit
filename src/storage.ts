@@ -1,5 +1,10 @@
 import { normalizeProject, type Project } from "./project";
-import { embedImages, externalizeImages, writeImages } from "./storageAssets";
+import {
+  embedImages,
+  externalizeImages,
+  writeImages,
+  type StoredAsset,
+} from "./storageAssets";
 
 export type LibraryEntry = {
   id: string;
@@ -119,7 +124,9 @@ async function getValue<T = unknown>(
 
 async function readBook(value: unknown) {
   return normalizeProject(
-    await embedImages(value, (id) => getValue<Blob | undefined>(id, "images")),
+    await embedImages(value, (id) =>
+      getValue<StoredAsset | undefined>(id, "images"),
+    ),
   );
 }
 
@@ -128,8 +135,8 @@ function putBook(
   book: Awaited<ReturnType<typeof externalizeImages<Project>>>,
   id: string,
 ) {
-  if (book.blobs.size)
-    writeImages(store.transaction.objectStore("images"), book.blobs);
+  if (book.assets.size)
+    writeImages(store.transaction.objectStore("images"), book.assets);
   store.put(book.value, projectKey(id));
 }
 

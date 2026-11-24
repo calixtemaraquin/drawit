@@ -18,21 +18,18 @@ const legacy = {
 };
 
 test("stored images are shared by PDF sheets, image objects and deleted sheets", async () => {
-  const { value, blobs } = await externalizeImages(legacy);
-  const [id, blob] = [...blobs][0];
-  assert.equal(blobs.size, 1);
-  assert.equal(blob.type, "image/png");
-  assert.deepEqual(
-    new Uint8Array(await blob.arrayBuffer()),
-    Uint8Array.of(0, 1, 2),
-  );
+  const { value, assets } = await externalizeImages(legacy);
+  const [id, asset] = [...assets][0];
+  assert.equal(assets.size, 1);
+  assert.equal(asset.type, "image/png");
+  assert.deepEqual(asset.bytes, Uint8Array.of(0, 1, 2));
   assert.equal(value.pages[0].document.src, "drawit-asset:" + id);
   assert.equal(
     value.deletedPages[0].page.document.src,
     value.pages[0].document.src,
   );
   assert.deepEqual(
-    await embedImages(value, async (key) => blobs.get(key)),
+    await embedImages(value, async (key) => assets.get(key)),
     legacy,
   );
   assert.deepEqual(
@@ -54,7 +51,7 @@ test("failed conversion leaves the legacy input readable", async () => {
   );
 });
 
-test("existing blobs are skipped on subsequent saves", async () => {
+test("existing assets are skipped on subsequent saves", async () => {
   const stored = new Map();
   let writes = 0;
   const store = {
@@ -63,20 +60,20 @@ test("existing blobs are skipped on subsequent saves", async () => {
       queueMicrotask(() => request.onsuccess());
       return request;
     },
-    add(blob, id) {
+    add(asset, id) {
       writes++;
-      stored.set(id, blob);
+      stored.set(id, asset);
     },
   };
   for (let i = 0; i < 2; i++) {
-    const { blobs } = await externalizeImages(legacy);
-    writeImages(store, blobs);
+    const { assets } = await externalizeImages(legacy);
+    writeImages(store, assets);
     await Promise.resolve();
   }
   assert.equal(writes, 1);
 });
 
-test("original PDFs share one content-addressed Blob across their sheets", async () => {
+test("original PDFs share one content-addressed asset across their sheets", async () => {
   const src = "data:application/pdf;base64,JVBERg==";
   const value = {
     pages: [1, 2, 3].map((pageNumber) => ({
@@ -84,10 +81,18 @@ test("original PDFs share one content-addressed Blob across their sheets", async
     })),
   };
   const saved = await externalizeImages(value);
-  assert.equal(saved.blobs.size, 1);
-  assert.equal([...saved.blobs.values()][0].type, "application/pdf");
+  assert.equal(saved.assets.size, 1);
+  assert.equal([...saved.assets.values()][0].type, "application/pdf");
   assert.deepEqual(
-    await embedImages(saved.value, async (key) => saved.blobs.get(key)),
+    await embedImages(saved.value, async (key) => saved.assets.get(key)),
     value,
   );
+});
+
+test("old IndexedDB Blob assets remain readable", async () => {
+  const { value } = await externalizeImages(legacy);
+  const previousAsset = new Blob([Uint8Array.of(0, 1, 2)], {
+    type: "image/png",
+  });
+  assert.deepEqual(await embedImages(value, async () => previousAsset), legacy);
 });
