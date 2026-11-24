@@ -1,18 +1,23 @@
 import type { CSSProperties } from "react";
 
 const paths = {
+  panelClose:
+    "M3.5 5.5A2 2 0 0 1 5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13ZM9 3.5v17m7-11-2.5 2.5L16 14.5",
+  panelOpen:
+    "M3.5 5.5A2 2 0 0 1 5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13ZM9 3.5v17m4.5-11L16 12l-2.5 2.5",
   import: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
-  marker: "m15 3 6 6-9 9-6-6 9-9ZM6 12l-3 6 3 3 6-3M2 22h9",
+  marker: "M8.5 3.5h7L18 6v7l-6 7-6-7V6l2.5-2.5ZM6 9h12m-8.5 11h5",
   table: "M3 4h18v16H3V4Zm0 5h18M9 4v16m6-16v16M3 15h18",
-  cursor: "m5 3 14 10-7 1-3 7-4-18Z",
+  cursor: "M4.5 3.5 19 12.2l-6.5 1.2-2.9 6.8-5.1-16.7Z",
   hand: "M8 12V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v10c0 5-3 8-7 8h-1c-3 0-4-2-6-4l-4-5a2 2 0 0 1 3-3l3 3",
-  pencil: "m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14l-1 7 6-2",
+  pencil:
+    "m14.8 5.2 4 4M4.5 19.5l4.4-.9L20 7.5a2.1 2.1 0 0 0-3-3L5.9 15.6l-1.4 3.9Z M3.5 21h17",
   rectangle:
     "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z",
   circle: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   text: "M4 6V4h16v2M12 4v16m-4 0h8",
   eraser:
-    "m15 3 6 6a2 2 0 0 1 0 3l-8 8H7l-5-5a2 2 0 0 1 0-3l10-9a2 2 0 0 1 3 0ZM7 8l9 9m-3 3h9",
+    "m14.5 4 5.5 5.5a2 2 0 0 1 0 2.8l-7.7 7.7H7.7L4 16.3a2 2 0 0 1 0-2.8L11.7 4a2 2 0 0 1 2.8 0ZM8.8 9l6.2 6.2M13 20h7.5",
   image:
     "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 14 5-5 4 4 4-6 5 7M7 7h.01",
   plus: "M12 5v14M5 12h14",
@@ -62,7 +67,7 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.65"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

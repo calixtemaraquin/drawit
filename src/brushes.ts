@@ -8,7 +8,6 @@ import {
   util,
   type Canvas,
   type TEvent,
-  type TSimplePathData,
 } from "fabric";
 import { recognizeShape, strokePath, type InkPoint } from "./strokes";
 
@@ -23,7 +22,7 @@ export class InkBrush extends BaseBrush {
   private pen = false;
   private frame = 0;
   private drawing = false;
-  private masks = new Map<FabricObject, TSimplePathData>();
+  private previewedPoints = 0;
 
   constructor(canvas: Canvas) {
     super(canvas);
@@ -35,7 +34,7 @@ export class InkBrush extends BaseBrush {
     this.drawing = true;
     this.pen = "pointerType" in e && e.pointerType === "pen";
     this.points = [this.point(pointer, e)];
-    this.masks.clear();
+    this.previewedPoints = 0;
     this._render();
   }
 
@@ -60,10 +59,18 @@ export class InkBrush extends BaseBrush {
     this.append(this.canvas.getScenePoint(e), e);
     cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this._render();
+    if (!this.erasing) this._render();
     this.drawing = false;
     this.canvas.clearContext(this.canvas.contextTop);
-    if (!this.erasing) {
+    if (this.erasing) {
+      const changed = this.erase(
+        strokePath(this.points, this.width, 0, this.pen, true, true),
+      );
+      if (changed) {
+        this.canvas.requestRenderAll();
+        this.onComplete();
+      }
+    } else {
       const recognized =
         this.assist && !this.marker
           ? recognizeShape(this.points, this.canvas.getZoom())
@@ -123,10 +130,9 @@ export class InkBrush extends BaseBrush {
         this.onRecognized(
           recognized.kind === "line" ? "Ligne ajustée" : "Rectangle ajusté",
         );
+      this.canvas.requestRenderAll();
+      this.onComplete();
     }
-    this.canvas.requestRenderAll();
-    if (!this.erasing || this.masks.size) this.onComplete();
-    this.masks.clear();
     return false;
   }
 
@@ -143,13 +149,18 @@ export class InkBrush extends BaseBrush {
     const last = this.points[this.points.length - 1];
     if (
       !last ||
-      Math.hypot(p.x - last.x, p.y - last.y) * this.canvas.getZoom() >= 0.5
+      Math.hypot(p.x - last.x, p.y - last.y) * this.canvas.getZoom() >=
+        (this.erasing ? 1 : 0.5)
     )
       this.points.push(this.point(p, e));
   }
 
   _render() {
     if (!this.points.length) return;
+    if (this.erasing) {
+      this.previewEraser();
+      return;
+    }
     const path = strokePath(
       this.points,
       this.width,
@@ -158,10 +169,6 @@ export class InkBrush extends BaseBrush {
       !this.drawing,
       this.erasing || this.marker,
     );
-    if (this.erasing) {
-      this.erase(path);
-      return;
-    }
     const ctx = this.canvas.contextTop;
     this.canvas.clearContext(ctx);
     this._saveAndTransform(ctx);
@@ -171,9 +178,38 @@ export class InkBrush extends BaseBrush {
     ctx.restore();
   }
 
-  private erase(data: string) {
+  private previewEraser() {
+    const ctx = this.canvas.contextTop;
+    const start = Math.max(0, this.previewedPoints - 1);
+    const points = this.points.slice(start);
+    if (!points.length) return;
+    this._saveAndTransform(ctx);
+    ctx.strokeStyle = "#61799f";
+    ctx.fillStyle = "#61799f";
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = this.width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (this.previewedPoints === 0) {
+      ctx.beginPath();
+      ctx.arc(points[0].x, points[0].y, this.width / 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (points.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++)
+        ctx.lineTo(points[i].x, points[i].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+    this.previewedPoints = this.points.length;
+  }
+
+  private erase(data: string): boolean {
     const path = new Path(data, { strokeWidth: 0 });
     const bounds = path.getBoundingRect();
+    let changed = false;
     for (const object of this.canvas.getObjects()) {
       if (!object.visible) continue;
       const b = object.getBoundingRect();
@@ -186,12 +222,9 @@ export class InkBrush extends BaseBrush {
         continue;
       // Our inverted masks live in object coordinates, so erased areas follow
       // an object when it is moved, resized, duplicated, or exported.
-      if (!this.masks.has(object)) {
-        const previous = object.clipPath;
-        if (previous && (!(previous instanceof Path) || !previous.inverted))
-          continue;
-        this.masks.set(object, previous instanceof Path ? previous.path : []);
-      }
+      const previous = object.clipPath;
+      if (previous && (!(previous instanceof Path) || !previous.inverted))
+        continue;
       const localPath = util.transformPath(
         path.path,
         util.invertTransform(object.calcTransformMatrix()),
@@ -199,19 +232,25 @@ export class InkBrush extends BaseBrush {
       );
       object.set(
         "clipPath",
-        new Path([...this.masks.get(object)!, ...localPath], {
-          inverted: true,
-          fill: "#000000",
-          strokeWidth: 0,
-        }),
+        new Path(
+          [...(previous instanceof Path ? previous.path : []), ...localPath],
+          {
+            inverted: true,
+            fill: "#000000",
+            strokeWidth: 0,
+          },
+        ),
       );
+      changed = true;
     }
-    this.canvas.requestRenderAll();
+    return changed;
   }
 
   cancel() {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.drawing = false;
+    this.previewedPoints = 0;
+    this.canvas.clearContext(this.canvas.contextTop);
   }
 }

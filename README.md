@@ -27,11 +27,11 @@ La compilation produit deux versions :
 
 ## Dessiner
 
-La barre verticale à gauche rassemble la sélection, le déplacement, le crayon, le surligneur, la gomme, les formes, le texte et les tableaux. Les réglages de l’outil restent à côté de la feuille. Sur petit écran, ils passent en bas et défilent horizontalement.
+La barre verticale à gauche rassemble la sélection, le déplacement, le crayon, le surligneur, la gomme, les formes, le texte et les tableaux. Les réglages de l’outil restent à côté de la feuille. Le dernier bouton de la barre les replie pour ne garder que les icônes et agrandir la feuille. Sur petit écran, les réglages ouverts passent en bas et défilent horizontalement.
 
 Le crayon produit un contour lissé avec une épaisseur légèrement variable. Le réglage **Lissage** permet de privilégier un geste direct ou plus doux. La pression réelle est utilisée pour les événements de stylet ; à la souris, elle est simulée. Les événements regroupés par le navigateur sont récupérés, et l’aperçu est dessiné au rythme des images sans mise à jour React à chaque mouvement. Le surligneur utilise une largeur constante et une opacité de 30 %.
 
-La **gomme** efface des portions des objets, de 4 à 120 pixels. Son cercle suit le zoom. Les zones effacées restent attachées à l’objet lorsqu’il est déplacé ou redimensionné, et sont conservées dans l’historique, les projets et les exports. Les images importées comme objets peuvent aussi être gommées. Le fond d’un PDF reste protégé.
+La **gomme** efface des portions des objets, de 4 à 120 pixels. Son cercle suit le zoom. Une trace légère montre le passage de la gomme pendant le geste ; l’effacement est appliqué au relâchement, en une seule opération pour garder le déplacement fluide. Les zones effacées restent attachées à l’objet lorsqu’il est déplacé ou redimensionné, et sont conservées dans l’historique, les projets et les exports. Les images importées comme objets peuvent aussi être gommées. Le fond d’un PDF reste protégé.
 
 Le **trait assisté**, désactivé au départ, reconnaît les lignes approximativement droites et les rectangles au relâchement du crayon. Il rapproche les lignes presque horizontales ou verticales de leur axe. C’est une reconnaissance géométrique locale, sans modèle d’IA ni appel réseau. Les courbes, petits gestes et écritures restent libres. Le bouton **Tableau** crée aussi une grille de 1 à 12 lignes et de 1 à 8 colonnes, déplaçable et redimensionnable ; ajoutez le contenu avec le texte ou le crayon.
 

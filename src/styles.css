@@ -187,14 +187,16 @@ input[type="file"][hidden] {
   padding: 6px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 13px;
-  box-shadow: 0 3px 8px #26324b03;
+  border-radius: 15px;
+  box-shadow:
+    0 8px 28px #26324b0b,
+    0 1px 2px #26324b08;
 }
 .tool-button {
   position: relative;
   width: 39px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   background: transparent;
@@ -206,7 +208,13 @@ input[type="file"][hidden] {
   color: var(--ink);
 }
 .tool-button.selected {
-  background: #eaf0ff;
+  background: #e9efff;
+  color: var(--accent);
+}
+.settings-toggle {
+  color: #62718d;
+}
+.settings-toggle:hover:not(:disabled) {
   color: var(--accent);
 }
 .tool-button.selected::before {
@@ -264,6 +272,15 @@ kbd {
   overflow-y: auto;
   scrollbar-width: thin;
   padding: 3px 2px 12px;
+}
+.tool-settings[hidden] {
+  display: none;
+}
+.settings-collapsed .studio-sidebar {
+  width: 53px;
+}
+.settings-collapsed .workspace {
+  left: 91px;
 }
 .settings-title {
   display: flex;
@@ -1121,6 +1138,9 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 900px) {
+  .settings-collapsed .workspace {
+    left: 82px;
+  }
   .studio-sidebar {
     width: 217px;
     gap: 12px;
@@ -1172,6 +1192,14 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 700px) {
+  .settings-collapsed .studio-sidebar {
+    width: 46px;
+    bottom: 65px;
+  }
+  .settings-collapsed .workspace {
+    left: 66px;
+    bottom: 60px;
+  }
   .app-header {
     height: 64px;
     gap: 10px;

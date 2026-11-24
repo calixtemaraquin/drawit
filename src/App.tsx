@@ -60,6 +60,7 @@ export default function App() {
   const [grid, setGrid] = useState(false);
   const [help, setHelp] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
+  const [settingsCollapsed, setSettingsCollapsed] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [rows, setRows] = useState(3);
   const [columns, setColumns] = useState(3);
@@ -132,7 +133,7 @@ export default function App() {
 
   return (
     <div
-      className={`app ${uiHidden ? "hide-controls" : ""}`}
+      className={`app ${uiHidden ? "hide-controls" : ""} ${settingsCollapsed ? "settings-collapsed" : ""}`}
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes("Files")) {
           event.preventDefault();
@@ -367,8 +368,43 @@ export default function App() {
                   </section>
                 )}
               </div>
+              <button
+                type="button"
+                className="tool-button settings-toggle tool-section-start"
+                onClick={() => {
+                  setSettingsCollapsed((collapsed) => !collapsed);
+                  setMenu(null);
+                }}
+                aria-label={
+                  settingsCollapsed
+                    ? "Afficher les réglages"
+                    : "Masquer les réglages"
+                }
+                aria-expanded={!settingsCollapsed}
+                aria-controls="tool-settings"
+                title={
+                  settingsCollapsed
+                    ? "Afficher les réglages"
+                    : "Masquer les réglages"
+                }
+              >
+                <Icon
+                  name={settingsCollapsed ? "panelOpen" : "panelClose"}
+                  size={19}
+                />
+                <span className="tool-tooltip">
+                  {settingsCollapsed
+                    ? "Afficher les réglages"
+                    : "Masquer les réglages"}
+                </span>
+              </button>
             </div>
-            <section className="tool-settings" aria-label="Réglages de l’outil">
+            <section
+              id="tool-settings"
+              className="tool-settings"
+              aria-label="Réglages de l’outil"
+              hidden={settingsCollapsed}
+            >
               <div className="settings-title">
                 <h1>{currentTool.label}</h1>
                 <kbd>{currentTool.key}</kbd>
@@ -423,7 +459,7 @@ export default function App() {
                     ))}
                   </div>
                   <p className="settings-note">
-                    Les annotations s’effacent sous votre geste. Le fond PDF
+                    Suivez la trace, puis relâchez pour effacer. Le fond PDF
                     reste intact.
                   </p>
                   <div className="shortcut-tip">
