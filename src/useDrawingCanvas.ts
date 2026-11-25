@@ -13,6 +13,7 @@ import type { usePdfText } from "./usePdfText";
 import { attachAnnotationGestures } from "./annotationGestures";
 import type { DrawingAnnotations } from "./useDrawingAnnotations";
 import { attachLasso } from "./selectionGesture";
+import { pixelHex } from "./toolPreferences";
 import { InkBrush } from "./brushes";
 import { attachCanvasPointers, isPdfTextTarget } from "./canvasPointers";
 import { loadStoredLibrary } from "./storage";
@@ -96,6 +97,8 @@ export function useDrawingCanvas({
   eraserRef,
   setTool,
   saveTimer,
+  pickColor,
+  rememberColor,
   snapToTextRef,
   pdfTextRef,
   annotationRef,
@@ -106,6 +109,7 @@ export function useDrawingCanvas({
   DrawingPersistence &
   DrawingHistory & {
     annotationRef: React.RefObject<DrawingAnnotations>;
+    rememberColor: (color: string) => void;
   } & Pick<ReturnType<typeof usePdfText>, "pdfTextRef">) {
   useEffect(() => {
     if (!canvasEl.current || !stageEl.current) return;
@@ -132,7 +136,10 @@ export function useDrawingCanvas({
       if (snapToTextRef.current && active?.sheet === activeRef.current)
         return pdfHighlights(active.text, points, width, color);
     };
-    brush.onComplete = () => commit();
+    brush.onComplete = () => {
+      if (!brush.erasing) rememberColor(brush.color);
+      commit();
+    };
     brush.onRecognized = (label) => notify(`${label} · Ctrl+Z to undo`);
     c.freeDrawingBrush = brush;
     let disposed = false;
@@ -193,6 +200,7 @@ export function useDrawingCanvas({
     let shape: Rect | Ellipse | null = null;
     let origin = new Point();
     let textOrigin: Point | undefined;
+    let eyedropperStart: Point | undefined;
     const annotationGestures = attachAnnotationGestures(
       c,
       annotationRef,
@@ -218,6 +226,7 @@ export function useDrawingCanvas({
         lasso.cancel();
         pan = null;
         textOrigin = undefined;
+        eyedropperStart = undefined;
         if (shape) {
           c.remove(shape);
           shape = null;
@@ -233,6 +242,7 @@ export function useDrawingCanvas({
         fill: colorRef.current,
       });
       c.add(text);
+      rememberColor(colorRef.current);
       toolRef.current = "select";
       setTool("select");
       configure();
@@ -252,6 +262,10 @@ export function useDrawingCanvas({
         return;
       }
       const p = c.getScenePoint(e);
+      if (t === "eyedropper" && (!("button" in e) || e.button === 0)) {
+        eyedropperStart = c.getViewportPoint(e);
+        return;
+      }
 
       if (t === "text") {
         if ("pointerType" in e && e.pointerType === "touch") textOrigin = p;
@@ -307,7 +321,25 @@ export function useDrawingCanvas({
         c.requestRenderAll();
       }
     });
-    c.on("mouse:up", () => {
+    c.on("mouse:up", ({ e }) => {
+      const eyedropper = eyedropperStart;
+      eyedropperStart = undefined;
+      if (eyedropper && activeTool() === "eyedropper" && !busy.current) {
+        const point = c.getViewportPoint(e);
+        if (point.distanceFrom(eyedropper) > 6) return;
+        const canvas = c.lowerCanvasEl;
+        const x = Math.floor((point.x * canvas.width) / c.width);
+        const y = Math.floor((point.y * canvas.height) / c.height);
+        if (x >= 0 && y >= 0 && x < canvas.width && y < canvas.height) {
+          try {
+            const [r, g, b, a] = c.getContext().getImageData(x, y, 1, 1).data;
+            pickColor(pixelHex(r, g, b, a));
+          } catch {
+            notify("Could not pick a color from this sheet.");
+          }
+        }
+        return;
+      }
       if (textOrigin) {
         const point = textOrigin;
         textOrigin = undefined;
@@ -320,6 +352,7 @@ export function useDrawingCanvas({
       if (shape) {
         if (shape.width < 3 || shape.height < 3) c.remove(shape);
         else {
+          rememberColor(colorRef.current);
           shape.evented = true;
           shape.setCoords();
           c.setActiveObject(shape);
@@ -372,5 +405,7 @@ export function useDrawingCanvas({
     notify,
     activeTool,
     setTemporaryEraser,
+    pickColor,
+    rememberColor,
   ]);
 }

@@ -30,13 +30,16 @@ export function useDrawingShortcuts({
   changeGroup,
   copyObjects,
   pasteObjects,
+  choosePreset,
 }: DrawingSession &
   DrawingView &
   DrawingTools &
   DrawingPages &
   DrawingFiles &
   ReturnType<typeof useDrawingGroups> &
-  ReturnType<typeof useDrawingClipboard>) {
+  ReturnType<typeof useDrawingClipboard> & {
+    choosePreset: (index: number) => boolean;
+  }) {
   useEffect(() => {
     const acceptsEditing = (event: Event) =>
       document.body.dataset.drawitScreen === "book" &&
@@ -126,6 +129,14 @@ export function useDrawingShortcuts({
         return;
       }
       if (mod || e.altKey) return;
+      if (
+        /^[1-9]$/.test(e.key) &&
+        !e.repeat &&
+        choosePreset(Number(e.key) - 1)
+      ) {
+        e.preventDefault();
+        return;
+      }
       const shortcuts: Record<string, Tool> = {
         v: "select",
         h: "hand",
@@ -136,6 +147,7 @@ export function useDrawingShortcuts({
         o: "ellipse",
         t: "text",
         s: "text-select",
+        i: "eyedropper",
         e: "eraser",
         m: "marker",
       };
@@ -169,6 +181,7 @@ export function useDrawingShortcuts({
     changeGroup,
     copyObjects,
     pasteObjects,
+    choosePreset,
     duplicate,
     exportProject,
     importImage,

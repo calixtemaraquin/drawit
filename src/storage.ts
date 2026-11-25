@@ -1,4 +1,5 @@
 import { normalizeProject, type Project } from "./project";
+import type { ToolPreferences } from "./toolPreferences";
 import {
   embedImages,
   externalizeImages,
@@ -21,6 +22,7 @@ export type LibraryIndex = {
 };
 export type LibrarySnapshot = LibraryIndex & { project: Project };
 
+const TOOL_PREFERENCES_KEY = "tool-preferences";
 const SIGNATURE_KEY = "signature";
 const LIBRARY_KEY = "library";
 const projectKey = (id: string) => `project:${id}`;
@@ -127,11 +129,23 @@ export function loadSignature() {
   return getValue<string[] | undefined>(SIGNATURE_KEY);
 }
 
-export async function writeSignature(paths: string[]) {
+export function writeSignature(paths: string[]) {
+  return putLocalValue(SIGNATURE_KEY, paths);
+}
+
+export function loadToolPreferences() {
+  return getValue(TOOL_PREFERENCES_KEY);
+}
+
+export function writeToolPreferences(preferences: ToolPreferences) {
+  return putLocalValue(TOOL_PREFERENCES_KEY, preferences);
+}
+
+async function putLocalValue(key: string, value: unknown) {
   const db = await openDatabase();
   await new Promise<void>((resolve, reject) => {
     const transaction = db.transaction("projects", "readwrite");
-    transaction.objectStore("projects").put(paths, SIGNATURE_KEY);
+    transaction.objectStore("projects").put(value, key);
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
   });

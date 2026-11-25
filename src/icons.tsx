@@ -27,6 +27,8 @@ const paths = {
   circle: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   text: "M4 6V4h16v2M12 4v16m-4 0h8",
   textSelect: "M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m4-7h10M7 15h7",
+  eyedropper:
+    "m14 5 5 5m-6-2 4 4-7 7-5 1 1-5 7-7Zm2-2 2-2a2.1 2.1 0 0 1 3 3l-2 2",
   eraser:
     "m14.5 4 5.5 5.5a2 2 0 0 1 0 2.8l-7.7 7.7H7.7L4 16.3a2 2 0 0 1 0-2.8L11.7 4a2 2 0 0 1 2.8 0ZM8.8 9l6.2 6.2M13 20h7.5",
   image:

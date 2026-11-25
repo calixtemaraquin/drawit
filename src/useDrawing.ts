@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { useDrawingSession, type Commit } from "./useDrawingSession";
 import { useDrawingPersistence } from "./useDrawingPersistence";
+import { useToolPreferences } from "./useToolPreferences";
 import { useDrawingView } from "./useDrawingView";
 import { useDrawingTools } from "./useDrawingTools";
 import { useDrawingClipboard } from "./useDrawingClipboard";
@@ -29,7 +30,23 @@ export function useDrawing() {
   const pdf = usePdfText(session);
   const view = useDrawingView(session);
   const persistence = useDrawingPersistence({ ...session, commit });
-  const tools = useDrawingTools({ ...session, commit });
+  const preferences = useToolPreferences(session.notify);
+  const tools = useDrawingTools({
+    ...session,
+    commit,
+    rememberColor: preferences.rememberColor,
+  });
+  const { presetAt, setSelectedPreset, rememberColor } = preferences;
+  const { applyBrushSettings } = tools;
+  const choosePreset = useCallback(
+    (index: number) => {
+      const preset = presetAt(index);
+      if (!preset || !applyBrushSettings(preset)) return false;
+      setSelectedPreset(preset.id);
+      return true;
+    },
+    [presetAt, setSelectedPreset, applyBrushSettings],
+  );
   const configured = { ...session, ...view, ...persistence, ...tools };
   const history = useDrawingHistory(configured);
   const { commit: record } = history;
@@ -49,17 +66,20 @@ export function useDrawing() {
   useLayoutEffect(() => {
     annotationRef.current = annotations;
   }, [annotations]);
-  useDrawingCanvas({ ...drawing, ...pdf, annotationRef });
+  useDrawingCanvas({ ...drawing, ...pdf, annotationRef, rememberColor });
   useDrawingShortcuts({
     ...drawing,
     ...pages,
     ...files,
     ...groups,
     ...clipboard,
+    choosePreset,
   });
 
   return {
     ...pdf,
+    preferences,
+    choosePreset,
     annotations,
     ...groups,
     ...clipboard,

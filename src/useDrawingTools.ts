@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Ellipse, IText, Rect, type FabricObject } from "fabric";
 import type { AnnotationKind } from "./annotations";
 import type { SelectionMode } from "./selectionGesture";
+import type { BrushSettings } from "./toolPreferences";
 import type { InkBrush } from "./brushes";
 import type { EraserMode } from "./eraser";
 import type { Commit, DrawingSession } from "./useDrawingSession";
@@ -15,6 +16,7 @@ export type Tool =
   | "ellipse"
   | "text"
   | "text-select"
+  | "eyedropper"
   | "eraser"
   | "marker";
 export const DEFAULT_HIGHLIGHTER_COLOR = "#ffe14d";
@@ -27,6 +29,7 @@ const TOOL_NAMES: Record<Tool, string> = {
   ellipse: "Ellipse",
   text: "Text",
   "text-select": "Text select",
+  eyedropper: "Eyedropper",
   line: "Line",
   arrow: "Arrow",
   check: "Checkbox",
@@ -51,12 +54,22 @@ export function useDrawingTools({
   busy,
   notify,
   commit,
-}: DrawingSession & { commit: Commit }) {
-  const [tool, setTool] = useState<Tool>("pencil");
+  rememberColor,
+}: DrawingSession & {
+  commit: Commit;
+  rememberColor: (color: string) => void;
+}) {
+  const [tool, setToolState] = useState<Tool>("pencil");
   const [selectionMode, setSelectionMode] =
     useState<SelectionMode>("rectangle");
   const selectionModeRef = useRef<SelectionMode>(selectionMode);
   const toolRef = useRef<Tool>(tool);
+  const beforeEyedropper = useRef<Tool>("pencil");
+  const setTool = useCallback((next: Tool) => {
+    if (next === "eyedropper" && toolRef.current !== "eyedropper")
+      beforeEyedropper.current = toolRef.current;
+    setToolState(next);
+  }, []);
   const [color, setColor] = useState("#26324b");
   const colorRef = useRef(color);
   const [highlighterColor, setHighlighterColor] =
@@ -110,6 +123,7 @@ export function useDrawingTools({
       t === "ellipse" ||
       t === "text" ||
       t === "text-select" ||
+      t === "eyedropper" ||
       t === "line" ||
       t === "arrow" ||
       t === "stamp" ||
@@ -205,20 +219,55 @@ export function useDrawingTools({
     assistRef.current = assist;
     configure();
   }, [eraserSize, eraserMode, smoothing, assist, configure]);
-  const changeColor = useCallback(
-    (value: string) => {
-      if (busy.current) return;
-      if (toolRef.current === "marker") {
+  const setToolColor = useCallback(
+    (target: Tool, value: string) => {
+      if (target === "marker") {
         highlighterColorRef.current = value;
         setHighlighterColor(value);
-        configure();
         try {
           localStorage.setItem(HIGHLIGHTER_COLOR_KEY, value);
         } catch {}
-        return;
+      } else {
+        setColor(value);
+        colorRef.current = value;
       }
-      setColor(value);
-      colorRef.current = value;
+      rememberColor(value);
+    },
+    [rememberColor],
+  );
+
+  const pickColor = useCallback(
+    (value: string) => {
+      const previous = beforeEyedropper.current;
+      setToolColor(previous, value);
+      setTool(previous);
+    },
+    [setTool, setToolColor],
+  );
+
+  const applyBrushSettings = useCallback(
+    (preset: BrushSettings) => {
+      if (busy.current) return false;
+      canvas.current?.discardActiveObject();
+      toolRef.current = preset.tool;
+      setTool(preset.tool);
+      setToolColor(preset.tool, preset.color);
+      widthRef.current = preset.width;
+      setStrokeWidth(preset.width);
+      smoothingRef.current = preset.smoothing;
+      setSmoothing(preset.smoothing);
+      configure();
+      return true;
+    },
+    [configure, setTool, setToolColor],
+  );
+
+  const changeColor = useCallback(
+    (value: string) => {
+      if (busy.current) return;
+      setToolColor(toolRef.current, value);
+      configure();
+      if (toolRef.current === "marker") return;
       const c = canvas.current;
       c?.getActiveObjects().forEach((o) => {
         if (o instanceof IText || (o.fill && o.fill !== "transparent"))
@@ -228,7 +277,7 @@ export function useDrawingTools({
       c?.requestRenderAll();
       if (c?.getActiveObject()) commit();
     },
-    [commit, configure],
+    [commit, configure, setToolColor],
   );
   const changeOpacity = useCallback(
     (value: number) => {
@@ -358,6 +407,8 @@ export function useDrawingTools({
     configure,
     syncSelection,
     changeColor,
+    pickColor,
+    applyBrushSettings,
     changeOpacity,
     changeWidth,
     strokeWidth,

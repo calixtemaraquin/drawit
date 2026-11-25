@@ -1,4 +1,5 @@
 import { ActiveSelection } from "fabric";
+import { RecentColors, ToolPresetSettings } from "./ToolPresetSettings";
 import { AnnotationSettings } from "./AnnotationSettings";
 import { Icon } from "./icons";
 import { DEFAULT_HIGHLIGHTER_COLOR } from "./useDrawing";
@@ -55,6 +56,7 @@ export function StudioToolSettings({
         <h1>{currentTool.label}</h1>
         {"key" in currentTool && <kbd>{currentTool.key}</kbd>}
       </div>
+      {(d.tool === "pencil" || highlighting) && <ToolPresetSettings d={d} />}
       {d.tool === "select" && (
         <div
           className="segmented-control"
@@ -94,7 +96,9 @@ export function StudioToolSettings({
           Edit cells
         </button>
       )}
-      {annotation ? (
+      {d.tool === "eyedropper" ? (
+        <p className="settings-note">Click or tap the sheet to pick a color.</p>
+      ) : annotation ? (
         <AnnotationSettings d={d} />
       ) : erasing ? (
         <>
@@ -231,6 +235,7 @@ export function StudioToolSettings({
               </button>
             ))}
           </div>
+          <RecentColors d={d} />
           <label className="custom-color">
             <Icon name="plus" size={14} />
             <span>Pick a custom color</span>

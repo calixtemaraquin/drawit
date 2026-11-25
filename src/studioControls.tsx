@@ -12,6 +12,7 @@ export const TOOLS: { id: Tool; icon: IconName; label: string; key: string }[] =
     { id: "rectangle", icon: "rectangle", label: "Rectangle", key: "R" },
     { id: "ellipse", icon: "circle", label: "Ellipse", key: "O" },
     { id: "text", icon: "text", label: "Text", key: "T" },
+    { id: "eyedropper", icon: "eyedropper", label: "Eyedropper", key: "I" },
     { id: "text-select", icon: "textSelect", label: "Text select", key: "S" },
   ];
 export const ANNOTATION_CONTROLS = [
