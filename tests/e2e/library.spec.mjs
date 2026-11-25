@@ -35,9 +35,7 @@ test("project previews show the recent sheet, open a sole book directly and keep
   await button(page, "New book").click();
   await page.getByRole("textbox", { name: "Book name" }).fill("Prints");
   await button(page, "Create book").click();
-  await expect(page.getByRole("textbox", { name: "Book name" })).toHaveValue(
-    "Prints",
-  );
+  await expect(page.locator("button.book-title")).toHaveText("Prints");
   await page.getByTestId("import-file").setInputFiles({
     name: "layouts.pdf",
     mimeType: "application/pdf",
@@ -50,9 +48,7 @@ test("project previews show the recent sheet, open a sole book directly and keep
   await home();
   const projects = page.getByRole("list", { name: "Projects" });
   await projects.getByRole("button", { name: /^Open (?!Review)/ }).click();
-  await expect(
-    page.getByRole("textbox", { name: "Book name" }),
-  ).not.toHaveValue("Prints");
+  await expect(page.locator("button.book-title")).toHaveText("Untitled book");
   await home();
   const review = button(page, "Open Review");
   const image = review.locator("img");
@@ -71,18 +67,14 @@ test("project previews show the recent sheet, open a sole book directly and keep
     }),
   ).toBe(true);
   await review.click();
-  await expect(page.getByRole("textbox", { name: "Book name" })).toHaveValue(
-    "Prints",
-  );
+  await expect(page.locator("button.book-title")).toHaveText("Prints");
   await home();
   await button(page, "Manage Review").click();
   await expect(button(page, "New book")).toBeVisible();
   await button(page, "New book").click();
   await page.getByRole("textbox", { name: "Book name" }).fill("Proofs");
   await button(page, "Create book").click();
-  await expect(page.getByRole("textbox", { name: "Book name" })).toHaveValue(
-    "Proofs",
-  );
+  await expect(page.locator("button.book-title")).toHaveText("Proofs");
   await home();
   await expect(review.locator("img")).toHaveAttribute(
     "alt",

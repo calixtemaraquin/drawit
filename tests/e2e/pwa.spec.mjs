@@ -8,6 +8,13 @@ const server = "http://127.0.0.1:5211";
 const scope = () => `${server}/${randomUUID()}/`;
 const resume = (page) => page.getByRole("button", { name: "Resume drawing" });
 const release = (page) => page.locator('meta[name="drawit-test-release"]');
+async function renameBook(page, value) {
+  await page.locator("button.book-title").click();
+  const name = page.getByRole("textbox", { name: "Book name" });
+  await name.fill(value);
+  await name.press("Enter");
+}
+
 const controlled = (page) =>
   expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
@@ -138,12 +145,11 @@ test("requests persistence on a save once and reports storage and the app versio
   });
   await page.goto(scope());
   await resume(page).click();
-  const name = page.getByRole("textbox", { name: "Book name" });
-  await name.fill("Saved");
+  await renameBook(page, "Saved");
   await expect
     .poll(() => page.evaluate(() => window.persistenceRequests))
     .toBe(1);
-  await name.fill("Saved again");
+  await renameBook(page, "Saved again");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Settings" });
   await expect(
@@ -200,7 +206,7 @@ test("can request persistence from Settings after an automatic request was decli
   });
   await page.goto(scope());
   await resume(page).click();
-  await page.getByRole("textbox", { name: "Book name" }).fill("Local sheets");
+  await renameBook(page, "Local sheets");
   await expect.poll(() => page.evaluate(() => window.storageCalls)).toBe(1);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Settings" });

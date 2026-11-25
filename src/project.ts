@@ -34,6 +34,7 @@ export type Project = {
   deletedPages: DeletedPage[];
   nextPageNumber: number;
 };
+export const UNTITLED_BOOK = "Untitled book";
 export const STORAGE_KEY = "drawit.project.v1";
 export const SHEET_SIZES = {
   landscape: { width: 1600, height: 1000 },
@@ -233,7 +234,7 @@ export function readProject(size: SheetSize = "landscape"): Project {
   return {
     version: 1,
     mode: "paper",
-    name: "My book",
+    name: UNTITLED_BOOK,
     activePage: page.id,
     pages: [page],
     deletedPages: [],

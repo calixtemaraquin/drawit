@@ -51,7 +51,6 @@ const [Books, useStudioBooks] = domain("Books", (d) =>
     "projectId",
     "folders",
     "library",
-    "rename",
     "flushProject",
     "createFolder",
     "deleteFolder",

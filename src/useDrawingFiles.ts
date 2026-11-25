@@ -7,7 +7,7 @@ import {
   type ImageOptions,
 } from "./imageExport";
 import type { ImageFormat } from "./exportGeometry";
-import { normalizeProject, portableProject } from "./project";
+import { normalizeProject, portableProject, UNTITLED_BOOK } from "./project";
 import { createStoredProject } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -101,7 +101,7 @@ export function useDrawingFiles({
       const bytes = await createPdf(pagesRef.current, setOperation);
       download(
         new Blob([bytes as BlobPart], { type: "application/pdf" }),
-        `${nameRef.current || "My book"}.pdf`,
+        `${nameRef.current || UNTITLED_BOOK}.pdf`,
       );
       notify("PDF downloaded.");
     } catch {

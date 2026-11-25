@@ -118,17 +118,13 @@ test("reimports and reloads a 30-page PDF book in both portable formats", async 
     await expect(page.getByText("Book added to this project.")).toBeVisible({
       timeout: 12000,
     });
-    await expect(page.getByRole("textbox", { name: "Book name" })).toHaveValue(
-      name,
-    );
+    await expect(page.locator("button.book-title")).toHaveText(name);
     await expect(page.getByText("Saved on this device")).toBeVisible({
       timeout: 12000,
     });
     await page.reload();
     await page.getByRole("button", { name: "Resume drawing" }).click();
-    await expect(page.getByRole("textbox", { name: "Book name" })).toHaveValue(
-      name,
-    );
+    await expect(page.locator("button.book-title")).toHaveText(name);
     await page.getByRole("button", { name: "Sheets 1 / 30" }).click();
     const list = page.locator(".sheet-list");
     await list.evaluate((element) => {

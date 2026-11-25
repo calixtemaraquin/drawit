@@ -1,4 +1,4 @@
-import { normalizeProject, type Project } from "./project";
+import { normalizeProject, UNTITLED_BOOK, type Project } from "./project";
 import type { ToolPreferences } from "./toolPreferences";
 import {
   embedImages,
@@ -107,7 +107,7 @@ function entryFor(
   return {
     id,
     folderId,
-    name: project.name || "Untitled book",
+    name: project.name || UNTITLED_BOOK,
     pageCount: project.pages.length,
     updatedAt: Date.now(),
   };
@@ -323,22 +323,35 @@ export async function storeProject(
 export async function createStoredProject(
   project: Project,
   folderId: string,
+  nameUntitled = false,
 ): Promise<LibrarySnapshot> {
+  let namedProject = project;
   const id = crypto.randomUUID();
   const book = await externalizeImages(project);
   const index = await writeIndex((current, store) => {
     if (!current.folders.some((folder) => folder.id === folderId))
       throw new Error("Project not found");
+    if (nameUntitled && !project.name) {
+      const names = new Set(
+        current.entries.map((entry) => entry.name.toLowerCase()),
+      );
+      let name = UNTITLED_BOOK;
+      for (let number = 2; names.has(name.toLowerCase()); number++) {
+        name = `${UNTITLED_BOOK} ${number}`;
+      }
+      namedProject = { ...project, name };
+      book.value.name = name;
+    }
     putBook(store, book, id);
     return {
       activeId: id,
-      entries: [entryFor(id, folderId, project), ...current.entries],
+      entries: [entryFor(id, folderId, namedProject), ...current.entries],
       folders: current.folders.map((folder) =>
         folder.id === folderId ? { ...folder, updatedAt: Date.now() } : folder,
       ),
     };
   });
-  return { ...index, project };
+  return { ...index, project: namedProject };
 }
 
 export async function selectStoredProject(

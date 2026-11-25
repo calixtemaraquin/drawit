@@ -164,13 +164,13 @@ export function useDrawingBooks({
         const project: Project = {
           version: 1,
           mode: "paper",
-          name: requestedName.trim().slice(0, 60) || "New book",
+          name: requestedName.trim().slice(0, 60),
           activePage: page.id,
           pages: [page],
           deletedPages: [],
           nextPageNumber: 2,
         };
-        const stored = await createStoredProject(project, folderId);
+        const stored = await createStoredProject(project, folderId, true);
         restoring.current = true;
         await activateProject(stored);
         restoring.current = false;
@@ -212,7 +212,7 @@ export function useDrawingBooks({
         const moved = other
           ? await openProject(other.id)
           : folderId
-            ? await createProject("New book", folderId)
+            ? await createProject("", folderId)
             : false;
         if (!moved) return false;
       }
@@ -282,7 +282,9 @@ export function useDrawingBooks({
   const renameBook = useCallback(
     async (id: string, value: string): Promise<boolean> => {
       if (id === projectIdRef.current) {
-        rename(value);
+        const name = value.trim().slice(0, 60);
+        if (!name || name === nameRef.current) return true;
+        rename(name);
         clearTimeout(saveTimer.current);
         const saved = await saveNow();
         if (!saved) notify("Could not save the book name.");
@@ -297,7 +299,7 @@ export function useDrawingBooks({
         return false;
       }
     },
-    [notify, projectIdRef, rename, saveNow, saveTimer, setLibrary],
+    [nameRef, notify, projectIdRef, rename, saveNow, saveTimer, setLibrary],
   );
   return {
     activateProject,

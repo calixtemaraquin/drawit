@@ -155,10 +155,8 @@ test("copies between sheets and cuts between books with independent notes and pr
     mimeType: "application/json",
     buffer: Buffer.from(source),
   });
-  const bookName = page
-    .locator(".app-header")
-    .getByRole("textbox", { name: "Book name" });
-  await expect(bookName).toHaveValue("Clipboard source");
+  const bookName = page.locator(".app-header").locator("button.book-title");
+  await expect(bookName).toHaveText("Clipboard source");
   await expect(bookName).toBeEnabled();
   await key(canvas, "v");
   const box = await canvas.boundingBox();
@@ -226,7 +224,7 @@ test("copies between sheets and cuts between books with independent notes and pr
     .getByPlaceholder("Book name", { exact: true })
     .fill("Clipboard destination");
   await page.getByRole("button", { name: "Create book", exact: true }).click();
-  await expect(bookName).toHaveValue("Clipboard destination");
+  await expect(bookName).toHaveText("Clipboard destination");
   await expect(bookName).toBeEnabled();
   await key(canvas, "Control+v");
   await expect(page.getByRole("button", { name: "Sheet notes" })).toBeVisible();

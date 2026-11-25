@@ -92,9 +92,11 @@ const LibraryHome = memo(function LibraryHome({
     else if (action === "book" && folder) start("book");
     else if (action === "project") start("project");
   });
+  const canSubmit =
+    !!edit && (!!draft.trim() || (edit.kind === "book" && !edit.id));
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (disabled || !edit || !draft.trim()) return;
+    if (disabled || !edit || !canSubmit) return;
     setPending(true);
     try {
       if (edit.id) {
@@ -122,7 +124,7 @@ const LibraryHome = memo(function LibraryHome({
       <input
         key={edit.kind + edit.id}
         autoFocus
-        required
+        required={edit.kind !== "book" || !!edit.id}
         placeholder={edit.kind === "book" ? "Book name" : "Project name"}
         aria-label={edit.kind === "book" ? "Book name" : "Project name"}
         value={draft}
@@ -130,7 +132,7 @@ const LibraryHome = memo(function LibraryHome({
         disabled={disabled}
         onChange={(e) => setDraft(e.target.value)}
       />
-      <button className="library-primary" disabled={disabled || !draft.trim()}>
+      <button className="library-primary" disabled={disabled || !canSubmit}>
         {edit.id
           ? "Save name"
           : edit.kind === "book"

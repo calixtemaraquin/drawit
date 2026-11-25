@@ -1,7 +1,8 @@
 import { useStudioBooks } from "./studioContexts";
-import { memo } from "react";
+import { memo, useRef, useState } from "react";
 import { StudioExportMenu } from "./StudioExportMenu";
 import { Brand } from "./Brand";
+import { UNTITLED_BOOK } from "./project";
 import { Icon } from "./icons";
 import type {
   Setter,
@@ -9,6 +10,53 @@ import type {
   StudioScreen,
   ToggleMenu,
 } from "./studioControls";
+
+function BookTitle({
+  name,
+  disabled,
+  rename,
+}: {
+  name: string;
+  disabled: boolean;
+  rename: (value: string) => void;
+}) {
+  const [draft, setDraft] = useState<string>();
+  const button = useRef<HTMLButtonElement>(null);
+  function finish() {
+    setDraft(undefined);
+    requestAnimationFrame(() => button.current?.focus());
+  }
+  return draft === undefined ? (
+    <button
+      ref={button}
+      type="button"
+      className="book-title"
+      title="Rename book"
+      disabled={disabled}
+      onClick={() => setDraft(name)}
+    >
+      {name || UNTITLED_BOOK}
+    </button>
+  ) : (
+    <input
+      className="book-title"
+      value={draft}
+      maxLength={60}
+      aria-label="Book name"
+      autoFocus
+      onFocus={(event) => event.currentTarget.select()}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => setDraft(undefined)}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key !== "Escape" && event.key !== "Enter") return;
+        event.preventDefault();
+        if (event.key === "Enter" && draft.trim() && !disabled) rename(draft);
+        finish();
+      }}
+    />
+  );
+}
 
 export const StudioHeader = memo(function StudioHeader({
   screen,
@@ -44,13 +92,13 @@ export const StudioHeader = memo(function StudioHeader({
         <Brand />
       </button>
       <div className="project-info">
-        <input
-          value={bookState.name}
-          maxLength={60}
-          onChange={(event) => bookState.rename(event.target.value)}
-          onBlur={() => void bookState.flushProject()}
-          aria-label="Book name"
+        <BookTitle
+          key={screen + bookState.projectId}
+          name={bookState.name}
           disabled={bookState.loading}
+          rename={(value) =>
+            void bookState.renameBook(bookState.projectId, value)
+          }
         />
         <span
           className={`save-status ${bookState.saveState === "Saved on this device" ? "saved" : ""}`}
