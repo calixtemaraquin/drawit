@@ -127,7 +127,8 @@ export const StudioFooter = memo(function StudioFooter({
       <span className="canvas-hint">
         {shortcut("pan") && (
           <>
-            {shortcut("pan")} to pan <span>·</span>{" "}
+            <kbd>{shortcut("pan")}</kbd> to pan{" "}
+            <span aria-hidden="true">·</span>{" "}
           </>
         )}
         Scroll to zoom

@@ -83,4 +83,22 @@ test("project previews show the recent sheet, open a sole book directly and keep
   await review.click();
   await expect(button(page, "Open Prints")).toBeVisible();
   await expect(button(page, "Open Proofs")).toBeVisible();
+
+  await home();
+  const index = page.getByRole("navigation", { name: "Projects", exact: true });
+  const reviewInIndex = button(index, "Review");
+  await reviewInIndex.click();
+  await expect(reviewInIndex).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", { name: "Review", exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const location = page.getByRole("navigation", {
+    name: "Location",
+    exact: true,
+  });
+  await button(location, "Library").click();
+  await expect(
+    page.getByRole("heading", { name: "Library", exact: true }),
+  ).toBeVisible();
 });

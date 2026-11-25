@@ -1,12 +1,12 @@
 .statusbar {
   position: absolute;
-  bottom: 11px;
-  left: 24px;
-  right: 24px;
+  bottom: 10px;
+  left: 14px;
+  right: 16px;
   height: 34px;
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 11px;
   z-index: 30;
 }
 .icon-button {
@@ -34,7 +34,6 @@
   gap: 3px;
 }
 .history-controls {
-  width: 247px;
   flex-shrink: 0;
 }
 .status-divider {
@@ -49,10 +48,10 @@
 .sheet-picker {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   height: 32px;
   padding: 0 7px;
-  font-size: 11px;
+  font-size: 12px;
   background: transparent;
   color: var(--muted);
   border-radius: 6px;
@@ -68,11 +67,17 @@
 .canvas-hint {
   margin: 0 auto;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 .canvas-hint > span {
   margin: 0 8px;
+}
+.canvas-hint kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
 }
 .view-controls {
   margin-left: auto;
@@ -95,8 +100,8 @@
   position: absolute;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 12px 45px #26324b16;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px #26324b20;
   z-index: 50;
   padding: 12px;
   color: var(--muted);
@@ -107,7 +112,7 @@
   padding: 7px 8px 13px;
 }
 .export-popover {
-  top: 48px;
+  top: 43px;
   right: 0;
   width: 284px;
   max-height: calc(100dvh - 80px);
@@ -122,7 +127,7 @@
   padding: 11px 9px;
   background: transparent;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   min-height: 36px;
   color: var(--muted);
 }
@@ -135,9 +140,9 @@
 }
 .menu-item small {
   display: block;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
-  margin-top: 5px;
+  margin-top: 3px;
 }
 .menu-item kbd {
   margin-left: auto;

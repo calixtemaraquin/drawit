@@ -91,6 +91,9 @@ export const StudioHeader = memo(function StudioHeader({
       >
         <Brand />
       </button>
+      <span className="book-path-divider" aria-hidden="true">
+        <Icon name="right" size={18} />
+      </span>
       <div className="project-info">
         <BookTitle
           key={screen + bookState.projectId}
@@ -140,6 +143,7 @@ export const StudioHeader = memo(function StudioHeader({
           }
         >
           <Icon name="search" size={18} />
+          <span>Command palette</span>
         </button>
         <button
           type="button"

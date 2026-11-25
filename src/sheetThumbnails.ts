@@ -19,8 +19,16 @@ function sameContent(a: DrawingPage, b: DrawingPage) {
   );
 }
 
-async function renderPreview(page: DrawingPage, signal: AbortSignal) {
-  const scale = Math.min(1, 192 / page.width, 112 / page.height);
+async function renderPreview(
+  page: DrawingPage,
+  signal: AbortSignal,
+  bounds: { width: number; height: number },
+) {
+  const scale = Math.min(
+    1,
+    bounds.width / page.width,
+    bounds.height / page.height,
+  );
   const width = Math.max(1, Math.round(page.width * scale));
   const height = Math.max(1, Math.round(page.height * scale));
   const output = new StaticCanvas(undefined, {
@@ -48,6 +56,8 @@ export class SheetThumbnails {
   private previews = new Map<string, Preview>();
   private cancelIdle?: () => void;
   private running = false;
+
+  constructor(private readonly bounds = { width: 192, height: 112 }) {}
 
   watch(page: DrawingPage, listener: Listener) {
     let preview = this.previews.get(page.id);
@@ -113,7 +123,7 @@ export class SheetThumbnails {
     entry.controller = controller;
     let blob: Blob | null = null;
     try {
-      blob = await renderPreview(entry.page, controller.signal);
+      blob = await renderPreview(entry.page, controller.signal, this.bounds);
     } catch {}
     if (!controller.signal.aborted) {
       entry.url = blob ? URL.createObjectURL(blob) : null;

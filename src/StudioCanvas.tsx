@@ -60,7 +60,7 @@ export const StudioCanvas = memo(function StudioCanvas({
       <div className="workspace-caption">
         <span>
           <Icon name={currentPage?.document ? "page" : "pencil"} size={18} />
-          {currentPage?.name}
+          <span>{currentPage?.name}</span>
         </span>
         <div className="sheet-caption-actions">
           <SheetNotes />

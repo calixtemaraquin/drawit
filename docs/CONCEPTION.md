@@ -4,7 +4,7 @@
 
 The Library lists books directly until a second project exists. Book covers show the last edited sheet. Older books use their active sheet until they record an edit. A project cover uses its most recently modified book. Previews use the sheet thumbnail renderer, including the PDF background. The empty Library and studio read their five shortcut hints from the current key bindings.
 
-The interface uses system-ui at 400, 600 and 700. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
+The Library groups navigation and projects in a desktop sidebar. The mobile header retains the command palette and Settings, with a breadcrumb inside projects. The studio and Library share a slate palette, blue accents, and system-ui at 400, 600 and 700. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
 
 ## Sheet and viewport
 

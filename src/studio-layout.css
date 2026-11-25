@@ -144,17 +144,8 @@
   .canvas-hint {
     display: none;
   }
-  .brand {
-    width: 226px;
-  }
-  .app-header {
-    gap: 20px;
-  }
-  .header-actions .secondary-button {
-    padding: 0 11px;
-  }
-  .header-actions {
-    gap: 7px;
+  .command-launch > span {
+    display: none;
   }
 }
 @media (max-width: 900px) {
@@ -169,9 +160,6 @@
   .tool-settings {
     width: 152px;
   }
-  .brand {
-    width: 204px;
-  }
   .workspace {
     left: 246px;
     right: 18px;
@@ -179,10 +167,10 @@
   .app-header {
     padding-left: 17px;
     padding-right: 18px;
-    gap: 25px;
+    gap: 12px;
   }
   .history-controls {
-    width: 207px;
+    width: auto;
   }
   .import-button span {
     display: none;
