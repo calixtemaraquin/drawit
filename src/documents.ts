@@ -6,6 +6,11 @@ import {
   type FabricObject,
 } from "fabric";
 import type { DrawingPage, PdfOriginal } from "./project";
+import {
+  MAX_IMAGE_EDGE,
+  MAX_IMAGE_PIXELS,
+  type ExportBounds,
+} from "./exportGeometry";
 import { sheetBounds } from "./sheetBounds";
 import { startPdf } from "./pdfReader";
 import { dataUrl } from "./storageAssets";
@@ -125,41 +130,63 @@ export async function readPdf(
   }
 }
 
-export async function renderPage(
+export async function withExportCanvas<T>(
   page: DrawingPage,
-): Promise<HTMLCanvasElement> {
+  render: (canvas: StaticCanvas) => T | Promise<T>,
+) {
   const output = new StaticCanvas(undefined, {
-    width: page.width,
-    height: page.height,
+    width: 1,
+    height: 1,
+    renderOnAddRemove: false,
     enableRetinaScaling: false,
   });
   try {
     await loadPage(output, page);
-    output.backgroundColor = "#ffffff";
-    const { left, top, width, height } = sheetBounds(page, output.getObjects());
-    const scale = Math.min(
-      2,
-      8192 / width,
-      8192 / height,
-      Math.sqrt(16_777_216 / (width * height)),
-    );
-    output.setDimensions({
-      width: Math.ceil(width * scale),
-      height: Math.ceil(height * scale),
-    });
-    output.setViewportTransform([
-      scale,
-      0,
-      0,
-      scale,
-      -left * scale,
-      -top * scale,
-    ]);
-    output.renderAll();
-    return output.toCanvasElement();
+    return await render(output);
   } finally {
     await output.dispose();
   }
+}
+
+export function rasterSheet(
+  canvas: StaticCanvas,
+  bounds: ExportBounds,
+  size: { width: number; height: number },
+  scale: number,
+  transparent = false,
+) {
+  canvas.backgroundColor = transparent ? "" : "#fff";
+  canvas.setViewportTransform([
+    scale,
+    0,
+    0,
+    scale,
+    -bounds.left * scale,
+    -bounds.top * scale,
+  ]);
+  return canvas.toCanvasElement(1, size);
+}
+
+export function renderPage(page: DrawingPage): Promise<HTMLCanvasElement> {
+  return withExportCanvas(page, (canvas) => {
+    const bounds = sheetBounds(page, canvas.getObjects());
+    const { width, height } = bounds;
+    const scale = Math.min(
+      2,
+      MAX_IMAGE_EDGE / width,
+      MAX_IMAGE_EDGE / height,
+      Math.sqrt(MAX_IMAGE_PIXELS / (width * height)),
+    );
+    return rasterSheet(
+      canvas,
+      bounds,
+      {
+        width: Math.ceil(width * scale),
+        height: Math.ceil(height * scale),
+      },
+      scale,
+    );
+  });
 }
 
 export async function createPdf(

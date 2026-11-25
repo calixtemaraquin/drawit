@@ -1,6 +1,12 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { FabricImage } from "fabric";
-import { createPdf, readPdf, renderPage } from "./documents";
+import { createPdf, readPdf } from "./documents";
+import {
+  exportSheetImage,
+  selectedSheet,
+  type ImageOptions,
+} from "./imageExport";
+import type { ImageFormat } from "./exportGeometry";
 import { normalizeProject, portableProject } from "./project";
 import { createStoredProject } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
@@ -49,26 +55,42 @@ export function useDrawingFiles({
   DrawingPages &
   DrawingBooks) {
   const pendingImageExports = useRef(0);
-  const exportPng = useCallback(async () => {
-    if (busy.current) return;
-    commit(false);
-    pendingImageExports.current++;
-    try {
-      const page = pagesRef.current.find((p) => p.id === activeRef.current)!;
-      const output = await renderPage(page);
-      const blob = await new Promise<Blob | null>((resolve) =>
-        output.toBlob(resolve, "image/png"),
-      );
-      if (!blob) throw new Error("export");
-      download(blob, `${nameRef.current || "My drawing"}.png`);
-      notify("PNG downloaded.");
-      output.width = 0;
-    } catch {
-      notify("Could not export the PNG. Try a smaller sheet.");
-    } finally {
-      pendingImageExports.current--;
-    }
-  }, [commit, notify]);
+  const [imageOptions, setImageOptions] = useState<ImageOptions>({
+    scale: 2,
+    transparent: false,
+    margin: 8,
+  });
+  const exportImage = useCallback(
+    async (format: ImageFormat, selection = false) => {
+      const c = canvas.current;
+      if (busy.current || !c) return;
+      commit(false);
+      const page = pagesRef.current.find((p) => p.id === activeRef.current);
+      if (!page) return;
+      const target = selection ? selectedSheet(c, page) : page;
+      const name = nameRef.current || "My drawing";
+      pendingImageExports.current++;
+      try {
+        const blob = await exportSheetImage(
+          target,
+          format,
+          imageOptions,
+          selection,
+        );
+        download(blob, `${name}${selection ? "-selection" : ""}.${format}`);
+        notify(`${format.toUpperCase()} downloaded.`);
+      } catch (error) {
+        notify(
+          error instanceof Error
+            ? error.message
+            : `Could not export the ${format.toUpperCase()}.`,
+        );
+      } finally {
+        pendingImageExports.current--;
+      }
+    },
+    [commit, notify, imageOptions],
+  );
   const exportPdf = useCallback(async () => {
     if (busy.current) return;
     commit(false);
@@ -215,7 +237,9 @@ export function useDrawingFiles({
   );
 
   return {
-    exportPng,
+    exportImage,
+    imageOptions,
+    setImageOptions,
     isExportingImage: () => pendingImageExports.current > 0,
     exportPdf,
     importPdf,

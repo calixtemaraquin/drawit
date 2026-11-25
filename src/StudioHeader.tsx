@@ -1,4 +1,4 @@
-import { hasVectorAnnotations } from "./pdfMode";
+import { StudioExportMenu } from "./StudioExportMenu";
 import { Icon } from "./icons";
 import type {
   Setter,
@@ -31,26 +31,6 @@ export function StudioHeader({
   openSettings: () => void;
   shortcut: (id: string) => string;
 }) {
-  const originalPages =
-    menu === "export"
-      ? d.pages.filter((sheet) => sheet.document?.original).length
-      : 0;
-  const markedPages =
-    menu === "export"
-      ? d.pages.filter(
-          (sheet) => !sheet.document?.original && hasVectorAnnotations(sheet),
-        ).length
-      : 0;
-  const pdfHint =
-    !originalPages && !markedPages
-      ? "Image PDF · All sheets are flattened"
-      : originalPages === d.pages.length
-        ? "Vector PDF · Original text and links are preserved"
-        : originalPages + markedPages === d.pages.length
-          ? "Vector PDF · Annotation objects stay vector"
-          : originalPages
-            ? "Mixed PDF · Original pages stay vector"
-            : "Mixed PDF · Annotated sheets stay vector";
   return (
     <header className="app-header" inert={screen !== "book"}>
       <button
@@ -137,50 +117,11 @@ export function StudioHeader({
             <Icon name="chevron" size={14} />
           </button>
           {menu === "export" && (
-            <section
-              className="popover export-popover"
-              aria-label="Export book"
-            >
-              <h2>Export</h2>
-              <button
-                className="menu-item"
-                onClick={() => {
-                  void d.exportPdf();
-                  setMenu(null);
-                }}
-              >
-                <Icon name="page" />
-                <span>
-                  Book as PDF
-                  <small>{pdfHint}</small>
-                </span>
-              </button>
-              <button
-                className="menu-item"
-                onClick={() => {
-                  void d.exportPng();
-                  setMenu(null);
-                }}
-              >
-                <Icon name="image" />
-                <span>Current sheet as PNG</span>
-              </button>
-              <div className="menu-separator" />
-              <button
-                className="menu-item"
-                onClick={() => {
-                  d.exportProject();
-                  setMenu(null);
-                }}
-              >
-                <Icon name="folder" />
-                <span>
-                  Editable Drawit book
-                  <small>Reopen in Drawit to keep editing</small>
-                </span>
-                {shortcut("book") && <kbd>{shortcut("book")}</kbd>}
-              </button>
-            </section>
+            <StudioExportMenu
+              d={d}
+              shortcut={shortcut("book")}
+              close={() => setMenu(null)}
+            />
           )}
         </div>
       </div>

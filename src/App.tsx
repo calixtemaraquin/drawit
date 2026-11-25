@@ -240,9 +240,11 @@ export default function App() {
       })),
     );
   }
-  useCommandKeys(d, commands, keys, screen === "book", uiHidden, () =>
-    setMenu(null),
-  );
+  useCommandKeys(d, commands, keys, screen === "book", uiHidden, () => {
+    if (!menu) return false;
+    setMenu(null);
+    return true;
+  });
   const closeCommandDialog = () => setCommandDialog(undefined);
 
   return (

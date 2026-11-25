@@ -22,7 +22,10 @@ export function studioCommands(
     Object.assign(actions, {
       ...studio,
       pdf: d.exportPdf,
-      png: d.exportPng,
+      png: () => d.exportImage("png"),
+      svg: () => d.exportImage("svg"),
+      "selection-png": selection && (() => d.exportImage("png", true)),
+      "selection-svg": selection && (() => d.exportImage("svg", true)),
       book: d.exportProject,
       "new-sheet": d.addPage,
       "previous-sheet": index > 0 && (() => d.adjacentPage(-1)),

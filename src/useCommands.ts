@@ -30,7 +30,7 @@ export function useCommandKeys(
   keys: ReturnType<typeof useBindings>,
   inBook: boolean,
   hidden: boolean,
-  closeMenu: () => void,
+  closeMenu: () => boolean,
 ) {
   const panKey = useRef("");
   const down = useEffectEvent((event: KeyboardEvent) => {
@@ -41,7 +41,10 @@ export function useCommandKeys(
       ({ id }) =>
         keys.shortcut(id) === key || alternateFor(keys.bindings, id) === key,
     );
-    if (event.key === "Escape") closeMenu();
+    if (event.key === "Escape" && closeMenu()) {
+      event.preventDefault();
+      return;
+    }
     if (!key || !command || (event.repeat && !command.repeat)) return;
     const target = event.target instanceof Element ? event.target : null;
     if (
