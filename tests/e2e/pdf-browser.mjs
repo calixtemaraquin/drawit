@@ -369,3 +369,14 @@ export async function groupPdfPixels(bytes) {
     };
   });
 }
+
+export function pdfFirstPageImage(bytes) {
+  return pdfDocument(bytes, async (pdf) => {
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 0.5 });
+    const canvas = imageCanvas(viewport.width, viewport.height);
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport })
+      .promise;
+    return canvas.toDataURL();
+  });
+}

@@ -1,4 +1,5 @@
 import type { Canvas } from "fabric";
+import type { Guide } from "./alignment";
 
 export type PdfOriginal = {
   src: string;
@@ -11,6 +12,7 @@ export type DrawingPage = {
   json: ReturnType<Canvas["toObject"]> | null;
   width: number;
   height: number;
+  guides?: Guide[];
   document?: {
     src: string;
     filename: string;
@@ -111,6 +113,25 @@ export function portableProject(project: Project) {
   };
 }
 
+const GUIDE_LIMIT = 100;
+
+export function normalizeGuides(input: unknown): Guide[] {
+  if (!Array.isArray(input)) return [];
+  const result = new Map<string, Guide>();
+  for (const guide of input) {
+    if (result.size >= GUIDE_LIMIT) break;
+    if (
+      (guide?.axis === "x" || guide?.axis === "y") &&
+      Number.isFinite(guide.value) &&
+      Math.abs(guide.value) <= 1e6
+    ) {
+      const value = Math.round(guide.value * 10) / 10 || 0;
+      result.set(`${guide.axis}:${value}`, { axis: guide.axis, value });
+    }
+  }
+  return [...result.values()];
+}
+
 function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
   page = mapOriginal(page, (src) => {
     const match = src.match(/^drawit-pdf:(\d+)$/);
@@ -138,6 +159,7 @@ function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
     page = { ...page, document: background };
   }
   const { landscape, a4 } = SHEET_SIZES;
+  const guides = normalizeGuides(page.guides);
   const size =
     page.width === a4.width && page.height === a4.height ? a4 : landscape;
   return {
@@ -147,6 +169,7 @@ function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
     width: page.document ? (page.width ?? 1000) : size.width,
     height: page.document ? (page.height ?? 700) : size.height,
     ...(page.document ? { document: page.document } : {}),
+    ...(guides.length ? { guides } : {}),
   };
 }
 export function normalizeProject(

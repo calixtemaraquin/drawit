@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 export async function openDrawing(page) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Resume drawing" }).click();
@@ -57,4 +59,18 @@ export async function savedObjects(page) {
       db.close();
     }
   });
+}
+
+export async function downloadDrawing(page, name) {
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name }).click();
+  return readFile(await (await pending).path());
+}
+
+export function renderPdfFirstPage(page, buffer) {
+  return page.evaluate(async (input) => {
+    const { pdfFirstPageImage } = await import("/tests/e2e/pdf-browser.mjs");
+    return pdfFirstPageImage(Uint8Array.from(input));
+  }, Array.from(buffer));
 }

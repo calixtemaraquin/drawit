@@ -1,7 +1,10 @@
-import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
-import { openDrawing } from "./drawing.mjs";
+import {
+  downloadDrawing,
+  openDrawing,
+  renderPdfFirstPage,
+} from "./drawing.mjs";
 
 const theme = (page) => page.locator("html");
 const search = (page) =>
@@ -11,13 +14,6 @@ const choose = async (page, name, key = "Control+k") => {
   await search(page).fill(name);
   await search(page).press("Enter");
 };
-
-async function download(page, name) {
-  await page.getByRole("button", { name: "Export", exact: true }).click();
-  const pending = page.waitForEvent("download");
-  await page.getByRole("button", { name }).click();
-  return readFile(await (await pending).path());
-}
 
 async function audit(page) {
   await page.addScriptTag({ content: axe.source });
@@ -99,31 +95,19 @@ test("follows the system, remembers an explicit theme and leaves PNG and PDF pix
     "background-color",
     "rgb(255, 255, 255)",
   );
-  const lightPng = await download(page, "Current sheet as PNG");
-  const lightPdf = await download(page, /^Book as PDF/);
+  const lightPng = await downloadDrawing(page, "Current sheet as PNG");
+  const lightPdf = await downloadDrawing(page, /^Book as PDF/);
   await choose(page, "dark theme", "Meta+k");
   await expect(theme(page)).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".sheet-surface")).toHaveCSS(
     "background-color",
     "rgb(255, 255, 255)",
   );
-  expect(await download(page, "Current sheet as PNG")).toEqual(lightPng);
-  const darkPdf = await download(page, /^Book as PDF/);
-  const render = (buffer) =>
-    page.evaluate(async (bytes) => {
-      const { pdfDocument } = await import("/tests/e2e/pdf-browser.mjs");
-      return pdfDocument(Uint8Array.from(bytes), async (pdf) => {
-        const page = await pdf.getPage(1);
-        const viewport = page.getViewport({ scale: 0.5 });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport })
-          .promise;
-        return canvas.toDataURL();
-      });
-    }, Array.from(buffer));
-  expect(await render(darkPdf)).toEqual(await render(lightPdf));
+  expect(await downloadDrawing(page, "Current sheet as PNG")).toEqual(lightPng);
+  const darkPdf = await downloadDrawing(page, /^Book as PDF/);
+  expect(await renderPdfFirstPage(page, darkPdf)).toEqual(
+    await renderPdfFirstPage(page, lightPdf),
+  );
   await page.reload();
   await expect(theme(page)).toHaveAttribute("data-theme", "dark");
   await choose(page, "follow system");

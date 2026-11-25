@@ -253,8 +253,15 @@
   position: absolute !important;
   inset: 0;
 }
-.paper-grid {
-  background-image: radial-gradient(#dbe1ec 0.8px, transparent 0.8px);
+.paper-grid::after {
+  content: "";
+  position: absolute;
+  inset: var(--grid-offset) 0 0 var(--grid-offset);
+  z-index: 1;
+  pointer-events: none;
+  background-image: radial-gradient(#52638255 0.8px, transparent 0.8px);
+  background-size: inherit;
+  background-position: inherit;
 }
 .sheet-busy {
   pointer-events: none;

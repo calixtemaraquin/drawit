@@ -16,6 +16,7 @@ import { useDrawingExample } from "./useDrawingExample";
 import { usePdfText } from "./usePdfText";
 import { useDrawingAnnotations } from "./useDrawingAnnotations";
 import type { IText } from "fabric";
+import { useDrawingAlignment } from "./useDrawingAlignment";
 
 export { DEFAULT_HIGHLIGHTER_COLOR, type Tool } from "./useDrawingTools";
 export type { TableInfo } from "./useDrawingTables";
@@ -30,6 +31,7 @@ export function useDrawing() {
   const pdf = usePdfText(session);
   const view = useDrawingView(session);
   const persistence = useDrawingPersistence({ ...session, commit });
+  const alignment = useDrawingAlignment({ ...session, ...persistence });
   const preferences = useToolPreferences(session.notify);
   const tools = useDrawingTools({
     ...session,
@@ -66,9 +68,16 @@ export function useDrawing() {
   useLayoutEffect(() => {
     annotationRef.current = annotations;
   }, [annotations]);
-  useDrawingCanvas({ ...drawing, ...pdf, annotationRef, rememberColor });
+  useDrawingCanvas({
+    ...drawing,
+    ...pdf,
+    annotationRef,
+    rememberColor,
+    alignment,
+  });
   return {
     ...pdf,
+    alignment,
     isEditingText: () =>
       !!(session.canvas.current?.getActiveObject() as IText | undefined)
         ?.isEditing,

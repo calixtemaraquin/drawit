@@ -14,13 +14,16 @@ import { shortcutLabel } from "./commands";
 import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
+import { AlignmentDialog } from "./AlignmentDialog";
 import { usePdfSearch } from "./usePdfSearch";
 
 export default function App() {
   const d = useDrawing();
   const appearance = useAppearance();
   const keys = useBindings();
-  const [commandDialog, setCommandDialog] = useState<"palette" | "shortcuts">();
+  const [commandDialog, setCommandDialog] = useState<
+    "palette" | "shortcuts" | "alignment"
+  >();
   const [menu, setMenu] = useState<StudioMenu>(null);
   const [grid, setGrid] = useState(false);
   const [help, setHelp] = useState(false);
@@ -56,6 +59,11 @@ export default function App() {
   function showPalette() {
     setMenu(null);
     setCommandDialog("palette");
+  }
+
+  function openAlignment() {
+    setMenu(null);
+    setCommandDialog("alignment");
   }
 
   function showHelp() {
@@ -170,6 +178,17 @@ export default function App() {
         });
       },
       grid: () => setGrid((value) => !value),
+      alignment: openAlignment,
+      "snap-grid": () =>
+        d.alignment.setOptions((options) => ({
+          ...options,
+          snap: !options.snap,
+        })),
+      "show-rulers": () =>
+        d.alignment.setOptions((options) => ({
+          ...options,
+          rulers: !options.rulers,
+        })),
       fullscreen: toggleFullscreen,
       controls: () => {
         setMenu(null);
@@ -300,6 +319,7 @@ export default function App() {
             toggleFullscreen,
             shortcut,
             bindings: keys.bindings,
+            openAlignment,
           }}
         />
       )}
@@ -376,6 +396,13 @@ export default function App() {
         <CommandPalette
           commands={commands}
           keys={keys}
+          close={closeCommandDialog}
+        />
+      )}
+      {commandDialog === "alignment" && (
+        <AlignmentDialog
+          alignment={d.alignment}
+          guides={currentPage?.guides ?? []}
           close={closeCommandDialog}
         />
       )}

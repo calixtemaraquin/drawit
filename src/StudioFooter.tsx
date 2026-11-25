@@ -27,6 +27,7 @@ export function StudioFooter({
   toggleFullscreen,
   shortcut,
   bindings,
+  openAlignment,
 }: {
   d: StudioDrawing;
   screen: StudioScreen;
@@ -41,6 +42,7 @@ export function StudioFooter({
   toggleFullscreen: () => Promise<void>;
   shortcut: (id: string) => string;
   bindings: Bindings;
+  openAlignment: () => void;
 }) {
   const thumbnails = useMemo(() => new SheetThumbnails(), [d.projectId]);
   useEffect(() => () => thumbnails.clear(), [thumbnails]);
@@ -143,6 +145,11 @@ export function StudioFooter({
           {Math.round(d.view.zoom * 100)} %
         </button>
         <IconButton icon="plus" label="Zoom in" onClick={() => d.zoom(1.2)} />
+        <IconButton
+          icon="ruler"
+          label="Alignment settings"
+          onClick={openAlignment}
+        />
         <IconButton
           icon="expand"
           label="Full screen"

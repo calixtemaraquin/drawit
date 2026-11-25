@@ -1,0 +1,176 @@
+.alignment-overlay,
+.ruler-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.alignment-overlay {
+  z-index: 5;
+  --ruler-size: 22px;
+  --ruler-color: #364459;
+}
+:root[data-theme="dark"] .alignment-overlay {
+  --ruler-color: #d4dce5;
+}
+.sheet-guide,
+.alignment-live {
+  position: absolute;
+  background: #007a96;
+  box-shadow: 0 0 0 1px #fffd;
+  pointer-events: none;
+}
+.alignment-live {
+  background: #b53c17;
+}
+.guide-preview {
+  background: #375bc5;
+}
+.sheet-guide[data-axis="x"],
+.alignment-live[data-axis="x"] {
+  inset-block: 0;
+  width: 1px;
+}
+.sheet-guide[data-axis="y"],
+.alignment-live[data-axis="y"] {
+  inset-inline: 0;
+  height: 1px;
+}
+.ruler,
+.ruler-units {
+  position: absolute;
+  background: var(--surface-raised);
+  color: var(--ruler-color);
+  font-size: 9px;
+  touch-action: none;
+  user-select: none;
+}
+.ruler {
+  pointer-events: auto;
+  cursor: crosshair;
+  z-index: 1;
+}
+.ruler-x {
+  inset: 0 0 auto;
+  height: var(--ruler-size);
+  border-bottom: 1px solid var(--control-line);
+}
+.ruler-y {
+  inset: 0 auto 0 0;
+  width: var(--ruler-size);
+  border-right: 1px solid var(--control-line);
+}
+.ruler-units {
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  height: var(--ruler-size);
+  width: var(--ruler-size);
+  z-index: 2;
+}
+.ruler-tick {
+  position: absolute;
+  pointer-events: none;
+}
+.ruler-x .ruler-tick {
+  bottom: 0;
+  height: 4px;
+  border-left: 1px solid currentColor;
+}
+.ruler-y .ruler-tick {
+  right: 0;
+  width: 4px;
+  border-top: 1px solid currentColor;
+}
+.ruler-x .ruler-tick.major {
+  height: 8px;
+}
+.ruler-y .ruler-tick.major {
+  width: 8px;
+}
+.ruler-tick span {
+  position: absolute;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ruler-x .ruler-tick span {
+  bottom: 6px;
+  left: 2px;
+}
+.ruler-y .ruler-tick span {
+  right: 4px;
+  top: 2px;
+  writing-mode: vertical-rl;
+}
+.ruler-handle {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ruler-color);
+}
+.ruler-handle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.ruler-x .ruler-handle {
+  bottom: 0;
+  translate: -50% 0;
+  cursor: ew-resize;
+}
+.ruler-y .ruler-handle {
+  right: 0;
+  translate: 0 -50%;
+  cursor: ns-resize;
+}
+.ruler-handle:hover,
+.ruler-handle:focus-visible {
+  background: var(--surface-selected);
+}
+.alignment-options {
+  display: grid;
+  gap: 11px;
+  padding: 0 2px;
+}
+.alignment-options label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+}
+.alignment-options input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--button);
+}
+.alignment-options input[type="number"] {
+  order: -1;
+  width: 70px;
+  min-width: 0;
+}
+.saved-guides {
+  display: grid;
+  max-height: 28dvh;
+  overflow: auto;
+  padding: 2px;
+  margin: 12px 0 0;
+  list-style: none;
+}
+.saved-guides li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 5px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}

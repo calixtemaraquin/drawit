@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import { NoteEditor, SheetNotes } from "./SheetNotes";
 import { SignatureDialog } from "./SignatureDialog";
 import { PdfSearchBar } from "./PdfSearchBar";
 import type { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
+import { AlignmentOverlay } from "./AlignmentOverlay";
 import { Icon } from "./icons";
 import {
   IconButton,
@@ -31,6 +33,7 @@ export function StudioCanvas({
   findLabel: string;
 }) {
   const hit = search.highlight;
+  const gridSpacing = d.alignment.options.gridSize * d.view.zoom;
   const empty = !d.objects.length && !currentPage?.document && !d.loading;
   return (
     <main
@@ -64,10 +67,11 @@ export function StudioCanvas({
         ref={d.stageEl}
         style={
           grid
-            ? {
-                backgroundSize: `${24 * d.view.zoom}px ${24 * d.view.zoom}px`,
+            ? ({
+                backgroundSize: `${gridSpacing}px ${gridSpacing}px`,
                 backgroundPosition: `${d.view.x}px ${d.view.y}px`,
-              }
+                "--grid-offset": `${-gridSpacing / 2}px`,
+              } as CSSProperties)
             : undefined
         }
       >
@@ -100,6 +104,13 @@ export function StudioCanvas({
             <PdfTextSelection text={d.pdfText} view={d.view} />
           )}
         <div ref={d.cursorEl} className="eraser-cursor" />
+        <AlignmentOverlay
+          sheet={d.activePage}
+          guides={currentPage?.guides ?? []}
+          alignment={d.alignment}
+          view={d.view}
+          hidden={screen !== "book" || uiHidden || d.loading}
+        />
         {empty && !uiHidden && (
           <div className="empty-canvas">
             <div className="empty-doodle">

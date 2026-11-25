@@ -1,12 +1,15 @@
 import { useEffect } from "react";
+import { snapPoint } from "./alignment";
+import { attachAlignment } from "./canvasAlignment";
+import type { DrawingAlignment } from "./useDrawingAlignment";
 import {
   BaseFabricObject,
   Canvas,
   Ellipse,
   InteractiveFabricObject,
   IText,
-  Point,
   Rect,
+  type Point,
 } from "fabric";
 import { pdfHighlights } from "./pdfHighlights";
 import type { usePdfText } from "./usePdfText";
@@ -103,12 +106,14 @@ export function useDrawingCanvas({
   pdfTextRef,
   annotationRef,
   selectionModeRef,
+  alignment,
 }: DrawingSession &
   DrawingView &
   DrawingTools &
   DrawingPersistence &
   DrawingHistory & {
     annotationRef: React.RefObject<DrawingAnnotations>;
+    alignment: DrawingAlignment;
     rememberColor: (color: string) => void;
   } & Pick<ReturnType<typeof usePdfText>, "pdfTextRef">) {
   useEffect(() => {
@@ -193,9 +198,12 @@ export function useDrawingCanvas({
     c.on("object:modified", () => commit());
     c.on("text:editing:exited", () => commit());
 
+    const alignmentEvents = attachAlignment(c, alignment);
+    const gridPoint = (point: { x: number; y: number }) =>
+      snapPoint(point, alignment.liveOptions.current);
     let pan: { x: number; y: number } | null = null;
     let shape: Rect | Ellipse | null = null;
-    let origin = new Point();
+    let origin = { x: 0, y: 0 };
     let textOrigin: Point | undefined;
     let eyedropperStart: Point | undefined;
     const annotationGestures = attachAnnotationGestures(
@@ -205,6 +213,7 @@ export function useDrawingCanvas({
       () => colorRef.current,
       () => busy.current,
       () => commit(),
+      gridPoint,
     );
     const lasso = attachLasso(
       c,
@@ -221,6 +230,7 @@ export function useDrawingCanvas({
         brush.cancel();
         annotationGestures.cancel();
         lasso.cancel();
+        alignmentEvents.clear();
         pan = null;
         textOrigin = undefined;
         eyedropperStart = undefined;
@@ -269,10 +279,10 @@ export function useDrawingCanvas({
         else insertText(p);
       }
       if (t === "rectangle" || t === "ellipse") {
-        origin = p;
+        origin = gridPoint(p);
         const props = {
-          left: p.x,
-          top: p.y,
+          left: origin.x,
+          top: origin.y,
           fill: filledRef.current ? colorRef.current : "transparent",
           stroke: filledRef.current ? undefined : colorRef.current,
           strokeWidth: filledRef.current ? 0 : widthRef.current,
@@ -306,7 +316,7 @@ export function useDrawingCanvas({
         syncView();
       }
       if (shape) {
-        const p = c.getScenePoint(e);
+        const p = gridPoint(c.getScenePoint(e));
         const w = Math.abs(p.x - origin.x),
           h = Math.abs(p.y - origin.y);
         shape.set({
@@ -383,6 +393,7 @@ export function useDrawingCanvas({
       disposed = true;
       releasePointers();
       annotationGestures.release();
+      alignmentEvents.dispose();
       lasso.release();
       brush.cancel();
       stage.removeEventListener("pointerleave", hideCursor);

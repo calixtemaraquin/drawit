@@ -22,6 +22,7 @@ export function attachAnnotationGestures(
   color: () => string,
   blocked: () => boolean,
   commit: () => void,
+  snapPoint: (value: Coordinate) => Coordinate,
 ) {
   let gesture:
     | {
@@ -40,11 +41,12 @@ export function attachAnnotationGestures(
   function drawPreview(event: TEvent["e"]) {
     if (!gesture || (gesture.tool !== "line" && gesture.tool !== "arrow"))
       return;
-    const { start, tool } = gesture;
+    const { tool } = gesture;
+    const start = snapPoint(gesture.start);
     const options = controls.current.lineOptions(tool);
     const geometry = lineGeometry(
       start,
-      canvas.getScenePoint(event),
+      snapPoint(canvas.getScenePoint(event)),
       event.shiftKey,
       options,
     );
@@ -98,8 +100,8 @@ export function attachAnnotationGestures(
         if (distance < 3) return;
         const item = createLine(
           tool,
-          start,
-          point,
+          snapPoint(start),
+          snapPoint(point),
           e.shiftKey,
           d.lineOptions(tool),
         );
@@ -124,7 +126,7 @@ export function attachAnnotationGestures(
       else if (tool === "stamp") {
         const text = simpleText(d.settings.current.stamp);
         if (text && vectorStampText(text))
-          d.place(createStamp(point, text, color()));
+          d.place(createStamp(snapPoint(point), text, color()));
       } else if (tool === "note") d.editNote(point);
       else if (tool === "signature") {
         if (d.settings.current.signature.length) d.insertSignature(point);
