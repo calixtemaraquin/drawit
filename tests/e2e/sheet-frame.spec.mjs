@@ -23,52 +23,35 @@ async function replayPixels(page) {
   return image;
 }
 
-test("keeps the workspace white at lower zoom in dark mode and excludes the sheet frame from PNG and replay", async ({
+test("keeps the workspace uniformly white at lower zoom in dark mode and preserves PNG and replay", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   const canvas = await openDrawing(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Zoom out" }).click();
-  const frame = page.locator(".free-sheet-frame");
-  const viewport = await canvas.boundingBox();
-  const paper = await frame.boundingBox();
-  expect(paper.x).toBeGreaterThan(viewport.x + 15);
-  expect(paper.y).toBeGreaterThan(viewport.y + 15);
-  expect(paper.x + paper.width).toBeLessThan(viewport.x + viewport.width - 15);
-  expect(paper.y + paper.height).toBeLessThan(
-    viewport.y + viewport.height - 15,
-  );
-  expect(paper.width / paper.height).toBeCloseTo(1.6);
   const stage = page.locator(".sheet-surface");
-  const bounds = await stage.boundingBox();
-  const left = Math.round(paper.x - bounds.x);
-  const y = Math.round(paper.y - bounds.y + 12);
-  const [paperPixel, edge, desk] = await pixels(
-    page,
-    await stage.screenshot(),
-    [
-      [left + 8, y],
-      [left - 1, y],
-      [left - 15, y],
-    ],
+  const { width, height } = await stage.boundingBox();
+  const row = Array.from({ length: Math.floor(width) - 4 }, (_, x) => [
+    x + 2,
+    Math.floor(height / 5),
+  ]);
+  const white = [255, 255, 255, 255];
+  expect(await pixels(page, await stage.screenshot(), row)).toEqual(
+    row.map(() => white),
   );
-  expect(paperPixel).toEqual([255, 255, 255, 255]);
-  expect(desk).toEqual(paperPixel);
-  expect(edge).not.toEqual(paperPixel);
-  await pointer(canvas, "pointerdown", left + 35, y + 8);
-  await pointer(canvas, "pointermove", left + 120, y + 40);
-  await pointer(canvas, "pointerup", left + 195, y + 45);
+  await pointer(canvas, "pointerdown", 200, 150);
+  await pointer(canvas, "pointermove", 280, 180);
+  await pointer(canvas, "pointerup", 350, 195);
   const png = await downloadDrawing(page, "Current sheet as PNG");
   expect(
     await pixels(page, png, [
       [0, 0],
       [1599, 999],
     ]),
-  ).toEqual([paperPixel, paperPixel]);
+  ).toEqual([white, white]);
   const replay = await replayPixels(page);
   await page.getByRole("button", { name: "Zoom in" }).click();
-  expect((await frame.boundingBox()).width / paper.width).toBeCloseTo(1.2);
   await page.getByRole("button", { name: "Toggle grid" }).click();
   expect(await downloadDrawing(page, "Current sheet as PNG")).toEqual(png);
   expect(await replayPixels(page)).toBe(replay);

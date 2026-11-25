@@ -8,7 +8,7 @@ The interface uses system-ui at 400, 600 and 700. The brand mark is a folded D. 
 
 ## Sheet and viewport
 
-Fabric owns the drawing objects and viewport transform. New free sheets default to 1600 × 1000 on desktop and 1000 × 1600 on mobile. The sheet panel also offers A4. The initial mobile view fits the width with a minimum zoom of 50%. Its white frame follows the transform in a separate DOM layer beneath the canvas. Grid lines, guides, search results and the presentation pointer also live outside the artwork. Replay and exports render from the sheet data.
+Fabric owns the drawing objects and viewport transform. New free sheets default to 1600 × 1000 on desktop and 1000 × 1600 on mobile. The sheet panel also offers A4. The initial mobile view fits the width with a minimum zoom of 50%. Free sheets use a continuous white workspace. Grid lines, guides, search results and the presentation pointer also live outside the artwork. Replay and exports render from the sheet data.
 
 React contexts separate tools, selection, sheets, books, history, exports and the viewport. A viewport change updates the canvas and zoom readout without refreshing the tool rail. Undo stores object operations per sheet.
 

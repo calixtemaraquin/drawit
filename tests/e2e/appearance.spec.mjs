@@ -101,7 +101,7 @@ test("follows the system, remembers an explicit theme and leaves PNG and PDF pix
   await page.emulateMedia({ colorScheme: "light" });
   await openDrawing(page);
   await choose(page, "Open sample sheet");
-  await expect(page.locator(".free-sheet-frame")).toHaveCSS(
+  await expect(page.locator(".sheet-surface")).toHaveCSS(
     "background-color",
     "rgb(255, 255, 255)",
   );
@@ -109,7 +109,7 @@ test("follows the system, remembers an explicit theme and leaves PNG and PDF pix
   const lightPdf = await downloadDrawing(page, /^Book as PDF/);
   await choose(page, "dark theme", "Meta+k");
   await expect(theme(page)).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator(".free-sheet-frame")).toHaveCSS(
+  await expect(page.locator(".sheet-surface")).toHaveCSS(
     "background-color",
     "rgb(255, 255, 255)",
   );

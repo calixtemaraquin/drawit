@@ -88,11 +88,9 @@ export const StudioCanvas = memo(function StudioCanvas({
             : undefined
         }
       >
-        {currentPage && (
+        {currentPage?.document && (
           <div
-            className={
-              currentPage.document ? "document-boundary" : "free-sheet-frame"
-            }
+            className="document-boundary"
             aria-hidden="true"
             style={{
               left: viewport.view.x,

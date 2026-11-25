@@ -24,7 +24,6 @@ test("starts at 50 percent or more on a phone and preserves the sizes of existin
   const zoom = page.locator(".zoom-value");
   await expect.poll(async () => parseInt(await zoom.innerText(), 10)).toBe(50);
   const stage = page.locator(".sheet-surface");
-  const frame = page.locator(".free-sheet-frame");
   const card = page.locator(".empty-canvas .sheet-start");
   await expect(card).toBeVisible();
   const stageBox = await stage.boundingBox();
@@ -37,9 +36,6 @@ test("starts at 50 percent or more on a phone and preserves the sizes of existin
   const portrait = (await dimensions(page))[1];
   expect(portrait).toMatchObject({ width: 1000, height: 1600 });
   await expect.poll(async () => parseInt(await zoom.innerText(), 10)).toBe(50);
-  expect((await frame.boundingBox()).width).toBeGreaterThanOrEqual(
-    stageBox.width,
-  );
   await button(page, "Sheets 2 / 2").click();
   await page.getByLabel("New sheet size").selectOption("a4");
   await page.keyboard.press("Escape");
