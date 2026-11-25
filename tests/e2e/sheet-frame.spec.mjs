@@ -23,10 +23,13 @@ async function replayPixels(page) {
   return image;
 }
 
-test("frames the free sheet in the editor and keeps its surroundings out of PNG and replay", async ({
+test("keeps the workspace white at lower zoom in dark mode and excludes the sheet frame from PNG and replay", async ({
   page,
 }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   const canvas = await openDrawing(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Zoom out" }).click();
   const frame = page.locator(".free-sheet-frame");
   const viewport = await canvas.boundingBox();
   const paper = await frame.boundingBox();
@@ -51,8 +54,7 @@ test("frames the free sheet in the editor and keeps its surroundings out of PNG 
     ],
   );
   expect(paperPixel).toEqual([255, 255, 255, 255]);
-  expect(desk).not.toEqual(paperPixel);
-  expect(edge).not.toEqual(desk);
+  expect(desk).toEqual(paperPixel);
   expect(edge).not.toEqual(paperPixel);
   await pointer(canvas, "pointerdown", left + 35, y + 8);
   await pointer(canvas, "pointermove", left + 120, y + 40);

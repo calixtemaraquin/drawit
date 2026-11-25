@@ -266,9 +266,6 @@
 .sheet-busy {
   pointer-events: none;
 }
-.sheet-surface:has(.free-sheet-frame) {
-  background-color: var(--desk);
-}
 .free-sheet-frame {
   position: absolute;
   pointer-events: none;
