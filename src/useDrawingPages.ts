@@ -55,8 +55,12 @@ export function useDrawingPages({
   const renamePage = useCallback(
     (id: string, value: string) => {
       if (busy.current) return;
+      const name = value.slice(0, 60);
+      if (pagesRef.current.find((page) => page.id === id)?.name === name)
+        return;
+      const updatedAt = Date.now();
       pagesRef.current = pagesRef.current.map((page) =>
-        page.id === id ? { ...page, name: value.slice(0, 60) } : page,
+        page.id === id ? { ...page, name, updatedAt } : page,
       );
       setPages(pagesRef.current);
       persist();
@@ -120,8 +124,17 @@ export function useDrawingPages({
     const page = blankPage(nextPageNumber.current++, sheetSize);
     pagesRef.current = [...pagesRef.current, page];
     setPages(pagesRef.current);
+    persist();
     void switchPage(page.id);
-  }, [busy, nextPageNumber, pagesRef, setPages, sheetSize, switchPage]);
+  }, [
+    busy,
+    nextPageNumber,
+    pagesRef,
+    persist,
+    setPages,
+    sheetSize,
+    switchPage,
+  ]);
   const adjacentPage = useCallback(
     (direction: -1 | 1) => {
       const index = pagesRef.current.findIndex(
@@ -142,6 +155,7 @@ export function useDrawingPages({
         ...original,
         id: crypto.randomUUID(),
         name: `Copy of ${original.name}`.slice(0, 60),
+        updatedAt: Date.now(),
         json: structuredClone(original.json),
       };
       const pages = pagesRef.current.slice();
@@ -227,6 +241,7 @@ export function useDrawingPages({
         restoring.current = false;
         configure();
         commit(!histories.current[next.id]);
+        persist();
         recentDeletion.current = true;
         restoredDeletion.current = null;
         syncHistory();
@@ -308,6 +323,7 @@ export function useDrawingPages({
       configure();
       restoring.current = false;
       commit(!histories.current[deleted.page.id]);
+      persist();
       restoredDeletion.current = { sheetId: deleted.page.id, replacement };
       syncHistory();
       notify("Sheet restored.");
@@ -335,6 +351,7 @@ export function useDrawingPages({
     fit,
     histories,
     restoredDeletion,
+    persist,
     syncHistory,
     notify,
     syncView,

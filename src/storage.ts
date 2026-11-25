@@ -1,4 +1,9 @@
-import { normalizeProject, UNTITLED_BOOK, type Project } from "./project";
+import {
+  latestEditedSheet,
+  normalizeProject,
+  UNTITLED_BOOK,
+  type Project,
+} from "./project";
 import type { ToolPreferences } from "./toolPreferences";
 import {
   embedImages,
@@ -153,10 +158,9 @@ async function putLocalValue(key: string, value: unknown) {
 
 export async function readCoverSheet(id: string) {
   const book = await getValue<Project | undefined>(projectKey(id));
-  const page =
-    book?.pages?.find((sheet) => sheet.id === book.activePage) ??
-    book?.pages?.at(-1);
-  if (!book || !page) return;
+  if (!book?.pages) return;
+  const page = latestEditedSheet(book);
+  if (!page) return;
   const preview = {
     ...page,
     document: page.document && { ...page.document, original: undefined },
@@ -293,6 +297,7 @@ export async function loadStoredLibrary(
 export async function storeProject(
   project: Project,
   id: string,
+  updatedAt?: number,
 ): Promise<LibraryIndex> {
   const result = saving.then(async () => {
     const book = await externalizeImages(project);
@@ -303,11 +308,16 @@ export async function storeProject(
       return {
         activeId: current.activeId,
         entries: current.entries.map((item) =>
-          item.id === id ? entryFor(id, item.folderId, project) : item,
+          item.id === id
+            ? {
+                ...entryFor(id, item.folderId, project),
+                updatedAt: updatedAt ?? item.updatedAt,
+              }
+            : item,
         ),
         folders: current.folders.map((folder) =>
-          folder.id === entry.folderId
-            ? { ...folder, updatedAt: Date.now() }
+          folder.id === entry.folderId && updatedAt !== undefined
+            ? { ...folder, updatedAt }
             : folder,
         ),
       };

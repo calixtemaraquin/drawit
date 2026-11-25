@@ -132,7 +132,11 @@ export function useDrawingFiles({
       configure();
       try {
         const imported = await readPdf(file, setOperation);
-        pagesRef.current = [...pagesRef.current, ...imported];
+        const updatedAt = Date.now();
+        pagesRef.current = [
+          ...pagesRef.current,
+          ...imported.map((page) => ({ ...page, updatedAt })),
+        ];
         setPages(pagesRef.current);
         persist();
         busy.current = false;

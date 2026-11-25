@@ -13,6 +13,7 @@ export type DrawingPage = {
   width: number;
   height: number;
   guides?: Guide[];
+  updatedAt?: number;
   document?: {
     src: string;
     filename: string;
@@ -52,7 +53,19 @@ export function blankPage(
     name: `Sheet ${number}`,
     json: { objects: [] },
     ...SHEET_SIZES[size],
+    updatedAt: Date.now(),
   };
+}
+
+export function latestEditedSheet({
+  pages,
+  activePage,
+}: Pick<Project, "pages" | "activePage">) {
+  let latest: DrawingPage | undefined;
+  for (const page of pages) {
+    if ((page.updatedAt ?? 0) > (latest?.updatedAt ?? 0)) latest = page;
+  }
+  return latest ?? pages.find(({ id }) => id === activePage) ?? pages.at(-1);
 }
 
 function validPage(value: unknown): value is DrawingPage {
@@ -175,6 +188,9 @@ function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
     height: page.document ? (page.height ?? 700) : size.height,
     ...(page.document ? { document: page.document } : {}),
     ...(guides.length ? { guides } : {}),
+    ...(Number.isFinite(page.updatedAt) && (page.updatedAt ?? 0) > 0
+      ? { updatedAt: page.updatedAt }
+      : {}),
   };
 }
 export function normalizeProject(

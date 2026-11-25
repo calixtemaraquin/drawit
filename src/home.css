@@ -99,7 +99,7 @@
 }
 .library-title h1 {
   font-family: inherit;
-  font-size: clamp(32px, 4vw, 53px);
+  font-size: clamp(28px, 3.5vw, 32px);
   font-weight: 400;
   letter-spacing: -0.045em;
   line-height: 1.08;
@@ -177,6 +177,7 @@
   border: 1px solid var(--library-line);
   color: var(--library-muted);
   border-radius: 4px;
+  box-shadow: 0 2px 5px #141b1d20;
 }
 .cover-sheet img {
   display: block;
@@ -184,7 +185,7 @@
   width: 100%;
   min-height: 0;
   object-fit: contain;
-  filter: drop-shadow(0 1px 2px #0002);
+  filter: drop-shadow(0 0 0.5px #777) drop-shadow(0 2px 3px #0003);
 }
 .book-pick:hover .cover-sheet,
 .book-pick:focus-visible .cover-sheet {
@@ -203,6 +204,15 @@
 }
 .book-details small {
   flex: 1;
+}
+.book-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--library-muted);
+}
+.book-meta time {
+  font-size: 11px;
 }
 .library-home .library-icon-button {
   padding: 4px;

@@ -86,14 +86,17 @@ export function useDrawingHistory({
       } else changed = !h.matches(objects);
       pageViews.current[activeRef.current] = [...c.viewportTransform];
       if (changed) {
+        const updatedAt = Date.now();
         pagesRef.current = pagesRef.current.map((p) =>
-          p.id === activeRef.current ? { ...p, json } : p,
+          p.id === activeRef.current
+            ? { ...p, json, ...(h ? { updatedAt } : {}) }
+            : p,
         );
         setPages(pagesRef.current);
       }
       syncSelection();
       syncHistory();
-      persist();
+      persist(changed && !!h);
     },
     [
       canvas,

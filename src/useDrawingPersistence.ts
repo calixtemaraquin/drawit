@@ -25,6 +25,7 @@ export function useDrawingPersistence({
     undefined,
   );
   const saveRevision = useRef(0);
+  const modifiedAt = useRef<number>(undefined);
 
   const projectData = useCallback(
     (): Project => ({
@@ -41,9 +42,14 @@ export function useDrawingPersistence({
   const saveNow = useCallback(async () => {
     const revision = saveRevision.current;
     try {
-      const index = await storeProject(projectData(), projectIdRef.current);
+      const index = await storeProject(
+        projectData(),
+        projectIdRef.current,
+        modifiedAt.current,
+      );
       requestStoragePersistence();
       if (revision === saveRevision.current) {
+        modifiedAt.current = undefined;
         setLibrary(index.entries);
         setFolders(index.folders);
         setSaveState("Saved on this device");
@@ -55,26 +61,31 @@ export function useDrawingPersistence({
       return false;
     }
   }, [projectData, projectIdRef, setFolders, setLibrary]);
-  const persist = useCallback(() => {
-    clearTimeout(saveTimer.current);
-    saveRevision.current++;
-    setSaveState("Saving…");
-    setLibrary((entries) =>
-      entries.map((entry) =>
-        entry.id === projectIdRef.current
-          ? {
-              ...entry,
-              name: nameRef.current || "Untitled book",
-              pageCount: pagesRef.current.length,
-              updatedAt: Date.now(),
-            }
-          : entry,
-      ),
-    );
-    saveTimer.current = setTimeout(() => {
-      void saveNow();
-    }, 600);
-  }, [nameRef, pagesRef, projectIdRef, saveNow, setLibrary]);
+  const persist = useCallback(
+    (modified = true) => {
+      clearTimeout(saveTimer.current);
+      saveRevision.current++;
+      if (modified) modifiedAt.current = Date.now();
+      const updatedAt = modifiedAt.current;
+      setSaveState("Saving…");
+      setLibrary((entries) =>
+        entries.map((entry) =>
+          entry.id === projectIdRef.current
+            ? {
+                ...entry,
+                name: nameRef.current || "Untitled book",
+                pageCount: pagesRef.current.length,
+                updatedAt: updatedAt ?? entry.updatedAt,
+              }
+            : entry,
+        ),
+      );
+      saveTimer.current = setTimeout(() => {
+        void saveNow();
+      }, 600);
+    },
+    [nameRef, pagesRef, projectIdRef, saveNow, setLibrary],
+  );
   useEffect(() => {
     const flush = () => {
       if (busy.current) return;

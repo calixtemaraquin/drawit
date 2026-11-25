@@ -63,8 +63,9 @@ export function useDrawingAlignment({
         )
       )
         return;
+      const updatedAt = Date.now();
       pagesRef.current = pagesRef.current.map((page) =>
-        page.id === sheet ? { ...page, guides } : page,
+        page.id === sheet ? { ...page, guides, updatedAt } : page,
       );
       setPages(pagesRef.current);
       persist();

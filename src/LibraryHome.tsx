@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Brand } from "./Brand";
 import { Icon } from "./icons";
+import { latestEditedSheet } from "./project";
 import { BookPreview } from "./BookPreview";
 import { SheetStart } from "./SheetStart";
 import { SheetThumbnails } from "./sheetThumbnails";
@@ -32,6 +33,7 @@ type Props = {
   onCreateBook: (name: string, folderId: string) => Promise<boolean>;
 };
 type Edit = { kind: "project" | "book"; id?: string };
+const modifiedDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 const countOf = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -69,6 +71,7 @@ const LibraryHome = memo(function LibraryHome({
     .filter((b) => b.folderId === folder?.id)
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const activePage = sheets.pages.find((p) => p.id === sheets.activePage);
+  const coverPage = latestEditedSheet(sheets);
   const empty =
     single &&
     bookState.library.length === 1 &&
@@ -254,13 +257,21 @@ const LibraryHome = memo(function LibraryHome({
                       cache={cache}
                       book={book}
                       page={
-                        book.id === bookState.projectId ? activePage : undefined
+                        book.id === bookState.projectId ? coverPage : undefined
                       }
                     />
                     <strong>{book.name}</strong>
                   </button>
                   <div className="book-details">
-                    <small>{countOf(book.pageCount, "sheet")}</small>
+                    <small className="book-meta">
+                      <span>{countOf(book.pageCount, "sheet")}</span>
+                      <time
+                        title="Last modified"
+                        dateTime={new Date(book.updatedAt).toISOString()}
+                      >
+                        {modifiedDate.format(book.updatedAt)}
+                      </time>
+                    </small>
                     <button
                       className="library-icon-button"
                       disabled={disabled}
@@ -356,7 +367,7 @@ const LibraryHome = memo(function LibraryHome({
                         cache={cache}
                         page={
                           last.id === bookState.projectId
-                            ? activePage
+                            ? coverPage
                             : undefined
                         }
                       />
