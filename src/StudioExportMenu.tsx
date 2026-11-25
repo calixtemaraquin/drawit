@@ -1,3 +1,8 @@
+import {
+  useStudioExports,
+  useStudioSheets,
+  useStudioSelection,
+} from "./studioContexts";
 import { Icon } from "./icons";
 import {
   exportMargin,
@@ -5,36 +10,40 @@ import {
   type PngScale,
 } from "./exportGeometry";
 import { hasVectorAnnotations } from "./pdfMode";
-import type { StudioDrawing } from "./studioControls";
 
 export function StudioExportMenu({
-  d,
   openReplay,
   shortcut,
   close,
 }: {
-  d: StudioDrawing;
   openReplay: () => void;
   shortcut: string;
   close: () => void;
 }) {
-  const { imageOptions, setImageOptions } = d;
-  const originals = d.pages.filter((sheet) => sheet.document?.original).length;
-  const vector = d.pages.filter(
+  const exports = useStudioExports();
+  const sheets = useStudioSheets();
+  const selection = useStudioSelection();
+  const imageOptions = exports.imageOptions;
+  const setImageOptions = exports.setImageOptions;
+  const originals = sheets.pages.filter(
+    (sheet) => sheet.document?.original,
+  ).length;
+  const vector = sheets.pages.filter(
     (sheet) => !sheet.document?.original && hasVectorAnnotations(sheet),
   ).length;
   const pdfHint =
     !originals && !vector
       ? "Image PDF · All sheets are flattened"
-      : originals === d.pages.length
+      : originals === sheets.pages.length
         ? "Vector PDF · Original text and links are preserved"
-        : originals + vector === d.pages.length
+        : originals + vector === sheets.pages.length
           ? "Vector PDF · Annotation objects stay vector"
           : originals
             ? "Mixed PDF · Original pages stay vector"
             : "Mixed PDF · Annotated sheets stay vector";
-  const onPdf = !!d.pages.find((sheet) => sheet.id === d.activePage)?.document;
-  const selected = !!d.selected;
+  const onPdf = !!sheets.pages.find((sheet) => sheet.id === sheets.activePage)
+    ?.document;
+  const selected = !!selection.selected;
   const supportsTransparency = !onPdf || selected;
   const run = (action: () => unknown) => () => {
     close();
@@ -44,17 +53,23 @@ export function StudioExportMenu({
   return (
     <section className="popover export-popover" aria-label="Export book">
       <h2>Export</h2>
-      <button className="menu-item" onClick={run(d.exportPdf)}>
+      <button className="menu-item" onClick={run(exports.exportPdf)}>
         <Icon name="page" />
         <span>
           Book as PDF<small>{pdfHint}</small>
         </span>
       </button>
-      <button className="menu-item" onClick={run(() => d.exportImage("png"))}>
+      <button
+        className="menu-item"
+        onClick={run(() => exports.exportImage("png"))}
+      >
         <Icon name="image" />
         <span>Current sheet as PNG</span>
       </button>
-      <button className="menu-item" onClick={run(() => d.exportImage("svg"))}>
+      <button
+        className="menu-item"
+        onClick={run(() => exports.exportImage("svg"))}
+      >
         <Icon name="rectangle" />
         <span>Current sheet as SVG</span>
       </button>
@@ -62,7 +77,7 @@ export function StudioExportMenu({
       <button
         className="menu-item"
         disabled={!selected}
-        onClick={run(() => d.exportImage("png", true))}
+        onClick={run(() => exports.exportImage("png", true))}
       >
         <Icon name="image" />
         <span>Selection as PNG</span>
@@ -70,7 +85,7 @@ export function StudioExportMenu({
       <button
         className="menu-item"
         disabled={!selected}
-        onClick={run(() => d.exportImage("svg", true))}
+        onClick={run(() => exports.exportImage("svg", true))}
       >
         <Icon name="rectangle" />
         <span>Selection as SVG</span>
@@ -127,7 +142,7 @@ export function StudioExportMenu({
         </label>
       </details>
       <div className="menu-separator" />
-      <button className="menu-item" onClick={run(d.exportProject)}>
+      <button className="menu-item" onClick={run(exports.exportProject)}>
         <Icon name="folder" />
         <span>
           Editable Drawit book<small>Reopen in Drawit to keep editing</small>

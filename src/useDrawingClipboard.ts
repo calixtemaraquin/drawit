@@ -53,7 +53,7 @@ export function useDrawingClipboard({
       }
       return true;
     },
-    [commit],
+    [activeRef, busy, canvas, commit, projectIdRef, toolRef],
   );
 
   const pasteObjects = useCallback(() => {
@@ -105,7 +105,17 @@ export function useDrawingClipboard({
       })
       .catch(() => notify("Could not paste the selected objects."));
     return true;
-  }, [commit, configure, notify, setTool]);
+  }, [
+    activeRef,
+    busy,
+    canvas,
+    commit,
+    configure,
+    notify,
+    projectIdRef,
+    setTool,
+    toolRef,
+  ]);
 
   return { hasClipboard, copyObjects, pasteObjects };
 }

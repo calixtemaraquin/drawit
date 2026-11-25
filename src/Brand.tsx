@@ -1,6 +1,6 @@
-import mark from "../public/favicon.svg?raw";
-
-const source = `data:image/svg+xml,${encodeURIComponent(mark)}`;
+const source =
+  document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href ??
+  "favicon.svg";
 export function Brand() {
   return (
     <>

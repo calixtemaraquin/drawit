@@ -155,7 +155,8 @@ function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
       ) ||
       transform[0] * transform[3] === transform[1] * transform[2])
   ) {
-    const { original: _, ...background } = document;
+    const background = { ...document };
+    delete background.original;
     page = { ...page, document: background };
   }
   const { landscape, a4 } = SHEET_SIZES;

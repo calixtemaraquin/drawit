@@ -1,4 +1,6 @@
+import { useStudioBooks, useStudioSheets } from "./studioContexts";
 import {
+  memo,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -11,12 +13,10 @@ import { Icon } from "./icons";
 import { BookPreview } from "./BookPreview";
 import { SheetStart } from "./SheetStart";
 import { SheetThumbnails } from "./sheetThumbnails";
-import type { useDrawing } from "./useDrawing";
 import "./home.css";
 
 export type LibraryAction = "project" | "book" | "rename";
 type Props = {
-  drawing: ReturnType<typeof useDrawing>;
   view: "home" | "project";
   folderId: string | null;
   onHome: () => void;
@@ -35,8 +35,7 @@ type Edit = { kind: "project" | "book"; id?: string };
 const countOf = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`;
 
-export default function LibraryHome({
-  drawing: d,
+const LibraryHome = memo(function LibraryHome({
   view,
   folderId,
   onHome,
@@ -51,6 +50,8 @@ export default function LibraryHome({
   onOpenBook,
   onCreateBook,
 }: Props) {
+  const bookState = useStudioBooks();
+  const sheets = useStudioSheets();
   const heading = useRef<HTMLHeadingElement>(null);
   const [edit, setEdit] = useState<Edit>();
   const [draft, setDraft] = useState("");
@@ -58,23 +59,23 @@ export default function LibraryHome({
   const [pending, setPending] = useState(false);
   const [cache] = useState(() => new SheetThumbnails());
   useEffect(() => () => cache.clear(), [cache]);
-  const single = d.folders.length === 1;
+  const single = bookState.folders.length === 1;
   const folder = single
-    ? d.folders[0]
+    ? bookState.folders[0]
     : view === "project"
-      ? d.folders.find((item) => item.id === folderId)
+      ? bookState.folders.find((item) => item.id === folderId)
       : undefined;
-  const books = d.library
+  const books = bookState.library
     .filter((b) => b.folderId === folder?.id)
     .sort((a, b) => b.updatedAt - a.updatedAt);
-  const activePage = d.pages.find((p) => p.id === d.activePage);
+  const activePage = sheets.pages.find((p) => p.id === sheets.activePage);
   const empty =
     single &&
-    d.library.length === 1 &&
-    d.pages.length === 1 &&
+    bookState.library.length === 1 &&
+    sheets.pages.length === 1 &&
     !activePage?.document &&
     !activePage?.json?.objects?.length;
-  const disabled = pending || d.loading;
+  const disabled = pending || bookState.loading;
   useEffect(() => {
     heading.current?.focus();
     setEdit(undefined);
@@ -99,14 +100,14 @@ export default function LibraryHome({
       if (edit.id) {
         if (
           await (edit.kind === "book"
-            ? d.renameBook(edit.id, draft)
-            : d.renameFolder(edit.id, draft))
+            ? bookState.renameBook(edit.id, draft)
+            : bookState.renameFolder(edit.id, draft))
         )
           setEdit(undefined);
       } else if (edit.kind === "book" && folder) {
         if (await onCreateBook(draft, folder.id)) setEdit(undefined);
       } else if (edit.kind === "project") {
-        const id = await d.createFolder(draft);
+        const id = await bookState.createFolder(draft);
         if (id) {
           setEdit(undefined);
           manageProject(id);
@@ -180,8 +181,8 @@ export default function LibraryHome({
         </button>
         <button
           className="library-primary"
-          disabled={disabled || !d.library.length}
-          onClick={() => onOpenBook(d.projectId)}
+          disabled={disabled || !bookState.library.length}
+          onClick={() => onOpenBook(bookState.projectId)}
         >
           Resume drawing
         </button>
@@ -195,7 +196,7 @@ export default function LibraryHome({
             <p>
               {folder
                 ? countOf(books.length, "book")
-                : countOf(d.folders.length, "project")}
+                : countOf(bookState.folders.length, "project")}
             </p>
           </div>
           {folder && !single && (
@@ -233,7 +234,7 @@ export default function LibraryHome({
           )}
         </div>
         {edit && form}
-        {empty && !d.loading && (
+        {empty && !bookState.loading && (
           <SheetStart {...{ shortcut, newSheet, openImport: onImport }} />
         )}
         {folder ? (
@@ -250,7 +251,9 @@ export default function LibraryHome({
                     <BookPreview
                       cache={cache}
                       book={book}
-                      page={book.id === d.projectId ? activePage : undefined}
+                      page={
+                        book.id === bookState.projectId ? activePage : undefined
+                      }
                     />
                     <strong>{book.name}</strong>
                   </button>
@@ -293,7 +296,7 @@ export default function LibraryHome({
                         onClick={async () => {
                           setPending(true);
                           try {
-                            if (await d.removeProject(book.id))
+                            if (await bookState.removeProject(book.id))
                               setDeleting(undefined);
                           } finally {
                             setPending(false);
@@ -316,7 +319,7 @@ export default function LibraryHome({
                 onClick={async () => {
                   setPending(true);
                   try {
-                    if (await d.deleteFolder(folder.id)) onHome();
+                    if (await bookState.deleteFolder(folder.id)) onHome();
                   } finally {
                     setPending(false);
                   }
@@ -328,8 +331,8 @@ export default function LibraryHome({
           )
         ) : (
           <ul className="book-shelf" aria-label="Projects">
-            {d.folders.map((item) => {
-              const members = d.library.filter(
+            {bookState.folders.map((item) => {
+              const members = bookState.library.filter(
                 (book) => book.folderId === item.id,
               );
               const last = members.reduce<(typeof members)[number] | undefined>(
@@ -349,7 +352,11 @@ export default function LibraryHome({
                       <BookPreview
                         book={last}
                         cache={cache}
-                        page={last.id === d.projectId ? activePage : undefined}
+                        page={
+                          last.id === bookState.projectId
+                            ? activePage
+                            : undefined
+                        }
                       />
                     ) : (
                       <div className="cover-sheet">No sheets yet</div>
@@ -376,4 +383,6 @@ export default function LibraryHome({
       </main>
     </div>
   );
-}
+});
+
+export default LibraryHome;

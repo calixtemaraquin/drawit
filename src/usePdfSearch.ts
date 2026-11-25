@@ -1,3 +1,5 @@
+import { useSnapshot } from "./studioContexts";
+import { useStudioAction } from "./useStudioAction";
 import {
   useCallback,
   useEffect,
@@ -9,7 +11,19 @@ import { searchPdfBook, type PdfSearchHit } from "./pdfSearch";
 import { positionOnPage } from "./pdfTextGeometry";
 import type { StudioDrawing } from "./studioControls";
 
-export function usePdfSearch(d: StudioDrawing, inBook: boolean) {
+export function usePdfSearch(
+  d: Pick<
+    StudioDrawing,
+    | "activePage"
+    | "centerOn"
+    | "loading"
+    | "pages"
+    | "pdfTextCache"
+    | "projectId"
+    | "switchPage"
+  >,
+  inBook: boolean,
+) {
   const input = useRef<HTMLInputElement>(null);
   const [book, setBook] = useState<string>();
   const [query, setQuery] = useState("");
@@ -38,17 +52,17 @@ export function usePdfSearch(d: StudioDrawing, inBook: boolean) {
     input.current?.select();
   }, [projectId]);
 
-  function close() {
+  const close = useStudioAction(() => {
     setBook(undefined);
     setQuery("");
     setResults(undefined);
     setJump(undefined);
-  }
+  });
 
-  function changeQuery(value: string) {
+  const changeQuery = useStudioAction((value: string) => {
     setQuery(value);
     setJump(undefined);
-  }
+  });
 
   const startSearch = useEffectEvent(
     async (term: string, signal: AbortSignal) => {
@@ -101,14 +115,14 @@ export function usePdfSearch(d: StudioDrawing, inBook: boolean) {
     setJump(undefined);
   }, [activePage, centerOn, jump, loading, match, open, switchPage]);
 
-  function move(direction: 1 | -1) {
+  const move = useStudioAction((direction: 1 | -1) => {
     if (!hits.length || loading) return;
     const next = (index + direction + hits.length) % hits.length;
     setIndex(next);
     setJump(hits[next]);
-  }
+  });
 
-  return {
+  return useSnapshot({
     open,
     input,
     query,
@@ -125,5 +139,5 @@ export function usePdfSearch(d: StudioDrawing, inBook: boolean) {
     close,
     changeQuery,
     move,
-  };
+  });
 }

@@ -25,7 +25,10 @@ export function useBindings() {
 }
 
 export function useCommandKeys(
-  d: StudioDrawing,
+  d: Pick<
+    StudioDrawing,
+    "importImage" | "isEditingText" | "pasteObjects" | "setTemporaryPan"
+  >,
   commands: Command[],
   keys: ReturnType<typeof useBindings>,
   inBook: boolean,

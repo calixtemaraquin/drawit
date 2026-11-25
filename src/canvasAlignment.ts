@@ -2,7 +2,10 @@ import { ActiveSelection, type Canvas, type Transform } from "fabric";
 import { alignmentCoordinates, alignMovement, type Axis } from "./alignment";
 import type { DrawingAlignment } from "./useDrawingAlignment";
 
-export function attachAlignment(canvas: Canvas, alignment: DrawingAlignment) {
+export function attachAlignment(
+  canvas: Canvas,
+  alignment: Pick<DrawingAlignment, "liveOptions" | "x" | "y" | "getGuides">,
+) {
   let gesture: Transform | undefined;
   let settings = alignment.liveOptions.current;
   let targets = alignmentCoordinates([], []);

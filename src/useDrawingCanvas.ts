@@ -101,14 +101,13 @@ export function useDrawingCanvas({
   cursorEl,
   eraserRef,
   setTool,
-  saveTimer,
   pickColor,
   rememberColor,
   snapToTextRef,
   pdfTextRef,
   annotationRef,
   selectionModeRef,
-  alignment,
+  alignment: { liveOptions, x, y, getGuides },
 }: DrawingSession &
   DrawingView &
   DrawingTools &
@@ -200,9 +199,14 @@ export function useDrawingCanvas({
     c.on("object:modified", () => commit());
     c.on("text:editing:exited", () => commit());
 
-    const alignmentEvents = attachAlignment(c, alignment);
+    const alignmentEvents = attachAlignment(c, {
+      liveOptions,
+      x,
+      y,
+      getGuides,
+    });
     const gridPoint = (point: { x: number; y: number }) =>
-      snapPoint(point, alignment.liveOptions.current);
+      snapPoint(point, liveOptions.current);
     let pan: { x: number; y: number } | null = null;
     let shape: Rect | Ellipse | null = null;
     let origin = { x: 0, y: 0 };
@@ -261,7 +265,7 @@ export function useDrawingCanvas({
       text.selectAll();
       commit();
     }
-    c.on("mouse:down", ({ e, target }) => {
+    c.on("mouse:down", ({ e }) => {
       if (busy.current) return;
       const t = activeTool();
       const event = "touches" in e ? e.touches[0] || e.changedTouches[0] : e;
@@ -403,7 +407,6 @@ export function useDrawingCanvas({
       stage.removeEventListener("pointerleave", hideCursor);
       stage.removeEventListener("wheel", textWheel);
       resize.disconnect();
-      clearTimeout(saveTimer.current);
       void c.dispose();
       canvas.current = null;
     };
@@ -419,5 +422,39 @@ export function useDrawingCanvas({
     setTemporaryEraser,
     pickColor,
     rememberColor,
+    canvasEl,
+    stageEl,
+    canvas,
+    liveOptions,
+    x,
+    y,
+    getGuides,
+    annotationRef,
+    gestureActive,
+    pdfTextRef,
+    snapToTextRef,
+    activeRef,
+    pagesRef,
+    setPages,
+    setActivePage,
+    nameRef,
+    setName,
+    deletedRef,
+    setDeletedPages,
+    nextPageNumber,
+    busy,
+    setLoading,
+    projectIdRef,
+    setProjectId,
+    setLibrary,
+    setFolders,
+    colorRef,
+    selectionModeRef,
+    toolRef,
+    setTool,
+    filledRef,
+    widthRef,
+    cursorEl,
+    eraserRef,
   ]);
 }

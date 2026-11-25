@@ -18,7 +18,7 @@ export function useDrawingView({
       x: c.viewportTransform[4],
       y: c.viewportTransform[5],
     });
-  }, []);
+  }, [canvas]);
   const fit = useCallback(() => {
     const c = canvas.current;
     if (!c) return;
@@ -47,7 +47,7 @@ export function useDrawingView({
       -top * z + (c.height - height * z) / 2,
     ]);
     syncView();
-  }, [syncView]);
+  }, [activeRef, canvas, pagesRef, syncView]);
   const zoom = useCallback(
     (factor: number) => {
       const c = canvas.current;
@@ -58,7 +58,7 @@ export function useDrawingView({
       );
       syncView();
     },
-    [syncView],
+    [canvas, syncView],
   );
   const centerOn = useCallback(
     (x: number, y: number) => {
@@ -75,7 +75,7 @@ export function useDrawingView({
       ]);
       syncView();
     },
-    [syncView],
+    [canvas, syncView],
   );
   return { view, syncView, fit, zoom, centerOn };
 }

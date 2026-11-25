@@ -1,10 +1,15 @@
-import { useSyncExternalStore } from "react";
+import {
+  useStudioAnnotations,
+  useStudioTools,
+  useStudioBooks,
+  useStudioSelection,
+} from "./studioContexts";
+import { memo, useSyncExternalStore } from "react";
 import { Icon, type IconName } from "./icons";
 import {
   ANNOTATION_CONTROLS,
   TOOLS,
   type Setter,
-  type StudioDrawing,
   type StudioMenu,
   type StudioScreen,
   type ToggleMenu,
@@ -23,8 +28,7 @@ const shapeTools = TOOLS.slice(5, 8);
 const readingTools = TOOLS.slice(8);
 type ToolItem = (typeof TOOLS | typeof ANNOTATION_CONTROLS)[number];
 
-export function StudioTools({
-  d,
+export const StudioTools = memo(function StudioTools({
   screen,
   menu,
   toggleMenu,
@@ -38,7 +42,6 @@ export function StudioTools({
   openTableEditor,
   shortcut,
 }: {
-  d: StudioDrawing;
   screen: StudioScreen;
   menu: StudioMenu;
   toggleMenu: ToggleMenu;
@@ -52,30 +55,34 @@ export function StudioTools({
   openTableEditor: () => void;
   shortcut: (id: string) => string;
 }) {
+  const annotations = useStudioAnnotations();
+  const tools = useStudioTools();
+  const bookState = useStudioBooks();
+  const selection = useStudioSelection();
   const mobile = useSyncExternalStore(subscribeMobile, isMobile);
   const title = (label: string, id: string) =>
     shortcut(id) ? `${label} (${shortcut(id)})` : label;
   function choose(item: ToolItem) {
-    d.setTool(item.id);
+    tools.setTool(item.id);
     setMenu(null);
     if (
       ANNOTATION_CONTROLS.some((tool) => tool.id === item.id) &&
       item.id !== "note"
     )
       setSettingsCollapsed(false);
-    if (item.id === "signature" && !d.annotations.signature.length)
-      d.annotations.setSignatureOpen(true);
+    if (item.id === "signature" && !annotations.signature.length)
+      annotations.setSignatureOpen(true);
   }
   function direct(item: ToolItem) {
     const label = title(item.label, item.id);
     return (
       <button
         key={item.id}
-        className={`tool-button ${d.tool === item.id ? "selected" : ""}`}
+        className={`tool-button ${tools.tool === item.id ? "selected" : ""}`}
         aria-label={label}
         title={label}
-        aria-pressed={d.tool === item.id}
-        disabled={d.loading}
+        aria-pressed={tools.tool === item.id}
+        disabled={bookState.loading}
         onClick={() => choose(item)}
       >
         <Icon name={item.icon} />
@@ -91,7 +98,7 @@ export function StudioTools({
     icon: IconName,
     items: readonly ToolItem[],
   ) {
-    const active = items.find((item) => item.id === d.tool);
+    const active = items.find((item) => item.id === tools.tool);
     const hint = active ? title(active.label, active.id) : label;
     return (
       <div className="table-anchor">
@@ -101,7 +108,7 @@ export function StudioTools({
           title={hint}
           aria-expanded={menu === id}
           onClick={() => toggleMenu(id)}
-          disabled={d.loading}
+          disabled={bookState.loading}
         >
           <Icon name={active?.icon ?? icon} />
           <span className="tool-tooltip">{hint}</span>
@@ -115,7 +122,7 @@ export function StudioTools({
               <button
                 key={item.id}
                 title={title(item.label, item.id)}
-                aria-pressed={d.tool === item.id}
+                aria-pressed={tools.tool === item.id}
                 onClick={() => choose(item)}
               >
                 <Icon name={item.icon} size={18} />
@@ -181,7 +188,7 @@ export function StudioTools({
                 title={title("Insert table", "table")}
                 aria-expanded={menu === "table"}
                 onClick={() => toggleMenu("table")}
-                disabled={d.loading}
+                disabled={bookState.loading}
               >
                 <Icon name="table" size={20} />
                 <span className="tool-tooltip">
@@ -239,7 +246,7 @@ export function StudioTools({
                 <button
                   className="primary-button full-width"
                   onClick={() => {
-                    d.addTable(rows, columns);
+                    selection.addTable(rows, columns);
                     setMenu(null);
                   }}
                 >
@@ -275,11 +282,10 @@ export function StudioTools({
         </button>
       </div>
       <StudioToolSettings
-        d={d}
         settingsCollapsed={settingsCollapsed}
         shortcut={shortcut}
         openTableEditor={openTableEditor}
       />
     </aside>
   );
-}
+});

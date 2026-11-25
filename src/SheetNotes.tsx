@@ -1,12 +1,24 @@
+import {
+  useStudioAnnotations,
+  useStudioSelection,
+  useStudioBooks,
+  useStudioSheets,
+  useStudioView,
+} from "./studioContexts";
 import { sheetNotes } from "./annotations";
 import { useState } from "react";
 import { IconButton, type StudioDrawing } from "./studioControls";
 
-export function SheetNotes({ d }: { d: StudioDrawing }) {
+export function SheetNotes() {
+  const annotations = useStudioAnnotations();
+  const selection = useStudioSelection();
+  const bookState = useStudioBooks();
+  const sheets = useStudioSheets();
+  const viewport = useStudioView();
   const [openSheet, setOpenSheet] = useState<string>();
-  const notes = sheetNotes(d.objects);
+  const notes = sheetNotes(selection.objects);
   if (!notes.length) return null;
-  const sheetKey = `${d.projectId}:${d.activePage}`;
+  const sheetKey = `${bookState.projectId}:${sheets.activePage}`;
   const open = openSheet === sheetKey;
   return (
     <div className="sheet-notes">
@@ -25,9 +37,9 @@ export function SheetNotes({ d }: { d: StudioDrawing }) {
               key={item.id}
               onClick={() => {
                 const point = item.getCenterPoint();
-                d.centerOn(point.x, point.y);
+                viewport.centerOn(point.x, point.y);
                 setOpenSheet(undefined);
-                d.annotations.editNote(point, item);
+                annotations.editNote(point, item);
               }}
             >
               {item.noteText}
@@ -40,15 +52,15 @@ export function SheetNotes({ d }: { d: StudioDrawing }) {
 }
 
 export function NoteEditor({
-  d,
   note,
 }: {
-  d: StudioDrawing;
   note: NonNullable<StudioDrawing["annotations"]["note"]>;
 }) {
+  const annotations = useStudioAnnotations();
+  const viewport = useStudioView();
   const [text, setText] = useState(note.text);
-  const x = d.view.x + note.point.x * d.view.zoom + 18;
-  const y = d.view.y + note.point.y * d.view.zoom + 28;
+  const x = viewport.view.x + note.point.x * viewport.view.zoom + 18;
+  const y = viewport.view.y + note.point.y * viewport.view.zoom + 28;
   return (
     <form
       className="sheet-note-editor"
@@ -59,12 +71,12 @@ export function NoteEditor({
       }}
       onSubmit={(event) => {
         event.preventDefault();
-        d.annotations.saveNote(note, text);
+        annotations.saveNote(note, text);
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.stopPropagation();
-          d.annotations.closeNote();
+          annotations.closeNote();
         }
       }}
     >
@@ -82,7 +94,7 @@ export function NoteEditor({
         <button
           type="button"
           className="secondary-button"
-          onClick={d.annotations.closeNote}
+          onClick={annotations.closeNote}
         >
           Cancel
         </button>

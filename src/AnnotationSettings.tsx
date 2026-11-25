@@ -1,11 +1,14 @@
+import { useStudioAnnotations, useStudioTools } from "./studioContexts";
 import { simpleText, unsupportedStampCharacters } from "./annotationGeometry";
 import { STAMPS } from "./annotations";
-import type { StudioDrawing } from "./studioControls";
 
-export function AnnotationSettings({ d }: { d: StudioDrawing }) {
-  const a = d.annotations;
+export function AnnotationSettings() {
+  const annotations = useStudioAnnotations();
+  const tools = useStudioTools();
+  const a = annotations;
   const missing = unsupportedStampCharacters(simpleText(a.stamp));
-  const line = d.tool === "line" || d.tool === "arrow" ? d.tool : undefined;
+  const line =
+    tools.tool === "line" || tools.tool === "arrow" ? tools.tool : undefined;
   return (
     <div className="annotation-settings">
       {line && (
@@ -39,19 +42,21 @@ export function AnnotationSettings({ d }: { d: StudioDrawing }) {
             </select>
           </label>
           <label className="range-label">
-            Width<span>{d.strokeWidth} px</span>
+            Width<span>{tools.strokeWidth} px</span>
             <input
               type="range"
               min="1"
               max="40"
-              value={d.strokeWidth}
-              onChange={(event) => d.changeWidth(Number(event.target.value))}
+              value={tools.strokeWidth}
+              onChange={(event) =>
+                tools.changeWidth(Number(event.target.value))
+              }
               aria-label="Line width"
             />
           </label>
         </>
       )}
-      {d.tool === "check" && (
+      {tools.tool === "check" && (
         <label>
           Mark
           <select
@@ -63,7 +68,7 @@ export function AnnotationSettings({ d }: { d: StudioDrawing }) {
           </select>
         </label>
       )}
-      {d.tool === "stamp" && (
+      {tools.tool === "stamp" && (
         <>
           <label>
             Stamp preset
@@ -111,7 +116,7 @@ export function AnnotationSettings({ d }: { d: StudioDrawing }) {
           </small>
         </>
       )}
-      {d.tool === "signature" && (
+      {tools.tool === "signature" && (
         <>
           <button
             type="button"
@@ -131,14 +136,14 @@ export function AnnotationSettings({ d }: { d: StudioDrawing }) {
           )}
         </>
       )}
-      {d.tool !== "note" && (
+      {tools.tool !== "note" && (
         <label className="custom-color">
           <span>Color</span>
           <input
             type="color"
             aria-label="Annotation color"
-            value={d.color}
-            onChange={(event) => d.changeColor(event.target.value)}
+            value={tools.color}
+            onChange={(event) => tools.changeColor(event.target.value)}
           />
         </label>
       )}

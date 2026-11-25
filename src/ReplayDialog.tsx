@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CommandDialog } from "./CommandDialogs";
 import { replayScene, type ReplayScene } from "./replayScene";
 import { recordReplay, videoTypes } from "./replayVideo";
@@ -28,11 +28,14 @@ export function ReplayDialog({
   const exportController = useRef<AbortController | null>(null);
   const [message, setMessage] = useState("");
   const [supported] = useState(() => videoTypes().length > 0);
-  function seek(value: number) {
-    position.current = value;
-    scene?.draw(value);
-    setTime(value);
-  }
+  const seek = useCallback(
+    (value: number) => {
+      position.current = value;
+      scene?.draw(value);
+      setTime(value);
+    },
+    [scene],
+  );
   useEffect(() => {
     const controller = new AbortController();
     let current: ReplayScene | undefined;
@@ -71,7 +74,7 @@ export function ReplayDialog({
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [scene, playing, speed]);
+  }, [scene, playing, speed, seek]);
   async function saveVideo() {
     if (!scene || exportController.current) return;
     setPlaying(false);

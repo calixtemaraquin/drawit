@@ -1,3 +1,5 @@
+import { StudioProvider } from "./studioContexts";
+import { useStudioAction } from "./useStudioAction";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import LibraryHome, { type LibraryAction } from "./LibraryHome";
@@ -10,7 +12,7 @@ import { StudioCanvas } from "./StudioCanvas";
 import { StudioFooter } from "./StudioFooter";
 import { StudioDialogs } from "./StudioDialogs";
 import { CommandPalette, ShortcutSettings } from "./CommandDialogs";
-import { shortcutLabel } from "./commands";
+import { shortcutFor, shortcutLabel } from "./commands";
 import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
@@ -26,14 +28,15 @@ export default function App() {
   const [replay, setReplay] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const exitPresentation = useCallback(() => setPresenting(false), []);
-  function startPresentation() {
+  const startPresentation = useStudioAction(() => {
     if (!d.canReload()) return;
     setMenu(null);
     setPresenting(true);
-  }
-  function openReplay() {
+  });
+  const openReplay = useStudioAction(() => {
     if (d.canReload()) setReplay(true);
-  }
+  });
+  const home = useCallback(() => setScreen("home"), []);
   const appearance = useAppearance();
   const update = usePwa({
     canReload: () => !replay && !presenting && d.canReload(),
@@ -64,11 +67,17 @@ export default function App() {
   const currentIndex = d.pages.findIndex((page) => page.id === d.activePage);
   const currentPage = d.pages[currentIndex];
   const search = usePdfSearch(d, screen === "book");
-  const shortcut = (id: string) => shortcutLabel(keys.shortcut(id));
+  const shortcut = useCallback(
+    (id: string) => shortcutLabel(shortcutFor(keys.bindings, id)),
+    [keys.bindings],
+  );
   const withShortcut = (label: string, id: string) =>
     shortcut(id) ? `${label} (${shortcut(id)})` : label;
-  const toggleMenu = (next: Exclude<StudioMenu, null>) =>
-    setMenu((current) => (current === next ? null : next));
+  const toggleMenu = useCallback(
+    (next: Exclude<StudioMenu, null>) =>
+      setMenu((current) => (current === next ? null : next)),
+    [],
+  );
 
   useEffect(() => {
     if (help) helpDialog.current?.showModal();
@@ -77,27 +86,27 @@ export default function App() {
     if (tableEditorOpen && !tableDialog.current?.open)
       tableDialog.current?.showModal();
   }, [tableEditorOpen]);
-  function showPalette() {
+  const showPalette = useStudioAction(() => {
     setMenu(null);
     setCommandDialog("palette");
-  }
+  });
 
-  function openSettings() {
+  const openSettings = useStudioAction(() => {
     setMenu(null);
     setCommandDialog("settings");
-  }
+  });
 
-  function openAlignment() {
+  const openAlignment = useStudioAction(() => {
     setMenu(null);
     setCommandDialog("alignment");
-  }
+  });
 
   function showHelp() {
     setMenu(null);
     setHelp(true);
   }
 
-  function showLibrary(showProject = false) {
+  const showLibrary = useStudioAction((showProject = false) => {
     void d.flushProject().then((saved) => {
       if (!saved) return;
       setMenu(null);
@@ -107,11 +116,11 @@ export default function App() {
         );
       setScreen(showProject && d.folders.length > 1 ? "project" : "home");
     });
-  }
+  });
 
-  function openImport() {
+  const openImport = useStudioAction(() => {
     if (!d.loading) importInput.current?.click();
-  }
+  });
   async function importFile(file: File) {
     const read =
       /\.pdf$/i.test(file.name) || file.type === "application/pdf"
@@ -128,50 +137,52 @@ export default function App() {
     if (screen !== "book") setScreen("book");
     await read(file);
   }
-  async function toggleFullscreen() {
+  const toggleFullscreen = useStudioAction(async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
       d.notify("Full screen is unavailable. Try F11.");
     }
-  }
-  function openTableEditor() {
+  });
+  const openTableEditor = useStudioAction(() => {
     if (!d.selectedTable) return;
     setTableDraft([...d.selectedTable.cells]);
     setMenu(null);
     setTableEditorOpen(true);
-  }
-  function manageProject(id: string) {
+  });
+  const manageProject = useStudioAction((id: string) => {
     setFolderId(id);
     setScreen("project");
-  }
-  function enterProject(id: string) {
+  });
+  const enterProject = useStudioAction((id: string) => {
     const books = d.library.filter((book) => book.folderId === id);
     if (books.length === 1) openBook(books[0].id);
     else manageProject(id);
-  }
-  function homeSheet() {
+  });
+  const homeSheet = useStudioAction(() => {
     if (d.loading) return;
     setScreen("book");
     d.addPage();
-  }
-  function openBook(id: string) {
+  });
+  const openBook = useStudioAction((id: string) => {
     void d.openProject(id).then((opened) => {
       if (opened) {
         setFolderId(d.library.find((book) => book.id === id)?.folderId || null);
         setScreen("book");
       }
     });
-  }
-  async function createBook(name: string, projectId: string) {
-    const created = await d.createProject(name, projectId);
-    if (created) {
-      setFolderId(projectId);
-      setScreen("book");
-    }
-    return created;
-  }
+  });
+  const createBook = useStudioAction(
+    async (name: string, projectId: string) => {
+      const created = await d.createProject(name, projectId);
+      if (created) {
+        setFolderId(projectId);
+        setScreen("book");
+      }
+      return created;
+    },
+  );
 
   const commands = studioCommands(
     d,
@@ -274,228 +285,224 @@ export default function App() {
   const closeCommandDialog = () => setCommandDialog(undefined);
 
   return (
-    <div
-      className={`app ${uiHidden ? "hide-controls" : ""} ${settingsCollapsed ? "settings-collapsed" : ""}`}
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes("Files")) {
+    <StudioProvider model={d}>
+      <div
+        className={`app ${uiHidden ? "hide-controls" : ""} ${settingsCollapsed ? "settings-collapsed" : ""}`}
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes("Files")) {
+            event.preventDefault();
+            setDragging(true);
+          }
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node))
+            setDragging(false);
+        }}
+        onDrop={(event) => {
           event.preventDefault();
-          setDragging(true);
-        }
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node))
           setDragging(false);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDragging(false);
-        const file = event.dataTransfer.files[0];
-        if (file && !replay && !presenting) void importFile(file);
-      }}
-    >
-      <input
-        ref={importInput}
-        data-testid="import-file"
-        type="file"
-        accept="application/pdf,image/png,image/jpeg,image/webp,image/svg+xml,.json"
-        hidden
-        onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
-          if (file) void importFile(file);
-          event.currentTarget.value = "";
+          const file = event.dataTransfer.files[0];
+          if (file && !replay && !presenting) void importFile(file);
         }}
-      />
-
-      {!uiHidden && (
-        <>
-          <StudioHeader
-            {...{
-              d,
-              screen,
-              showLibrary,
-              menu,
-              toggleMenu,
-              setMenu,
-              openImport,
-              showPalette,
-              openSettings,
-              openReplay,
-              shortcut,
-            }}
-          />
-          <StudioTools
-            {...{
-              d,
-              screen,
-              menu,
-              toggleMenu,
-              setMenu,
-              rows,
-              setRows,
-              columns,
-              setColumns,
-              settingsCollapsed,
-              setSettingsCollapsed,
-              openTableEditor,
-              shortcut,
-            }}
-          />
-        </>
-      )}
-
-      <StudioCanvas
-        {...{
-          d,
-          screen,
-          currentPage,
-          grid,
-          uiHidden,
-          openImport,
-          search,
-          shortcut,
-        }}
-        findLabel={withShortcut("Find in PDF book", "find")}
-      />
-      {!uiHidden && (
-        <StudioFooter
-          {...{
-            d,
-            screen,
-            currentIndex,
-            currentPage,
-            menu,
-            toggleMenu,
-            setMenu,
-            setHelp,
-            grid,
-            setGrid,
-            toggleFullscreen,
-            startPresentation,
-            shortcut,
-            bindings: keys.bindings,
-            openAlignment,
+      >
+        <input
+          ref={importInput}
+          data-testid="import-file"
+          type="file"
+          accept="application/pdf,image/png,image/jpeg,image/webp,image/svg+xml,.json"
+          hidden
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            if (file) void importFile(file);
+            event.currentTarget.value = "";
           }}
         />
-      )}
-      {uiHidden && (
-        <button
-          className="reveal-tools"
-          onClick={() => setUiHidden(false)}
-          aria-label={withShortcut("Show tools", "controls")}
-        >
-          <Icon name="more" size={20} />
-        </button>
-      )}
-      {menu && (
-        <button
-          className="menu-backdrop"
-          aria-label="Close menu"
-          onClick={() => setMenu(null)}
+
+        {!uiHidden && (
+          <>
+            <StudioHeader
+              {...{
+                screen,
+                showLibrary,
+                menu,
+                toggleMenu,
+                setMenu,
+                openImport,
+                showPalette,
+                openSettings,
+                openReplay,
+                shortcut,
+              }}
+            />
+            <StudioTools
+              {...{
+                screen,
+                menu,
+                toggleMenu,
+                setMenu,
+                rows,
+                setRows,
+                columns,
+                setColumns,
+                settingsCollapsed,
+                setSettingsCollapsed,
+                openTableEditor,
+                shortcut,
+              }}
+            />
+          </>
+        )}
+
+        <StudioCanvas
+          {...{
+            screen,
+            currentPage,
+            grid,
+            uiHidden,
+            openImport,
+            search,
+            shortcut,
+          }}
+          findLabel={withShortcut("Find in PDF book", "find")}
         />
-      )}
-      {d.toast && (
-        <div role="status" className="toast">
-          <Icon name="check" size={18} />
-          <span>{d.toast.message}</span>
-          {d.toast.deletedSheetId &&
-            d.toast.deletedSheetId === d.deletedPages.at(-1)?.page.id && (
-              <button
-                onClick={() => void d.restoreDeletedPage()}
-                disabled={d.loading}
-              >
-                Restore
-              </button>
-            )}
-        </div>
-      )}
-      {dragging && (
-        <div className="drop-overlay">
-          <Icon name="import" size={20} />
-          <h2>Drop a file here</h2>
-          <p>PDF, image, or Drawit file</p>
-        </div>
-      )}
-      <StudioDialogs
-        {...{
-          d,
-          tableEditorOpen,
-          setTableEditorOpen,
-          tableDraft,
-          setTableDraft,
-          tableDialog,
-          help,
-          setHelp,
-          helpDialog,
-          shortcut,
-        }}
-      />
-      {screen !== "book" && (
-        <LibraryHome
-          drawing={d}
-          view={screen}
-          folderId={folderId}
-          onHome={() => setScreen("home")}
-          onCommands={showPalette}
-          onSettings={openSettings}
-          actionRef={libraryAction}
-          shortcut={shortcut}
-          newSheet={homeSheet}
-          onImport={openImport}
-          manageProject={manageProject}
-          onProject={enterProject}
-          onOpenBook={openBook}
-          onCreateBook={createBook}
-        />
-      )}
-      {commandDialog === "palette" && (
-        <CommandPalette
-          commands={commands}
-          keys={keys}
-          close={closeCommandDialog}
-        />
-      )}
-      {commandDialog === "alignment" && (
-        <AlignmentDialog
-          alignment={d.alignment}
-          guides={currentPage?.guides ?? []}
-          close={closeCommandDialog}
-        />
-      )}
-      {update.available && (
-        <aside className="update-banner" aria-label="Drawit update">
-          <span role="status">Update available</span>
+        {!uiHidden && (
+          <StudioFooter
+            {...{
+              screen,
+              currentIndex,
+              currentPage,
+              menu,
+              toggleMenu,
+              setMenu,
+              setHelp,
+              grid,
+              setGrid,
+              toggleFullscreen,
+              startPresentation,
+              shortcut,
+              bindings: keys.bindings,
+              openAlignment,
+            }}
+          />
+        )}
+        {uiHidden && (
           <button
-            type="button"
-            className="primary-button"
-            disabled={d.loading || update.applying}
-            onClick={() => void update.reload()}
+            className="reveal-tools"
+            onClick={() => setUiHidden(false)}
+            aria-label={withShortcut("Show tools", "controls")}
           >
-            {update.applying ? "Reloading…" : "Reload"}
+            <Icon name="more" size={20} />
           </button>
-        </aside>
-      )}
-      {presenting && currentPage && (
-        <Presentation
-          pages={d.pages}
-          initial={currentIndex}
-          bindings={keys.bindings}
-          close={exitPresentation}
+        )}
+        {menu && (
+          <button
+            className="menu-backdrop"
+            aria-label="Close menu"
+            onClick={() => setMenu(null)}
+          />
+        )}
+        {d.toast && (
+          <div role="status" className="toast">
+            <Icon name="check" size={18} />
+            <span>{d.toast.message}</span>
+            {d.toast.deletedSheetId &&
+              d.toast.deletedSheetId === d.deletedPages.at(-1)?.page.id && (
+                <button
+                  onClick={() => void d.restoreDeletedPage()}
+                  disabled={d.loading}
+                >
+                  Restore
+                </button>
+              )}
+          </div>
+        )}
+        {dragging && (
+          <div className="drop-overlay">
+            <Icon name="import" size={20} />
+            <h2>Drop a file here</h2>
+            <p>PDF, image, or Drawit file</p>
+          </div>
+        )}
+        <StudioDialogs
+          {...{
+            tableEditorOpen,
+            setTableEditorOpen,
+            tableDraft,
+            setTableDraft,
+            tableDialog,
+            help,
+            setHelp,
+            helpDialog,
+            shortcut,
+          }}
         />
-      )}
-      {replay && currentPage && (
-        <ReplayDialog page={currentPage} close={() => setReplay(false)} />
-      )}
-      {commandDialog === "settings" && (
-        <SettingsDialog
-          timing={d.timing}
-          appearance={appearance}
-          close={closeCommandDialog}
-          shortcuts={() => setCommandDialog("shortcuts")}
-        />
-      )}
-      {commandDialog === "shortcuts" && (
-        <ShortcutSettings keys={keys} close={closeCommandDialog} />
-      )}
-    </div>
+        {screen !== "book" && (
+          <LibraryHome
+            view={screen}
+            folderId={folderId}
+            onHome={home}
+            onCommands={showPalette}
+            onSettings={openSettings}
+            actionRef={libraryAction}
+            shortcut={shortcut}
+            newSheet={homeSheet}
+            onImport={openImport}
+            manageProject={manageProject}
+            onProject={enterProject}
+            onOpenBook={openBook}
+            onCreateBook={createBook}
+          />
+        )}
+        {commandDialog === "palette" && (
+          <CommandPalette
+            commands={commands}
+            keys={keys}
+            close={closeCommandDialog}
+          />
+        )}
+        {commandDialog === "alignment" && (
+          <AlignmentDialog
+            alignment={d.alignment}
+            guides={currentPage?.guides ?? []}
+            close={closeCommandDialog}
+          />
+        )}
+        {update.available && (
+          <aside className="update-banner" aria-label="Drawit update">
+            <span role="status">Update available</span>
+            <button
+              type="button"
+              className="primary-button"
+              disabled={d.loading || update.applying}
+              onClick={() => void update.reload()}
+            >
+              {update.applying ? "Reloading…" : "Reload"}
+            </button>
+          </aside>
+        )}
+        {presenting && currentPage && (
+          <Presentation
+            pages={d.pages}
+            initial={currentIndex}
+            bindings={keys.bindings}
+            close={exitPresentation}
+          />
+        )}
+        {replay && currentPage && (
+          <ReplayDialog page={currentPage} close={() => setReplay(false)} />
+        )}
+        {commandDialog === "settings" && (
+          <SettingsDialog
+            timing={d.timing}
+            appearance={appearance}
+            close={closeCommandDialog}
+            shortcuts={() => setCommandDialog("shortcuts")}
+          />
+        )}
+        {commandDialog === "shortcuts" && (
+          <ShortcutSettings keys={keys} close={closeCommandDialog} />
+        )}
+      </div>
+    </StudioProvider>
   );
 }

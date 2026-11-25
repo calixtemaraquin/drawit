@@ -213,3 +213,35 @@ test("can request persistence from Settings after an automatic request was decli
   await expect(settings.getByText("Persistent", { exact: true })).toBeVisible();
   await expect(request).toHaveCount(0);
 });
+test("uses the Drawit mark in the library and every installation icon", async ({
+  page,
+}) => {
+  await page.goto(scope());
+  const brand = page.locator(".library-wordmark img");
+  await expect(brand).toBeVisible();
+  const marks = await brand.evaluate(async (brand) => {
+    const manifest = await (
+      await fetch(document.querySelector('link[rel="manifest"]').href)
+    ).json();
+    return Promise.all(
+      [brand.src, ...manifest.icons.map((icon) => icon.src)].map(
+        async (url) => {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 64;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(image, 0, 0, 64, 64);
+          const pixels = ctx.getImageData(0, 0, 64, 64).data;
+          let ink = 0;
+          for (let i = 0; i < pixels.length; i += 4)
+            if (pixels[i] > 235 && pixels[i + 3] > 250) ink++;
+          return ink;
+        },
+      ),
+    );
+  });
+  expect(marks).toHaveLength(4);
+  for (const pixels of marks) expect(pixels).toBeGreaterThan(150);
+});

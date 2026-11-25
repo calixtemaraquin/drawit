@@ -61,7 +61,7 @@ export function useDrawingPages({
       setPages(pagesRef.current);
       persist();
     },
-    [persist],
+    [busy, pagesRef, persist, setPages],
   );
   const switchPage = useCallback(
     async (id: string) => {
@@ -96,7 +96,24 @@ export function useDrawingPages({
       commit(!histories.current[id]);
       return activeRef.current === id;
     },
-    [commit, configure, fit, syncView, notify],
+    [
+      canvas,
+      pagesRef,
+      busy,
+      activeRef,
+      commit,
+      restoring,
+      setLoading,
+      histories,
+      setActivePage,
+      recentDeletion,
+      restoredDeletion,
+      configure,
+      pageViews,
+      fit,
+      syncView,
+      notify,
+    ],
   );
   const addPage = useCallback(() => {
     if (busy.current) return;
@@ -104,7 +121,7 @@ export function useDrawingPages({
     pagesRef.current = [...pagesRef.current, page];
     setPages(pagesRef.current);
     void switchPage(page.id);
-  }, [sheetSize, switchPage]);
+  }, [busy, nextPageNumber, pagesRef, setPages, sheetSize, switchPage]);
   const adjacentPage = useCallback(
     (direction: -1 | 1) => {
       const index = pagesRef.current.findIndex(
@@ -113,7 +130,7 @@ export function useDrawingPages({
       const page = pagesRef.current[index + direction];
       if (page) void switchPage(page.id);
     },
-    [switchPage],
+    [activeRef, pagesRef, switchPage],
   );
   const duplicatePage = useCallback(
     (id: string) => {
@@ -134,7 +151,7 @@ export function useDrawingPages({
       persist();
       void switchPage(copy.id);
     },
-    [persist, switchPage],
+    [busy, pagesRef, persist, setPages, switchPage],
   );
 
   const movePageBy = useCallback(
@@ -142,7 +159,7 @@ export function useDrawingPages({
       const index = pagesRef.current.findIndex((page) => page.id === id);
       if (index >= 0) reorderPage(id, index + direction);
     },
-    [reorderPage],
+    [activeRef, pagesRef, reorderPage],
   );
 
   const deletePage = useCallback(
@@ -226,7 +243,32 @@ export function useDrawingPages({
         }
       }
     },
-    [commit, configure, fit, syncView, syncHistory, notify, sheetSize, persist],
+    [
+      activeRef,
+      canvas,
+      busy,
+      commit,
+      pagesRef,
+      restoring,
+      setPages,
+      deletedRef,
+      setDeletedPages,
+      recentDeletion,
+      restoredDeletion,
+      syncHistory,
+      persist,
+      notify,
+      setLoading,
+      setPageMotion,
+      setActivePage,
+      pageViews,
+      fit,
+      configure,
+      histories,
+      nextPageNumber,
+      sheetSize,
+      syncView,
+    ],
   );
   const restoreDeletedPage = useCallback(async () => {
     const c = canvas.current,
@@ -276,16 +318,36 @@ export function useDrawingPages({
       busy.current = false;
       configure();
     }
-  }, [commit, configure, fit, syncView, syncHistory, notify]);
+  }, [
+    canvas,
+    deletedRef,
+    busy,
+    commit,
+    restoring,
+    configure,
+    pagesRef,
+    setPages,
+    setDeletedPages,
+    activeRef,
+    setActivePage,
+    recentDeletion,
+    pageViews,
+    fit,
+    histories,
+    restoredDeletion,
+    syncHistory,
+    notify,
+    syncView,
+  ]);
   const undo = useCallback(() => {
     if (recentDeletion.current) void restoreDeletedPage();
     else void restore(-1);
-  }, [restoreDeletedPage, restore]);
+  }, [recentDeletion, restoreDeletedPage, restore]);
   const redo = useCallback(() => {
     const deletion = restoredDeletion.current;
     if (deletion?.sheetId === activeRef.current) void deletePage(deletion);
     else void restore(1);
-  }, [deletePage, restore]);
+  }, [activeRef, deletePage, restore, restoredDeletion]);
   return {
     renamePage,
     duplicatePage,

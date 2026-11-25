@@ -82,18 +82,21 @@ export function useDrawingAnnotations({
       c.requestRenderAll();
       commit();
     },
-    [activeTool, commit, configure, setTool],
+    [activeTool, busy, canvas, commit, configure, setTool, toolRef],
   );
 
-  const editNote = useCallback((point: Coordinate, object?: FabricObject) => {
-    setNote({
-      book: projectIdRef.current,
-      sheet: activeRef.current,
-      point: object?.getCenterPoint() ?? point,
-      id: object?.id,
-      text: typeof object?.noteText === "string" ? object.noteText : "",
-    });
-  }, []);
+  const editNote = useCallback(
+    (point: Coordinate, object?: FabricObject) => {
+      setNote({
+        book: projectIdRef.current,
+        sheet: activeRef.current,
+        point: object?.getCenterPoint() ?? point,
+        id: object?.id,
+        text: typeof object?.noteText === "string" ? object.noteText : "",
+      });
+    },
+    [activeRef, projectIdRef],
+  );
 
   function saveNote(draft: NoteDraft, value: string) {
     if (
@@ -124,7 +127,7 @@ export function useDrawingAnnotations({
       const position = point ?? c.getVpCenter().subtract(new Point(65, 15));
       place(signatureObject(position, signature, colorRef.current), true);
     },
-    [place],
+    [busy, canvas, colorRef, place],
   );
 
   async function saveSignature(paths: string[]) {

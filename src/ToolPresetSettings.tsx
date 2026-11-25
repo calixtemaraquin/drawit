@@ -1,15 +1,15 @@
+import { useStudioPresets, useStudioTools } from "./studioContexts";
 import { useState } from "react";
 import { MAX_PRESETS } from "./toolPreferences";
-import type { StudioDrawing } from "./studioControls";
 
 export function ToolPresetSettings({
-  d,
   shortcut,
 }: {
-  d: StudioDrawing;
   shortcut: (id: string) => string;
 }) {
-  const { presets, selectedPreset, savePreset, removePreset } = d.preferences;
+  const preferences = useStudioPresets();
+  const tools = useStudioTools();
+  const { presets, selectedPreset, savePreset, removePreset } = preferences;
   const selected = presets.find((item) => item.id === selectedPreset);
   const [draft, setDraft] = useState<{ name: string; id?: string }>();
 
@@ -20,7 +20,7 @@ export function ToolPresetSettings({
         <select
           value={selected?.id ?? ""}
           onChange={(event) => {
-            d.choosePreset(
+            tools.choosePreset(
               presets.findIndex((item) => item.id === event.target.value),
             );
             setDraft(undefined);
@@ -46,10 +46,10 @@ export function ToolPresetSettings({
             savePreset(
               draft.name,
               {
-                tool: d.tool === "marker" ? "marker" : "pencil",
-                color: d.color,
-                width: d.strokeWidth,
-                smoothing: d.smoothing,
+                tool: tools.tool === "marker" ? "marker" : "pencil",
+                color: tools.color,
+                width: tools.strokeWidth,
+                smoothing: tools.smoothing,
               },
               draft.id,
             );
@@ -111,21 +111,23 @@ export function ToolPresetSettings({
   );
 }
 
-export function RecentColors({ d }: { d: StudioDrawing }) {
-  if (!d.preferences.recent.length) return null;
+export function RecentColors() {
+  const preferences = useStudioPresets();
+  const tools = useStudioTools();
+  if (!preferences.recent.length) return null;
   return (
     <section className="recent-colors" aria-label="Recent colors">
       <div className="settings-heading">Recent colors</div>
       <div className="color-palette">
-        {d.preferences.recent.map((color) => (
+        {preferences.recent.map((color) => (
           <button
             type="button"
             key={color}
-            className={`swatch ${d.color === color ? "selected" : ""}`}
+            className={`swatch ${tools.color === color ? "selected" : ""}`}
             style={{ background: color }}
             aria-label={`Recent color ${color}`}
-            aria-pressed={d.color === color}
-            onClick={() => d.changeColor(color)}
+            aria-pressed={tools.color === color}
+            onClick={() => tools.changeColor(color)}
           />
         ))}
       </div>

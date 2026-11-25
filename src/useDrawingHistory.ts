@@ -40,7 +40,7 @@ export function useDrawingHistory({
       redo:
         restoredDeletion.current?.sheetId === activeRef.current || !!h?.canRedo,
     });
-  }, []);
+  }, [activeRef, histories, recentDeletion, restoredDeletion]);
   const snapshot = useCallback(() => {
     const c = canvas.current;
     if (!c) return null;
@@ -48,7 +48,7 @@ export function useDrawingHistory({
     delete data.clipPath;
     delete data.backgroundImage;
     return data;
-  }, []);
+  }, [canvas]);
   const commit = useCallback(
     (addHistory = true, replay?: -1 | 1) => {
       const c = canvas.current;
@@ -95,7 +95,23 @@ export function useDrawingHistory({
       syncHistory();
       persist();
     },
-    [recordTiming, snapshot, syncSelection, syncHistory, persist],
+    [
+      canvas,
+      restoring,
+      pagesRef,
+      recordTiming,
+      projectIdRef,
+      histories,
+      snapshot,
+      activeRef,
+      pageViews,
+      syncSelection,
+      syncHistory,
+      persist,
+      recentDeletion,
+      restoredDeletion,
+      setPages,
+    ],
   );
 
   const reorderPage = useCallback(
@@ -113,7 +129,17 @@ export function useDrawingHistory({
       syncHistory();
       persist();
     },
-    [syncHistory, persist],
+    [
+      histories,
+      activeRef,
+      busy,
+      pagesRef,
+      setPages,
+      recentDeletion,
+      restoredDeletion,
+      syncHistory,
+      persist,
+    ],
   );
 
   const restore = useCallback(
@@ -152,7 +178,20 @@ export function useDrawingHistory({
         configure();
       }
     },
-    [configure, commit, notify, syncHistory, persist],
+    [
+      canvas,
+      histories,
+      activeRef,
+      busy,
+      restoring,
+      configure,
+      pagesRef,
+      setPages,
+      syncHistory,
+      persist,
+      commit,
+      notify,
+    ],
   );
   return { commit, syncHistory, restore, historyState, reorderPage };
 }

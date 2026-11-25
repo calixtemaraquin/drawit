@@ -5,7 +5,40 @@ import type { StudioDrawing } from "./studioControls";
 type Action = (() => unknown) | false | undefined;
 
 export function studioCommands(
-  d: StudioDrawing,
+  d: Pick<
+    StudioDrawing,
+    | "addPage"
+    | "adjacentPage"
+    | "changeGroup"
+    | "choosePreset"
+    | "clearSelection"
+    | "copyObjects"
+    | "createExample"
+    | "deletePage"
+    | "deletedPages"
+    | "duplicate"
+    | "duplicatePage"
+    | "exportImage"
+    | "exportPdf"
+    | "exportProject"
+    | "fit"
+    | "hasClipboard"
+    | "historyState"
+    | "loading"
+    | "movePageBy"
+    | "pages"
+    | "pasteObjects"
+    | "preferences"
+    | "redo"
+    | "remove"
+    | "restoreDeletedPage"
+    | "selected"
+    | "setEraserSize"
+    | "setTool"
+    | "switchPage"
+    | "undo"
+    | "zoom"
+  >,
   page: DrawingPage | undefined,
   inBook: boolean,
   showEntries: boolean,

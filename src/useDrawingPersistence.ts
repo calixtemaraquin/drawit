@@ -36,7 +36,7 @@ export function useDrawingPersistence({
       deletedPages: deletedRef.current,
       nextPageNumber: nextPageNumber.current,
     }),
-    [],
+    [activeRef, deletedRef, nameRef, nextPageNumber, pagesRef],
   );
   const saveNow = useCallback(async () => {
     const revision = saveRevision.current;
@@ -54,7 +54,7 @@ export function useDrawingPersistence({
         setSaveState("Storage unavailable. Download a copy.");
       return false;
     }
-  }, [projectData]);
+  }, [projectData, projectIdRef, setFolders, setLibrary]);
   const persist = useCallback(() => {
     clearTimeout(saveTimer.current);
     saveRevision.current++;
@@ -74,7 +74,7 @@ export function useDrawingPersistence({
     saveTimer.current = setTimeout(() => {
       void saveNow();
     }, 600);
-  }, [saveNow]);
+  }, [nameRef, pagesRef, projectIdRef, saveNow, setLibrary]);
   useEffect(() => {
     const flush = () => {
       if (busy.current) return;
@@ -87,17 +87,18 @@ export function useDrawingPersistence({
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", visibility);
     return () => {
+      clearTimeout(saveTimer.current);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [saveNow]);
+  }, [busy, saveNow]);
   const rename = useCallback(
     (value: string) => {
       setName(value);
       nameRef.current = value;
       persist();
     },
-    [persist],
+    [nameRef, persist, setName],
   );
   const flushProject = useCallback(async (): Promise<boolean> => {
     if (busy.current) return false;
@@ -106,7 +107,7 @@ export function useDrawingPersistence({
     const saved = await saveNow();
     if (!saved) notify("Could not save. Export this book to keep a copy.");
     return saved;
-  }, [commit, notify, saveNow]);
+  }, [busy, commit, notify, saveNow]);
   return {
     projectData,
     saveNow,

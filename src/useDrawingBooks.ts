@@ -84,7 +84,27 @@ export function useDrawingBooks({
       setActivePage(page.id);
       fit();
     },
-    [fit],
+    [
+      activeRef,
+      canvas,
+      deletedRef,
+      fit,
+      histories,
+      nameRef,
+      nextPageNumber,
+      pageViews,
+      pagesRef,
+      projectIdRef,
+      recentDeletion,
+      restoredDeletion,
+      setActivePage,
+      setDeletedPages,
+      setFolders,
+      setLibrary,
+      setName,
+      setPages,
+      setProjectId,
+    ],
   );
   const openProject = useCallback(
     async (id: string): Promise<boolean> => {
@@ -116,7 +136,18 @@ export function useDrawingBooks({
         configure();
       }
     },
-    [activateProject, commit, configure, notify, saveNow],
+    [
+      activateProject,
+      busy,
+      commit,
+      configure,
+      notify,
+      projectIdRef,
+      restoring,
+      saveNow,
+      saveTimer,
+      setLoading,
+    ],
   );
   const createProject = useCallback(
     async (requestedName: string, folderId: string): Promise<boolean> => {
@@ -158,7 +189,19 @@ export function useDrawingBooks({
         configure();
       }
     },
-    [activateProject, commit, configure, notify, saveNow, sheetSize],
+    [
+      activateProject,
+      busy,
+      canvas,
+      commit,
+      configure,
+      notify,
+      restoring,
+      saveNow,
+      saveTimer,
+      setLoading,
+      sheetSize,
+    ],
   );
   const removeProject = useCallback(
     async (id: string): Promise<boolean> => {
@@ -184,7 +227,16 @@ export function useDrawingBooks({
         return false;
       }
     },
-    [createProject, library, notify, openProject],
+    [
+      busy,
+      createProject,
+      library,
+      notify,
+      openProject,
+      projectIdRef,
+      setFolders,
+      setLibrary,
+    ],
   );
   const createFolder = useCallback(
     async (name: string): Promise<string | null> => {
@@ -198,7 +250,7 @@ export function useDrawingBooks({
         return null;
       }
     },
-    [notify],
+    [notify, setFolders],
   );
   const renameFolder = useCallback(
     async (id: string, name: string): Promise<boolean> => {
@@ -211,7 +263,7 @@ export function useDrawingBooks({
         return false;
       }
     },
-    [notify],
+    [notify, setFolders],
   );
   const deleteFolder = useCallback(
     async (id: string): Promise<boolean> => {
@@ -225,7 +277,7 @@ export function useDrawingBooks({
         return false;
       }
     },
-    [notify],
+    [notify, setFolders],
   );
   const renameBook = useCallback(
     async (id: string, value: string): Promise<boolean> => {
@@ -245,7 +297,7 @@ export function useDrawingBooks({
         return false;
       }
     },
-    [notify, rename, saveNow],
+    [notify, projectIdRef, rename, saveNow, saveTimer, setLibrary],
   );
   return {
     activateProject,

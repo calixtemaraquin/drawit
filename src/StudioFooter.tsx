@@ -1,4 +1,10 @@
-import { useEffect, useMemo } from "react";
+import {
+  useStudioBooks,
+  useStudioHistory,
+  useStudioSheets,
+  useStudioView,
+} from "./studioContexts";
+import { memo, useEffect, useState } from "react";
 import { SheetPanel } from "./SheetPanel";
 import { SheetThumbnails } from "./sheetThumbnails";
 import type { Bindings } from "./commands";
@@ -7,14 +13,12 @@ import type { DrawingPage } from "./project";
 import {
   IconButton,
   type Setter,
-  type StudioDrawing,
   type StudioMenu,
   type StudioScreen,
   type ToggleMenu,
 } from "./studioControls";
 
-export function StudioFooter({
-  d,
+export const StudioFooter = memo(function StudioFooter({
   screen,
   currentIndex,
   currentPage,
@@ -30,7 +34,6 @@ export function StudioFooter({
   bindings,
   openAlignment,
 }: {
-  d: StudioDrawing;
   screen: StudioScreen;
   menu: StudioMenu;
   toggleMenu: ToggleMenu;
@@ -46,22 +49,26 @@ export function StudioFooter({
   bindings: Bindings;
   openAlignment: () => void;
 }) {
-  const thumbnails = useMemo(() => new SheetThumbnails(), [d.projectId]);
-  useEffect(() => () => thumbnails.clear(), [thumbnails]);
+  const bookState = useStudioBooks();
+  const history = useStudioHistory();
+  const sheets = useStudioSheets();
+  const viewport = useStudioView();
+  const [thumbnails] = useState(() => new SheetThumbnails());
+  useEffect(() => () => thumbnails.clear(), [thumbnails, bookState.projectId]);
   return (
     <footer className="statusbar" inert={screen !== "book"}>
       <div className="history-controls">
         <IconButton
           icon="undo"
           label="Undo (Ctrl+Z)"
-          onClick={d.undo}
-          disabled={!d.historyState.undo || d.loading}
+          onClick={history.undo}
+          disabled={!history.historyState.undo || bookState.loading}
         />
         <IconButton
           icon="redo"
           label="Redo (Ctrl+Shift+Z)"
-          onClick={d.redo}
-          disabled={!d.historyState.redo || d.loading}
+          onClick={history.redo}
+          disabled={!history.historyState.redo || bookState.loading}
         />
         <span className="status-divider" />
         <IconButton
@@ -74,27 +81,29 @@ export function StudioFooter({
         <IconButton
           icon="left"
           label="Previous sheet"
-          onClick={() => d.adjacentPage(-1)}
-          disabled={currentIndex === 0 || d.loading}
+          onClick={() => sheets.adjacentPage(-1)}
+          disabled={currentIndex === 0 || bookState.loading}
         />
         <button
           className="sheet-picker"
           onClick={() => toggleMenu("sheets")}
           aria-expanded={menu === "sheets"}
-          aria-label={`Sheets ${currentIndex + 1} / ${d.pages.length}`}
+          aria-label={`Sheets ${currentIndex + 1} / ${sheets.pages.length}`}
         >
           <Icon name="layers" size={18} />
           <span>Sheets</span>{" "}
           <span className="sheet-count">
-            {currentIndex + 1} / {d.pages.length}
+            {currentIndex + 1} / {sheets.pages.length}
           </span>
           <Icon name="chevron" size={18} />
         </button>
         <IconButton
           icon="right"
           label="Next sheet"
-          onClick={() => d.adjacentPage(1)}
-          disabled={currentIndex === d.pages.length - 1 || d.loading}
+          onClick={() => sheets.adjacentPage(1)}
+          disabled={
+            currentIndex === sheets.pages.length - 1 || bookState.loading
+          }
         />
         <IconButton
           icon="plus"
@@ -103,12 +112,11 @@ export function StudioFooter({
               ? `New sheet (${shortcut("new-sheet")})`
               : "New sheet"
           }
-          onClick={d.addPage}
-          disabled={d.loading}
+          onClick={sheets.addPage}
+          disabled={bookState.loading}
         />
         {menu === "sheets" && (
           <SheetPanel
-            d={d}
             currentPage={currentPage}
             cache={thumbnails}
             bindings={bindings}
@@ -135,18 +143,22 @@ export function StudioFooter({
         <IconButton
           icon="minus"
           label="Zoom out"
-          onClick={() => d.zoom(1 / 1.2)}
+          onClick={() => viewport.zoom(1 / 1.2)}
         />
         <button
           className="zoom-value"
-          onClick={d.fit}
+          onClick={viewport.fit}
           title={
             shortcut("fit") ? `Reset view (${shortcut("fit")})` : "Reset view"
           }
         >
-          {Math.round(d.view.zoom * 100)} %
+          {Math.round(viewport.view.zoom * 100)} %
         </button>
-        <IconButton icon="plus" label="Zoom in" onClick={() => d.zoom(1.2)} />
+        <IconButton
+          icon="plus"
+          label="Zoom in"
+          onClick={() => viewport.zoom(1.2)}
+        />
         <IconButton
           icon="ruler"
           label="Alignment settings"
@@ -160,7 +172,7 @@ export function StudioFooter({
               : "Start presentation"
           }
           onClick={startPresentation}
-          disabled={d.loading}
+          disabled={bookState.loading}
         />
         <IconButton
           icon="expand"
@@ -170,4 +182,4 @@ export function StudioFooter({
       </div>
     </footer>
   );
-}
+});

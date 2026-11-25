@@ -154,7 +154,19 @@ export function useDrawingExample({
     commit();
     fit();
     notify("Sample sheet added to your book.");
-  }, [switchPage, configure, commit, fit, notify]);
+  }, [
+    busy,
+    nextPageNumber,
+    pagesRef,
+    setPages,
+    switchPage,
+    canvas,
+    activeRef,
+    configure,
+    commit,
+    fit,
+    notify,
+  ]);
 
   return { createExample };
 }

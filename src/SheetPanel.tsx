@@ -1,3 +1,4 @@
+import { useStudioSheets, useStudioBooks } from "./studioContexts";
 import { memo, useEffect, useLayoutEffect, useState } from "react";
 import { eventShortcut, shortcutFor, type Bindings } from "./commands";
 import { Icon } from "./icons";
@@ -5,7 +6,6 @@ import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
 import { useSheetDrag } from "./useSheetDrag";
 import type { SheetThumbnails } from "./sheetThumbnails";
 import type { DrawingPage } from "./project";
-import type { StudioDrawing } from "./studioControls";
 
 const SheetPreview = memo(function SheetPreview({
   cache,
@@ -15,11 +15,7 @@ const SheetPreview = memo(function SheetPreview({
   page: DrawingPage;
 }) {
   const [url, setUrl] = useState<string | null>(null);
-  const { id, json, document, width, height } = page;
-  useEffect(
-    () => cache.watch(page, setUrl),
-    [cache, id, json, document, width, height],
-  );
+  useEffect(() => cache.watch(page, setUrl), [cache, page]);
   return (
     <span className="sheet-thumbnail">
       {url ? (
@@ -32,19 +28,22 @@ const SheetPreview = memo(function SheetPreview({
 });
 
 export function SheetPanel({
-  d,
   currentPage,
   cache,
   close,
   bindings,
 }: {
-  d: StudioDrawing;
   currentPage?: DrawingPage;
   cache: SheetThumbnails;
   close: () => void;
   bindings: Bindings;
 }) {
-  const { pages, activePage, reorderPage, loading } = d;
+  const sheets = useStudioSheets();
+  const bookState = useStudioBooks();
+  const pages = sheets.pages;
+  const activePage = sheets.activePage;
+  const reorderPage = sheets.reorderPage;
+  const loading = bookState.loading;
   const drag = useSheetDrag(pages, reorderPage);
   const [metrics, setMetrics] = useState({
     top: 0,
@@ -57,19 +56,22 @@ export function SheetPanel({
     setMetrics({ top: node.scrollTop, height: node.clientHeight });
   }
 
+  const [openingIndex] = useState(() =>
+    pages.findIndex((page) => page.id === activePage),
+  );
   useLayoutEffect(() => {
     const node = drag.list.current;
     if (!node) return;
-    const current = pages.findIndex((page) => page.id === activePage);
     node.scrollTop = Math.max(
       0,
-      current * SHEET_ROW_HEIGHT - (node.clientHeight - SHEET_ROW_HEIGHT) / 2,
+      openingIndex * SHEET_ROW_HEIGHT -
+        (node.clientHeight - SHEET_ROW_HEIGHT) / 2,
     );
     updateRange(node);
     const observer = new ResizeObserver(() => updateRange(node));
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [drag.list, openingIndex]);
 
   const { start, end } = sheetWindow(pages.length, metrics.top, metrics.height);
   const menuPage = pages.find((page) => page.id === actions);
@@ -88,17 +90,21 @@ export function SheetPanel({
           value={currentPage?.name || ""}
           maxLength={60}
           disabled={loading}
-          onChange={(event) => d.renamePage(activePage, event.target.value)}
-          onBlur={() => void d.flushProject()}
+          onChange={(event) =>
+            sheets.renamePage(activePage, event.target.value)
+          }
+          onBlur={() => void bookState.flushProject()}
           aria-label="Sheet name"
         />
       </label>
       <label className="sheet-rename">
         New sheet size
         <select
-          value={d.sheetSize}
+          value={sheets.sheetSize}
           onChange={(event) =>
-            d.setSheetSize(event.target.value === "a4" ? "a4" : "landscape")
+            sheets.setSheetSize(
+              event.target.value === "a4" ? "a4" : "landscape",
+            )
           }
           disabled={loading}
         >
@@ -186,7 +192,7 @@ export function SheetPanel({
                   aria-pressed={page.id === activePage}
                   disabled={loading}
                   onClick={() => {
-                    void d.switchPage(page.id);
+                    void sheets.switchPage(page.id);
                     close();
                   }}
                 >
@@ -233,7 +239,7 @@ export function SheetPanel({
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                d.renamePage(menuPage.id, rename.trim() || menuPage.name);
+                sheets.renamePage(menuPage.id, rename.trim() || menuPage.name);
                 setRename(undefined);
                 setActions(undefined);
               }}
@@ -252,7 +258,7 @@ export function SheetPanel({
               <button
                 type="button"
                 onClick={() => {
-                  d.duplicatePage(menuPage.id);
+                  sheets.duplicatePage(menuPage.id);
                   close();
                 }}
               >
@@ -264,7 +270,7 @@ export function SheetPanel({
               <button
                 type="button"
                 onClick={() => {
-                  d.deletePage(menuPage.id);
+                  sheets.deletePage(menuPage.id);
                   close();
                 }}
               >
@@ -278,18 +284,18 @@ export function SheetPanel({
       <button
         className="menu-item"
         onClick={() => {
-          d.deletePage();
+          sheets.deletePage();
           close();
         }}
         disabled={loading}
       >
         <Icon name="trash" size={18} /> Delete this sheet
       </button>
-      {d.deletedPages.length > 0 && (
+      {sheets.deletedPages.length > 0 && (
         <button
           className="menu-item"
           onClick={() => {
-            void d.restoreDeletedPage();
+            void sheets.restoreDeletedPage();
             close();
           }}
           disabled={loading}

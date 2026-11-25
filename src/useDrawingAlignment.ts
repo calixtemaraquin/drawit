@@ -42,7 +42,7 @@ export function useDrawingAlignment({
     () =>
       pagesRef.current.find((page) => page.id === activeRef.current)?.guides ??
       [],
-    [],
+    [activeRef, pagesRef],
   );
 
   const changeGuide = useCallback(
@@ -69,7 +69,7 @@ export function useDrawingAlignment({
       setPages(pagesRef.current);
       persist();
     },
-    [getGuides, persist],
+    [activeRef, busy, getGuides, pagesRef, persist, setPages],
   );
 
   return { options, setOptions, liveOptions, x, y, getGuides, changeGuide };

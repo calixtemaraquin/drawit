@@ -1,16 +1,16 @@
+import { useStudioBooks } from "./studioContexts";
+import { memo } from "react";
 import { StudioExportMenu } from "./StudioExportMenu";
 import { Brand } from "./Brand";
 import { Icon } from "./icons";
 import type {
   Setter,
-  StudioDrawing,
   StudioMenu,
   StudioScreen,
   ToggleMenu,
 } from "./studioControls";
 
-export function StudioHeader({
-  d,
+export const StudioHeader = memo(function StudioHeader({
   screen,
   showLibrary,
   menu,
@@ -22,7 +22,6 @@ export function StudioHeader({
   openReplay,
   shortcut,
 }: {
-  d: StudioDrawing;
   screen: StudioScreen;
   menu: StudioMenu;
   toggleMenu: ToggleMenu;
@@ -34,6 +33,7 @@ export function StudioHeader({
   openReplay: () => void;
   shortcut: (id: string) => string;
 }) {
+  const bookState = useStudioBooks();
   return (
     <header className="app-header" inert={screen !== "book"}>
       <button
@@ -45,19 +45,19 @@ export function StudioHeader({
       </button>
       <div className="project-info">
         <input
-          value={d.name}
+          value={bookState.name}
           maxLength={60}
-          onChange={(event) => d.rename(event.target.value)}
-          onBlur={() => void d.flushProject()}
+          onChange={(event) => bookState.rename(event.target.value)}
+          onBlur={() => void bookState.flushProject()}
           aria-label="Book name"
-          disabled={d.loading}
+          disabled={bookState.loading}
         />
         <span
-          className={`save-status ${d.saveState === "Saved on this device" ? "saved" : ""}`}
-          title={d.saveState}
+          className={`save-status ${bookState.saveState === "Saved on this device" ? "saved" : ""}`}
+          title={bookState.saveState}
         >
           <span aria-hidden="true" />
-          <span>{d.saveState}</span>
+          <span>{bookState.saveState}</span>
         </span>
       </div>
       <div className="header-actions">
@@ -66,7 +66,7 @@ export function StudioHeader({
           onClick={() => showLibrary(true)}
           aria-label="Books"
           title="Books"
-          disabled={d.loading}
+          disabled={bookState.loading}
         >
           <Icon name="folder" size={18} />
           <span>Books</span>
@@ -74,7 +74,7 @@ export function StudioHeader({
         <button
           className="secondary-button import-button"
           onClick={openImport}
-          disabled={d.loading}
+          disabled={bookState.loading}
           aria-label="Import a file"
           title="Import a file"
         >
@@ -108,7 +108,7 @@ export function StudioHeader({
             onClick={() => toggleMenu("export")}
             aria-expanded={menu === "export"}
             aria-label="Export"
-            disabled={d.loading}
+            disabled={bookState.loading}
           >
             <Icon name="download" size={18} />
             <span>Export</span>
@@ -117,7 +117,6 @@ export function StudioHeader({
           {menu === "export" && (
             <StudioExportMenu
               openReplay={openReplay}
-              d={d}
               shortcut={shortcut("book")}
               close={() => setMenu(null)}
             />
@@ -126,4 +125,4 @@ export function StudioHeader({
       </div>
     </header>
   );
-}
+});

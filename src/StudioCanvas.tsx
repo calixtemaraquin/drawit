@@ -1,3 +1,12 @@
+import {
+  useStudioAnnotations,
+  useStudioView,
+  useStudioSelection,
+  useStudioBooks,
+  useStudioTools,
+  useStudioSheets,
+} from "./studioContexts";
+import { memo } from "react";
 import { SheetStart } from "./SheetStart";
 import type { CSSProperties } from "react";
 import { NoteEditor, SheetNotes } from "./SheetNotes";
@@ -7,15 +16,10 @@ import type { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
 import { AlignmentOverlay } from "./AlignmentOverlay";
 import { Icon } from "./icons";
-import {
-  IconButton,
-  type StudioDrawing,
-  type StudioScreen,
-} from "./studioControls";
+import { IconButton, type StudioScreen } from "./studioControls";
 import type { DrawingPage } from "./project";
 
-export function StudioCanvas({
-  d,
+export const StudioCanvas = memo(function StudioCanvas({
   screen,
   currentPage,
   grid,
@@ -25,7 +29,6 @@ export function StudioCanvas({
   shortcut,
   findLabel,
 }: {
-  d: StudioDrawing;
   screen: StudioScreen;
   currentPage?: DrawingPage;
   grid: boolean;
@@ -35,14 +38,21 @@ export function StudioCanvas({
   findLabel: string;
   shortcut: (id: string) => string;
 }) {
+  const annotations = useStudioAnnotations();
+  const viewport = useStudioView();
+  const selection = useStudioSelection();
+  const bookState = useStudioBooks();
+  const tools = useStudioTools();
+  const sheets = useStudioSheets();
   const hit = search.highlight;
-  const gridSpacing = d.alignment.options.gridSize * d.view.zoom;
-  const empty = !d.objects.length && !currentPage?.document && !d.loading;
+  const gridSpacing = viewport.alignment.options.gridSize * viewport.view.zoom;
+  const empty =
+    !selection.objects.length && !currentPage?.document && !bookState.loading;
   return (
     <main
       className="workspace"
       aria-label="Drawing sheet"
-      aria-busy={d.loading}
+      aria-busy={bookState.loading}
       inert={screen !== "book"}
     >
       <div className="workspace-caption">
@@ -51,7 +61,7 @@ export function StudioCanvas({
           {currentPage?.name}
         </span>
         <div className="sheet-caption-actions">
-          <SheetNotes d={d} />
+          <SheetNotes />
           {currentPage?.document && (
             <div className="pdf-sheet-actions">
               <span>PDF background is locked</span>
@@ -66,13 +76,13 @@ export function StudioCanvas({
         </div>
       </div>
       <div
-        className={`sheet-surface ${grid ? "paper-grid" : ""} ${d.pageMotion ? `motion-${d.pageMotion}` : ""} ${d.loading ? "sheet-busy" : ""}`}
-        ref={d.stageEl}
+        className={`sheet-surface ${grid ? "paper-grid" : ""} ${viewport.pageMotion ? `motion-${viewport.pageMotion}` : ""} ${bookState.loading ? "sheet-busy" : ""}`}
+        ref={viewport.stageEl}
         style={
           grid
             ? ({
                 backgroundSize: `${gridSpacing}px ${gridSpacing}px`,
-                backgroundPosition: `${d.view.x}px ${d.view.y}px`,
+                backgroundPosition: `${viewport.view.x}px ${viewport.view.y}px`,
                 "--grid-offset": `${-gridSpacing / 2}px`,
               } as CSSProperties)
             : undefined
@@ -85,14 +95,14 @@ export function StudioCanvas({
             }
             aria-hidden="true"
             style={{
-              left: d.view.x,
-              top: d.view.y,
-              width: currentPage.width * d.view.zoom,
-              height: currentPage.height * d.view.zoom,
+              left: viewport.view.x,
+              top: viewport.view.y,
+              width: currentPage.width * viewport.view.zoom,
+              height: currentPage.height * viewport.view.zoom,
             }}
           />
         )}
-        <canvas ref={d.canvasEl} aria-label="Drawing canvas" />
+        <canvas ref={viewport.canvasEl} aria-label="Drawing canvas" />
         {hit && (
           <div
             className="pdf-search-highlight"
@@ -100,56 +110,57 @@ export function StudioCanvas({
             style={{
               width: hit.width,
               height: hit.height,
-              transform: `translate(${d.view.x}px, ${d.view.y}px) scale(${d.view.zoom * hit.scaleX}, ${d.view.zoom * hit.scaleY}) translate(${hit.x}px, ${hit.y}px) rotate(${hit.angle}rad)`,
+              transform: `translate(${viewport.view.x}px, ${viewport.view.y}px) scale(${viewport.view.zoom * hit.scaleX}, ${viewport.view.zoom * hit.scaleY}) translate(${hit.x}px, ${hit.y}px) rotate(${hit.angle}rad)`,
             }}
           />
         )}
         {screen === "book" &&
-          d.tool === "text-select" &&
-          d.pdfText?.runs.some(({ text }) => text.trim()) && (
-            <PdfTextSelection text={d.pdfText} view={d.view} />
+          tools.tool === "text-select" &&
+          viewport.pdfText?.runs.some(({ text }) => text.trim()) && (
+            <PdfTextSelection text={viewport.pdfText} view={viewport.view} />
           )}
-        <div ref={d.cursorEl} className="eraser-cursor" />
+        <div ref={viewport.cursorEl} className="eraser-cursor" />
         <AlignmentOverlay
-          sheet={d.activePage}
+          sheet={sheets.activePage}
           guides={currentPage?.guides ?? []}
-          alignment={d.alignment}
-          view={d.view}
-          hidden={screen !== "book" || uiHidden || d.loading}
+          alignment={viewport.alignment}
+          view={viewport.view}
+          hidden={screen !== "book" || uiHidden || bookState.loading}
         />
         {empty && !uiHidden && (
           <div className="empty-canvas">
             <SheetStart
               shortcut={shortcut}
-              newSheet={d.addPage}
+              newSheet={sheets.addPage}
               openImport={openImport}
             />
           </div>
         )}
       </div>
-      {screen === "book" && d.annotations.note && !d.loading && (
+      {screen === "book" && annotations.note && !bookState.loading && (
         <NoteEditor
           key={
-            d.annotations.note.id ||
-            `${d.annotations.note.point.x},${d.annotations.note.point.y}`
+            annotations.note.id ||
+            `${annotations.note.point.x},${annotations.note.point.y}`
           }
-          d={d}
-          note={d.annotations.note}
+          note={annotations.note}
         />
       )}
-      {screen === "book" && d.annotations.signatureOpen && (
+      {screen === "book" && annotations.signatureOpen && (
         <SignatureDialog
-          close={() => d.annotations.setSignatureOpen(false)}
-          save={d.annotations.saveSignature}
+          close={() => annotations.setSignatureOpen(false)}
+          save={annotations.saveSignature}
         />
       )}
-      {search.open && <PdfSearchBar search={search} loading={d.loading} />}
-      {d.loading && (
+      {search.open && (
+        <PdfSearchBar search={search} loading={bookState.loading} />
+      )}
+      {bookState.loading && (
         <div className="operation-overlay" role="status">
           <span className="spinner" />
-          <span>{d.operation || "Loading sheet…"}</span>
+          <span>{viewport.operation || "Loading sheet…"}</span>
         </div>
       )}
     </main>
   );
-}
+});

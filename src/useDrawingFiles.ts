@@ -89,7 +89,7 @@ export function useDrawingFiles({
         pendingImageExports.current--;
       }
     },
-    [commit, notify, imageOptions],
+    [canvas, busy, commit, pagesRef, nameRef, activeRef, imageOptions, notify],
   );
   const exportPdf = useCallback(async () => {
     if (busy.current) return;
@@ -112,7 +112,16 @@ export function useDrawingFiles({
       setOperation("");
       configure();
     }
-  }, [commit, configure, notify]);
+  }, [
+    busy,
+    commit,
+    configure,
+    nameRef,
+    notify,
+    pagesRef,
+    setLoading,
+    setOperation,
+  ]);
   const importPdf = useCallback(
     async (file: File) => {
       if (busy.current) return;
@@ -142,7 +151,18 @@ export function useDrawingFiles({
         configure();
       }
     },
-    [commit, configure, switchPage, notify, persist],
+    [
+      busy,
+      commit,
+      setLoading,
+      setOperation,
+      configure,
+      pagesRef,
+      setPages,
+      persist,
+      switchPage,
+      notify,
+    ],
   );
   const exportProject = useCallback(() => {
     if (busy.current) return;
@@ -154,7 +174,7 @@ export function useDrawingFiles({
       `${nameRef.current || "My drawing"}.drawit.json`,
     );
     notify("Drawit file downloaded. You can reopen it here.");
-  }, [commit, notify, projectData]);
+  }, [busy, commit, nameRef, notify, projectData]);
   const importProject = useCallback(
     async (file: File) => {
       const c = canvas.current;
@@ -191,7 +211,20 @@ export function useDrawingFiles({
         configure();
       }
     },
-    [activateProject, configure, commit, library, notify, saveNow],
+    [
+      canvas,
+      busy,
+      setLoading,
+      configure,
+      commit,
+      saveTimer,
+      saveNow,
+      library,
+      restoring,
+      activateProject,
+      notify,
+      projectIdRef,
+    ],
   );
   const importImage = useCallback(
     async (file: File) => {
@@ -233,7 +266,7 @@ export function useDrawingFiles({
         configure();
       }
     },
-    [commit, configure, notify],
+    [busy, canvas, commit, configure, notify, setLoading, setTool, toolRef],
   );
 
   return {

@@ -165,7 +165,7 @@ export function useDrawingTools({
     if (cursorEl.current && t !== "eraser")
       cursorEl.current.style.display = "none";
     c.requestRenderAll();
-  }, [activeTool]);
+  }, [activeTool, busy, canvas]);
   const changeSelectionMode = useCallback(
     (mode: SelectionMode) => {
       selectionModeRef.current = mode;
@@ -198,13 +198,13 @@ export function useDrawingTools({
         colorRef.current = paint;
       }
     }
-  }, []);
+  }, [canvas]);
   useEffect(() => {
     toolRef.current = tool;
     if (tool !== "select") canvas.current?.discardActiveObject();
     configure();
     syncSelection();
-  }, [tool, configure, syncSelection]);
+  }, [tool, configure, syncSelection, canvas]);
   useEffect(() => {
     colorRef.current = color;
     widthRef.current = strokeWidth;
@@ -259,7 +259,7 @@ export function useDrawingTools({
       configure();
       return true;
     },
-    [configure, setTool, setToolColor],
+    [busy, canvas, configure, setTool, setToolColor],
   );
 
   const changeColor = useCallback(
@@ -277,7 +277,7 @@ export function useDrawingTools({
       c?.requestRenderAll();
       if (c?.getActiveObject()) commit();
     },
-    [commit, configure, setToolColor],
+    [busy, canvas, commit, configure, setToolColor],
   );
   const changeOpacity = useCallback(
     (value: number) => {
@@ -288,7 +288,7 @@ export function useDrawingTools({
       c?.requestRenderAll();
       if (c?.getActiveObject()) commit();
     },
-    [commit],
+    [busy, canvas, commit],
   );
   const changeWidth = useCallback(
     (value: number) => {
@@ -302,7 +302,7 @@ export function useDrawingTools({
       c?.requestRenderAll();
       if (c?.getActiveObject()) commit();
     },
-    [commit],
+    [busy, canvas, commit],
   );
   const remove = useCallback(() => {
     const c = canvas.current;
@@ -310,7 +310,7 @@ export function useDrawingTools({
     c.remove(...c.getActiveObjects());
     c.discardActiveObject();
     commit();
-  }, [commit]);
+  }, [busy, canvas, commit]);
   const duplicate = useCallback(async () => {
     const c = canvas.current,
       o = c?.getActiveObject();
@@ -324,7 +324,7 @@ export function useDrawingTools({
     c.add(copy);
     c.setActiveObject(copy);
     commit();
-  }, [commit, notify]);
+  }, [busy, canvas, commit, notify]);
   const selectObject = useCallback(
     (obj: FabricObject) => {
       const c = canvas.current;
@@ -336,7 +336,7 @@ export function useDrawingTools({
       c.requestRenderAll();
       syncSelection();
     },
-    [configure, syncSelection],
+    [canvas, configure, setTool, syncSelection],
   );
   const toggleVisibility = useCallback(
     (obj: FabricObject) => {
@@ -344,7 +344,7 @@ export function useDrawingTools({
       canvas.current?.requestRenderAll();
       commit();
     },
-    [commit],
+    [canvas, commit],
   );
   const reorder = useCallback(
     (front: boolean) => {
@@ -356,7 +356,7 @@ export function useDrawingTools({
       else c.sendObjectBackwards(o);
       commit();
     },
-    [commit],
+    [busy, canvas, commit],
   );
   const changeFilled = useCallback(
     (value: boolean) => {
@@ -375,7 +375,7 @@ export function useDrawingTools({
       c?.requestRenderAll();
       if (c?.getActiveObject()) commit();
     },
-    [commit],
+    [busy, canvas, commit],
   );
   return {
     tool,

@@ -102,7 +102,7 @@ export function useDrawingTables({
       commit();
       notify("Table added. Select it to edit its cells.");
     },
-    [configure, commit, notify],
+    [canvas, busy, colorRef, toolRef, setTool, configure, commit, notify],
   );
   const updateTableCells = useCallback(
     (values: string[]) => {
@@ -144,7 +144,7 @@ export function useDrawingTables({
       commit();
       notify("Table cells updated.");
     },
-    [commit, notify],
+    [busy, canvas, colorRef, commit, notify],
   );
   return { addTable, updateTableCells, selectedTable: tableInfo(selected) };
 }

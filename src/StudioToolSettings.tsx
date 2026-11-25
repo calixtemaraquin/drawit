@@ -1,14 +1,10 @@
+import { useStudioTools, useStudioSelection } from "./studioContexts";
 import { ActiveSelection } from "fabric";
 import { RecentColors, ToolPresetSettings } from "./ToolPresetSettings";
 import { AnnotationSettings } from "./AnnotationSettings";
 import { Icon } from "./icons";
 import { DEFAULT_HIGHLIGHTER_COLOR } from "./useDrawing";
-import {
-  ANNOTATION_CONTROLS,
-  IconButton,
-  TOOLS,
-  type StudioDrawing,
-} from "./studioControls";
+import { ANNOTATION_CONTROLS, IconButton, TOOLS } from "./studioControls";
 
 const COLORS = [
   "#26324b",
@@ -27,25 +23,26 @@ const HIGHLIGHTER_COLORS = COLORS.map((color) =>
 );
 
 export function StudioToolSettings({
-  d,
   settingsCollapsed,
   openTableEditor,
   shortcut,
 }: {
-  d: StudioDrawing;
   settingsCollapsed: boolean;
   openTableEditor: () => void;
   shortcut: (id: string) => string;
 }) {
-  const annotation = ANNOTATION_CONTROLS.find((tool) => tool.id === d.tool);
-  const currentTool = annotation || TOOLS.find((tool) => tool.id === d.tool)!;
-  const erasing = d.tool === "eraser";
-  const highlighting = d.tool === "marker";
+  const tools = useStudioTools();
+  const selection = useStudioSelection();
+  const annotation = ANNOTATION_CONTROLS.find((tool) => tool.id === tools.tool);
+  const currentTool =
+    annotation || TOOLS.find((tool) => tool.id === tools.tool)!;
+  const erasing = tools.tool === "eraser";
+  const highlighting = tools.tool === "marker";
   const isShape =
-    d.tool === "rectangle" ||
-    d.tool === "ellipse" ||
+    tools.tool === "rectangle" ||
+    tools.tool === "ellipse" ||
     ["rect", "ellipse", "circle"].includes(
-      d.selected?.type.toLowerCase() || "",
+      selection.selected?.type.toLowerCase() || "",
     );
   return (
     <section
@@ -58,10 +55,10 @@ export function StudioToolSettings({
         <h1>{currentTool.label}</h1>
         {shortcut(currentTool.id) && <kbd>{shortcut(currentTool.id)}</kbd>}
       </div>
-      {(d.tool === "pencil" || highlighting) && (
-        <ToolPresetSettings d={d} shortcut={shortcut} />
+      {(tools.tool === "pencil" || highlighting) && (
+        <ToolPresetSettings shortcut={shortcut} />
       )}
-      {d.tool === "select" && (
+      {tools.tool === "select" && (
         <div
           className="segmented-control"
           role="group"
@@ -69,55 +66,55 @@ export function StudioToolSettings({
         >
           <button
             type="button"
-            className={d.selectionMode === "rectangle" ? "active" : ""}
-            aria-pressed={d.selectionMode === "rectangle"}
-            onClick={() => d.changeSelectionMode("rectangle")}
+            className={tools.selectionMode === "rectangle" ? "active" : ""}
+            aria-pressed={tools.selectionMode === "rectangle"}
+            onClick={() => tools.changeSelectionMode("rectangle")}
           >
             Rectangle
           </button>
           <button
             type="button"
-            className={d.selectionMode === "lasso" ? "active" : ""}
-            aria-pressed={d.selectionMode === "lasso"}
-            onClick={() => d.changeSelectionMode("lasso")}
+            className={tools.selectionMode === "lasso" ? "active" : ""}
+            aria-pressed={tools.selectionMode === "lasso"}
+            onClick={() => tools.changeSelectionMode("lasso")}
           >
             Lasso
           </button>
         </div>
       )}
-      {d.tool === "select" && d.hasClipboard && (
+      {tools.tool === "select" && selection.hasClipboard && (
         <button
           type="button"
           className="secondary-button"
-          onClick={() => d.pasteObjects()}
+          onClick={() => selection.pasteObjects()}
         >
           Paste objects
         </button>
       )}
-      {d.selectedTable && (
+      {selection.selectedTable && (
         <button className="table-edit-button" onClick={openTableEditor}>
           <Icon name="table" size={18} />
           Edit cells
         </button>
       )}
-      {d.tool === "eyedropper" ? (
+      {tools.tool === "eyedropper" ? (
         <p className="settings-note">Click or tap the sheet to pick a color.</p>
       ) : annotation ? (
-        <AnnotationSettings d={d} />
+        <AnnotationSettings />
       ) : erasing ? (
         <>
           <div className="brush-preview eraser-preview">
             <Icon name="eraser" size={20} />
           </div>
           <label className="range-label">
-            Diameter<span>{d.eraserSize} px</span>
+            Diameter<span>{tools.eraserSize} px</span>
             <input
               type="range"
               min="4"
               max="120"
               step="1"
-              value={d.eraserSize}
-              onChange={(e) => d.setEraserSize(Number(e.target.value))}
+              value={tools.eraserSize}
+              onChange={(e) => tools.setEraserSize(Number(e.target.value))}
               aria-label="Eraser size"
             />
           </label>
@@ -125,8 +122,8 @@ export function StudioToolSettings({
             {[12, 28, 60, 100].map((size) => (
               <button
                 key={size}
-                className={d.eraserSize === size ? "active" : ""}
-                onClick={() => d.setEraserSize(size)}
+                className={tools.eraserSize === size ? "active" : ""}
+                onClick={() => tools.setEraserSize(size)}
                 aria-label={`${size} px eraser`}
               >
                 {size}
@@ -141,9 +138,9 @@ export function StudioToolSettings({
             {(["partial", "whole"] as const).map((mode) => (
               <button
                 key={mode}
-                className={d.eraserMode === mode ? "active" : ""}
-                aria-pressed={d.eraserMode === mode}
-                onClick={() => d.setEraserMode(mode)}
+                className={tools.eraserMode === mode ? "active" : ""}
+                aria-pressed={tools.eraserMode === mode}
+                onClick={() => tools.setEraserMode(mode)}
               >
                 {mode === "partial" ? "Partial" : "Whole stroke"}
               </button>
@@ -171,9 +168,11 @@ export function StudioToolSettings({
               <path
                 d="M14 44 C34 50 38 12 60 25 S91 54 103 32 S124 13 137 24"
                 fill="none"
-                stroke={d.color}
+                stroke={tools.color}
                 strokeWidth={
-                  highlighting ? Math.max(12, d.strokeWidth * 4) : d.strokeWidth
+                  highlighting
+                    ? Math.max(12, tools.strokeWidth * 4)
+                    : tools.strokeWidth
                 }
                 strokeLinecap="round"
                 opacity={highlighting ? 0.3 : 1}
@@ -181,13 +180,13 @@ export function StudioToolSettings({
             </svg>
           </div>
           <label className="range-label">
-            Width<span>{d.strokeWidth} px</span>
+            Width<span>{tools.strokeWidth} px</span>
             <input
               type="range"
               min="1"
               max="40"
-              value={d.strokeWidth}
-              onChange={(e) => d.changeWidth(Number(e.target.value))}
+              value={tools.strokeWidth}
+              onChange={(e) => tools.changeWidth(Number(e.target.value))}
               aria-label="Stroke width"
             />
           </label>
@@ -195,8 +194,8 @@ export function StudioToolSettings({
             {[1, 3, 8, 16].map((size) => (
               <button
                 key={size}
-                className={d.strokeWidth === size ? "active" : ""}
-                onClick={() => d.changeWidth(size)}
+                className={tools.strokeWidth === size ? "active" : ""}
+                onClick={() => tools.changeWidth(size)}
                 aria-label={`${size} px stroke`}
               >
                 <span
@@ -210,19 +209,19 @@ export function StudioToolSettings({
           </div>
           <div className="settings-heading">
             Color
-            <span className="color-code">{d.color.toUpperCase()}</span>
+            <span className="color-code">{tools.color.toUpperCase()}</span>
           </div>
           <div className="color-palette">
             {(highlighting ? HIGHLIGHTER_COLORS : COLORS).map((color) => (
               <button
                 key={color}
-                className={`swatch ${d.color === color ? "selected" : ""}`}
+                className={`swatch ${tools.color === color ? "selected" : ""}`}
                 style={{ background: color }}
-                onClick={() => d.changeColor(color)}
+                onClick={() => tools.changeColor(color)}
                 aria-label={`Color ${color}`}
-                aria-pressed={d.color === color}
+                aria-pressed={tools.color === color}
               >
-                {d.color === color && (
+                {tools.color === color && (
                   <Icon
                     name="check"
                     size={18}
@@ -239,14 +238,14 @@ export function StudioToolSettings({
               </button>
             ))}
           </div>
-          <RecentColors d={d} />
+          <RecentColors />
           <label className="custom-color">
             <Icon name="plus" size={18} />
             <span>Pick a custom color</span>
             <input
               type="color"
-              value={d.color}
-              onChange={(event) => d.changeColor(event.target.value)}
+              value={tools.color}
+              onChange={(event) => tools.changeColor(event.target.value)}
               aria-label="Custom color"
             />
           </label>
@@ -256,8 +255,8 @@ export function StudioToolSettings({
               <span className="switch">
                 <input
                   type="checkbox"
-                  checked={d.snapToText}
-                  onChange={(e) => d.setSnapToText(e.target.checked)}
+                  checked={tools.snapToText}
+                  onChange={(e) => tools.setSnapToText(e.target.checked)}
                 />
                 <span />
               </span>
@@ -266,32 +265,32 @@ export function StudioToolSettings({
           {isShape && (
             <div className="segmented-control">
               <button
-                className={!d.filled ? "active" : ""}
-                aria-pressed={!d.filled}
-                onClick={() => d.setFilled(false)}
+                className={!tools.filled ? "active" : ""}
+                aria-pressed={!tools.filled}
+                onClick={() => tools.setFilled(false)}
               >
                 Outline
               </button>
               <button
-                className={d.filled ? "active" : ""}
-                aria-pressed={d.filled}
-                onClick={() => d.setFilled(true)}
+                className={tools.filled ? "active" : ""}
+                aria-pressed={tools.filled}
+                onClick={() => tools.setFilled(true)}
               >
                 Fill
               </button>
             </div>
           )}
-          {(d.tool === "pencil" || d.tool === "marker") && (
+          {(tools.tool === "pencil" || tools.tool === "marker") && (
             <div className="smoothing-settings">
               <label className="range-label">
-                Smoothing<span>{Math.round(d.smoothing * 100)} %</span>
+                Smoothing<span>{Math.round(tools.smoothing * 100)} %</span>
                 <input
                   type="range"
                   min="0"
                   max="1"
                   step="0.05"
-                  value={d.smoothing}
-                  onChange={(e) => d.setSmoothing(Number(e.target.value))}
+                  value={tools.smoothing}
+                  onChange={(e) => tools.setSmoothing(Number(e.target.value))}
                   aria-label="Stroke smoothing"
                 />
               </label>
@@ -303,33 +302,38 @@ export function StudioToolSettings({
           )}
         </>
       )}
-      {d.selected && (
+      {selection.selected && (
         <section className="selection-settings">
           <label className="range-label">
-            Opacity<span>{d.opacity} %</span>
+            Opacity<span>{selection.opacity} %</span>
             <input
               type="range"
               min="5"
               max="100"
               step="5"
-              value={d.opacity}
-              onChange={(e) => d.changeOpacity(Number(e.target.value))}
+              value={selection.opacity}
+              onChange={(e) => selection.changeOpacity(Number(e.target.value))}
               aria-label="Selection opacity"
             />
           </label>
-          {(d.selected instanceof ActiveSelection || d.selected.userGroup) && (
+          {(selection.selected instanceof ActiveSelection ||
+            selection.selected.userGroup) && (
             <button
               className="secondary-button"
-              onClick={() => d.changeGroup(!!d.selected?.userGroup)}
+              onClick={() =>
+                selection.changeGroup(!!selection.selected?.userGroup)
+              }
             >
-              {d.selected.userGroup ? "Ungroup selection" : "Group selection"}
+              {selection.selected.userGroup
+                ? "Ungroup selection"
+                : "Group selection"}
             </button>
           )}
           <div className="segmented-control">
-            <button type="button" onClick={() => d.copyObjects()}>
+            <button type="button" onClick={() => selection.copyObjects()}>
               Copy
             </button>
-            <button type="button" onClick={() => d.copyObjects(true)}>
+            <button type="button" onClick={() => selection.copyObjects(true)}>
               Cut
             </button>
           </div>
@@ -337,35 +341,35 @@ export function StudioToolSettings({
             <IconButton
               icon="copy"
               label="Duplicate selection"
-              onClick={() => void d.duplicate()}
+              onClick={() => void selection.duplicate()}
             />
             <IconButton
               icon="arrowUp"
               label="Bring selection forward"
-              onClick={() => d.reorder(true)}
+              onClick={() => selection.reorder(true)}
             />
             <IconButton
               icon="arrowDown"
               label="Send selection backward"
-              onClick={() => d.reorder(false)}
+              onClick={() => selection.reorder(false)}
             />
             <IconButton
               icon="trash"
               label="Delete selection"
-              onClick={d.remove}
+              onClick={selection.remove}
             />
           </div>
         </section>
       )}
-      <section className={`assist-card ${d.assist ? "enabled" : ""}`}>
+      <section className={`assist-card ${tools.assist ? "enabled" : ""}`}>
         <div className="assist-title">
           <Icon name="spark" size={18} />
           <span>Shape assist</span>
           <label className="switch">
             <input
               type="checkbox"
-              checked={d.assist}
-              onChange={(e) => d.setAssist(e.target.checked)}
+              checked={tools.assist}
+              onChange={(e) => tools.setAssist(e.target.checked)}
               aria-label="Enable shape assistance"
             />
             <span />

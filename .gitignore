@@ -8,3 +8,4 @@ playwright-report/
 
 .playwright-cli/
 output/
+/Drawit.html

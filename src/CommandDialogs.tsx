@@ -10,7 +10,6 @@ import {
   eventShortcut,
   findCommands,
   shortcutConflict,
-  shortcutFor,
   shortcutLabel,
   type Command,
 } from "./commands";

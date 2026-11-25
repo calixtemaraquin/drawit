@@ -1,9 +1,10 @@
+import { useStudioSelection } from "./studioContexts";
+import { memo } from "react";
 import type { RefObject } from "react";
 import { definitions } from "./commands";
-import { IconButton, type Setter, type StudioDrawing } from "./studioControls";
+import { IconButton, type Setter } from "./studioControls";
 
-export function StudioDialogs({
-  d,
+export const StudioDialogs = memo(function StudioDialogs({
   tableEditorOpen,
   setTableEditorOpen,
   tableDraft,
@@ -14,7 +15,6 @@ export function StudioDialogs({
   helpDialog,
   shortcut,
 }: {
-  d: StudioDrawing;
   tableEditorOpen: boolean;
   setTableEditorOpen: Setter<boolean>;
   tableDraft: string[];
@@ -25,9 +25,10 @@ export function StudioDialogs({
   helpDialog: RefObject<HTMLDialogElement | null>;
   shortcut: (id: string) => string;
 }) {
+  const selection = useStudioSelection();
   return (
     <>
-      {tableEditorOpen && d.selectedTable && (
+      {tableEditorOpen && selection.selectedTable && (
         <dialog
           ref={tableDialog}
           className="table-dialog"
@@ -52,7 +53,7 @@ export function StudioDialogs({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              d.updateTableCells(tableDraft);
+              selection.updateTableCells(tableDraft);
               setTableEditorOpen(false);
             }}
           >
@@ -60,12 +61,13 @@ export function StudioDialogs({
               <div
                 className="cell-editor-grid"
                 style={{
-                  gridTemplateColumns: `repeat(${d.selectedTable.columns}, minmax(120px, 1fr))`,
+                  gridTemplateColumns: `repeat(${selection.selectedTable.columns}, minmax(120px, 1fr))`,
                 }}
               >
                 {tableDraft.map((value, index) => {
-                  const row = Math.floor(index / d.selectedTable!.columns) + 1;
-                  const column = (index % d.selectedTable!.columns) + 1;
+                  const row =
+                    Math.floor(index / selection.selectedTable!.columns) + 1;
+                  const column = (index % selection.selectedTable!.columns) + 1;
                   return (
                     <label key={index}>
                       <span>
@@ -147,4 +149,4 @@ export function StudioDialogs({
       )}
     </>
   );
-}
+});

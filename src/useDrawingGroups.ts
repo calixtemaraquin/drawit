@@ -19,7 +19,7 @@ export function useDrawingGroups({
         commit();
       }
     },
-    [commit],
+    [busy, canvas, commit, toolRef],
   );
   return { changeGroup };
 }
