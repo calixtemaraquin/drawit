@@ -229,17 +229,15 @@ select {
   border-radius: 0 3px 3px 0;
   background: var(--accent);
 }
-.tool-section-start {
-  margin-top: 14px;
+.tool-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
-.tool-section-start::after {
-  content: "";
-  position: absolute;
-  height: 1px;
-  left: 9px;
-  right: 9px;
-  top: -10px;
-  background: var(--line);
+.tool-block + .tool-block,
+.tool-rail > .settings-toggle {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
 }
 .tool-tooltip {
   display: none;
@@ -258,7 +256,8 @@ select {
   align-items: center;
   gap: 18px;
 }
-.tool-button:hover .tool-tooltip {
+.tool-button:hover .tool-tooltip,
+.tool-button:focus-visible .tool-tooltip {
   display: flex;
 }
 kbd {

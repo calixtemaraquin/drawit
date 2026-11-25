@@ -4,7 +4,8 @@ import type { useDrawing } from "./useDrawing";
 
 export { ANNOTATION_CONTROLS, TOOLS } from "./commands";
 
-export type StudioMenu = "export" | "sheets" | "table" | "annotations" | null;
+export type StudioMenu =
+  "export" | "sheets" | "table" | "annotations" | "reading" | "shapes" | null;
 
 export function IconButton({
   icon,
