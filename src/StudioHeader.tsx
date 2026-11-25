@@ -1,4 +1,5 @@
 import { StudioExportMenu } from "./StudioExportMenu";
+import { Brand } from "./Brand";
 import { Icon } from "./icons";
 import type {
   Setter,
@@ -38,14 +39,9 @@ export function StudioHeader({
       <button
         className="brand"
         onClick={() => showLibrary()}
-        aria-label="drawit. Library"
+        aria-label="Drawit library"
       >
-        <span className="brand-mark">
-          <Icon name="pencil" size={22} />
-        </span>
-        <span>
-          drawit<span className="brand-dot">.</span>
-        </span>
+        <Brand />
       </button>
       <div className="project-info">
         <input

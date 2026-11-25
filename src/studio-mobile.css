@@ -16,11 +16,9 @@
     font-size: 24px;
     gap: 3px;
   }
-  .brand-mark {
-    width: 26px;
-  }
-  .brand-mark svg {
-    width: 19px;
+  .brand-symbol {
+    width: 24px;
+    height: 24px;
   }
   .project-info {
     gap: 3px;

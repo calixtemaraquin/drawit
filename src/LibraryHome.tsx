@@ -6,6 +6,7 @@ import {
   type FormEvent,
   type RefObject,
 } from "react";
+import { Brand } from "./Brand";
 import { Icon } from "./icons";
 import type { useDrawing } from "./useDrawing";
 import shelf from "./art/shelf.webp";
@@ -174,7 +175,7 @@ export default function LibraryHome({
           onClick={onHome}
           aria-label="Drawit library"
         >
-          <Icon name="pencil" size={24} /> Drawit
+          <Brand />
         </button>
         <nav className="library-crumbs" aria-label="Location">
           <button

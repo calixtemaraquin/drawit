@@ -36,7 +36,7 @@ function tableCell(
     left: offsetX + column * cellWidth + 10,
     top: offsetY + row * 52 + 16,
     fontSize: 16,
-    fontFamily: "Avenir Next, Segoe UI, sans-serif",
+    fontFamily: "system-ui",
     fill: color,
     selectable: false,
     evented: false,

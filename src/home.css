@@ -5,7 +5,7 @@
   overflow: auto;
   background: var(--library-paper);
   color: var(--library-text);
-  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-family: system-ui, sans-serif;
 }
 
 .library-home button {
@@ -55,7 +55,7 @@
   justify-content: flex-start;
   font-size: 22px;
   letter-spacing: -0.8px;
-  font-weight: 750;
+  font-weight: 700;
 }
 .library-crumbs {
   min-width: 0;
@@ -147,7 +147,7 @@
   min-width: 0;
 }
 .library-title h1 {
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: clamp(32px, 4vw, 53px);
   font-weight: 400;
   letter-spacing: -0.045em;

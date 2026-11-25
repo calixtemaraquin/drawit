@@ -326,7 +326,7 @@
 }
 .drop-overlay h2 {
   font-size: 24px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .drop-overlay p {
   color: var(--muted);

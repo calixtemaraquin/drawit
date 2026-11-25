@@ -1,6 +1,9 @@
 import type { Text } from "fabric";
-import { StandardFonts, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import {
+  StandardFonts,
+  type PDFFont,
+  type PDFPage,
+  type RGB,
   concatTransformationMatrix,
   popGraphicsState,
   pushGraphicsState,

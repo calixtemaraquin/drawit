@@ -1,5 +1,5 @@
 :root {
-  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-family: system-ui, sans-serif;
   color: var(--ink);
   background: var(--app-ground);
   font-synthesis: none;
@@ -76,22 +76,19 @@ input[type="file"][hidden] {
   align-items: center;
   gap: 11px;
   font-size: 29px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -1.6px;
   padding: 0;
   background: transparent;
   text-align: left;
 }
-.brand-dot {
-  color: var(--accent);
+.brand-symbol {
+  flex: none;
 }
-.brand-mark {
-  width: 34px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-  transform: rotate(-10deg);
+kbd,
+textarea,
+select {
+  font-family: inherit;
 }
 .project-info {
   display: flex;
@@ -143,7 +140,7 @@ input[type="file"][hidden] {
   border-radius: 8px;
   white-space: nowrap;
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .primary-button {
   background: var(--button);
@@ -294,7 +291,7 @@ kbd {
 }
 .settings-title h1 {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.3px;
 }
 .settings-title kbd {
@@ -330,7 +327,7 @@ kbd {
 .range-label {
   display: block;
   font-size: 11px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .range-label > span {
   float: right;

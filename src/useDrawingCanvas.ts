@@ -248,7 +248,7 @@ export function useDrawingCanvas({
         left: p.x,
         top: p.y,
         fontSize: 36,
-        fontFamily: "sans-serif",
+        fontFamily: "system-ui",
         fill: colorRef.current,
       });
       c.add(text);

@@ -39,7 +39,7 @@ export function useDrawingExample({
       y: number,
       size: number,
       fill = "#26324b",
-      font = "sans-serif",
+      font = "system-ui",
     ) =>
       new IText(value, {
         left: x,
@@ -48,7 +48,7 @@ export function useDrawingExample({
         fill,
         fontFamily: font,
       });
-    c.add(text("Notes for a field sketch", 75, 65, 37, "#26324b", "Georgia"));
+    c.add(text("Notes for a field sketch", 75, 65, 37, "#26324b"));
     c.add(
       text(
         "A sample of pencil, text, shapes, and tables.",
@@ -116,7 +116,7 @@ export function useDrawingExample({
         angle: -1,
       }),
     );
-    c.add(text("Try the tools", 105, 525, 28, "#4264e8", "Georgia"));
+    c.add(text("Try the tools", 105, 525, 28, "#4264e8"));
     c.add(
       text(
         "Erase part of a stroke, move a shape,\nor add a note in the margin.",
@@ -126,7 +126,7 @@ export function useDrawingExample({
         "#778299",
       ),
     );
-    const note = text("Add a note here", 665, 539, 25, "#b67540", "Georgia");
+    const note = text("Add a note here", 665, 539, 25, "#b67540");
     note.angle = -5;
     c.add(note);
     c.add(

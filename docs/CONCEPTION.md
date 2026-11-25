@@ -4,7 +4,7 @@
 
 The Library uses a project sidebar and a shelf of book covers. The editor uses a tool rail on desktop and a bottom tool bar on screens up to 700 px wide. Tool settings open on demand.
 
-The editor uses white paper (`#ffffff`), a warm work area (`#f1eee7`), dark ink (`#26324b`), and green controls (`#365547`). The Library uses warm paper (`#f6f3ed`) and dark green controls (`#314d3e`). Controls use Avenir Next, Segoe UI, or the system sans serif. Georgia is used for Library headings, the empty editor heading, and parts of the sample sheet.
+The editor uses white paper (`#ffffff`), a warm work area (`#f1eee7`), dark ink (`#26324b`), and green controls (`#365547`). The Library uses warm paper (`#f6f3ed`) and dark green controls (`#314d3e`). The interface uses system-ui at weights 400, 600 and 700.
 
 ## Sheets and storage
 

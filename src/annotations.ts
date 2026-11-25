@@ -137,7 +137,7 @@ export function createStamp(point: Coordinate, value: string, color: string) {
   const text = new Text(value, {
     left: 10,
     top: 7,
-    fontFamily: "Arial",
+    fontFamily: "system-ui",
     fontSize: 23,
     fontWeight: "bold",
     fill: color,
