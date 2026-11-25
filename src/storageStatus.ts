@@ -1,7 +1,22 @@
 const requestedKey = "drawit.storage-requested";
 let requested = false;
+let activeRequest: Promise<boolean> | undefined;
 let holds = 0;
 let resume: (() => void) | undefined;
+
+export function requestPersistentStorage() {
+  if (activeRequest) return activeRequest;
+  const storage = navigator.storage;
+  if (!storage?.persist) return Promise.resolve(false);
+  requested = true;
+  try {
+    localStorage.setItem(requestedKey, "1");
+  } catch {}
+  activeRequest = storage.persist().finally(() => {
+    activeRequest = undefined;
+  });
+  return activeRequest;
+}
 
 export function postponeStoragePrompt() {
   holds++;
@@ -29,7 +44,6 @@ export function requestStoragePersistence() {
   requested = true;
   try {
     if (localStorage.getItem(requestedKey)) return;
-    localStorage.setItem(requestedKey, "1");
   } catch {}
   void (async () => {
     try {
@@ -38,7 +52,7 @@ export function requestStoragePersistence() {
         await new Promise<void>((resolve) => {
           resume = resolve;
         });
-      await storage.persist();
+      await requestPersistentStorage();
     } catch {}
   })();
 }

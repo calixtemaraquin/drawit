@@ -63,7 +63,7 @@ async function auditIcon(icon, surface) {
 }
 
 for (const colorScheme of ["light", "dark"]) {
-  test(`home and studio meet automated WCAG AA checks in ${colorScheme}`, async ({
+  test(`home, studio, palette and settings meet automated WCAG AA checks in ${colorScheme}`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme });
@@ -81,6 +81,16 @@ for (const colorScheme of ["light", "dark"]) {
       page.locator(".tool-rail"),
     );
     await page.getByRole("button", { name: "Export", exact: true }).click();
+    await audit(page);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+k");
+    await expect(search(page)).toBeVisible();
+    await audit(page);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Settings", exact: true }),
+    ).toBeVisible();
     await audit(page);
   });
 }

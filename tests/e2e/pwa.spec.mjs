@@ -179,3 +179,37 @@ test("the standalone file opens without service worker registration", async ({
   expect(await page.evaluate(() => window.registrations)).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test("can request persistence from Settings after an automatic request was declined", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let granted = false,
+      calls = 0;
+    Object.defineProperty(navigator, "storage", {
+      value: {
+        persist: async () => {
+          granted = ++calls >= 3;
+          window.storageCalls = calls;
+          return granted;
+        },
+        persisted: async () => granted,
+        estimate: async () => ({ usage: 1024, quota: 2048 }),
+      },
+    });
+  });
+  await page.goto(scope());
+  await resume(page).click();
+  await page.getByRole("textbox", { name: "Book name" }).fill("Local sheets");
+  await expect.poll(() => page.evaluate(() => window.storageCalls)).toBe(1);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  const request = settings.getByRole("button", {
+    name: "Request persistent storage",
+  });
+  await request.click();
+  await expect(settings.getByRole("status")).toContainText("non-persistent");
+  await request.click();
+  await expect(settings.getByText("Persistent", { exact: true })).toBeVisible();
+  await expect(request).toHaveCount(0);
+});

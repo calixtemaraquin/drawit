@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { version } from "../package.json";
 import { CommandDialog } from "./CommandDialogs";
-import { storageSize, storageStatus } from "./storageStatus";
+import {
+  requestPersistentStorage,
+  storageSize,
+  storageStatus,
+} from "./storageStatus";
 import type { Theme, useAppearance } from "./useAppearance";
 
 export function SettingsDialog({
@@ -20,6 +24,24 @@ export function SettingsDialog({
 }) {
   const [storage, setStorage] =
     useState<Awaited<ReturnType<typeof storageStatus>>>();
+  const [requesting, setRequesting] = useState(false);
+  const [storageMessage, setStorageMessage] = useState("");
+  async function requestStorage() {
+    setRequesting(true);
+    try {
+      const granted = await requestPersistentStorage();
+      setStorage(await storageStatus(navigator.storage));
+      setStorageMessage(
+        granted
+          ? "Persistent storage granted."
+          : "The browser kept storage non-persistent.",
+      );
+    } catch {
+      setStorageMessage("The browser could not change the storage permission.");
+    } finally {
+      setRequesting(false);
+    }
+  }
   useEffect(() => {
     let active = true;
     void storageStatus(navigator.storage).then((value) => {
@@ -78,6 +100,23 @@ export function SettingsDialog({
           <dd>{storage ? storageSize(storage.available) : "Checking…"}</dd>
         </div>
       </dl>
+      {storage?.persisted === false && (
+        <section className="storage-permission">
+          <p>
+            Persistent storage protects saved books when the browser frees up
+            space.
+          </p>
+          <button
+            className="secondary-button"
+            type="button"
+            disabled={requesting || !navigator.storage?.persist}
+            onClick={() => void requestStorage()}
+          >
+            {requesting ? "Requesting…" : "Request persistent storage"}
+          </button>
+        </section>
+      )}
+      {storageMessage && <p role="status">{storageMessage}</p>}
       <button type="button" className="secondary-button" onClick={shortcuts}>
         Keyboard shortcuts
       </button>
