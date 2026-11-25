@@ -1,3 +1,4 @@
+import type { PdfClipSource } from "./pdfClip";
 import { useCallback, useRef, useState } from "react";
 import { FabricImage } from "fabric";
 import { createPdf, readPdf } from "./documents";
@@ -231,13 +232,13 @@ export function useDrawingFiles({
     ],
   );
   const importImage = useCallback(
-    async (file: File) => {
+    async (file: File, pdfClip?: PdfClipSource) => {
       if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
         notify("Choose an image under 15 MB.");
-        return;
+        return false;
       }
       const c = canvas.current;
-      if (!c || busy.current) return;
+      if (!c || busy.current) return false;
       busy.current = true;
       setLoading(true);
       configure();
@@ -255,6 +256,7 @@ export function useDrawingFiles({
           left: center.x - image.getScaledWidth() / 2,
           top: center.y - image.getScaledHeight() / 2,
           label: file.name,
+          ...(pdfClip ? { pdfClip } : {}),
         });
         c.add(image);
         toolRef.current = "select";
@@ -262,8 +264,10 @@ export function useDrawingFiles({
         configure();
         c.setActiveObject(image);
         commit();
+        return true;
       } catch {
         notify("Could not open the image. Try a PNG or JPEG.");
+        return false;
       } finally {
         busy.current = false;
         setLoading(false);

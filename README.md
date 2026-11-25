@@ -21,6 +21,8 @@ The Library shows your books. To organize them into projects, open **Organize li
 
 Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, sheets, or exports. Press **?** for the current shortcuts. **Settings** controls the theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
 
+Use `/clip` in the command palette to insert a region from a PDF sheet in the current book. Select the clip and choose **Open clip source** to return to that region.
+
 ## Check a change
 
 ```sh

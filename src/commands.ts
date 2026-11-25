@@ -65,6 +65,8 @@ export const definitions: Definition[] = [
   { id: "selection-png", label: "Export selection as PNG" },
   { id: "selection-svg", label: "Export selection as SVG" },
   { id: "book", label: "Export editable Drawit book", key: "Ctrl+S" },
+  { id: "clip", label: "Clip from PDF" },
+  { id: "open-clip-source", label: "Open clip source" },
   { id: "find", label: "Find in PDF book", key: "Ctrl+F" },
   { id: "sheets", label: "Show sheet list" },
   { id: "new-sheet", label: "New sheet", key: "Ctrl+Enter" },
@@ -246,7 +248,10 @@ export function findCommands<T extends { label: string }>(
   commands: T[],
   input: string,
 ) {
-  const query = input.trim().toLowerCase();
+  const query = input
+    .trim()
+    .replace(/^\/\s*/, "")
+    .toLowerCase();
   if (!query) return commands;
   return commands
     .map((command) => ({

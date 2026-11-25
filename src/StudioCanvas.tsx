@@ -25,6 +25,7 @@ export const StudioCanvas = memo(function StudioCanvas({
   grid,
   uiHidden,
   openImport,
+  openClipSource,
   search,
   shortcut,
   findLabel,
@@ -34,6 +35,7 @@ export const StudioCanvas = memo(function StudioCanvas({
   grid: boolean;
   uiHidden: boolean;
   openImport: () => void;
+  openClipSource?: () => void;
   search: ReturnType<typeof usePdfSearch>;
   findLabel: string;
   shortcut: (id: string) => string;
@@ -62,6 +64,14 @@ export const StudioCanvas = memo(function StudioCanvas({
         </span>
         <div className="sheet-caption-actions">
           <SheetNotes />
+          {openClipSource && (
+            <IconButton
+              icon="page"
+              label="Open clip source"
+              onClick={openClipSource}
+              disabled={bookState.loading}
+            />
+          )}
           {currentPage?.document && (
             <div className="pdf-sheet-actions">
               <span>PDF background is locked</span>
@@ -88,6 +98,7 @@ export const StudioCanvas = memo(function StudioCanvas({
             : undefined
         }
       >
+        <canvas ref={viewport.canvasEl} aria-label="Drawing canvas" />
         {currentPage?.document && (
           <div
             className="document-boundary"
@@ -100,7 +111,6 @@ export const StudioCanvas = memo(function StudioCanvas({
             }}
           />
         )}
-        <canvas ref={viewport.canvasEl} aria-label="Drawing canvas" />
         {hit && (
           <div
             className="pdf-search-highlight"

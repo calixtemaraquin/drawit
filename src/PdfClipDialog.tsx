@@ -1,0 +1,242 @@
+import { useRef, useState, type PointerEvent } from "react";
+import { CommandDialog } from "./CommandDialogs";
+import {
+  clipRegion,
+  cropPdfImage,
+  type ClipPoint,
+  type ClipRegion,
+  type PdfClipSource,
+} from "./pdfClip";
+import type { DrawingPage } from "./project";
+import "./pdf-clip.css";
+
+type InsertClip = (file: File, source: PdfClipSource) => Promise<boolean>;
+
+export function PdfClipDialog({
+  pages,
+  activePage,
+  insert,
+  openImport,
+  close,
+}: {
+  pages: DrawingPage[];
+  activePage: string;
+  insert: InsertClip;
+  openImport: () => void;
+  close: () => void;
+}) {
+  const sources = pages.filter((page) => page.document);
+  const [sourceId, setSourceId] = useState(activePage);
+  const [inserting, setInserting] = useState(false);
+  const source = sources.find((page) => page.id === sourceId) ?? sources[0];
+  return (
+    <CommandDialog
+      id="pdf-clip-title"
+      title="Clip from PDF"
+      close={() => {
+        if (!inserting) close();
+      }}
+    >
+      {source ? (
+        <>
+          <label className="clip-source">
+            Source sheet
+            <select
+              value={source.id}
+              onChange={(event) => setSourceId(event.currentTarget.value)}
+              disabled={inserting}
+            >
+              {sources.map((page) => (
+                <option key={page.id} value={page.id}>
+                  {page.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ClipPreview
+            key={source.id}
+            {...{ source, insert, inserting, setInserting, close }}
+          />
+        </>
+      ) : (
+        <>
+          <p>Import a PDF into this book to select an excerpt.</p>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => {
+              close();
+              openImport();
+            }}
+          >
+            Import a file
+          </button>
+        </>
+      )}
+    </CommandDialog>
+  );
+}
+
+const wholePage = { x: 0, y: 0, width: 1, height: 1 };
+const fields = [
+  ["x", "Left"],
+  ["y", "Top"],
+  ["width", "Width"],
+  ["height", "Height"],
+] as const;
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+function ClipPreview({
+  source,
+  insert,
+  inserting,
+  setInserting,
+  close,
+}: {
+  source: DrawingPage;
+  insert: InsertClip;
+  inserting: boolean;
+  setInserting: (inserting: boolean) => void;
+  close: () => void;
+}) {
+  const image = useRef<HTMLImageElement>(null);
+  const drag = useRef<{ id: number; start: ClipPoint }>(undefined);
+  const [region, setRegion] = useState<ClipRegion>();
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+  const canInsert =
+    ready && region && region.width > 0 && region.height > 0 && !inserting;
+
+  function position(event: PointerEvent<HTMLDivElement>) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    return {
+      x: clamp((event.clientX - bounds.x) / bounds.width),
+      y: clamp((event.clientY - bounds.y) / bounds.height),
+    };
+  }
+
+  function adjust(key: keyof ClipRegion, percent: number) {
+    if (!Number.isFinite(percent)) return;
+    const next = { ...(region ?? wholePage), [key]: clamp(percent / 100) };
+    next.width = Math.min(next.width, 1 - next.x);
+    next.height = Math.min(next.height, 1 - next.y);
+    setRegion(next);
+  }
+
+  async function insertRegion() {
+    if (!canInsert || !image.current) return;
+    setInserting(true);
+    setError("");
+    try {
+      const png = await cropPdfImage(image.current, region);
+      if (
+        !(await insert(
+          new File([png], `${source.name} — clip.png`, { type: "image/png" }),
+          { sheetId: source.id, region },
+        ))
+      ) {
+        throw new Error("Could not insert the clip.");
+      }
+      close();
+    } catch {
+      setError("Could not insert the clip. Try selecting the area again.");
+    } finally {
+      setInserting(false);
+    }
+  }
+
+  return (
+    <>
+      <p>Drag a rectangle around the part you want to insert.</p>
+      <div className="clip-stage">
+        <div
+          className="clip-preview"
+          onPointerDown={(event) => {
+            if (!ready || inserting || drag.current || event.button !== 0)
+              return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const start = position(event);
+            drag.current = { id: event.pointerId, start };
+            setRegion(clipRegion(start, start));
+          }}
+          onPointerMove={(event) => {
+            if (drag.current?.id === event.pointerId) {
+              setRegion(clipRegion(drag.current.start, position(event)));
+            }
+          }}
+          onPointerUp={(event) => {
+            if (drag.current?.id !== event.pointerId) return;
+            setRegion(clipRegion(drag.current.start, position(event)));
+            drag.current = undefined;
+          }}
+          onLostPointerCapture={(event) => {
+            if (drag.current?.id !== event.pointerId) return;
+            drag.current = undefined;
+            setRegion(undefined);
+          }}
+        >
+          <img
+            ref={image}
+            src={source.document?.src}
+            alt={`PDF preview of ${source.name}`}
+            draggable={false}
+            onLoad={() => setReady(true)}
+            onError={() => setError("Could not open the PDF preview.")}
+          />
+          {region && (
+            <span
+              aria-hidden="true"
+              className="clip-region"
+              style={{
+                left: `${region.x * 100}%`,
+                top: `${region.y * 100}%`,
+                width: `${region.width * 100}%`,
+                height: `${region.height * 100}%`,
+              }}
+            />
+          )}
+        </div>
+      </div>
+      <details className="clip-adjust">
+        <summary>Adjust crop</summary>
+        <div>
+          {fields.map(([key, label]) => (
+            <label key={key}>
+              {label} (%)
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="any"
+                value={Math.round((region ?? wholePage)[key] * 1000) / 10}
+                disabled={!ready || inserting}
+                onChange={(event) =>
+                  adjust(key, event.currentTarget.valueAsNumber)
+                }
+              />
+            </label>
+          ))}
+        </div>
+      </details>
+      {error && <p role="alert">{error}</p>}
+      <div className="clip-actions">
+        <button
+          type="button"
+          className="secondary-button"
+          disabled={!ready || inserting}
+          onClick={() => setRegion(wholePage)}
+        >
+          Select entire page
+        </button>
+        <button
+          type="button"
+          className="primary-button"
+          disabled={!canInsert}
+          onClick={() => void insertRegion()}
+        >
+          {inserting ? "Inserting…" : "Insert clip"}
+        </button>
+      </div>
+    </>
+  );
+}

@@ -1,3 +1,4 @@
+import type { PdfClipSource } from "./pdfClip";
 import { useEffect } from "react";
 import { snapPoint } from "./alignment";
 import { attachAlignment } from "./canvasAlignment";
@@ -31,12 +32,14 @@ declare module "fabric" {
   interface FabricObject {
     id?: string;
     label?: string;
+    pdfClip?: PdfClipSource;
     tableRows?: number;
     tableColumns?: number;
   }
   interface SerializedObjectProps {
     id?: string;
     label?: string;
+    pdfClip?: PdfClipSource;
     tableRows?: number;
     tableColumns?: number;
   }
@@ -44,6 +47,7 @@ declare module "fabric" {
 BaseFabricObject.customProperties = [
   "id",
   "label",
+  "pdfClip",
   "tableRows",
   "tableColumns",
   "annotationKind",

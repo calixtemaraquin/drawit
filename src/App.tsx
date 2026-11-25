@@ -1,3 +1,4 @@
+import { PdfClipDialog } from "./PdfClipDialog";
 import { StudioProvider } from "./studioContexts";
 import { useStudioAction } from "./useStudioAction";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -46,7 +47,7 @@ export default function App() {
   });
   const keys = useBindings();
   const [commandDialog, setCommandDialog] = useState<
-    "palette" | "shortcuts" | "alignment" | "settings"
+    "palette" | "shortcuts" | "alignment" | "settings" | "clip"
   >();
   const [menu, setMenu] = useState<StudioMenu>(null);
   const [grid, setGrid] = useState(false);
@@ -66,6 +67,29 @@ export default function App() {
   const importInput = useRef<HTMLInputElement>(null);
   const currentIndex = d.pages.findIndex((page) => page.id === d.activePage);
   const currentPage = d.pages[currentIndex];
+  const clip = d.selected?.pdfClip;
+  const clipSource =
+    clip && d.pages.find((page) => page.id === clip.sheetId && page.document);
+  const openClipSource = useStudioAction(async () => {
+    if (
+      !clipSource ||
+      !clip ||
+      !d.canReload() ||
+      !(await d.switchPage(clipSource.id))
+    )
+      return;
+    const { x, y, width, height } = clip.region ?? {};
+    if (
+      [x, y, width, height].every(
+        (value) => Number.isFinite(value) && value >= 0 && value <= 1,
+      )
+    ) {
+      d.centerOn(
+        (x + width / 2) * clipSource.width,
+        (y + height / 2) * clipSource.height,
+      );
+    }
+  });
   const search = usePdfSearch(d, screen === "book");
   const shortcut = useCallback(
     (id: string) => shortcutLabel(shortcutFor(keys.bindings, id)),
@@ -219,6 +243,12 @@ export default function App() {
       presentation: startPresentation,
       replay: openReplay,
       project: d.folders.length > 1 && (() => showLibrary(true)),
+      clip: () => {
+        if (!d.canReload()) return;
+        setMenu(null);
+        setCommandDialog("clip");
+      },
+      "open-clip-source": !!clipSource && openClipSource,
       find: (!!currentPage?.document || search.open) && search.show,
       sheets: () => setMenu("sheets"),
       "rename-sheet": () => {
@@ -302,7 +332,8 @@ export default function App() {
           event.preventDefault();
           setDragging(false);
           const file = event.dataTransfer.files[0];
-          if (file && !replay && !presenting) void importFile(file);
+          if (file && !replay && !presenting && commandDialog !== "clip")
+            void importFile(file);
         }}
       >
         <input
@@ -360,6 +391,7 @@ export default function App() {
             grid,
             uiHidden,
             openImport,
+            openClipSource: clipSource ? openClipSource : undefined,
             search,
             shortcut,
           }}
@@ -457,6 +489,15 @@ export default function App() {
           <CommandPalette
             commands={commands}
             keys={keys}
+            close={closeCommandDialog}
+          />
+        )}
+        {commandDialog === "clip" && (
+          <PdfClipDialog
+            pages={d.pages}
+            activePage={d.activePage}
+            insert={d.importImage}
+            openImport={openImport}
             close={closeCommandDialog}
           />
         )}
