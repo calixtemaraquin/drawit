@@ -39,6 +39,7 @@ The eraser applies changes when you release it. In **Eraser mode**, **Partial** 
 - **Import** accepts PDFs (up to 30 MB and 30 pages), images (up to 15 MB), and `.drawit.json` books (up to 100 MB). Unlock password-protected PDFs before importing.
 - Each PDF page becomes a sheet with a locked image background. The original PDF is kept once per file and is included in editable book exports. Images imported separately become movable objects on the current sheet. Drawit files open as new books in the current project.
 - On PDF sheets, use **Text select** (S) to select and copy text. The highlighter’s **Snap to text** option marks whole lines. Use Ctrl+F to find text across the book.
+- **Sheet replay and video**, in Export, plays the current sheet and records it locally at 720p or 1080p. Playback speed also applies to the video. Turn off **Record drawing timing** in Settings to create untimed objects. These appear at the end of a replay.
 - **Export** downloads a book as a PDF, the current sheet as a PNG, or an editable `.drawit.json` book. PDF export copies original pages when available and adds annotations on top. Older PDF sheets and free sheets export as images. Free-sheet exports expand when needed to include artwork beyond the sheet edges.
 
 ## Shortcuts

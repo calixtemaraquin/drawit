@@ -49,6 +49,7 @@ BaseFabricObject.customProperties = [
   "annotationKind",
   "noteText",
   "userGroup",
+  "timing",
 ];
 Object.assign(BaseFabricObject.ownDefaults, {
   originX: "left",

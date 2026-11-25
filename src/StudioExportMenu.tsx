@@ -9,10 +9,12 @@ import type { StudioDrawing } from "./studioControls";
 
 export function StudioExportMenu({
   d,
+  openReplay,
   shortcut,
   close,
 }: {
   d: StudioDrawing;
+  openReplay: () => void;
   shortcut: string;
   close: () => void;
 }) {
@@ -72,6 +74,10 @@ export function StudioExportMenu({
       >
         <Icon name="rectangle" />
         <span>Selection as SVG</span>
+      </button>
+      <button className="menu-item" onClick={run(openReplay)}>
+        <Icon name="layers" />
+        <span>Sheet replay and video</span>
       </button>
       <details className="image-export-options">
         <summary>Image options</summary>

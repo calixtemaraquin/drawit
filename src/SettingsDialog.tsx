@@ -5,10 +5,15 @@ import { storageSize, storageStatus } from "./storageStatus";
 import type { Theme, useAppearance } from "./useAppearance";
 
 export function SettingsDialog({
+  timing,
   appearance,
   close,
   shortcuts,
 }: {
+  timing: Pick<
+    import("./studioControls").StudioDrawing["timing"],
+    "enabled" | "change"
+  >;
   appearance: ReturnType<typeof useAppearance>;
   close: () => void;
   shortcuts: () => void;
@@ -37,6 +42,15 @@ export function SettingsDialog({
           <option value="light">Light</option>
           <option value="dark">Dark</option>
         </select>
+      </label>
+      <label className="theme-choice">
+        Record drawing timing
+        <input
+          style={{ width: "auto" }}
+          type="checkbox"
+          checked={timing.enabled}
+          onChange={(e) => timing.change(e.target.checked)}
+        />
       </label>
       <dl className="app-settings">
         <div>

@@ -15,15 +15,17 @@ import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
 import { AlignmentDialog } from "./AlignmentDialog";
+import { ReplayDialog } from "./ReplayDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { usePwa } from "./usePwa";
 import { usePdfSearch } from "./usePdfSearch";
 
 export default function App() {
   const d = useDrawing();
+  const [replay, setReplay] = useState(false);
   const appearance = useAppearance();
   const update = usePwa({
-    canReload: d.canReload,
+    canReload: () => !replay && d.canReload(),
     flush: d.flushProject,
     lock: d.lockForUpdate,
     notify: d.notify,
@@ -178,6 +180,7 @@ export default function App() {
         (() => libraryAction.current?.("rename")),
     },
     {
+      replay: () => setReplay(true),
       project: () => showLibrary(true),
       find: (!!currentPage?.document || search.open) && search.show,
       sheets: () => setMenu("sheets"),
@@ -264,7 +267,7 @@ export default function App() {
         event.preventDefault();
         setDragging(false);
         const file = event.dataTransfer.files[0];
-        if (file) void importFile(file);
+        if (file && !replay) void importFile(file);
       }}
     >
       <input
@@ -293,6 +296,7 @@ export default function App() {
               openImport,
               showPalette,
               openSettings,
+              openReplay: () => setReplay(true),
               shortcut,
             }}
           />
@@ -437,8 +441,12 @@ export default function App() {
           </button>
         </aside>
       )}
+      {replay && currentPage && (
+        <ReplayDialog page={currentPage} close={() => setReplay(false)} />
+      )}
       {commandDialog === "settings" && (
         <SettingsDialog
+          timing={d.timing}
           appearance={appearance}
           close={closeCommandDialog}
           shortcuts={() => setCommandDialog("shortcuts")}

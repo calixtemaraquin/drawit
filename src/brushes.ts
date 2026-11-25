@@ -9,6 +9,7 @@ import {
   type Canvas,
   type TEvent,
 } from "fabric";
+import { finishStroke } from "./drawingTiming";
 import { eraseGesture, type EraserMode } from "./eraser";
 import { recognizeShape, strokePath, type InkPoint } from "./strokes";
 
@@ -28,6 +29,7 @@ export class InkBrush extends BaseBrush {
   onComplete: () => void = () => {};
   onRecognized: (label: string) => void = () => {};
   private points: InkPoint[] = [];
+  private started = 0;
   private pen = false;
   private frame = 0;
   private drawing = false;
@@ -41,6 +43,7 @@ export class InkBrush extends BaseBrush {
     if (!this.canvas._isMainEvent(e)) return;
     this.cancel();
     this.drawing = true;
+    this.started = performance.now();
     this.pen = "pointerType" in e && e.pointerType === "pen";
     this.points = [this.point(pointer, e)];
     this.previewedPoints = 0;
@@ -86,6 +89,7 @@ export class InkBrush extends BaseBrush {
         ? this.snapText?.(this.points, this.width, this.color)
         : undefined;
       if (snapped?.length) {
+        snapped.forEach((object) => finishStroke(object, this.started));
         this.canvas.add(...snapped);
         this.onComplete();
         return false;
@@ -143,6 +147,19 @@ export class InkBrush extends BaseBrush {
           this.points.length >= 24 && object.width * object.height <= 250_000;
         object.label = this.marker ? "Highlighter stroke" : "Pencil stroke";
       }
+      finishStroke(
+        object,
+        this.started,
+        object instanceof Path
+          ? {
+              points: this.points,
+              width: this.width,
+              smoothing: this.smoothing,
+              pen: this.pen,
+              uniform: this.marker,
+            }
+          : undefined,
+      );
       object.selectable = false;
       this.canvas.add(object);
       if (recognized)

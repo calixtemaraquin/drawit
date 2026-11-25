@@ -16,7 +16,7 @@ import type { DrawingHistory } from "./useDrawingHistory";
 import type { DrawingPages } from "./useDrawingPages";
 import type { DrawingBooks } from "./useDrawingBooks";
 
-function download(blob: Blob, filename: string) {
+export function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

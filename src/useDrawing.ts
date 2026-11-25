@@ -3,6 +3,7 @@ import { useDrawingSession, type Commit } from "./useDrawingSession";
 import { useDrawingPersistence } from "./useDrawingPersistence";
 import { useToolPreferences } from "./useToolPreferences";
 import { useDrawingView } from "./useDrawingView";
+import { useDrawingTiming } from "./drawingTiming";
 import { useDrawingTools } from "./useDrawingTools";
 import { useDrawingClipboard } from "./useDrawingClipboard";
 import { useDrawingGroups } from "./useDrawingGroups";
@@ -50,7 +51,8 @@ export function useDrawing() {
     [presetAt, setSelectedPreset, applyBrushSettings],
   );
   const configured = { ...session, ...view, ...persistence, ...tools };
-  const history = useDrawingHistory(configured);
+  const timing = useDrawingTiming();
+  const history = useDrawingHistory({ ...configured, timing });
   const { commit: record } = history;
   useLayoutEffect(() => {
     commitRef.current = record;
@@ -98,6 +100,7 @@ export function useDrawing() {
       };
     },
     alignment,
+    timing,
     isEditingText,
     clearSelection: () => {
       session.canvas.current?.discardActiveObject();

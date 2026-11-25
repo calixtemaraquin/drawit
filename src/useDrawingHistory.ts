@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import type { useDrawingTiming } from "./drawingTiming";
 import { moveSheet } from "./sheetOrder";
 import { ObjectHistory } from "./history";
 import { applyObjectChanges, type SerializedObject } from "./canvasHistory";
@@ -9,6 +10,8 @@ import type { DrawingPersistence } from "./useDrawingPersistence";
 export type DrawingHistory = ReturnType<typeof useDrawingHistory>;
 
 export function useDrawingHistory({
+  timing: { record: recordTiming },
+  projectIdRef,
   canvas,
   activeRef,
   pagesRef,
@@ -23,7 +26,9 @@ export function useDrawingHistory({
   configure,
   syncSelection,
   persist,
-}: DrawingSession & DrawingTools & DrawingPersistence) {
+}: DrawingSession &
+  DrawingTools &
+  DrawingPersistence & { timing: ReturnType<typeof useDrawingTiming> }) {
   const [historyState, setHistoryState] = useState({
     undo: false,
     redo: false,
@@ -57,6 +62,14 @@ export function useDrawingHistory({
         }
         ids.add(object.id);
       }
+      const page = pagesRef.current.find((p) => p.id === activeRef.current);
+      if (page)
+        recordTiming(
+          projectIdRef.current,
+          page,
+          c.getObjects(),
+          !!histories.current[page.id] && addHistory && !replay,
+        );
       const json = snapshot();
       if (!json) return;
       const objects = json.objects as SerializedObject[];
@@ -82,7 +95,7 @@ export function useDrawingHistory({
       syncHistory();
       persist();
     },
-    [snapshot, syncSelection, syncHistory, persist],
+    [recordTiming, snapshot, syncSelection, syncHistory, persist],
   );
 
   const reorderPage = useCallback(

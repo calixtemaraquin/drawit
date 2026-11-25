@@ -18,6 +18,7 @@ export function StudioHeader({
   openImport,
   showPalette,
   openSettings,
+  openReplay,
   shortcut,
 }: {
   d: StudioDrawing;
@@ -29,6 +30,7 @@ export function StudioHeader({
   openImport: () => void;
   showPalette: () => void;
   openSettings: () => void;
+  openReplay: () => void;
   shortcut: (id: string) => string;
 }) {
   return (
@@ -118,6 +120,7 @@ export function StudioHeader({
           </button>
           {menu === "export" && (
             <StudioExportMenu
+              openReplay={openReplay}
               d={d}
               shortcut={shortcut("book")}
               close={() => setMenu(null)}

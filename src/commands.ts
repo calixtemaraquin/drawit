@@ -59,6 +59,7 @@ export const definitions: Definition[] = [
   { id: "import", label: "Import PDF, image, or Drawit book" },
   { id: "pdf", label: "Export book as PDF" },
   { id: "png", label: "Export current sheet as PNG" },
+  { id: "replay", label: "Sheet replay and video" },
   { id: "svg", label: "Export current sheet as SVG" },
   { id: "selection-png", label: "Export selection as PNG" },
   { id: "selection-svg", label: "Export selection as SVG" },
