@@ -59,7 +59,7 @@
     font-size: 10px;
     gap: 5px;
   }
-  .header-actions .primary-button > svg:first-child {
+  .header-actions .export-anchor > .primary-button > svg {
     display: none;
   }
   .studio-sidebar,
