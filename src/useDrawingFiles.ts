@@ -127,6 +127,7 @@ export function useDrawingFiles({
     async (file: File) => {
       if (busy.current) return;
       commit(false);
+      const keepSheet = !!canvas.current?.getObjects().length;
       busy.current = true;
       setLoading(true);
       setOperation("Opening PDF…");
@@ -140,10 +141,13 @@ export function useDrawingFiles({
         ];
         setPages(pagesRef.current);
         persist();
-        busy.current = false;
-        await switchPage(imported[0].id);
+        if (!keepSheet) {
+          busy.current = false;
+          await switchPage(imported[0].id);
+        }
+        const count = imported.length;
         notify(
-          `Added ${imported.length} PDF sheet${imported.length === 1 ? "" : "s"}.`,
+          `Added ${count} PDF sheet${count === 1 ? "" : "s"}.${keepSheet ? " Find the PDF under Sheets." : ""}`,
         );
       } catch (error) {
         notify(
@@ -158,6 +162,7 @@ export function useDrawingFiles({
     },
     [
       busy,
+      canvas,
       commit,
       setLoading,
       setOperation,

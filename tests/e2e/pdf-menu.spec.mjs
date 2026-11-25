@@ -1,8 +1,49 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
-import { openDrawing } from "./drawing.mjs";
+import { downloadDrawing, openDrawing, pointer } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
+
+test("adds PDF sheets without interrupting the current drawing or losing its text", async ({
+  page,
+}) => {
+  const canvas = await openDrawing(page);
+  await pointer(canvas, "pointerdown", 240, 170);
+  await pointer(canvas, "pointermove", 290, 190);
+  await pointer(canvas, "pointerup", 330, 210);
+  await page.getByRole("button", { name: "Text (T)", exact: true }).click();
+  await canvas.click({ position: { x: 250, y: 260 } });
+  await page.keyboard.insertText("My notes before import");
+  await canvas.click({ position: { x: 120, y: 95 } });
+  const book = () =>
+    downloadDrawing(page, /^Editable Drawit book/).then((bytes) =>
+      JSON.parse(bytes),
+    );
+  const before = await book();
+  const [sheet] = before.pages;
+  expect(sheet.json.objects).toHaveLength(2);
+  expect(sheet.json.objects[1].text).toBe("My notes before import");
+
+  await page.getByTestId("import-file").setInputFiles({
+    name: "notes.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await pdfFixture(2)),
+  });
+  await expect(page.getByText("Added 2 PDF sheets.")).toBeVisible();
+  const after = await book();
+  expect(after.pages).toHaveLength(3);
+  expect(after.pages[0].json.objects).toEqual(sheet.json.objects);
+  expect(after.activePage).toBe(sheet.id);
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Resume drawing" }).click();
+  const reloaded = await book();
+  expect(reloaded.activePage).toBe(sheet.id);
+  expect(reloaded.pages[0].json.objects).toEqual(sheet.json.objects);
+  await page.getByRole("button", { name: "Next sheet" }).click();
+  await expect(page.locator(".workspace-caption")).toContainText("notes · 1");
+});
 
 test("shows PDF export modes and reopens the portable original", async ({
   page,
