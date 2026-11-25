@@ -1,5 +1,17 @@
 const requestedKey = "drawit.storage-requested";
 let requested = false;
+let holds = 0;
+let resume: (() => void) | undefined;
+
+export function postponeStoragePrompt() {
+  holds++;
+  return () => {
+    if (--holds === 0) {
+      resume?.();
+      resume = undefined;
+    }
+  };
+}
 
 export function supportsWebWorker(protocol: string, secure: boolean) {
   return secure && (protocol === "http:" || protocol === "https:");
@@ -21,7 +33,12 @@ export function requestStoragePersistence() {
   } catch {}
   void (async () => {
     try {
-      if (!(await storage.persisted?.())) await storage.persist();
+      if (await storage.persisted?.()) return;
+      while (holds)
+        await new Promise<void>((resolve) => {
+          resume = resolve;
+        });
+      await storage.persist();
     } catch {}
   })();
 }

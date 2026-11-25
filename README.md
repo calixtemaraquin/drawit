@@ -42,6 +42,8 @@ The eraser applies changes when you release it. In **Eraser mode**, **Partial** 
 - **Sheet replay and video**, in Export, plays the current sheet and records it locally at 720p or 1080p. Playback speed also applies to the video. Turn off **Record drawing timing** in Settings to create untimed objects. These appear at the end of a replay.
 - **Export** downloads a book as a PDF, the current sheet as a PNG, or an editable `.drawit.json` book. PDF export copies original pages when available and adds annotations on top. Older PDF sheets and free sheets export as images. Free-sheet exports expand when needed to include artwork beyond the sheet edges.
 
+Press **P** to present the book. Switch between the laser (**Q**) and temporary ink (**N**). Use the arrow keys, Page Up/Down, or a horizontal swipe to turn sheets. With ink selected, start a swipe at either screen edge. The controls in the lower left change the ink lifetime or exit the presentation. Escape returns to editing.
+
 ## Shortcuts
 
 | Action                                    | Shortcut              |

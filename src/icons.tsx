@@ -41,6 +41,7 @@ const paths = {
   undo: "M9 5 4 10l5 5M4 10h11a5 5 0 0 1 0 10",
   redo: "m15 5 5 5-5 5m5-5H9a5 5 0 0 0 0 10",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  presentation: "M3 4h18M5 4v12h14V4M12 16v5m-5 0 5-4 5 4",
   expand: "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5",
   collapse: "M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5",
   check: "m5 12 4 4L19 6",

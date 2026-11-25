@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import LibraryHome, { type LibraryAction } from "./LibraryHome";
 import { useDrawing } from "./useDrawing";
@@ -15,6 +15,7 @@ import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
 import { AlignmentDialog } from "./AlignmentDialog";
+import { Presentation } from "./Presentation";
 import { ReplayDialog } from "./ReplayDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { usePwa } from "./usePwa";
@@ -23,9 +24,19 @@ import { usePdfSearch } from "./usePdfSearch";
 export default function App() {
   const d = useDrawing();
   const [replay, setReplay] = useState(false);
+  const [presenting, setPresenting] = useState(false);
+  const exitPresentation = useCallback(() => setPresenting(false), []);
+  function startPresentation() {
+    if (!d.canReload()) return;
+    setMenu(null);
+    setPresenting(true);
+  }
+  function openReplay() {
+    if (d.canReload()) setReplay(true);
+  }
   const appearance = useAppearance();
   const update = usePwa({
-    canReload: () => !replay && d.canReload(),
+    canReload: () => !replay && !presenting && d.canReload(),
     flush: d.flushProject,
     lock: d.lockForUpdate,
     notify: d.notify,
@@ -180,7 +191,8 @@ export default function App() {
         (() => libraryAction.current?.("rename")),
     },
     {
-      replay: () => setReplay(true),
+      presentation: startPresentation,
+      replay: openReplay,
       project: () => showLibrary(true),
       find: (!!currentPage?.document || search.open) && search.show,
       sheets: () => setMenu("sheets"),
@@ -267,7 +279,7 @@ export default function App() {
         event.preventDefault();
         setDragging(false);
         const file = event.dataTransfer.files[0];
-        if (file && !replay) void importFile(file);
+        if (file && !replay && !presenting) void importFile(file);
       }}
     >
       <input
@@ -296,7 +308,7 @@ export default function App() {
               openImport,
               showPalette,
               openSettings,
-              openReplay: () => setReplay(true),
+              openReplay,
               shortcut,
             }}
           />
@@ -338,6 +350,7 @@ export default function App() {
             grid,
             setGrid,
             toggleFullscreen,
+            startPresentation,
             shortcut,
             bindings: keys.bindings,
             openAlignment,
@@ -440,6 +453,14 @@ export default function App() {
             {update.applying ? "Reloading…" : "Reload"}
           </button>
         </aside>
+      )}
+      {presenting && currentPage && (
+        <Presentation
+          pages={d.pages}
+          initial={currentIndex}
+          bindings={keys.bindings}
+          close={exitPresentation}
+        />
       )}
       {replay && currentPage && (
         <ReplayDialog page={currentPage} close={() => setReplay(false)} />

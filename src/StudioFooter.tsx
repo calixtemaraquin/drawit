@@ -25,6 +25,7 @@ export function StudioFooter({
   grid,
   setGrid,
   toggleFullscreen,
+  startPresentation,
   shortcut,
   bindings,
   openAlignment,
@@ -39,6 +40,7 @@ export function StudioFooter({
   setHelp: Setter<boolean>;
   grid: boolean;
   setGrid: Setter<boolean>;
+  startPresentation: () => void;
   toggleFullscreen: () => Promise<void>;
   shortcut: (id: string) => string;
   bindings: Bindings;
@@ -149,6 +151,16 @@ export function StudioFooter({
           icon="ruler"
           label="Alignment settings"
           onClick={openAlignment}
+        />
+        <IconButton
+          icon="presentation"
+          label={
+            shortcut("presentation")
+              ? `Start presentation (${shortcut("presentation")})`
+              : "Start presentation"
+          }
+          onClick={startPresentation}
+          disabled={d.loading}
         />
         <IconButton
           icon="expand"

@@ -29,6 +29,7 @@ type Definition = {
   key?: string;
   alternate?: string;
   fixed?: boolean;
+  presentationOnly?: boolean;
 };
 export type Bindings = Record<string, string>;
 export type Command = Definition & {
@@ -106,6 +107,19 @@ export const definitions: Definition[] = [
   { id: "alignment", label: "Alignment settings" },
   { id: "snap-grid", label: "Toggle snap to grid" },
   { id: "show-rulers", label: "Toggle rulers" },
+  { id: "presentation", label: "Start presentation", key: "P" },
+  {
+    id: "presentation-laser",
+    label: "Presentation laser pointer",
+    presentationOnly: true,
+    key: "Q",
+  },
+  {
+    id: "presentation-ink",
+    label: "Presentation temporary ink",
+    presentationOnly: true,
+    key: "N",
+  },
   { id: "fullscreen", label: "Full screen" },
   { id: "controls", label: "Toggle studio controls", key: "Tab" },
   { id: "tool-settings", label: "Toggle tool settings" },
@@ -165,9 +179,16 @@ export function eventShortcut(event: KeyboardEvent) {
 }
 
 export function shortcutConflict(bindings: Bindings, id: string, key: string) {
+  const scope = definitions.find((item) => item.id === id)?.presentationOnly;
+  if (
+    scope &&
+    ["ArrowRight", "ArrowLeft", "PageUp", "PageDown", "Escape"].includes(key)
+  )
+    return { id: "presentation-navigation", label: "Presentation navigation" };
   return definitions.find(
     (item) =>
       item.id !== id &&
+      (item.fixed || item.presentationOnly === scope) &&
       (shortcutFor(bindings, item.id) === key ||
         alternateFor(bindings, item.id) === key),
   );
@@ -182,6 +203,15 @@ export function readBindings(value: string | null): Bindings {
       if (!item.fixed && typeof key === "string" && key.length < 48)
         result[item.id] = key;
     }
+    if (
+      result.presentation === undefined &&
+      Object.entries(result).some(
+        ([id, key]) =>
+          key === "P" &&
+          !definitions.find((item) => item.id === id)?.presentationOnly,
+      )
+    )
+      result.presentation = "";
     let invalid = Object.entries(result).filter(
       ([id, key]) => key && shortcutConflict(result, id, key),
     );
