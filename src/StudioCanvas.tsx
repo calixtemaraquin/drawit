@@ -78,10 +78,12 @@ export function StudioCanvas({
             : undefined
         }
       >
-        <canvas ref={d.canvasEl} aria-label="Drawing canvas" />
-        {currentPage?.document && (
+        {currentPage && (
           <div
-            className="document-boundary"
+            className={
+              currentPage.document ? "document-boundary" : "free-sheet-frame"
+            }
+            aria-hidden="true"
             style={{
               left: d.view.x,
               top: d.view.y,
@@ -90,6 +92,7 @@ export function StudioCanvas({
             }}
           />
         )}
+        <canvas ref={d.canvasEl} aria-label="Drawing canvas" />
         {hit && (
           <div
             className="pdf-search-highlight"

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  openDrawing,
+  openAtActualSize,
   pointer,
   previewIsBlank,
   savedObjects,
@@ -9,7 +9,7 @@ import {
 test("two fingers zoom and pan without committing either touch as ink", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await page.getByRole("button", { name: "Toggle grid" }).click();
   const second = { pointerId: 2, isPrimary: false };
   await pointer(canvas, "pointerdown", 100, 120);
@@ -43,7 +43,7 @@ test("two fingers zoom and pan without committing either touch as ink", async ({
 test("pen detection cancels touch ink and leaves two-finger zoom available", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   const pen = { pointerId: 9, pointerType: "pen" };
   const second = { pointerId: 2, isPrimary: false };
   await pointer(canvas, "pointerdown", 100, 100);

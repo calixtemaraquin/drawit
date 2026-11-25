@@ -266,7 +266,18 @@
 .sheet-busy {
   pointer-events: none;
 }
+.sheet-surface:has(.free-sheet-frame) {
+  background-color: var(--desk);
+}
+.free-sheet-frame {
+  position: absolute;
+  pointer-events: none;
+  background: #fff;
+  outline: 1px solid #a9aaa5;
+  box-shadow: 0 2px 8px #14211e23;
+}
 .document-boundary {
+  z-index: 1;
   position: absolute;
   pointer-events: none;
   border: 1px solid #d1d9e8;

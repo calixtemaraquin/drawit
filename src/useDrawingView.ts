@@ -23,35 +23,29 @@ export function useDrawingView({
     const c = canvas.current;
     if (!c) return;
     const page = pagesRef.current.find((p) => p.id === activeRef.current);
-    if (!c.getObjects().length && !page?.document)
-      c.setViewportTransform([1, 0, 0, 1, 0, 0]);
-    else {
-      const bounds = c.getObjects().map((o) => o.getBoundingRect());
-      const left = Math.min(0, ...bounds.map((b) => b.left));
-      const top = Math.min(0, ...bounds.map((b) => b.top));
-      const width =
-        Math.max(
-          page?.width || c.width,
-          ...bounds.map((b) => b.left + b.width),
-        ) - left;
-      const height =
-        Math.max(
-          page?.height || c.height,
-          ...bounds.map((b) => b.top + b.height),
-        ) - top;
-      const z = Math.max(
-        0.1,
-        Math.min((c.width - 64) / width, (c.height - 64) / height, 1),
-      );
-      c.setViewportTransform([
-        z,
-        0,
-        0,
-        z,
-        -left * z + (c.width - width * z) / 2,
-        -top * z + (c.height - height * z) / 2,
-      ]);
-    }
+    const bounds = c.getObjects().map((o) => o.getBoundingRect());
+    const left = Math.min(0, ...bounds.map((b) => b.left));
+    const top = Math.min(0, ...bounds.map((b) => b.top));
+    const width =
+      Math.max(page?.width || c.width, ...bounds.map((b) => b.left + b.width)) -
+      left;
+    const height =
+      Math.max(
+        page?.height || c.height,
+        ...bounds.map((b) => b.top + b.height),
+      ) - top;
+    const z = Math.max(
+      0.1,
+      Math.min((c.width - 64) / width, (c.height - 64) / height, 1),
+    );
+    c.setViewportTransform([
+      z,
+      0,
+      0,
+      z,
+      -left * z + (c.width - width * z) / 2,
+      -top * z + (c.height - height * z) / 2,
+    ]);
     syncView();
   }, [syncView]);
   const zoom = useCallback(

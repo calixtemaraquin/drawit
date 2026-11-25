@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   downloadDrawing,
+  openAtActualSize,
   openDrawing,
   renderPdfFirstPage,
 } from "./drawing.mjs";
@@ -28,7 +29,7 @@ const drag = async (page, canvas, [x, y], [toX, toY], check) => {
 test("grid display stays separate from snapping shapes, lines, arrows, stamps and dragged objects", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await alignmentSettings(page).click();
   await alignmentDialog(page).getByLabel("Grid spacing (px)").fill("40");
   await alignmentDialog(page).getByLabel("Snap to grid").check();
@@ -88,7 +89,7 @@ test("grid display stays separate from snapping shapes, lines, arrows, stamps an
 test("shows a smart guide while dragging within six screen pixels and records one move", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await page.keyboard.press("r");
   await drag(page, canvas, [100, 100], [200, 150]);
   await page.keyboard.press("r");
@@ -119,7 +120,7 @@ test("rulers track zoom, guides remain per sheet after reload and PNG and PDF ex
   page,
 }) => {
   test.setTimeout(60000);
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await page.keyboard.press("r");
   await drag(page, canvas, [90, 80], [150, 125]);
   const beforePng = await downloadDrawing(page, "Current sheet as PNG");

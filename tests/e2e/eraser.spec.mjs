@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { openDrawing, pointer, savedObjects } from "./drawing.mjs";
+import {
+  openAtActualSize,
+  openDrawing,
+  pointer,
+  savedObjects,
+} from "./drawing.mjs";
 
 for (const [button, bit] of [
   [5, 32],
@@ -101,7 +106,7 @@ test("whole stroke erases only touched ink and undoes multiple removals together
 test("partial erasing feathers a thin stroke and stores a portable mask", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await line(canvas, 60, 120, 245, 120);
   const readAlpha = () =>
     page.locator("canvas.lower-canvas").evaluate(async (element) => {

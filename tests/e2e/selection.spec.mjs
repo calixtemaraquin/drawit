@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { openDrawing, pointer } from "./drawing.mjs";
+import { openAtActualSize, openDrawing, pointer } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 export async function key(canvas, shortcut) {
@@ -39,7 +39,7 @@ export async function marks(page) {
 test("Select can use a concave lasso and switch back to rectangle selection", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await rectangle(page, canvas, [105, 115], [155, 145]);
   await rectangle(page, canvas, [235, 115], [285, 145]);
   await rectangle(page, canvas, [235, 230], [285, 260]);
@@ -79,7 +79,7 @@ test("Select can use a concave lasso and switch back to rectangle selection", as
 test("group and ungroup each undo in one step, and intersecting erasures stay vector", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await sweep(
     canvas,
     Array.from({ length: 22 }, (_, i) => [105 + i * 10, 140]),
@@ -296,7 +296,7 @@ test("PDF text copy uses native text selection without replacing the internal cl
 test("pastes PNG and JPEG files at the center without overwriting copied objects", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await rectangle(page, canvas, [65, 75], [115, 120]);
   await key(canvas, "Control+c");
   const viewport = await canvas.boundingBox();

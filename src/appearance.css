@@ -1,6 +1,7 @@
 :root {
   color-scheme: light;
   --app-ground: #f1eee7;
+  --desk: #e5e5df;
   --ink: #26324b;
   --muted: #505d72;
   --line: #dcd7cc;
@@ -32,6 +33,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --app-ground: #191c22;
+  --desk: #373d41;
   --ink: #edf0f4;
   --muted: #b7c1ce;
   --line: #484f59;

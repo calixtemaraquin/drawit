@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { downloadDrawing, openDrawing, pointer } from "./drawing.mjs";
+import {
+  downloadDrawing,
+  openAtActualSize,
+  openDrawing,
+  pointer,
+} from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 const exportsButton = (page) =>
@@ -85,7 +90,7 @@ test("exports valid vector SVG with vector text, table, annotations and a soft e
 test("sets PNG transparency and resolution, and exports only the cropped selection in both formats", async ({
   page,
 }) => {
-  const canvas = await openDrawing(page);
+  const canvas = await openAtActualSize(page);
   await options(page, async () => {
     await expect(page.getByLabel("Transparent background")).not.toBeChecked();
     await page.getByLabel("PNG resolution").selectOption("1");

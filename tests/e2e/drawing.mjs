@@ -6,6 +6,21 @@ export async function openDrawing(page) {
   return page.locator("canvas.upper-canvas");
 }
 
+export async function openAtActualSize(page) {
+  await page.setViewportSize({ width: 2048, height: 1440 });
+  const canvas = await openDrawing(page);
+  await page.locator(".zoom-value").filter({ hasText: "100 %" }).waitFor();
+  const offset = await page.locator(".free-sheet-frame").evaluate((frame) => ({
+    x: parseFloat(frame.style.left),
+    y: parseFloat(frame.style.top),
+  }));
+  const mouse = { pointerType: "mouse", button: 1, buttons: 4 };
+  await pointer(canvas, "pointerdown", 260 + offset.x, 220 + offset.y, mouse);
+  await pointer(canvas, "pointermove", 260, 220, { ...mouse, button: -1 });
+  await pointer(canvas, "pointerup", 260, 220, { ...mouse, buttons: 0 });
+  return canvas;
+}
+
 export function pointer(canvas, type, x, y, options = {}) {
   return canvas.evaluate(
     (element, { type, x, y, options }) => {
