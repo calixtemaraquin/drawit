@@ -44,6 +44,7 @@ export const definitions: Definition[] = [
     key: "key" in tool ? tool.key : undefined,
   })),
   { id: "palette", label: "Command palette", key: "Ctrl+K" },
+  { id: "settings", label: "Settings" },
   { id: "shortcuts", label: "Shortcut settings" },
   { id: "help", label: "Help and shortcuts", key: "?" },
   { id: "light", label: "Light theme" },

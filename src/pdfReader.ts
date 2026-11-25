@@ -10,6 +10,10 @@ export async function startPdf(data: Uint8Array) {
   return pdfjs.getDocument({
     data,
     useSystemFonts: true,
+    standardFontDataUrl:
+      import.meta.env.PROD && import.meta.env.MODE !== "standalone"
+        ? new URL("pdf-fonts/", document.baseURI).href
+        : undefined,
     isEvalSupported: false,
   });
 }

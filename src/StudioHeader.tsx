@@ -17,6 +17,7 @@ export function StudioHeader({
   setMenu,
   openImport,
   showPalette,
+  openSettings,
   shortcut,
 }: {
   d: StudioDrawing;
@@ -27,6 +28,7 @@ export function StudioHeader({
   showLibrary: (showProject?: boolean) => void;
   openImport: () => void;
   showPalette: () => void;
+  openSettings: () => void;
   shortcut: (id: string) => string;
 }) {
   const originalPages =
@@ -112,6 +114,15 @@ export function StudioHeader({
           }
         >
           <Icon name="search" size={17} />
+        </button>
+        <button
+          type="button"
+          className="secondary-button command-launch"
+          onClick={openSettings}
+          aria-label="Settings"
+          title="Settings"
+        >
+          <Icon name="settings" size={17} />
         </button>
         <div className="export-anchor">
           <button

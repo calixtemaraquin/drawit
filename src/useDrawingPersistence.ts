@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "./project";
 import { storeProject } from "./storage";
+import { requestStoragePersistence } from "./storageStatus";
 import type { Commit, DrawingSession } from "./useDrawingSession";
 
 export type DrawingPersistence = ReturnType<typeof useDrawingPersistence>;
@@ -41,6 +42,7 @@ export function useDrawingPersistence({
     const revision = saveRevision.current;
     try {
       const index = await storeProject(projectData(), projectIdRef.current);
+      requestStoragePersistence();
       if (revision === saveRevision.current) {
         setLibrary(index.entries);
         setFolders(index.folders);

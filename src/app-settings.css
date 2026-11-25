@@ -1,0 +1,38 @@
+.library-toolbar .settings-launch {
+  flex: none;
+  padding-inline: 9px;
+}
+.app-settings {
+  margin: 16px 0;
+  font-size: 13px;
+}
+.app-settings > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.app-settings dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+}
+.update-banner {
+  position: fixed;
+  z-index: 125;
+  top: 80px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 5px 20px #0002;
+  font-size: 13px;
+}

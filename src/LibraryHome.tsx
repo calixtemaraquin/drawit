@@ -22,6 +22,7 @@ type Props = {
   folderId: string | null;
   onHome: () => void;
   onCommands: () => void;
+  onSettings: () => void;
   commandShortcut: string;
   actionRef: RefObject<((action: LibraryAction) => void) | null>;
   onProject: (id: string) => void;
@@ -39,6 +40,7 @@ export default function LibraryHome({
   folderId,
   onHome,
   onCommands,
+  onSettings,
   commandShortcut,
   actionRef,
   onProject,
@@ -134,6 +136,15 @@ export default function LibraryHome({
           }
         >
           <Icon name="search" size={17} />
+        </button>
+        <button
+          type="button"
+          className="settings-launch"
+          onClick={onSettings}
+          aria-label="Settings"
+          title="Settings"
+        >
+          <Icon name="settings" size={17} />
         </button>
         <button
           className="library-primary"

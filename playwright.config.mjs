@@ -27,9 +27,17 @@ export default defineConfig({
     },
     { name: "webkit", use: { browserName: "webkit" } },
   ],
-  webServer: {
-    command: "npm run dev -- --port 5210 --strictPort",
-    url: "http://127.0.0.1:5210",
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: "npm run dev -- --port 5210 --strictPort",
+      url: "http://127.0.0.1:5210",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "node tests/e2e/pwa-server.mjs",
+      url: "http://127.0.0.1:5211",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+    },
+  ],
 });

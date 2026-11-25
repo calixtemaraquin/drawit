@@ -81,7 +81,7 @@ input::placeholder {
 .library-toolbar .command-launch {
   margin-left: auto;
 }
-.library-toolbar .command-launch + .library-primary {
+.library-toolbar .settings-launch + .library-primary {
   margin-left: 0;
 }
 .shortcut-list {

@@ -1,0 +1,55 @@
+const requestedKey = "drawit.storage-requested";
+let requested = false;
+
+export function supportsWebWorker(protocol: string, secure: boolean) {
+  return secure && (protocol === "http:" || protocol === "https:");
+}
+
+export function requestStoragePersistence() {
+  const storage = navigator.storage;
+  if (
+    requested ||
+    !storage?.persist ||
+    navigator.userActivation?.hasBeenActive === false ||
+    !supportsWebWorker(location.protocol, isSecureContext)
+  )
+    return;
+  requested = true;
+  try {
+    if (localStorage.getItem(requestedKey)) return;
+    localStorage.setItem(requestedKey, "1");
+  } catch {}
+  void (async () => {
+    try {
+      if (!(await storage.persisted?.())) await storage.persist();
+    } catch {}
+  })();
+}
+
+export async function storageStatus(storage?: StorageManager) {
+  const [persistence, estimate] = await Promise.allSettled([
+    storage?.persisted?.(),
+    storage?.estimate?.(),
+  ]);
+  const persisted =
+    persistence.status === "fulfilled" ? persistence.value : undefined;
+  const info = estimate.status === "fulfilled" ? estimate.value : undefined;
+  const usage = info?.usage;
+  const available =
+    info?.quota === undefined || usage === undefined
+      ? undefined
+      : Math.max(0, info.quota - usage);
+  return { persisted, usage, available };
+}
+
+export function storageSize(bytes?: number) {
+  if (bytes === undefined || !Number.isFinite(bytes)) return "Unavailable";
+  let value = bytes;
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let index = 0;
+  while (index < units.length - 1 && value >= 1024) {
+    index++;
+    value /= 1024;
+  }
+  return `${value.toLocaleString("en", { maximumFractionDigits: 1 })} ${units[index]}`;
+}

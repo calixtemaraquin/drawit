@@ -50,6 +50,7 @@ const paths = {
   ruler: "M4 7h16v10H4V7Zm4 0v4m4-4v3m4-3v4",
   grip: "M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  settings: "M4 6h4m4 0h8M4 12h8m4 0h4M4 18h4m4 0h8M8 4v4m4 2v4m-4 2v4",
   trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
   copy: "M9 9h12v12H9V9Zm7-4V2H2v14h3",
   eye: "M2 12S6 5 12 5s10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",

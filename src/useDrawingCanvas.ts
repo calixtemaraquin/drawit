@@ -70,6 +70,7 @@ export function useDrawingCanvas({
   stageEl,
   canvas,
   busy,
+  gestureActive,
   pagesRef,
   setPages,
   activeRef,
@@ -222,7 +223,7 @@ export function useDrawingCanvas({
         activeTool() === "select" &&
         selectionModeRef.current === "lasso",
     );
-    const releasePointers = attachCanvasPointers(c, {
+    const pointers = attachCanvasPointers(c, {
       busy: () => busy.current,
       viewChanged: syncView,
       setTemporaryEraser,
@@ -240,6 +241,7 @@ export function useDrawingCanvas({
         }
       },
     });
+    gestureActive.current = pointers.active;
     function insertText(p: Point) {
       const text = new IText("Your text", {
         left: p.x,
@@ -391,7 +393,8 @@ export function useDrawingCanvas({
     stage.addEventListener("pointerleave", hideCursor);
     return () => {
       disposed = true;
-      releasePointers();
+      pointers.dispose();
+      gestureActive.current = () => false;
       annotationGestures.release();
       alignmentEvents.dispose();
       lasso.release();

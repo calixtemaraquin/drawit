@@ -15,7 +15,6 @@ import {
   type Command,
 } from "./commands";
 import { IconButton } from "./studioControls";
-import type { Theme, useAppearance } from "./useAppearance";
 import type { useBindings } from "./useCommands";
 
 export function CommandDialog({
@@ -155,11 +154,9 @@ export function CommandPalette({
 export function ShortcutSettings({
   keys,
   close,
-  appearance,
 }: {
   keys: ReturnType<typeof useBindings>;
   close: () => void;
-  appearance: ReturnType<typeof useAppearance>;
 }) {
   const [capture, setCapture] = useState<string>();
   const [message, setMessage] = useState("");
@@ -189,17 +186,6 @@ export function ShortcutSettings({
   }
   return (
     <CommandDialog id="shortcut-title" title="Shortcut settings" close={close}>
-      <label className="theme-choice">
-        Interface theme
-        <select
-          value={appearance.theme}
-          onChange={(event) => appearance.setTheme(event.target.value as Theme)}
-        >
-          <option value="system">Follow system</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
       <p>
         Choose an action, then press a key combination. Ctrl also works as ⌘ on
         Mac.

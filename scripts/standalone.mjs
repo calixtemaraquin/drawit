@@ -1,7 +1,7 @@
 import { readFile, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const directory = resolve("dist/portable");
+const directory = resolve(process.argv[2] ?? "dist/portable");
 let html = await readFile(resolve(directory, "index.html"), "utf8");
 const script = html.match(/<script[^>]*src="([^"]+)"[^>]*><\/script>/);
 const style = html.match(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/);
@@ -22,9 +22,10 @@ html = html.replace(
 );
 html = html.replace(style[0], () => `<style>${css}</style>`);
 html = html.replace(
-  'href="/favicon.svg"',
+  /href="(?:\.\/|\/)favicon\.svg"/,
   `href="data:image/svg+xml,${encodeURIComponent(icon)}"`,
 );
-await writeFile(resolve("dist/Drawit.html"), html);
+html = html.replace(/ *<link rel="manifest"[^>]*>\r?\n/, "");
+await writeFile(resolve(process.argv[3] ?? "dist/Drawit.html"), html);
 await rm(directory, { recursive: true, force: true });
 console.log("Standalone build: dist/Drawit.html");

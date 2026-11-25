@@ -43,6 +43,7 @@ export function useDrawingSession() {
   const histories = useRef<Record<string, ObjectHistory<SerializedObject>>>({});
   const restoring = useRef(false);
   const busy = useRef(true);
+  const gestureActive = useRef<() => boolean>(() => false);
   const notify = useCallback(
     (message: string, deletedSheetId?: string) =>
       setToast({ message, deletedSheetId }),
@@ -94,6 +95,7 @@ export function useDrawingSession() {
     histories,
     restoring,
     busy,
+    gestureActive,
     notify,
   };
 }

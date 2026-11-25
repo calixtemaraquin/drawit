@@ -15,14 +15,22 @@ import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
 import { AlignmentDialog } from "./AlignmentDialog";
+import { SettingsDialog } from "./SettingsDialog";
+import { usePwa } from "./usePwa";
 import { usePdfSearch } from "./usePdfSearch";
 
 export default function App() {
   const d = useDrawing();
   const appearance = useAppearance();
+  const update = usePwa({
+    canReload: d.canReload,
+    flush: d.flushProject,
+    lock: d.lockForUpdate,
+    notify: d.notify,
+  });
   const keys = useBindings();
   const [commandDialog, setCommandDialog] = useState<
-    "palette" | "shortcuts" | "alignment"
+    "palette" | "shortcuts" | "alignment" | "settings"
   >();
   const [menu, setMenu] = useState<StudioMenu>(null);
   const [grid, setGrid] = useState(false);
@@ -59,6 +67,11 @@ export default function App() {
   function showPalette() {
     setMenu(null);
     setCommandDialog("palette");
+  }
+
+  function openSettings() {
+    setMenu(null);
+    setCommandDialog("settings");
   }
 
   function openAlignment() {
@@ -141,6 +154,7 @@ export default function App() {
     {
       palette: showPalette,
       shortcuts: () => setCommandDialog("shortcuts"),
+      settings: openSettings,
       help: showHelp,
       light: () => appearance.setTheme("light"),
       dark: () => appearance.setTheme("dark"),
@@ -276,6 +290,7 @@ export default function App() {
               setMenu,
               openImport,
               showPalette,
+              openSettings,
               shortcut,
             }}
           />
@@ -382,6 +397,7 @@ export default function App() {
           folderId={folderId}
           onHome={() => setScreen("home")}
           onCommands={showPalette}
+          onSettings={openSettings}
           actionRef={libraryAction}
           commandShortcut={shortcut("palette")}
           onProject={(id) => {
@@ -406,12 +422,28 @@ export default function App() {
           close={closeCommandDialog}
         />
       )}
-      {commandDialog === "shortcuts" && (
-        <ShortcutSettings
-          keys={keys}
-          close={closeCommandDialog}
+      {update.available && (
+        <aside className="update-banner" aria-label="Drawit update">
+          <span role="status">Update available</span>
+          <button
+            type="button"
+            className="primary-button"
+            disabled={d.loading || update.applying}
+            onClick={() => void update.reload()}
+          >
+            {update.applying ? "Reloading…" : "Reload"}
+          </button>
+        </aside>
+      )}
+      {commandDialog === "settings" && (
+        <SettingsDialog
           appearance={appearance}
+          close={closeCommandDialog}
+          shortcuts={() => setCommandDialog("shortcuts")}
         />
+      )}
+      {commandDialog === "shortcuts" && (
+        <ShortcutSettings keys={keys} close={closeCommandDialog} />
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { FabricImage } from "fabric";
 import { createPdf, readPdf, renderPage } from "./documents";
 import { normalizeProject, portableProject } from "./project";
@@ -48,9 +48,11 @@ export function useDrawingFiles({
   DrawingHistory &
   DrawingPages &
   DrawingBooks) {
+  const pendingImageExports = useRef(0);
   const exportPng = useCallback(async () => {
     if (busy.current) return;
     commit(false);
+    pendingImageExports.current++;
     try {
       const page = pagesRef.current.find((p) => p.id === activeRef.current)!;
       const output = await renderPage(page);
@@ -63,6 +65,8 @@ export function useDrawingFiles({
       output.width = 0;
     } catch {
       notify("Could not export the PNG. Try a smaller sheet.");
+    } finally {
+      pendingImageExports.current--;
     }
   }, [commit, notify]);
   const exportPdf = useCallback(async () => {
@@ -212,6 +216,7 @@ export function useDrawingFiles({
 
   return {
     exportPng,
+    isExportingImage: () => pendingImageExports.current > 0,
     exportPdf,
     importPdf,
     exportProject,

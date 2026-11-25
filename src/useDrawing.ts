@@ -75,12 +75,30 @@ export function useDrawing() {
     rememberColor,
     alignment,
   });
+  const isEditingText = () =>
+    !!(session.canvas.current?.getActiveObject() as IText | undefined)
+      ?.isEditing;
   return {
     ...pdf,
+    canReload: () =>
+      !session.busy.current &&
+      !session.gestureActive.current() &&
+      !files.isExportingImage() &&
+      !isEditingText(),
+    lockForUpdate: () => {
+      session.busy.current = true;
+      session.setOperation("Updating Drawit…");
+      session.setLoading(true);
+      tools.configure();
+      return () => {
+        session.busy.current = false;
+        session.setOperation("");
+        session.setLoading(false);
+        tools.configure();
+      };
+    },
     alignment,
-    isEditingText: () =>
-      !!(session.canvas.current?.getActiveObject() as IText | undefined)
-        ?.isEditing,
+    isEditingText,
     clearSelection: () => {
       session.canvas.current?.discardActiveObject();
       session.canvas.current?.requestRenderAll();

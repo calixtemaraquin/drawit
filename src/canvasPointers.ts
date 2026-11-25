@@ -189,8 +189,11 @@ export function attachCanvasPointers(canvas: Canvas, options: Options) {
   document.defaultView?.addEventListener("blur", reset, {
     signal: listeners.signal,
   });
-  return () => {
-    listeners.abort();
-    reset();
+  return {
+    active: () => !!active || !!touches.size,
+    dispose: () => {
+      listeners.abort();
+      reset();
+    },
   };
 }
