@@ -220,7 +220,7 @@ test("copies between sheets and cuts between books with independent notes and pr
     noteText: "Source note",
   });
 
-  await page.getByRole("button", { name: "Project books" }).click();
+  await page.getByRole("button", { name: "Books", exact: true }).click();
   await page.getByRole("button", { name: "New book", exact: true }).click();
   await page
     .getByPlaceholder("Book name", { exact: true })

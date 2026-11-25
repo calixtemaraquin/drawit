@@ -259,12 +259,6 @@
     font-size: 25px;
     text-align: center;
   }
-  .empty-canvas p {
-    font-size: 10px;
-  }
-  .empty-doodle {
-    margin-bottom: 5px;
-  }
   .statusbar {
     left: 9px;
     right: 9px;
@@ -362,9 +356,6 @@
   }
 }
 @media (max-height: 650px) and (max-width: 700px) {
-  .empty-doodle {
-    display: none;
-  }
   .empty-canvas h2 {
     font-size: 20px;
   }

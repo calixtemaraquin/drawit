@@ -90,7 +90,7 @@ test("follows the system, remembers an explicit theme and leaves PNG and PDF pix
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await openDrawing(page);
-  await page.getByRole("button", { name: "Open sample sheet" }).click();
+  await choose(page, "Open sample sheet");
   await expect(page.locator(".sheet-surface")).toHaveCSS(
     "background-color",
     "rgb(255, 255, 255)",

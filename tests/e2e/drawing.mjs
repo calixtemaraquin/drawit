@@ -40,7 +40,7 @@ export function previewIsBlank(canvas) {
 }
 
 export async function savedObjects(page) {
-  await page.getByRole("button", { name: "Project books" }).click();
+  await page.getByRole("button", { name: "Books", exact: true }).click();
   await page.getByRole("button", { name: "Resume drawing" }).waitFor();
   return page.evaluate(async () => {
     const request = (operation) =>

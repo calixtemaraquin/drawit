@@ -151,6 +151,25 @@ async function putLocalValue(key: string, value: unknown) {
   });
 }
 
+export async function readCoverSheet(id: string) {
+  const book = await getValue<Project | undefined>(projectKey(id));
+  const page =
+    book?.pages?.find((sheet) => sheet.id === book.activePage) ??
+    book?.pages?.at(-1);
+  if (!book || !page) return;
+  const preview = {
+    ...page,
+    document: page.document && { ...page.document, original: undefined },
+  };
+  const single = await readBook({
+    ...book,
+    pages: [preview],
+    activePage: page.id,
+    deletedPages: [],
+  });
+  return single.pages[0];
+}
+
 async function readBook(value: unknown) {
   return normalizeProject(
     await embedImages(value, (id) =>

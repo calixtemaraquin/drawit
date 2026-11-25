@@ -64,12 +64,12 @@ export function StudioHeader({
         <button
           className="secondary-button library-button"
           onClick={() => showLibrary(true)}
-          aria-label="Project books"
-          title="Project books"
+          aria-label="Books"
+          title="Books"
           disabled={d.loading}
         >
           <Icon name="folder" size={18} />
-          <span>Project books</span>
+          <span>Books</span>
         </button>
         <button
           className="secondary-button import-button"

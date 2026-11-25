@@ -1,3 +1,4 @@
+import { SheetStart } from "./SheetStart";
 import type { CSSProperties } from "react";
 import { NoteEditor, SheetNotes } from "./SheetNotes";
 import { SignatureDialog } from "./SignatureDialog";
@@ -21,6 +22,7 @@ export function StudioCanvas({
   uiHidden,
   openImport,
   search,
+  shortcut,
   findLabel,
 }: {
   d: StudioDrawing;
@@ -31,6 +33,7 @@ export function StudioCanvas({
   openImport: () => void;
   search: ReturnType<typeof usePdfSearch>;
   findLabel: string;
+  shortcut: (id: string) => string;
 }) {
   const hit = search.highlight;
   const gridSpacing = d.alignment.options.gridSize * d.view.zoom;
@@ -113,40 +116,11 @@ export function StudioCanvas({
         />
         {empty && !uiHidden && (
           <div className="empty-canvas">
-            <div className="empty-doodle">
-              <svg
-                width="96"
-                height="64"
-                viewBox="0 0 96 64"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8 48C24 52 20 9 41 17S39 56 60 43 69 12 87 20"
-                  stroke="#a7b6e7"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="m77 9 10 11-14 2"
-                  stroke="#a7b6e7"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <h2>Start drawing</h2>
-            <div className="empty-actions">
-              <button onClick={openImport}>
-                <Icon name="import" size={18} />
-                Annotate a file
-              </button>
-              <button onClick={() => void d.createExample()}>
-                Open sample sheet
-                <Icon name="right" size={18} />
-              </button>
-            </div>
+            <SheetStart
+              shortcut={shortcut}
+              newSheet={d.addPage}
+              openImport={openImport}
+            />
           </div>
         )}
       </div>

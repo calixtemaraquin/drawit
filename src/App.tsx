@@ -105,7 +105,7 @@ export default function App() {
         setFolderId(
           d.library.find((book) => book.id === d.projectId)?.folderId || null,
         );
-      setScreen(showProject ? "project" : "home");
+      setScreen(showProject && d.folders.length > 1 ? "project" : "home");
     });
   }
 
@@ -141,6 +141,20 @@ export default function App() {
     setTableDraft([...d.selectedTable.cells]);
     setMenu(null);
     setTableEditorOpen(true);
+  }
+  function manageProject(id: string) {
+    setFolderId(id);
+    setScreen("project");
+  }
+  function enterProject(id: string) {
+    const books = d.library.filter((book) => book.folderId === id);
+    if (books.length === 1) openBook(books[0].id);
+    else manageProject(id);
+  }
+  function homeSheet() {
+    if (d.loading) return;
+    setScreen("book");
+    d.addPage();
   }
   function openBook(id: string) {
     void d.openProject(id).then((opened) => {
@@ -178,12 +192,12 @@ export default function App() {
       "new-project":
         !d.loading &&
         screen === "home" &&
-        (() => libraryAction.current?.("create")),
+        (() => libraryAction.current?.("project")),
       "new-book":
         !d.loading &&
-        screen === "project" &&
-        !!folderId &&
-        (() => libraryAction.current?.("create")),
+        (screen === "project" ||
+          (screen === "home" && d.folders.length === 1)) &&
+        (() => libraryAction.current?.("book")),
       "rename-project":
         !d.loading &&
         screen === "project" &&
@@ -193,7 +207,7 @@ export default function App() {
     {
       presentation: startPresentation,
       replay: openReplay,
-      project: () => showLibrary(true),
+      project: d.folders.length > 1 && (() => showLibrary(true)),
       find: (!!currentPage?.document || search.open) && search.show,
       sheets: () => setMenu("sheets"),
       "rename-sheet": () => {
@@ -240,13 +254,10 @@ export default function App() {
   );
   if (!d.loading && screen !== "book" && commandDialog === "palette") {
     commands.push(
-      ...d.folders.map((folder) => ({
+      ...(d.folders.length > 1 ? d.folders : []).map((folder) => ({
         id: `project:${folder.id}`,
         label: `Open project: ${folder.name}`,
-        run: () => {
-          setFolderId(folder.id);
-          setScreen("project");
-        },
+        run: () => enterProject(folder.id),
       })),
       ...d.library.map((book) => ({
         id: `book:${book.id}`,
@@ -333,7 +344,16 @@ export default function App() {
       )}
 
       <StudioCanvas
-        {...{ d, screen, currentPage, grid, uiHidden, openImport, search }}
+        {...{
+          d,
+          screen,
+          currentPage,
+          grid,
+          uiHidden,
+          openImport,
+          search,
+          shortcut,
+        }}
         findLabel={withShortcut("Find in PDF book", "find")}
       />
       {!uiHidden && (
@@ -418,11 +438,11 @@ export default function App() {
           onCommands={showPalette}
           onSettings={openSettings}
           actionRef={libraryAction}
-          commandShortcut={shortcut("palette")}
-          onProject={(id) => {
-            setFolderId(id);
-            setScreen("project");
-          }}
+          shortcut={shortcut}
+          newSheet={homeSheet}
+          onImport={openImport}
+          manageProject={manageProject}
+          onProject={enterProject}
           onOpenBook={openBook}
           onCreateBook={createBook}
         />
