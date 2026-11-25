@@ -44,7 +44,7 @@ export function StudioCanvas({
     >
       <div className="workspace-caption">
         <span>
-          <Icon name={currentPage?.document ? "page" : "pencil"} size={13} />
+          <Icon name={currentPage?.document ? "page" : "pencil"} size={18} />
           {currentPage?.name}
         </span>
         <div className="sheet-caption-actions">
@@ -139,12 +139,12 @@ export function StudioCanvas({
             <h2>Start drawing</h2>
             <div className="empty-actions">
               <button onClick={openImport}>
-                <Icon name="import" size={15} />
+                <Icon name="import" size={18} />
                 Annotate a file
               </button>
               <button onClick={() => void d.createExample()}>
                 Open sample sheet
-                <Icon name="right" size={14} />
+                <Icon name="right" size={18} />
               </button>
             </div>
           </div>

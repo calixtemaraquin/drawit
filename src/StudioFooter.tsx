@@ -83,12 +83,12 @@ export function StudioFooter({
           aria-expanded={menu === "sheets"}
           aria-label={`Sheets ${currentIndex + 1} / ${d.pages.length}`}
         >
-          <Icon name="layers" size={16} />
+          <Icon name="layers" size={18} />
           <span>Sheets</span>{" "}
           <span className="sheet-count">
             {currentIndex + 1} / {d.pages.length}
           </span>
-          <Icon name="chevron" size={12} />
+          <Icon name="chevron" size={18} />
         </button>
         <IconButton
           icon="right"

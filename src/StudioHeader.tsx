@@ -78,7 +78,7 @@ export function StudioHeader({
           aria-label="Import a file"
           title="Import a file"
         >
-          <Icon name="import" size={17} />
+          <Icon name="import" size={18} />
           <span>Import</span>
         </button>
         <button
@@ -91,7 +91,7 @@ export function StudioHeader({
               : "Command palette"
           }
         >
-          <Icon name="search" size={17} />
+          <Icon name="search" size={18} />
         </button>
         <button
           type="button"
@@ -100,7 +100,7 @@ export function StudioHeader({
           aria-label="Settings"
           title="Settings"
         >
-          <Icon name="settings" size={17} />
+          <Icon name="settings" size={18} />
         </button>
         <div className="export-anchor">
           <button
@@ -110,9 +110,9 @@ export function StudioHeader({
             aria-label="Export"
             disabled={d.loading}
           >
-            <Icon name="download" size={17} />
+            <Icon name="download" size={18} />
             <span>Export</span>
-            <Icon name="chevron" size={14} />
+            <Icon name="chevron" size={18} />
           </button>
           {menu === "export" && (
             <StudioExportMenu

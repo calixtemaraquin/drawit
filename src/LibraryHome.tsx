@@ -136,7 +136,7 @@ export default function LibraryHome({
               : "Command palette"
           }
         >
-          <Icon name="search" size={17} />
+          <Icon name="search" size={18} />
         </button>
         <button
           type="button"
@@ -145,7 +145,7 @@ export default function LibraryHome({
           aria-label="Settings"
           title="Settings"
         >
-          <Icon name="settings" size={17} />
+          <Icon name="settings" size={18} />
         </button>
         <button
           className="library-primary"
@@ -186,7 +186,7 @@ export default function LibraryHome({
           </button>
           {folder && (
             <>
-              <Icon name="right" size={13} />
+              <Icon name="right" size={18} />
               <span aria-current="page">{folder.name}</span>
             </>
           )}
@@ -213,7 +213,7 @@ export default function LibraryHome({
                 disabled={pending}
                 aria-current={folder?.id === item.id ? "page" : undefined}
               >
-                <Icon name="folder" size={17} /> <span>{item.name}</span>
+                <Icon name="folder" size={18} /> <span>{item.name}</span>
               </button>
             ))}
           </nav>
@@ -239,7 +239,7 @@ export default function LibraryHome({
                 disabled={disabled}
                 onClick={() => rename("project", folder.id, folder.name)}
               >
-                <Icon name="edit" size={16} /> Rename project
+                <Icon name="edit" size={18} /> Rename project
               </button>
             )}
             {(view === "home" || folder) && (
@@ -248,7 +248,7 @@ export default function LibraryHome({
                 onClick={create}
                 disabled={disabled}
               >
-                <Icon name="plus" size={17} />{" "}
+                <Icon name="plus" size={18} />{" "}
                 {folder ? "New book" : "New project"}
               </button>
             )}
@@ -271,7 +271,7 @@ export default function LibraryHome({
                         onClick={() => onProject(item.id)}
                         disabled={pending}
                       >
-                        <Icon name="folder" size={21} />
+                        <Icon name="folder" size={20} />
                         <strong>{item.name}</strong>
                         <small>
                           {countOf(
@@ -281,7 +281,7 @@ export default function LibraryHome({
                             "book",
                           )}
                         </small>
-                        <Icon name="right" size={15} />
+                        <Icon name="right" size={18} />
                       </button>
                     </li>
                   ))}
@@ -320,7 +320,7 @@ export default function LibraryHome({
                         disabled={disabled}
                         onClick={() => rename("book", book.id, book.name)}
                       >
-                        <Icon name="edit" size={16} />
+                        <Icon name="edit" size={18} />
                       </button>
                       <button
                         className="library-icon-button"
@@ -332,7 +332,7 @@ export default function LibraryHome({
                           setDeleting(book.id);
                         }}
                       >
-                        <Icon name="trash" size={16} />
+                        <Icon name="trash" size={18} />
                       </button>
                     </div>
                     {edit?.id === book.id && nameForm("Book name", "Save name")}

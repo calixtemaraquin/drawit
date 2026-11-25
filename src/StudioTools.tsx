@@ -74,7 +74,7 @@ export function StudioTools({
                 : tool.label
             }
           >
-            <Icon name={tool.icon} size={21} />
+            <Icon name={tool.icon} size={20} />
             <span className="tool-tooltip">
               {tool.label}
               {shortcut(tool.id) && <kbd>{shortcut(tool.id)}</kbd>}
@@ -90,7 +90,7 @@ export function StudioTools({
             onClick={() => toggleMenu("annotations")}
             disabled={d.loading}
           >
-            <Icon name={annotation?.icon || "edit"} size={21} />
+            <Icon name={annotation?.icon || "annotations"} size={20} />
             <span className="tool-tooltip">Annotation tools</span>
           </button>
           {menu === "annotations" && (
@@ -114,7 +114,7 @@ export function StudioTools({
                       d.annotations.setSignatureOpen(true);
                   }}
                 >
-                  <Icon name={tool.icon} size={17} /> {tool.label}
+                  <Icon name={tool.icon} size={18} /> {tool.label}
                   {shortcut(tool.id) && <kbd>{shortcut(tool.id)}</kbd>}
                 </button>
               ))}
@@ -130,7 +130,7 @@ export function StudioTools({
             onClick={() => toggleMenu("table")}
             disabled={d.loading}
           >
-            <Icon name="table" size={21} />
+            <Icon name="table" size={20} />
             <span className="tool-tooltip">Table</span>
           </button>
           {menu === "table" && (
@@ -207,7 +207,7 @@ export function StudioTools({
         >
           <Icon
             name={settingsCollapsed ? "panelOpen" : "panelClose"}
-            size={19}
+            size={20}
           />
           <span className="tool-tooltip">
             {settingsCollapsed ? "Show tool settings" : "Hide tool settings"}

@@ -25,7 +25,7 @@ const SheetPreview = memo(function SheetPreview({
       {url ? (
         <img src={url} alt="" draggable={false} />
       ) : (
-        <Icon name="page" size={14} />
+        <Icon name="page" size={18} />
       )}
     </span>
   );
@@ -178,7 +178,7 @@ export function SheetPanel({
                     drag.begin(event, page.id);
                   }}
                 >
-                  <Icon name="grip" size={15} />
+                  <Icon name="grip" size={18} />
                 </button>
                 <button
                   type="button"
@@ -205,7 +205,7 @@ export function SheetPanel({
                     setRename(undefined);
                   }}
                 >
-                  <Icon name="more" size={16} />
+                  <Icon name="more" size={18} />
                 </button>
               </div>
             );
@@ -283,7 +283,7 @@ export function SheetPanel({
         }}
         disabled={loading}
       >
-        <Icon name="trash" size={16} /> Delete this sheet
+        <Icon name="trash" size={18} /> Delete this sheet
       </button>
       {d.deletedPages.length > 0 && (
         <button
@@ -294,7 +294,7 @@ export function SheetPanel({
           }}
           disabled={loading}
         >
-          <Icon name="undo" size={16} /> Restore last deleted sheet
+          <Icon name="undo" size={18} /> Restore last deleted sheet
         </button>
       )}
     </section>

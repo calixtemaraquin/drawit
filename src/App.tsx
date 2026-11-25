@@ -375,7 +375,7 @@ export default function App() {
       )}
       {d.toast && (
         <div role="status" className="toast">
-          <Icon name="check" size={16} />
+          <Icon name="check" size={18} />
           <span>{d.toast.message}</span>
           {d.toast.deletedSheetId &&
             d.toast.deletedSheetId === d.deletedPages.at(-1)?.page.id && (
@@ -390,7 +390,7 @@ export default function App() {
       )}
       {dragging && (
         <div className="drop-overlay">
-          <Icon name="import" size={40} />
+          <Icon name="import" size={20} />
           <h2>Drop a file here</h2>
           <p>PDF, image, or Drawit file</p>
         </div>

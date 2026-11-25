@@ -96,7 +96,7 @@ export function StudioToolSettings({
       )}
       {d.selectedTable && (
         <button className="table-edit-button" onClick={openTableEditor}>
-          <Icon name="table" size={17} />
+          <Icon name="table" size={18} />
           Edit cells
         </button>
       )}
@@ -107,7 +107,7 @@ export function StudioToolSettings({
       ) : erasing ? (
         <>
           <div className="brush-preview eraser-preview">
-            <Icon name="eraser" size={56} />
+            <Icon name="eraser" size={20} />
           </div>
           <label className="range-label">
             Diameter<span>{d.eraserSize} px</span>
@@ -225,7 +225,7 @@ export function StudioToolSettings({
                 {d.color === color && (
                   <Icon
                     name="check"
-                    size={13}
+                    size={18}
                     style={{
                       color:
                         color === "#ffffff" ||
@@ -241,7 +241,7 @@ export function StudioToolSettings({
           </div>
           <RecentColors d={d} />
           <label className="custom-color">
-            <Icon name="plus" size={14} />
+            <Icon name="plus" size={18} />
             <span>Pick a custom color</span>
             <input
               type="color"
@@ -359,7 +359,7 @@ export function StudioToolSettings({
       )}
       <section className={`assist-card ${d.assist ? "enabled" : ""}`}>
         <div className="assist-title">
-          <Icon name="spark" size={17} />
+          <Icon name="spark" size={18} />
           <span>Shape assist</span>
           <label className="switch">
             <input

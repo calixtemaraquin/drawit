@@ -190,9 +190,7 @@
   .swatch.selected {
     outline-offset: 2px;
   }
-  .swatch svg {
-    width: 10px;
-  }
+
   .assist-card {
     margin: 0;
     padding: 11px 9px;
