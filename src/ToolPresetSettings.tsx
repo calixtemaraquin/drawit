@@ -2,7 +2,13 @@ import { useState } from "react";
 import { MAX_PRESETS } from "./toolPreferences";
 import type { StudioDrawing } from "./studioControls";
 
-export function ToolPresetSettings({ d }: { d: StudioDrawing }) {
+export function ToolPresetSettings({
+  d,
+  shortcut,
+}: {
+  d: StudioDrawing;
+  shortcut: (id: string) => string;
+}) {
   const { presets, selectedPreset, savePreset, removePreset } = d.preferences;
   const selected = presets.find((item) => item.id === selectedPreset);
   const [draft, setDraft] = useState<{ name: string; id?: string }>();
@@ -25,7 +31,9 @@ export function ToolPresetSettings({ d }: { d: StudioDrawing }) {
           </option>
           {presets.map((item, index) => (
             <option key={item.id} value={item.id}>
-              {index + 1} · {item.name}
+              {shortcut(`preset-${index + 1}`) &&
+                `${shortcut(`preset-${index + 1}`)} · `}
+              {item.name}
             </option>
           ))}
         </select>

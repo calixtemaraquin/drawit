@@ -126,10 +126,7 @@ export function useDrawingCanvas({
     });
     canvas.current = c;
     c.upperCanvasEl.tabIndex = 0;
-    c.upperCanvasEl.setAttribute(
-      "aria-label",
-      "Drawing canvas. Press Tab to toggle tools.",
-    );
+    c.upperCanvasEl.setAttribute("aria-label", "Drawing canvas");
     const brush = new InkBrush(c);
     brush.snapText = (points, width, color) => {
       const active = pdfTextRef.current;

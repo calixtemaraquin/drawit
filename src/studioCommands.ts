@@ -1,0 +1,89 @@
+import { definitions, toolCommands, type Command } from "./commands";
+import type { DrawingPage } from "./project";
+import type { StudioDrawing } from "./studioControls";
+
+type Action = (() => unknown) | false | undefined;
+
+export function studioCommands(
+  d: StudioDrawing,
+  page: DrawingPage | undefined,
+  inBook: boolean,
+  showEntries: boolean,
+  common: Record<string, Action>,
+  studio: Record<string, Action>,
+): Command[] {
+  const actions: Record<string, Action> = { ...common };
+  const names: Record<string, string> = {};
+  if (inBook) {
+    const index = d.pages.findIndex(({ id }) => id === page?.id);
+    const selection = !!d.selected;
+    const eraserSize = (delta: number) => () =>
+      d.setEraserSize((size) => Math.max(4, Math.min(120, size + delta)));
+    Object.assign(actions, {
+      ...studio,
+      pdf: d.exportPdf,
+      png: d.exportPng,
+      book: d.exportProject,
+      "new-sheet": d.addPage,
+      "previous-sheet": index > 0 && (() => d.adjacentPage(-1)),
+      "next-sheet": index < d.pages.length - 1 && (() => d.adjacentPage(1)),
+      "move-up": index > 0 && (() => d.movePageBy(-1)),
+      "move-down": index < d.pages.length - 1 && (() => d.movePageBy(1)),
+      "delete-sheet": () => d.deletePage(),
+      "duplicate-sheet": page && (() => d.duplicatePage(page.id)),
+      "restore-sheet": !!d.deletedPages.length && d.restoreDeletedPage,
+      undo: !!d.historyState.undo && d.undo,
+      redo: !!d.historyState.redo && d.redo,
+      copy: selection && (() => d.copyObjects()),
+      cut: selection && (() => d.copyObjects(true)),
+      paste: d.hasClipboard && d.pasteObjects,
+      group: selection && (() => d.changeGroup(false)),
+      ungroup: selection && (() => d.changeGroup(true)),
+      delete: selection && d.remove,
+      duplicate: selection && d.duplicate,
+      deselect: d.clearSelection,
+      "smaller-eraser": eraserSize(-4),
+      "larger-eraser": eraserSize(4),
+      pan: () => d.setTool("hand"),
+      fit: d.fit,
+      "zoom-in": () => d.zoom(1.2),
+      "zoom-out": () => d.zoom(1 / 1.2),
+      sample: d.createExample,
+    });
+    for (const { id } of toolCommands) actions[id] ??= () => d.setTool(id);
+    d.preferences.presets.forEach((preset, index) => {
+      const id = `preset-${index + 1}`;
+      names[id] = `Use preset: ${preset.name}`;
+      actions[id] = () => d.choosePreset(index);
+    });
+  }
+
+  const commands = definitions.flatMap((command) => {
+    const run = actions[command.id];
+    return run && (!d.loading || !inBook || command.id in common)
+      ? [
+          {
+            ...command,
+            label: names[command.id] ?? command.label,
+            run,
+            repeat: [
+              "undo",
+              "redo",
+              "smaller-eraser",
+              "larger-eraser",
+            ].includes(command.id),
+          },
+        ]
+      : [];
+  });
+  if (!d.loading && inBook && showEntries)
+    commands.push(
+      ...d.pages.map((sheet, index) => ({
+        id: `sheet:${sheet.id}`,
+        label: `Open sheet: ${sheet.name} (${index + 1})`,
+        run: () => d.switchPage(sheet.id),
+        repeat: false,
+      })),
+    );
+  return commands;
+}

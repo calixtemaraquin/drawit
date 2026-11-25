@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
-import LibraryHome from "./LibraryHome";
+import LibraryHome, { type LibraryAction } from "./LibraryHome";
 import { useDrawing } from "./useDrawing";
 
 import type { StudioMenu, StudioScreen } from "./studioControls";
@@ -9,9 +9,18 @@ import { StudioTools } from "./StudioTools";
 import { StudioCanvas } from "./StudioCanvas";
 import { StudioFooter } from "./StudioFooter";
 import { StudioDialogs } from "./StudioDialogs";
+import { CommandPalette, ShortcutSettings } from "./CommandDialogs";
+import { shortcutLabel } from "./commands";
+import { studioCommands } from "./studioCommands";
+import { useAppearance } from "./useAppearance";
+import { useBindings, useCommandKeys } from "./useCommands";
+import { usePdfSearch } from "./usePdfSearch";
 
 export default function App() {
   const d = useDrawing();
+  const appearance = useAppearance();
+  const keys = useBindings();
+  const [commandDialog, setCommandDialog] = useState<"palette" | "shortcuts">();
   const [menu, setMenu] = useState<StudioMenu>(null);
   const [grid, setGrid] = useState(false);
   const [help, setHelp] = useState(false);
@@ -19,6 +28,7 @@ export default function App() {
   const [settingsCollapsed, setSettingsCollapsed] = useState(true);
   const [screen, setScreen] = useState<StudioScreen>("home");
   const [folderId, setFolderId] = useState<string | null>(null);
+  const libraryAction = useRef<((action: LibraryAction) => void) | null>(null);
   const [tableEditorOpen, setTableEditorOpen] = useState(false);
   const [tableDraft, setTableDraft] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -29,6 +39,10 @@ export default function App() {
   const importInput = useRef<HTMLInputElement>(null);
   const currentIndex = d.pages.findIndex((page) => page.id === d.activePage);
   const currentPage = d.pages[currentIndex];
+  const search = usePdfSearch(d, screen === "book");
+  const shortcut = (id: string) => shortcutLabel(keys.shortcut(id));
+  const withShortcut = (label: string, id: string) =>
+    shortcut(id) ? `${label} (${shortcut(id)})` : label;
   const toggleMenu = (next: Exclude<StudioMenu, null>) =>
     setMenu((current) => (current === next ? null : next));
 
@@ -36,53 +50,49 @@ export default function App() {
     if (help) helpDialog.current?.showModal();
   }, [help]);
   useEffect(() => {
-    document.body.dataset.drawitScreen = screen;
-    return () => {
-      delete document.body.dataset.drawitScreen;
-    };
-  }, [screen]);
-  useEffect(() => {
     if (tableEditorOpen && !tableDialog.current?.open)
       tableDialog.current?.showModal();
   }, [tableEditorOpen]);
-  useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      if (
-        target.closest(
-          'input, textarea, select, dialog, [contenteditable="true"]',
-        )
-      )
-        return;
-      if (event.key === "?") {
-        event.preventDefault();
-        setMenu(null);
-        setHelp(true);
-      }
-      if (event.key === "Escape") setMenu(null);
-      if (
-        event.key === "Tab" &&
-        !event.shiftKey &&
-        (uiHidden || target === document.body || target.tagName === "CANVAS")
-      ) {
-        event.preventDefault();
-        setMenu(null);
-        setUiHidden((hidden) => !hidden);
-      }
-    };
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
-  }, [uiHidden]);
+  function showPalette() {
+    setMenu(null);
+    setCommandDialog("palette");
+  }
+
+  function showHelp() {
+    setMenu(null);
+    setHelp(true);
+  }
+
+  function showLibrary(showProject = false) {
+    void d.flushProject().then((saved) => {
+      if (!saved) return;
+      setMenu(null);
+      if (showProject)
+        setFolderId(
+          d.library.find((book) => book.id === d.projectId)?.folderId || null,
+        );
+      setScreen(showProject ? "project" : "home");
+    });
+  }
 
   function openImport() {
     if (!d.loading) importInput.current?.click();
   }
   async function importFile(file: File) {
-    if (/\.pdf$/i.test(file.name) || file.type === "application/pdf")
-      await d.importPdf(file);
-    else if (/\.json$/i.test(file.name)) await d.importProject(file);
-    else if (file.type.startsWith("image/")) await d.importImage(file);
-    else d.notify("Choose a PDF, an image, or a .drawit.json file.");
+    const read =
+      /\.pdf$/i.test(file.name) || file.type === "application/pdf"
+        ? d.importPdf
+        : /\.json$/i.test(file.name)
+          ? d.importProject
+          : file.type.startsWith("image/")
+            ? d.importImage
+            : undefined;
+    if (!read) {
+      d.notify("Choose a PDF, an image, or a .drawit.json file.");
+      return;
+    }
+    if (screen !== "book") setScreen("book");
+    await read(file);
   }
   async function toggleFullscreen() {
     try {
@@ -114,6 +124,93 @@ export default function App() {
     }
     return created;
   }
+
+  const commands = studioCommands(
+    d,
+    currentPage,
+    screen === "book",
+    commandDialog === "palette",
+    {
+      palette: showPalette,
+      shortcuts: () => setCommandDialog("shortcuts"),
+      help: showHelp,
+      light: () => appearance.setTheme("light"),
+      dark: () => appearance.setTheme("dark"),
+      system: () => appearance.setTheme("system"),
+      library: screen !== "home" && (() => showLibrary()),
+      resume: screen !== "book" && !d.loading && (() => openBook(d.projectId)),
+      import: !d.loading && openImport,
+      "new-project":
+        !d.loading &&
+        screen === "home" &&
+        (() => libraryAction.current?.("create")),
+      "new-book":
+        !d.loading &&
+        screen === "project" &&
+        !!folderId &&
+        (() => libraryAction.current?.("create")),
+      "rename-project":
+        !d.loading &&
+        screen === "project" &&
+        !!folderId &&
+        (() => libraryAction.current?.("rename")),
+    },
+    {
+      project: () => showLibrary(true),
+      find: (!!currentPage?.document || search.open) && search.show,
+      sheets: () => setMenu("sheets"),
+      "rename-sheet": () => {
+        setMenu("sheets");
+        requestAnimationFrame(() => {
+          const field = document.querySelector<HTMLInputElement>(
+            ".sheet-rename input",
+          );
+          field?.focus();
+          field?.select();
+        });
+      },
+      grid: () => setGrid((value) => !value),
+      fullscreen: toggleFullscreen,
+      controls: () => {
+        setMenu(null);
+        setUiHidden((hidden) => !hidden);
+      },
+      "tool-settings": () => setSettingsCollapsed((collapsed) => !collapsed),
+      presets: () => {
+        d.setTool("pencil");
+        setSettingsCollapsed(false);
+      },
+      table: () => setMenu("table"),
+      "table-cells": !!d.selectedTable && openTableEditor,
+      signature: () => {
+        d.setTool("signature");
+        setSettingsCollapsed(false);
+        if (!d.annotations.signature.length)
+          d.annotations.setSignatureOpen(true);
+      },
+    },
+  );
+  if (!d.loading && screen !== "book" && commandDialog === "palette") {
+    commands.push(
+      ...d.folders.map((folder) => ({
+        id: `project:${folder.id}`,
+        label: `Open project: ${folder.name}`,
+        run: () => {
+          setFolderId(folder.id);
+          setScreen("project");
+        },
+      })),
+      ...d.library.map((book) => ({
+        id: `book:${book.id}`,
+        label: `Open book: ${book.name}`,
+        run: () => openBook(book.id),
+      })),
+    );
+  }
+  useCommandKeys(d, commands, keys, screen === "book", uiHidden, () =>
+    setMenu(null),
+  );
+  const closeCommandDialog = () => setCommandDialog(undefined);
 
   return (
     <div
@@ -154,12 +251,13 @@ export default function App() {
             {...{
               d,
               screen,
-              setScreen,
-              setFolderId,
+              showLibrary,
               menu,
               toggleMenu,
               setMenu,
               openImport,
+              showPalette,
+              shortcut,
             }}
           />
           <StudioTools
@@ -176,13 +274,15 @@ export default function App() {
               settingsCollapsed,
               setSettingsCollapsed,
               openTableEditor,
+              shortcut,
             }}
           />
         </>
       )}
 
       <StudioCanvas
-        {...{ d, screen, currentPage, grid, uiHidden, openImport }}
+        {...{ d, screen, currentPage, grid, uiHidden, openImport, search }}
+        findLabel={withShortcut("Find in PDF book", "find")}
       />
       {!uiHidden && (
         <StudioFooter
@@ -198,6 +298,8 @@ export default function App() {
             grid,
             setGrid,
             toggleFullscreen,
+            shortcut,
+            bindings: keys.bindings,
           }}
         />
       )}
@@ -205,7 +307,7 @@ export default function App() {
         <button
           className="reveal-tools"
           onClick={() => setUiHidden(false)}
-          aria-label="Show tools (Tab)"
+          aria-label={withShortcut("Show tools", "controls")}
         >
           <Icon name="more" size={20} />
         </button>
@@ -250,6 +352,7 @@ export default function App() {
           help,
           setHelp,
           helpDialog,
+          shortcut,
         }}
       />
       {screen !== "book" && (
@@ -258,12 +361,29 @@ export default function App() {
           view={screen}
           folderId={folderId}
           onHome={() => setScreen("home")}
+          onCommands={showPalette}
+          actionRef={libraryAction}
+          commandShortcut={shortcut("palette")}
           onProject={(id) => {
             setFolderId(id);
             setScreen("project");
           }}
           onOpenBook={openBook}
           onCreateBook={createBook}
+        />
+      )}
+      {commandDialog === "palette" && (
+        <CommandPalette
+          commands={commands}
+          keys={keys}
+          close={closeCommandDialog}
+        />
+      )}
+      {commandDialog === "shortcuts" && (
+        <ShortcutSettings
+          keys={keys}
+          close={closeCommandDialog}
+          appearance={appearance}
         />
       )}
     </div>

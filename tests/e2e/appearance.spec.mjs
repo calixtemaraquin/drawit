@@ -1,0 +1,228 @@
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+import axe from "axe-core";
+import { openDrawing } from "./drawing.mjs";
+
+const theme = (page) => page.locator("html");
+const search = (page) =>
+  page.getByRole("combobox", { name: "Search commands" });
+const choose = async (page, name, key = "Control+k") => {
+  await page.keyboard.press(key);
+  await search(page).fill(name);
+  await search(page).press("Enter");
+};
+
+async function download(page, name) {
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name }).click();
+  return readFile(await (await pending).path());
+}
+
+async function audit(page) {
+  await page.addScriptTag({ content: axe.source });
+  const accessibility = await page.evaluate(async () => {
+    const result = await window.axe.run({
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+      },
+    });
+    return result.violations.map(({ id, nodes }) => ({
+      id,
+      nodes: nodes.map(({ target, failureSummary }) => ({
+        target,
+        failureSummary,
+      })),
+    }));
+  });
+  expect(accessibility).toEqual([]);
+}
+
+function luminance(rgb) {
+  return rgb
+    .match(/[\d.]+/g)
+    .slice(0, 3)
+    .reduce((sum, channel, index) => {
+      const value = Number(channel) / 255;
+      return (
+        sum +
+        [0.2126, 0.7152, 0.0722][index] *
+          (value < 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+      );
+    }, 0);
+}
+
+async function auditIcon(icon, surface) {
+  const foreground = luminance(
+    await icon.evaluate((node) => getComputedStyle(node).color),
+  );
+  const background = luminance(
+    await surface.evaluate((node) => getComputedStyle(node).backgroundColor),
+  );
+  expect(
+    (Math.max(foreground, background) + 0.05) /
+      (Math.min(foreground, background) + 0.05),
+  ).toBeGreaterThanOrEqual(3);
+}
+
+for (const colorScheme of ["light", "dark"]) {
+  test(`home and studio meet automated WCAG AA checks in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    await expect(theme(page)).toHaveAttribute("data-theme", colorScheme);
+    const launcher = page.getByRole("button", { name: "Command palette" });
+    await expect(launcher).toBeVisible();
+    await audit(page);
+    await auditIcon(launcher.locator("svg"), launcher);
+    await page.getByRole("button", { name: "Resume drawing" }).click();
+    await page.getByRole("button", { name: "Show tool settings" }).click();
+    await audit(page);
+    await auditIcon(
+      page.getByRole("button", { name: "Select (V)" }).locator("svg"),
+      page.locator(".tool-rail"),
+    );
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await audit(page);
+  });
+}
+
+test("follows the system, remembers an explicit theme and leaves PNG and PDF pixels unchanged", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openDrawing(page);
+  await page.getByRole("button", { name: "Open sample sheet" }).click();
+  await expect(page.locator(".sheet-surface")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  const lightPng = await download(page, "Current sheet as PNG");
+  const lightPdf = await download(page, /^Book as PDF/);
+  await choose(page, "dark theme", "Meta+k");
+  await expect(theme(page)).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".sheet-surface")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  expect(await download(page, "Current sheet as PNG")).toEqual(lightPng);
+  const darkPdf = await download(page, /^Book as PDF/);
+  const render = (buffer) =>
+    page.evaluate(async (bytes) => {
+      const { pdfDocument } = await import("/tests/e2e/pdf-browser.mjs");
+      return pdfDocument(Uint8Array.from(bytes), async (pdf) => {
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 0.5 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport })
+          .promise;
+        return canvas.toDataURL();
+      });
+    }, Array.from(buffer));
+  expect(await render(darkPdf)).toEqual(await render(lightPdf));
+  await page.reload();
+  await expect(theme(page)).toHaveAttribute("data-theme", "dark");
+  await choose(page, "follow system");
+  await expect(theme(page)).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(theme(page)).toHaveAttribute("data-theme", "dark");
+});
+
+test("fuzzy palette navigates with the keyboard and opens a sheet by name", async ({
+  page,
+}) => {
+  await openDrawing(page);
+  await page.keyboard.press("Control+Enter");
+  await expect(
+    page.getByRole("button", { name: "Sheets 2 / 2" }),
+  ).toBeVisible();
+  await choose(page, "rename sheet");
+  await expect(page.getByRole("textbox", { name: "Sheet name" })).toBeFocused();
+  await page
+    .getByRole("textbox", { name: "Sheet name" })
+    .fill("Field sketches");
+  await page.keyboard.press("Escape");
+
+  await page.keyboard.press("Control+k");
+  await expect(search(page)).toBeFocused();
+  await search(page).fill("open sheet");
+  await search(page).press("ArrowDown");
+  await expect(page.getByRole("option", { selected: true })).toContainText(
+    "Field sketches",
+  );
+  await search(page).press("ArrowUp");
+  await search(page).press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Sheets 1 / 2" }),
+  ).toBeVisible();
+  await choose(page, "flsk");
+  await expect(
+    page.getByRole("button", { name: "Sheets 2 / 2" }),
+  ).toBeVisible();
+
+  await page.keyboard.press("Control+k");
+  await search(page).fill("exppdf");
+  await expect(page.getByRole("option", { selected: true })).toContainText(
+    "Export book as PDF",
+  );
+  await search(page).press("Escape");
+  await expect(search(page)).toHaveCount(0);
+});
+
+test("custom shortcuts reject conflicts and reserved keys, persist and appear in help and the palette", async ({
+  page,
+}) => {
+  await openDrawing(page);
+  await choose(page, "shortcut settings");
+  const pencil = page.getByRole("button", {
+    name: "Change shortcut for Pencil",
+  });
+  await pencil.click();
+  await pencil.press("e");
+  await expect(page.getByRole("alert")).toHaveText(
+    "This shortcut is already assigned to Eraser.",
+  );
+  await pencil.press("Control+c");
+  await expect(page.getByRole("alert")).toHaveText(
+    "This shortcut is already assigned to Copy selection.",
+  );
+  await expect(
+    page.getByText("Ctrl+C · Reserved", { exact: true }),
+  ).toBeVisible();
+  await pencil.press("j");
+  await expect(pencil).toHaveText("J");
+  await page.getByRole("button", { name: "Close shortcut settings" }).click();
+  await page.keyboard.press("v");
+  await page.keyboard.press("j");
+  await expect(
+    page.getByRole("button", { name: "Pencil (J)" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("?");
+  await expect(
+    page
+      .getByRole("dialog", { name: "Keyboard shortcuts" })
+      .locator(".shortcut-list > div")
+      .filter({ hasText: "Pencil" }),
+  ).toContainText("J");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+k");
+  await search(page).fill("pencil");
+  await expect(
+    page.getByRole("option", { name: "Pencil J", exact: true }),
+  ).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await expect(page.getByRole("button", { name: "Pencil (J)" })).toBeVisible();
+  await choose(page, "shortcut settings");
+  await page.getByRole("button", { name: "Reset shortcut for Pencil" }).click();
+  await expect(pencil).toHaveText("B");
+  await pencil.click();
+  await pencil.press("j");
+  await page.getByRole("button", { name: "Reset all shortcuts" }).click();
+  await expect(pencil).toHaveText("B");
+});

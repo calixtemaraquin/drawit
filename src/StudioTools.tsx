@@ -23,6 +23,7 @@ export function StudioTools({
   settingsCollapsed,
   setSettingsCollapsed,
   openTableEditor,
+  shortcut,
 }: {
   d: StudioDrawing;
   screen: StudioScreen;
@@ -36,6 +37,7 @@ export function StudioTools({
   settingsCollapsed: boolean;
   setSettingsCollapsed: Setter<boolean>;
   openTableEditor: () => void;
+  shortcut: (id: string) => string;
 }) {
   const annotation = ANNOTATION_CONTROLS.find((tool) => tool.id === d.tool);
   return (
@@ -59,15 +61,23 @@ export function StudioTools({
               d.setTool(tool.id);
               setMenu(null);
             }}
-            aria-label={`${tool.label} (${tool.key})`}
+            aria-label={
+              shortcut(tool.id)
+                ? `${tool.label} (${shortcut(tool.id)})`
+                : tool.label
+            }
             aria-pressed={d.tool === tool.id}
             disabled={d.loading}
-            title={`${tool.label} (${tool.key})`}
+            title={
+              shortcut(tool.id)
+                ? `${tool.label} (${shortcut(tool.id)})`
+                : tool.label
+            }
           >
             <Icon name={tool.icon} size={21} />
             <span className="tool-tooltip">
               {tool.label}
-              <kbd>{tool.key}</kbd>
+              {shortcut(tool.id) && <kbd>{shortcut(tool.id)}</kbd>}
             </span>
           </button>
         ))}
@@ -105,7 +115,7 @@ export function StudioTools({
                   }}
                 >
                   <Icon name={tool.icon} size={17} /> {tool.label}
-                  {"key" in tool && <kbd>{tool.key}</kbd>}
+                  {shortcut(tool.id) && <kbd>{shortcut(tool.id)}</kbd>}
                 </button>
               ))}
             </section>
@@ -207,6 +217,7 @@ export function StudioTools({
       <StudioToolSettings
         d={d}
         settingsCollapsed={settingsCollapsed}
+        shortcut={shortcut}
         openTableEditor={openTableEditor}
       />
     </aside>

@@ -1,12 +1,8 @@
 :root {
   font-family: "Avenir Next", "Segoe UI", sans-serif;
-  color: #26324b;
-  background: #f1eee7;
+  color: var(--ink);
+  background: var(--app-ground);
   font-synthesis: none;
-  --ink: #26324b;
-  --muted: #6b7890;
-  --line: #dcd7cc;
-  --accent: #365547;
 }
 * {
   box-sizing: border-box;
@@ -150,21 +146,21 @@ input[type="file"][hidden] {
   font-weight: 550;
 }
 .primary-button {
-  background: var(--accent);
-  color: #fff;
-  border: 1px solid #2e4b3e;
+  background: var(--button);
+  color: var(--on-button);
+  border: 1px solid var(--button);
 }
 .primary-button:hover:not(:disabled) {
-  background: #284538;
+  background: var(--button-hover);
 }
 .secondary-button {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  color: #5f6c84;
+  color: var(--muted);
 }
 .secondary-button:hover:not(:disabled) {
-  border-color: #c6d0e4;
-  background: #fafbff;
+  border-color: var(--control-line);
+  background: var(--surface-raised);
 }
 .library-button {
   color: var(--ink);
@@ -197,7 +193,7 @@ input[type="file"][hidden] {
   align-items: center;
   gap: 5px;
   padding: 6px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 6px;
 }
@@ -209,19 +205,19 @@ input[type="file"][hidden] {
   display: grid;
   place-items: center;
   background: transparent;
-  color: #7d88a0;
+  color: var(--muted);
   padding: 0;
 }
 .tool-button:hover:not(:disabled) {
-  background: #f0ede6;
+  background: var(--surface-raised);
   color: var(--ink);
 }
 .tool-button.selected {
-  background: #e2e9df;
+  background: var(--surface-selected);
   color: var(--accent);
 }
 .settings-toggle {
-  color: #62718d;
+  color: var(--muted);
 }
 .settings-toggle:hover:not(:disabled) {
   color: var(--accent);
@@ -253,7 +249,7 @@ input[type="file"][hidden] {
   position: absolute;
   left: 49px;
   top: 4px;
-  background: var(--ink);
+  background: var(--tooltip);
   color: #fff;
   border-radius: 6px;
   padding: 10px 12px;
@@ -272,7 +268,7 @@ kbd {
   font-family: inherit;
 }
 .tool-tooltip kbd {
-  opacity: 0.6;
+  color: #d2ddf1;
   font-size: 10px;
 }
 .tool-settings {
@@ -302,15 +298,15 @@ kbd {
   letter-spacing: -0.3px;
 }
 .settings-title kbd {
-  color: #6e7b91;
-  border: 1px solid #dbe1ec;
+  color: var(--muted);
+  border: 1px solid var(--line);
   border-radius: 4px;
   font-size: 10px;
   padding: 3px 5px;
 }
 .tool-description {
   font-size: 11px;
-  color: #6e7b91;
+  color: var(--muted);
   line-height: 1.55;
   margin-top: 7px;
   max-width: 145px;
@@ -340,14 +336,14 @@ kbd {
   float: right;
   font-size: 10px;
   font-weight: 400;
-  color: #687891;
+  color: var(--muted);
 }
 input[type="range"] {
   appearance: none;
   display: block;
   width: 100%;
   height: 3px;
-  background: #d9e0ed;
+  background: var(--control-line);
   accent-color: var(--accent);
   border-radius: 4px;
   cursor: pointer;
@@ -357,7 +353,7 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 12px;
   height: 12px;
-  background: #fff;
+  background: var(--surface);
   border: 3px solid var(--accent);
   border-radius: 50%;
   box-shadow: 0 1px 4px #26324b15;
@@ -365,7 +361,7 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]::-moz-range-thumb {
   width: 7px;
   height: 7px;
-  background: #fff;
+  background: var(--surface);
   border: 3px solid var(--accent);
   border-radius: 50%;
 }
@@ -379,14 +375,14 @@ input[type="range"]::-moz-range-thumb {
   place-items: center;
   height: 29px;
   background: transparent;
-  border: 1px solid #dde3ee;
+  border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 10px;
-  color: #7a879f;
+  color: var(--muted);
 }
 .size-presets button.active {
-  background: #fff;
-  border-color: #9baceb;
+  background: var(--surface);
+  border-color: var(--control-line);
   color: var(--accent);
 }
 .size-presets button > span {

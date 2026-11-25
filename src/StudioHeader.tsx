@@ -11,21 +11,23 @@ import type {
 export function StudioHeader({
   d,
   screen,
-  setScreen,
-  setFolderId,
+  showLibrary,
   menu,
   toggleMenu,
   setMenu,
   openImport,
+  showPalette,
+  shortcut,
 }: {
   d: StudioDrawing;
   screen: StudioScreen;
   menu: StudioMenu;
   toggleMenu: ToggleMenu;
   setMenu: Setter<StudioMenu>;
-  setScreen: Setter<StudioScreen>;
-  setFolderId: Setter<string | null>;
+  showLibrary: (showProject?: boolean) => void;
   openImport: () => void;
+  showPalette: () => void;
+  shortcut: (id: string) => string;
 }) {
   const originalPages =
     menu === "export"
@@ -51,12 +53,8 @@ export function StudioHeader({
     <header className="app-header" inert={screen !== "book"}>
       <button
         className="brand"
-        onClick={() => {
-          void d.flushProject().then((saved) => {
-            if (saved) setScreen("home");
-          });
-        }}
-        aria-label="Library"
+        onClick={() => showLibrary()}
+        aria-label="drawit. Library"
       >
         <span className="brand-mark">
           <Icon name="pencil" size={22} />
@@ -85,17 +83,7 @@ export function StudioHeader({
       <div className="header-actions">
         <button
           className="secondary-button library-button"
-          onClick={() => {
-            void d.flushProject().then((saved) => {
-              if (!saved) return;
-              setMenu(null);
-              setFolderId(
-                d.library.find((book) => book.id === d.projectId)?.folderId ||
-                  null,
-              );
-              setScreen("project");
-            });
-          }}
+          onClick={() => showLibrary(true)}
           aria-label="Project books"
           title="Project books"
           disabled={d.loading}
@@ -112,6 +100,18 @@ export function StudioHeader({
         >
           <Icon name="import" size={17} />
           <span>Import</span>
+        </button>
+        <button
+          className="secondary-button command-launch"
+          onClick={showPalette}
+          aria-label="Command palette"
+          title={
+            shortcut("palette")
+              ? `Command palette (${shortcut("palette")})`
+              : "Command palette"
+          }
+        >
+          <Icon name="search" size={17} />
         </button>
         <div className="export-anchor">
           <button
@@ -167,7 +167,7 @@ export function StudioHeader({
                   Editable Drawit book
                   <small>Reopen in Drawit to keep editing</small>
                 </span>
-                <kbd>⌃ S</kbd>
+                {shortcut("book") && <kbd>{shortcut("book")}</kbd>}
               </button>
             </section>
           )}

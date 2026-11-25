@@ -30,10 +30,12 @@ export function StudioToolSettings({
   d,
   settingsCollapsed,
   openTableEditor,
+  shortcut,
 }: {
   d: StudioDrawing;
   settingsCollapsed: boolean;
   openTableEditor: () => void;
+  shortcut: (id: string) => string;
 }) {
   const annotation = ANNOTATION_CONTROLS.find((tool) => tool.id === d.tool);
   const currentTool = annotation || TOOLS.find((tool) => tool.id === d.tool)!;
@@ -54,9 +56,11 @@ export function StudioToolSettings({
     >
       <div className="settings-title">
         <h1>{currentTool.label}</h1>
-        {"key" in currentTool && <kbd>{currentTool.key}</kbd>}
+        {shortcut(currentTool.id) && <kbd>{shortcut(currentTool.id)}</kbd>}
       </div>
-      {(d.tool === "pencil" || highlighting) && <ToolPresetSettings d={d} />}
+      {(d.tool === "pencil" || highlighting) && (
+        <ToolPresetSettings d={d} shortcut={shortcut} />
+      )}
       {d.tool === "select" && (
         <div
           className="segmented-control"
@@ -150,8 +154,8 @@ export function StudioToolSettings({
             sheets.
           </p>
           <div className="shortcut-tip">
-            <kbd>[</kbd>
-            <kbd>]</kbd>
+            <kbd>{shortcut("smaller-eraser")}</kbd>
+            <kbd>{shortcut("larger-eraser")}</kbd>
             <span>Resize eraser</span>
           </div>
         </>

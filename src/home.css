@@ -1,9 +1,4 @@
 .library-home {
-  --library-paper: #f6f3ed;
-  --library-line: #d8d0c2;
-  --library-text: #302c25;
-  --library-muted: #665e51;
-  --library-green: #314d3e;
   position: fixed;
   inset: 0;
   z-index: 110;
@@ -22,26 +17,26 @@
   padding: 6px 12px;
   border: 1px solid var(--library-line);
   border-radius: 5px;
-  background: #fffdf8;
+  background: var(--library-surface);
   text-align: left;
   font-size: 13px;
   font-weight: 600;
 }
 
 .library-home button:hover {
-  background: #eee9df;
+  background: var(--library-hover);
 }
 .library-home button:focus-visible,
 .library-home input:focus-visible {
-  outline-color: var(--library-green);
+  outline-color: var(--library-focus);
 }
 .library-home .library-primary {
   background: var(--library-green);
   border-color: var(--library-green);
-  color: #fffdf8;
+  color: var(--library-on-green);
 }
 .library-home .library-primary:hover {
-  background: #243c2f;
+  background: var(--library-button-hover);
 }
 .library-toolbar {
   display: flex;
@@ -49,7 +44,7 @@
   gap: 24px;
   min-height: 61px;
   padding: 8px 24px;
-  background: #fffdf8;
+  background: var(--library-surface);
   border-bottom: 1px solid var(--library-line);
 }
 .library-toolbar .library-wordmark {
@@ -94,7 +89,7 @@
   gap: 14px;
   padding: 24px 16px;
   border-right: 1px solid var(--library-line);
-  background: #ede8de;
+  background: var(--library-sidebar);
 }
 .library-sidebar-heading {
   display: flex;
@@ -119,11 +114,11 @@
   padding-inline: 9px;
 }
 .library-sidebar nav button:hover {
-  background: #e3ddd1;
+  background: var(--library-hover);
 }
 .library-sidebar nav [aria-current] {
-  background: #dce3d7;
-  color: #263d30;
+  background: var(--library-selected);
+  color: var(--library-text);
 }
 .library-sidebar nav span {
   overflow: hidden;
@@ -286,7 +281,7 @@
   border-color: transparent;
 }
 .library-home .library-icon-button:hover {
-  background: #ded8cb;
+  background: var(--library-hover);
 }
 .library-form,
 .book-confirm {
@@ -296,7 +291,7 @@
   margin-bottom: 16px;
   padding: 10px;
   border: 1px solid var(--library-line);
-  background: #fffdf8;
+  background: var(--library-surface);
   border-radius: 5px;
 }
 .book-shelf .library-form,
@@ -310,7 +305,7 @@
   padding: 6px 10px;
   border: 1px solid var(--library-line);
   border-radius: 4px;
-  background: #fff;
+  background: var(--library-surface);
   color: inherit;
 }
 .book-confirm p {
@@ -318,7 +313,7 @@
   font-size: 13px;
 }
 .library-home .library-danger {
-  color: #882e28;
+  color: var(--library-danger);
 }
 .library-empty {
   display: flex;

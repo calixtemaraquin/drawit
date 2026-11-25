@@ -17,13 +17,13 @@
   justify-content: center;
   border-radius: 6px;
   background: transparent;
-  color: #8490a7;
+  color: var(--muted);
   padding: 0;
   flex-shrink: 0;
 }
 .icon-button:hover:not(:disabled),
 .icon-button.active {
-  background: #e7ecf6;
+  background: var(--surface-raised);
   color: var(--accent);
 }
 .history-controls,
@@ -40,7 +40,7 @@
 .status-divider {
   width: 1px;
   height: 15px;
-  background: #dce2ed;
+  background: var(--line);
   margin: 0 6px;
 }
 .sheet-controls {
@@ -54,20 +54,20 @@
   padding: 0 7px;
   font-size: 11px;
   background: transparent;
-  color: #6d7b96;
+  color: var(--muted);
   border-radius: 6px;
   white-space: nowrap;
 }
 .sheet-picker:hover {
-  background: #e7ecf6;
+  background: var(--surface-raised);
 }
 .sheet-count {
-  color: #9ba6ba;
+  color: var(--muted);
   font-size: 10px;
 }
 .canvas-hint {
   margin: 0 auto;
-  color: #6e7b91;
+  color: var(--muted);
   font-size: 10px;
   white-space: nowrap;
 }
@@ -81,7 +81,7 @@
   background: transparent;
   min-width: 48px;
   font-size: 10px;
-  color: #7887a1;
+  color: var(--muted);
   height: 30px;
 }
 .menu-backdrop {
@@ -93,13 +93,13 @@
 }
 .popover {
   position: absolute;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 12px 45px #26324b16;
   z-index: 50;
   padding: 12px;
-  color: #4f5f7a;
+  color: var(--muted);
 }
 .popover h2 {
   font-size: 12px;
@@ -122,30 +122,30 @@
   border-radius: 6px;
   font-size: 11px;
   min-height: 36px;
-  color: #62718d;
+  color: var(--muted);
 }
 .menu-item:hover:not(:disabled) {
-  background: #f1f4fc;
+  background: var(--surface-raised);
   color: var(--accent);
 }
 .menu-item > svg {
-  color: #8496bb;
+  color: var(--muted);
 }
 .menu-item small {
   display: block;
   font-size: 9px;
-  color: #9aa5b8;
+  color: var(--muted);
   margin-top: 5px;
 }
 .menu-item kbd {
   margin-left: auto;
   font-size: 9px;
-  color: #a4aec1;
+  color: var(--muted);
   white-space: nowrap;
 }
 .menu-separator {
   height: 1px;
-  background: #edf0f5;
+  background: var(--surface-raised);
   margin: 7px 3px;
 }
 .sheets-popover {
@@ -160,12 +160,12 @@
 .sheets-popover h2 > span {
   font-weight: 400;
   font-size: 10px;
-  color: #a0aabd;
+  color: var(--muted);
 }
 .sheet-rename {
   display: block;
   padding: 3px 8px 11px;
-  color: #7f8da5;
+  color: var(--muted);
   font-size: 10px;
 }
 .sheet-rename input,
@@ -178,7 +178,7 @@
   border: 1px solid var(--line);
   border-radius: 7px;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface);
   font-size: 12px;
 }
 .sheet-rename input:focus,
@@ -198,11 +198,11 @@
   text-align: left;
   padding: 12px 9px;
   font-size: 11px;
-  color: #7c89a2;
+  color: var(--muted);
   border-radius: 6px;
 }
 .sheet-list-item.selected {
-  background: #edf2ff;
+  background: var(--surface-raised);
   color: var(--accent);
 }
 .sheet-list-item > span {
@@ -212,7 +212,7 @@
 }
 .sheet-list-item small {
   margin-left: auto;
-  color: #a2adc1;
+  color: var(--muted);
   font-size: 9px;
 }
 .table-anchor {
@@ -230,7 +230,7 @@
 }
 .table-inputs label {
   font-size: 10px;
-  color: #8a97ad;
+  color: var(--muted);
   width: 50%;
 }
 .table-inputs input {
@@ -254,18 +254,18 @@
   min-height: 6px;
   border-bottom: 1px solid #c9d5f6;
   border-right: 1px solid #c9d5f6;
-  background: #f3f6ff;
+  background: var(--surface-raised);
 }
 .operation-overlay {
   position: absolute;
   inset: 27px 0 0;
-  background: #ffffffdb;
+  background: var(--veil);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   z-index: 8;
-  color: #7c8ba6;
+  color: var(--muted);
   font-size: 13px;
 }
 .spinner {
@@ -311,7 +311,7 @@
   position: fixed;
   inset: 12px;
   z-index: 100;
-  background: #edf2fff5;
+  background: var(--surface-raised);
   border: 2px dashed #99adeb;
   border-radius: 14px;
   display: flex;
@@ -327,10 +327,11 @@
   font-weight: 550;
 }
 .drop-overlay p {
-  color: #8599c5;
+  color: var(--muted);
   font-size: 14px;
 }
 .help-dialog {
+  background: var(--surface);
   padding: 25px;
   border: 1px solid var(--line);
   border-radius: 15px;
@@ -346,10 +347,10 @@
   max-height: calc(100dvh - 40px);
   overflow: auto;
   padding: 26px;
-  border: 1px solid #dce4f0;
+  border: 1px solid var(--line);
   border-radius: 18px;
   color: var(--ink);
-  background: #fbfcff;
+  background: var(--surface);
   box-shadow: 0 24px 90px #26324b33;
 }
 .table-dialog {
@@ -373,7 +374,7 @@
   border-radius: 6px;
 }
 .sheet-row.selected {
-  background: #edf2ff;
+  background: var(--surface-raised);
 }
 .sheet-row.dragging {
   opacity: 0.45;
@@ -390,6 +391,7 @@
   flex-shrink: 0;
   width: 78px;
   height: 48px;
+  color: #515d73;
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 3px;
@@ -407,7 +409,7 @@
   height: 38px;
   flex-shrink: 0;
   background: transparent;
-  color: #637189;
+  color: var(--muted);
 }
 .sheet-reorder {
   cursor: grab;
@@ -439,5 +441,5 @@
 .sheet-actions button {
   padding: 6px;
   border-radius: 4px;
-  background: #edf2ff;
+  background: var(--surface-raised);
 }

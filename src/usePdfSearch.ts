@@ -9,11 +9,7 @@ import { searchPdfBook, type PdfSearchHit } from "./pdfSearch";
 import { positionOnPage } from "./pdfTextGeometry";
 import type { StudioDrawing } from "./studioControls";
 
-export function usePdfSearch(
-  d: StudioDrawing,
-  inBook: boolean,
-  onPdf: boolean,
-) {
+export function usePdfSearch(d: StudioDrawing, inBook: boolean) {
   const input = useRef<HTMLInputElement>(null);
   const [book, setBook] = useState<string>();
   const [query, setQuery] = useState("");
@@ -67,22 +63,6 @@ export function usePdfSearch(
       setJump(hits[first]);
     },
   );
-
-  useEffect(() => {
-    if (!inBook || (!onPdf && !open)) return;
-    function shortcut(event: KeyboardEvent) {
-      if (
-        !(event.ctrlKey || event.metaKey) ||
-        event.key.toLowerCase() !== "f" ||
-        document.querySelector("dialog[open]")
-      )
-        return;
-      event.preventDefault();
-      show();
-    }
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
-  }, [inBook, onPdf, open, show]);
 
   useEffect(() => {
     if (!open) {

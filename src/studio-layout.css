@@ -11,7 +11,7 @@
   margin-top: 4px;
 }
 .dialog-eyebrow {
-  color: #6279a0;
+  color: var(--muted);
   font-size: 11px;
 }
 .cell-editor-grid input {
@@ -19,9 +19,9 @@
   height: 38px;
   margin-top: 7px;
   padding: 0 11px;
-  border: 1px solid #cfdbef;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font-size: 13px;
 }
@@ -37,7 +37,7 @@
 }
 .cell-editor-grid label {
   min-width: 120px;
-  color: #7787a0;
+  color: var(--muted);
   font-size: 10px;
 }
 .dialog-actions {
@@ -63,7 +63,7 @@
 }
 .help-dialog > p {
   font-size: 11px;
-  color: #8d99af;
+  color: var(--muted);
   line-height: 1.8;
   margin: 10px 0 18px;
 }
@@ -74,17 +74,17 @@
   gap: 10px;
   font-size: 11px;
   padding: 11px 0;
-  border-bottom: 1px solid #edf0f7;
-  color: #7887a1;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
 }
 .shortcut-list kbd {
   font-size: 9px;
   padding: 4px 7px;
-  border: 1px solid #e4e9f4;
+  border: 1px solid var(--line);
   border-radius: 4px;
-  background: #f6f8fc;
+  background: var(--surface-raised);
   white-space: nowrap;
-  color: #627495;
+  color: var(--muted);
 }
 .hide-controls .workspace {
   inset: 0;
@@ -107,8 +107,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fff;
-  color: #8b9abb;
+  background: var(--surface);
+  color: var(--muted);
   box-shadow: 0 2px 15px #26324b15;
 }
 .motion-deleting {

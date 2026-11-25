@@ -1,4 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useState } from "react";
+import { eventShortcut, shortcutFor, type Bindings } from "./commands";
 import { Icon } from "./icons";
 import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
 import { useSheetDrag } from "./useSheetDrag";
@@ -35,11 +36,13 @@ export function SheetPanel({
   currentPage,
   cache,
   close,
+  bindings,
 }: {
   d: StudioDrawing;
   currentPage?: DrawingPage;
   cache: SheetThumbnails;
   close: () => void;
+  bindings: Bindings;
 }) {
   const { pages, activePage, reorderPage, loading } = d;
   const drag = useSheetDrag(pages, reorderPage);
@@ -112,12 +115,14 @@ export function SheetPanel({
         onPointerCancel={drag.finish}
         onLostPointerCapture={drag.finish}
         onKeyDown={(event) => {
-          if (
-            !event.altKey ||
-            !event.shiftKey ||
-            (event.key !== "ArrowUp" && event.key !== "ArrowDown")
-          )
-            return;
+          const key = eventShortcut(event.nativeEvent);
+          const direction =
+            key === shortcutFor(bindings, "move-up")
+              ? -1
+              : key === shortcutFor(bindings, "move-down")
+                ? 1
+                : 0;
+          if (!key || !direction) return;
           const id = (event.target as HTMLElement).closest<HTMLElement>(
             "[data-sheet-id]",
           )?.dataset.sheetId;
@@ -125,7 +130,7 @@ export function SheetPanel({
           event.preventDefault();
           if (event.repeat) return;
           const index = pages.findIndex((page) => page.id === id);
-          const to = index + (event.key === "ArrowUp" ? -1 : 1);
+          const to = index + direction;
           if (to < 0 || to >= pages.length) return;
           reorderPage(id, to);
           const node = drag.list.current!;
@@ -164,7 +169,9 @@ export function SheetPanel({
                   type="button"
                   className="sheet-reorder"
                   aria-label={`Reorder ${page.name}`}
-                  aria-keyshortcuts="Alt+Shift+ArrowUp Alt+Shift+ArrowDown"
+                  aria-keyshortcuts={["move-up", "move-down"]
+                    .map((id) => shortcutFor(bindings, id))
+                    .join(" ")}
                   disabled={loading}
                   onPointerDown={(event) => {
                     setActions(undefined);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { SheetPanel } from "./SheetPanel";
 import { SheetThumbnails } from "./sheetThumbnails";
+import type { Bindings } from "./commands";
 import { Icon } from "./icons";
 import type { DrawingPage } from "./project";
 import {
@@ -24,6 +25,8 @@ export function StudioFooter({
   grid,
   setGrid,
   toggleFullscreen,
+  shortcut,
+  bindings,
 }: {
   d: StudioDrawing;
   screen: StudioScreen;
@@ -36,6 +39,8 @@ export function StudioFooter({
   grid: boolean;
   setGrid: Setter<boolean>;
   toggleFullscreen: () => Promise<void>;
+  shortcut: (id: string) => string;
+  bindings: Bindings;
 }) {
   const thumbnails = useMemo(() => new SheetThumbnails(), [d.projectId]);
   useEffect(() => () => thumbnails.clear(), [thumbnails]);
@@ -75,7 +80,7 @@ export function StudioFooter({
           aria-label={`Sheets ${currentIndex + 1} / ${d.pages.length}`}
         >
           <Icon name="layers" size={16} />
-          <span>Sheets</span>
+          <span>Sheets</span>{" "}
           <span className="sheet-count">
             {currentIndex + 1} / {d.pages.length}
           </span>
@@ -89,7 +94,11 @@ export function StudioFooter({
         />
         <IconButton
           icon="plus"
-          label="New sheet (Ctrl+Enter)"
+          label={
+            shortcut("new-sheet")
+              ? `New sheet (${shortcut("new-sheet")})`
+              : "New sheet"
+          }
           onClick={d.addPage}
           disabled={d.loading}
         />
@@ -98,12 +107,18 @@ export function StudioFooter({
             d={d}
             currentPage={currentPage}
             cache={thumbnails}
+            bindings={bindings}
             close={() => setMenu(null)}
           />
         )}
       </div>
       <span className="canvas-hint">
-        Space to pan <span>·</span> Scroll to zoom
+        {shortcut("pan") && (
+          <>
+            {shortcut("pan")} to pan <span>·</span>{" "}
+          </>
+        )}
+        Scroll to zoom
       </span>
       <div className="view-controls">
         <IconButton
@@ -118,7 +133,13 @@ export function StudioFooter({
           label="Zoom out"
           onClick={() => d.zoom(1 / 1.2)}
         />
-        <button className="zoom-value" onClick={d.fit} title="Reset view (0)">
+        <button
+          className="zoom-value"
+          onClick={d.fit}
+          title={
+            shortcut("fit") ? `Reset view (${shortcut("fit")})` : "Reset view"
+          }
+        >
           {Math.round(d.view.zoom * 100)} %
         </button>
         <IconButton icon="plus" label="Zoom in" onClick={() => d.zoom(1.2)} />

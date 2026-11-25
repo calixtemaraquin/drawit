@@ -15,7 +15,7 @@ import { useDrawingTables } from "./useDrawingTables";
 import { useDrawingExample } from "./useDrawingExample";
 import { usePdfText } from "./usePdfText";
 import { useDrawingAnnotations } from "./useDrawingAnnotations";
-import { useDrawingShortcuts } from "./useDrawingShortcuts";
+import type { IText } from "fabric";
 
 export { DEFAULT_HIGHLIGHTER_COLOR, type Tool } from "./useDrawingTools";
 export type { TableInfo } from "./useDrawingTables";
@@ -67,17 +67,21 @@ export function useDrawing() {
     annotationRef.current = annotations;
   }, [annotations]);
   useDrawingCanvas({ ...drawing, ...pdf, annotationRef, rememberColor });
-  useDrawingShortcuts({
-    ...drawing,
-    ...pages,
-    ...files,
-    ...groups,
-    ...clipboard,
-    choosePreset,
-  });
-
   return {
     ...pdf,
+    isEditingText: () =>
+      !!(session.canvas.current?.getActiveObject() as IText | undefined)
+        ?.isEditing,
+    clearSelection: () => {
+      session.canvas.current?.discardActiveObject();
+      session.canvas.current?.requestRenderAll();
+      tools.setTool("select");
+      tools.syncSelection();
+    },
+    setTemporaryPan: (active: boolean) => {
+      tools.space.current = active;
+      tools.configure();
+    },
     preferences,
     choosePreset,
     annotations,

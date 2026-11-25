@@ -1,7 +1,7 @@
 import { NoteEditor, SheetNotes } from "./SheetNotes";
 import { SignatureDialog } from "./SignatureDialog";
 import { PdfSearchBar } from "./PdfSearchBar";
-import { usePdfSearch } from "./usePdfSearch";
+import type { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
 import { Icon } from "./icons";
 import {
@@ -18,6 +18,8 @@ export function StudioCanvas({
   grid,
   uiHidden,
   openImport,
+  search,
+  findLabel,
 }: {
   d: StudioDrawing;
   screen: StudioScreen;
@@ -25,8 +27,9 @@ export function StudioCanvas({
   grid: boolean;
   uiHidden: boolean;
   openImport: () => void;
+  search: ReturnType<typeof usePdfSearch>;
+  findLabel: string;
 }) {
-  const search = usePdfSearch(d, screen === "book", !!currentPage?.document);
   const hit = search.highlight;
   const empty = !d.objects.length && !currentPage?.document && !d.loading;
   return (
@@ -48,7 +51,7 @@ export function StudioCanvas({
               <span>PDF background is locked</span>
               <IconButton
                 icon="search"
-                label="Find in PDF book (Ctrl+F)"
+                label={findLabel}
                 onClick={search.show}
                 active={search.open}
               />

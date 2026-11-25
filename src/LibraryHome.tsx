@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import { Icon } from "./icons";
 import type { useDrawing } from "./useDrawing";
 import shelf from "./art/shelf.webp";
@@ -7,11 +14,16 @@ import rust from "./art/rust.webp";
 import ink from "./art/ink.webp";
 import "./home.css";
 
+export type LibraryAction = "create" | "rename";
+
 type Props = {
   drawing: ReturnType<typeof useDrawing>;
   view: "home" | "project";
   folderId: string | null;
   onHome: () => void;
+  onCommands: () => void;
+  commandShortcut: string;
+  actionRef: RefObject<((action: LibraryAction) => void) | null>;
   onProject: (id: string) => void;
   onOpenBook: (id: string) => void;
   onCreateBook: (name: string, folderId: string) => Promise<boolean>;
@@ -26,6 +38,9 @@ export default function LibraryHome({
   view,
   folderId,
   onHome,
+  onCommands,
+  commandShortcut,
+  actionRef,
   onProject,
   onOpenBook,
   onCreateBook,
@@ -67,6 +82,12 @@ export default function LibraryHome({
     setEdit({ kind, id });
   }
 
+  useImperativeHandle(actionRef, () => (action: LibraryAction) => {
+    if (disabled) return;
+    if (action === "create") create();
+    else if (folder) rename("project", folder.id, folder.name);
+  });
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (disabled || !draft.trim()) return;
@@ -102,6 +123,18 @@ export default function LibraryHome({
           onChange={(event) => setDraft(event.target.value)}
           disabled={disabled}
         />
+        <button
+          className="command-launch"
+          onClick={onCommands}
+          aria-label="Command palette"
+          title={
+            commandShortcut
+              ? `Command palette (${commandShortcut})`
+              : "Command palette"
+          }
+        >
+          <Icon name="search" size={17} />
+        </button>
         <button
           className="library-primary"
           disabled={disabled || !draft.trim()}

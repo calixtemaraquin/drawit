@@ -1,0 +1,187 @@
+:root {
+  color-scheme: light;
+  --app-ground: #f1eee7;
+  --ink: #26324b;
+  --muted: #505d72;
+  --line: #dcd7cc;
+  --control-line: #697587;
+  --accent: #365547;
+  --surface: #fff;
+  --surface-raised: #eef1f6;
+  --surface-selected: #e2e9df;
+  --button: #365547;
+  --button-hover: #284538;
+  --on-button: #fff;
+  --tooltip: #26324b;
+  --danger: #882e28;
+  --veil: #fffefaf2;
+  --library-paper: #f6f3ed;
+  --library-line: #d8d0c2;
+  --library-text: #302c25;
+  --library-muted: #665e51;
+  --library-green: #314d3e;
+  --library-focus: #314d3e;
+  --library-on-green: #fffdf8;
+  --library-button-hover: #243c2f;
+  --library-surface: #fffdf8;
+  --library-hover: #e9e3d8;
+  --library-sidebar: #ede8de;
+  --library-selected: #dce3d7;
+  --library-danger: #882e28;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-ground: #191c22;
+  --ink: #edf0f4;
+  --muted: #b7c1ce;
+  --line: #484f59;
+  --control-line: #8391a0;
+  --accent: #a9d5bc;
+  --surface: #242932;
+  --surface-raised: #323945;
+  --surface-selected: #31463d;
+  --button: #a9d5bc;
+  --button-hover: #bde3cc;
+  --on-button: #18251d;
+  --tooltip: #141a20;
+  --danger: #ffb5a8;
+  --veil: #242932f2;
+  --library-paper: #211f1b;
+  --library-line: #514a3e;
+  --library-text: #f2eee5;
+  --library-muted: #c8bdae;
+  --library-green: #a9d5bc;
+  --library-focus: #a9d5bc;
+  --library-on-green: #18251d;
+  --library-button-hover: #bde3cc;
+  --library-surface: #2b2823;
+  --library-hover: #3c372f;
+  --library-sidebar: #29261f;
+  --library-selected: #35463b;
+  --library-danger: #ffb5a8;
+}
+.sheet-surface {
+  color-scheme: light;
+  --ink: #26324b;
+  --muted: #505d72;
+  --accent: #365547;
+}
+input::placeholder {
+  opacity: 1;
+  color: var(--muted);
+}
+.library-home input::placeholder {
+  color: var(--library-muted);
+}
+.library-toolbar .command-launch,
+.header-actions .command-launch {
+  flex: none;
+  padding-inline: 9px;
+}
+.library-toolbar .command-launch {
+  margin-left: auto;
+}
+.library-toolbar .command-launch + .library-primary {
+  margin-left: 0;
+}
+.shortcut-list {
+  max-height: 52dvh;
+  overflow: auto;
+  padding-inline: 2px;
+}
+.command-dialog {
+  width: min(580px, calc(100vw - 28px));
+  max-height: calc(100dvh - 30px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 68px #0004;
+}
+.command-dialog::backdrop {
+  background: #12181a7a;
+}
+.command-dialog .dialog-heading {
+  align-items: center;
+  margin-bottom: 14px;
+}
+.command-dialog input,
+.command-dialog select {
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 10px;
+}
+.command-dialog input {
+  width: 100%;
+}
+.command-dialog p {
+  margin-block: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.command-dialog .shortcut-error {
+  color: var(--danger);
+}
+.command-results {
+  max-height: min(410px, 58dvh);
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 1px;
+  list-style: none;
+}
+.command-results li,
+.shortcut-row {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.command-results li {
+  justify-content: space-between;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.command-results li[aria-selected="true"] {
+  background: var(--surface-selected);
+}
+.command-results kbd,
+.shortcut-row kbd {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.theme-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.shortcut-settings {
+  max-height: min(440px, 49dvh);
+  overflow: auto;
+  margin: 8px 0 12px;
+  padding: 4px;
+}
+.shortcut-row {
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.shortcut-row > span:first-child {
+  margin-right: auto;
+}
+.shortcut-row button {
+  min-height: 28px;
+  height: auto;
+  padding: 4px 8px;
+}
+.shortcut-row button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+}
