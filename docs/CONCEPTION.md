@@ -1,35 +1,28 @@
-# Drawit design notes
+# Design notes
 
 ## Interface
 
-The Library uses a project sidebar and a shelf of book covers. The editor uses a tool rail on desktop and a bottom tool bar on screens up to 700 px wide. Tool settings open on demand.
+The Library lists books directly until a second project exists. A project cover shows the last active sheet of its most recently updated book. Previews use the sheet thumbnail renderer, including the PDF background. The empty Library and studio read their five shortcut hints from the current key bindings.
 
-The editor uses white paper (`#ffffff`), a warm work area (`#f1eee7`), dark ink (`#26324b`), and green controls (`#365547`). The Library uses warm paper (`#f6f3ed`) and dark green controls (`#314d3e`). The interface uses system-ui at weights 400, 600 and 700.
+The interface uses system-ui at 400, 600 and 700. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
 
-## Sheets and storage
+## Sheet and viewport
 
-A new free sheet uses a fixed landscape size (1600 × 1000) or A4 portrait (595 × 842). The selected size applies to new sheets during the session. Saved dimensions are stored with each sheet. Loading a legacy book normalizes free-sheet sizes, including deleted sheets, without scaling artwork. PDF sheets retain their original dimensions. Free-sheet exports include artwork beyond the sheet edges.
+Fabric owns the drawing objects and viewport transform. A free sheet starts at 1600 × 1000 or A4 portrait. Its white frame follows the transform in a separate DOM layer beneath the canvas. Grid lines, guides, search results and the presentation pointer also live outside the artwork. Replay and exports render from the sheet data.
 
-IndexedDB stores the project and book index, book contents, and recoverable deleted sheets. The same book normalization handles older IndexedDB entries and imported `.drawit.json` files. Book and sheet titles and drawing content are preserved.
+React contexts separate tools, selection, sheets, books, history, exports and the viewport. A viewport change updates the canvas and zoom readout without refreshing the tool rail. Undo stores object operations per sheet.
 
-## Tools and files
+## Files and storage
 
-Fabric renders the canvas. Pencil previews use grouped pointer samples and update at most once per animation frame. The highlighter keeps its own color in local browser preferences. The partial eraser stores feathered paths in object coordinates. Whole stroke mode checks the visible ink before removing an object. Two-finger Pointer Events update the viewport around the midpoint and cancel the active drawing gesture. After the first pen event, touch input is reserved for two-finger navigation. Undo and redo keep up to 60 object operations per sheet. Only affected objects are restored. Ctrl+Z also restores a sheet immediately after deletion.
+IndexedDB stores the library index, books and background Blobs. An editable book embeds the files it references, including original PDFs. The service worker caches the application files. Settings reads usage and persistence from the browser.
 
-PDF.js rasterizes the locked background for editing and records the page transform. The original file is stored once as a Blob and embedded once in each editable book export. PDF export copies the original pages and applies the inverse viewport transform to place annotations. External links are preserved, and internal links are remapped when their target page is exported.
+PDF.js renders page backgrounds and extracts text on demand. PDF export copies each available original page and maps annotations back through its page transform. Paths and supported text stay vector. Objects with unsupported glyphs or effects can use a transparent image. Free sheets and older PDF sheets without an original use the flattened PDF export.
 
-Supported strokes, basic shapes, lines and text use PDF drawing operators. Unchanged PNG and JPEG images are embedded from the source image data. Masks, unsupported text and other unsupported styles or image formats use transparent PNGs. Legacy PDF sheets and free sheets use the flattened image export.
+## Interface comparisons
 
-## Rendering benchmark
+Each image shows the same view before and after phase 7. The Library contains two projects with different drawings.
 
-Firefox, 1280 × 900 viewport, 500 visible synthetic pencil strokes of 72 pointer samples each. Frame time is the median of 80 calls to Fabric's renderer after warm-up. Undo time is the median of 20 Ctrl+Z actions through the first completed frame with the stroke removed. The save size is the UTF-8 JSON size of the single IndexedDB book record.
-
-| Metric | Before stroke caching | After stroke caching |
-| ------ | --------------------: | -------------------: |
-| Frame  |                 39 ms |                19 ms |
-| Undo   |               76.5 ms |              48.5 ms |
-| Save   |       5,712,520 bytes |      5,712,520 bytes |
-
-## PDF export verification
-
-Pixel comparisons render the export at one pixel per displayed PDF unit and downsample Drawit's usual sheet render to the same size. A pixel counts as different when an RGB channel differs by more than 32. At most 1.8% may differ to allow for JPEG, font and antialiasing differences. The red annotation must also have at least 91% overlap by Dice score so a placement error cannot hide in the mostly white page.
+| View    | Desktop, light                      | Desktop, dark                      | 390 px, light                      | 390 px, dark                      |
+| ------- | ----------------------------------- | ---------------------------------- | ---------------------------------- | --------------------------------- |
+| Library | [Compare](ui/home-1280-light.png)   | [Compare](ui/home-1280-dark.png)   | [Compare](ui/home-390-light.png)   | [Compare](ui/home-390-dark.png)   |
+| Studio  | [Compare](ui/studio-1280-light.png) | [Compare](ui/studio-1280-dark.png) | [Compare](ui/studio-390-light.png) | [Compare](ui/studio-390-dark.png) |
