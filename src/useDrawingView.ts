@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Point } from "fabric";
+import { isMobile } from "./mobileLayout";
 import type { DrawingSession } from "./useDrawingSession";
 
 export type DrawingView = ReturnType<typeof useDrawingView>;
@@ -23,6 +24,19 @@ export function useDrawingView({
     const c = canvas.current;
     if (!c) return;
     const page = pagesRef.current.find((p) => p.id === activeRef.current);
+    if (page && isMobile()) {
+      const zoom = Math.max(0.5, Math.min(4, (c.width - 16) / page.width));
+      c.setViewportTransform([
+        zoom,
+        0,
+        0,
+        zoom,
+        (c.width - page.width * zoom) / 2,
+        Math.max(8, (c.height - page.height * zoom) / 2),
+      ]);
+      syncView();
+      return;
+    }
     const bounds = c.getObjects().map((o) => o.getBoundingRect());
     const left = Math.min(0, ...bounds.map((b) => b.left));
     const top = Math.min(0, ...bounds.map((b) => b.top));

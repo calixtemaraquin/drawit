@@ -4,7 +4,8 @@ import {
   useStudioBooks,
   useStudioSelection,
 } from "./studioContexts";
-import { memo, useSyncExternalStore } from "react";
+import { memo } from "react";
+import { useMobileLayout } from "./mobileLayout";
 import { Icon, type IconName } from "./icons";
 import {
   ANNOTATION_CONTROLS,
@@ -16,13 +17,6 @@ import {
 } from "./studioControls";
 import { StudioToolSettings } from "./StudioToolSettings";
 
-const mobileQuery = "(max-width: 700px)";
-function subscribeMobile(update: () => void) {
-  const query = matchMedia(mobileQuery);
-  query.addEventListener("change", update);
-  return () => query.removeEventListener("change", update);
-}
-const isMobile = () => matchMedia(mobileQuery).matches;
 const drawingTools = TOOLS.slice(0, 5);
 const shapeTools = TOOLS.slice(5, 8);
 const readingTools = TOOLS.slice(8);
@@ -59,7 +53,7 @@ export const StudioTools = memo(function StudioTools({
   const tools = useStudioTools();
   const bookState = useStudioBooks();
   const selection = useStudioSelection();
-  const mobile = useSyncExternalStore(subscribeMobile, isMobile);
+  const mobile = useMobileLayout();
   const title = (label: string, id: string) =>
     shortcut(id) ? `${label} (${shortcut(id)})` : label;
   function choose(item: ToolItem) {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMobileLayout } from "./mobileLayout";
 import type { Canvas } from "fabric";
 import type { ObjectHistory } from "./history";
 import type { SerializedObject } from "./canvasHistory";
@@ -11,7 +12,10 @@ export type Commit = (addHistory?: boolean, replay?: -1 | 1) => void;
 export type DrawingSession = ReturnType<typeof useDrawingSession>;
 
 export function useDrawingSession() {
-  const [initial] = useState(readProject);
+  const defaultSize = useMobileLayout() ? "portrait" : "landscape";
+  const [selectedSize, setSheetSize] = useState<SheetSize>();
+  const sheetSize = selectedSize ?? defaultSize;
+  const [initial] = useState(() => readProject(defaultSize));
   const canvasEl = useRef<HTMLCanvasElement>(null);
   const stageEl = useRef<HTMLDivElement>(null);
   const canvas = useRef<Canvas | null>(null);
@@ -28,7 +32,6 @@ export function useDrawingSession() {
   const [deletedPages, setDeletedPages] = useState(initial.deletedPages);
   const deletedRef = useRef(deletedPages);
   const nextPageNumber = useRef(initial.nextPageNumber);
-  const [sheetSize, setSheetSize] = useState<SheetSize>("landscape");
   const recentDeletion = useRef(false);
   const restoredDeletion = useRef<SheetDeletion | null>(null);
   const pageViews = useRef<

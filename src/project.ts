@@ -37,6 +37,7 @@ export type Project = {
 export const STORAGE_KEY = "drawit.project.v1";
 export const SHEET_SIZES = {
   landscape: { width: 1600, height: 1000 },
+  portrait: { width: 1000, height: 1600 },
   a4: { width: 595, height: 842 },
 };
 export type SheetSize = keyof typeof SHEET_SIZES;
@@ -159,10 +160,12 @@ function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
     delete background.original;
     page = { ...page, document: background };
   }
-  const { landscape, a4 } = SHEET_SIZES;
+  const { landscape } = SHEET_SIZES;
   const guides = normalizeGuides(page.guides);
   const size =
-    page.width === a4.width && page.height === a4.height ? a4 : landscape;
+    Object.values(SHEET_SIZES).find(
+      (size) => page.width === size.width && page.height === size.height,
+    ) ?? landscape;
   return {
     id: page.id,
     name: page.name,
@@ -219,14 +222,14 @@ export function normalizeProject(
     nextPageNumber,
   };
 }
-export function readProject(): Project {
+export function readProject(size: SheetSize = "landscape"): Project {
   try {
     const stored: unknown = JSON.parse(
       localStorage.getItem(STORAGE_KEY) || "null",
     );
     if (stored) return normalizeProject(stored, true);
   } catch {}
-  const page = blankPage(1);
+  const page = blankPage(1, size);
   return {
     version: 1,
     mode: "paper",

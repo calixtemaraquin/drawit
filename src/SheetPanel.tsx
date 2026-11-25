@@ -1,3 +1,4 @@
+import { type SheetSize } from "./project";
 import { useStudioSheets, useStudioBooks } from "./studioContexts";
 import { memo, useEffect, useLayoutEffect, useState } from "react";
 import { eventShortcut, shortcutFor, type Bindings } from "./commands";
@@ -102,13 +103,12 @@ export function SheetPanel({
         <select
           value={sheets.sheetSize}
           onChange={(event) =>
-            sheets.setSheetSize(
-              event.target.value === "a4" ? "a4" : "landscape",
-            )
+            sheets.setSheetSize(event.target.value as SheetSize)
           }
           disabled={loading}
         >
           <option value="landscape">Landscape (1600 × 1000)</option>
+          <option value="portrait">Portrait (1000 × 1600)</option>
           <option value="a4">A4 portrait (595 × 842)</option>
         </select>
       </label>
