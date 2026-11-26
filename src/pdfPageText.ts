@@ -2,7 +2,7 @@ import type { PDFDocumentLoadingTask } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api";
 import type { PageViewport } from "pdfjs-dist/types/src/display/display_utils";
 import { textLines, type PdfTextLine } from "./pdfTextGeometry";
-import { startPdf } from "./pdfReader";
+import { pdfSourceBytes, startPdf } from "./pdfReader";
 import type { DrawingPage } from "./project";
 
 export type PdfTextRun = {
@@ -59,10 +59,7 @@ async function extractRuns(
 }
 
 function openSource(source: string) {
-  const raw = atob(source.slice(source.indexOf(",") + 1));
-  const bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  return startPdf(bytes);
+  return startPdf(pdfSourceBytes(source));
 }
 
 export class PdfTextCache {

@@ -36,6 +36,16 @@ export type Project = {
   nextPageNumber: number;
 };
 export const UNTITLED_BOOK = "Untitled book";
+// Deleted sheets keep their PDF background and original file. Without a
+// limit, every deletion would stay in storage and in exported books forever.
+export const DELETED_SHEET_LIMIT = 20;
+
+export function rememberDeletedPage(
+  deletedPages: DeletedPage[],
+  deleted: DeletedPage,
+): DeletedPage[] {
+  return [...deletedPages, deleted].slice(-DELETED_SHEET_LIMIT);
+}
 export const STORAGE_KEY = "drawit.project.v1";
 export const SHEET_SIZES = {
   landscape: { width: 1600, height: 1000 },
@@ -212,15 +222,18 @@ export function normalizeProject(
   if (new Set(p.pages.map((page) => page.id)).size !== p.pages.length)
     throw new Error("Duplicate sheet IDs");
   const pages = p.pages.map((page) => normalizePage(page, p.pdfSources));
-  const deletedPages = (Array.isArray(p.deletedPages) ? p.deletedPages : [])
-    .filter(
-      (item) => item && validPage(item.page) && Number.isInteger(item.index),
-    )
+  const validDeletions = (
+    Array.isArray(p.deletedPages) ? p.deletedPages : []
+  ).filter(
+    (item) => item && validPage(item.page) && Number.isInteger(item.index),
+  );
+  const deletedPages = validDeletions
+    .slice(-DELETED_SHEET_LIMIT)
     .map((item) => ({ ...item, page: normalizePage(item.page, p.pdfSources) }));
   let nextPageNumber =
     Number.isInteger(p.nextPageNumber) && p.nextPageNumber > pages.length
       ? p.nextPageNumber
-      : pages.length + deletedPages.length + 1;
+      : pages.length + validDeletions.length + 1;
   let activePage = pages.some((page) => page.id === p.activePage)
     ? p.activePage
     : pages[0].id;

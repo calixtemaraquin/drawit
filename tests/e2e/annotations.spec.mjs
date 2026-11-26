@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { openDrawing, pointer } from "./drawing.mjs";
+import { confirmPdfPages, openDrawing, pointer } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 async function choose(page, name) {
@@ -137,6 +137,7 @@ test("notes export as Text annotations and a saved signature can be reused after
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture()),
   });
+  await confirmPdfPages(page);
   await expect(
     page.getByRole("button", { name: "Sheets 2 / 4" }),
   ).toBeVisible();

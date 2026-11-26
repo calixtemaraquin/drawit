@@ -1,10 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
-import { downloadDrawing, openDrawing, pointer } from "./drawing.mjs";
+import {
+  confirmPdfPages,
+  downloadDrawing,
+  openDrawing,
+  pointer,
+} from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
-test("adds PDF sheets without interrupting the current drawing or losing its text", async ({
+test("opens imported PDF sheets, keeps the current drawing and its text, and returns to it", async ({
   page,
 }) => {
   const canvas = await openDrawing(page);
@@ -14,26 +19,40 @@ test("adds PDF sheets without interrupting the current drawing or losing its tex
   await page.getByRole("button", { name: "Text (T)", exact: true }).click();
   await canvas.click({ position: { x: 250, y: 260 } });
   await page.keyboard.insertText("My notes before import");
-  await canvas.click({ position: { x: 120, y: 95 } });
   const book = () =>
     downloadDrawing(page, /^Editable Drawit book/).then((bytes) =>
       JSON.parse(bytes),
     );
-  const before = await book();
-  const [sheet] = before.pages;
-  expect(sheet.json.objects).toHaveLength(2);
-  expect(sheet.json.objects[1].text).toBe("My notes before import");
 
   await page.getByTestId("import-file").setInputFiles({
     name: "notes.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture(2)),
   });
+  await confirmPdfPages(page);
   await expect(page.getByText("Added 2 PDF sheets.")).toBeVisible();
+  const caption = page.locator(".workspace-caption");
+  await expect(caption).toContainText("notes · 1");
+  await expect(
+    page.getByRole("button", { name: "Sheets 2 / 3" }),
+  ).toBeVisible();
+  const back = page.getByRole("button", { name: "Back to Sheet 1" });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(caption).toContainText("Sheet 1");
+  await expect(back).toBeHidden();
+  await page.getByRole("button", { name: "Next sheet" }).click();
+  await expect(caption).toContainText("notes · 1");
   const after = await book();
   expect(after.pages).toHaveLength(3);
-  expect(after.pages[0].json.objects).toEqual(sheet.json.objects);
-  expect(after.activePage).toBe(sheet.id);
+  const [sheet, firstPdfSheet] = after.pages;
+  expect(after.activePage).toBe(firstPdfSheet.id);
+  expect(firstPdfSheet.document.pageNumber).toBe(1);
+  expect(sheet.json.objects).toHaveLength(2);
+  expect(sheet.json.objects[1].text).toBe("My notes before import");
+
+  await page.getByRole("button", { name: "Previous sheet" }).click();
+  await expect(caption).toContainText("Sheet 1");
   await expect(page.getByText("Saved on this device")).toBeVisible();
 
   await page.reload();
@@ -41,8 +60,6 @@ test("adds PDF sheets without interrupting the current drawing or losing its tex
   const reloaded = await book();
   expect(reloaded.activePage).toBe(sheet.id);
   expect(reloaded.pages[0].json.objects).toEqual(sheet.json.objects);
-  await page.getByRole("button", { name: "Next sheet" }).click();
-  await expect(page.locator(".workspace-caption")).toContainText("notes · 1");
 });
 
 test("shows PDF export modes and reopens the portable original", async ({
@@ -65,6 +82,7 @@ test("shows PDF export modes and reopens the portable original", async ({
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture(2)),
   });
+  await confirmPdfPages(page);
   await expect(
     page.getByRole("button", { name: "Sheets 2 / 3" }),
   ).toBeVisible();
@@ -125,6 +143,7 @@ test("reimports and reloads a 30-page PDF book in both portable formats", async 
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture(30)),
   });
+  await confirmPdfPages(page);
   await expect(
     page.getByRole("button", { name: "Sheets 2 / 31" }),
   ).toBeVisible();

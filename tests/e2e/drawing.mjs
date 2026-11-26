@@ -87,3 +87,13 @@ export function renderPdfFirstPage(page, buffer) {
     return pdfFirstPageImage(Uint8Array.from(input));
   }, Array.from(buffer));
 }
+
+// PDFs with several pages open a page picker before anything is imported.
+export async function confirmPdfPages(page, range) {
+  const dialog = page.getByRole("dialog", { name: "Import PDF pages" });
+  await dialog.waitFor();
+  if (range !== undefined)
+    await dialog.getByLabel("Pages", { exact: true }).fill(range);
+  await dialog.getByRole("button", { name: /^Import \d+ pages?$/ }).click();
+  await dialog.waitFor({ state: "detached" });
+}

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { pdfFixture } from "./pdf-fixture.mjs";
-import { openDrawing, pointer } from "./drawing.mjs";
+import { confirmPdfPages, openDrawing, pointer } from "./drawing.mjs";
 
 test("extracts and caches text in normal and rotated sheet coordinates", async ({
   page,
@@ -108,6 +108,7 @@ async function openPdf(page, bytes) {
     mimeType: "application/pdf",
     buffer: Buffer.from(bytes ?? (await pdfFixture())),
   });
+  await confirmPdfPages(page);
   await expect(
     page.getByRole("button", { name: "Sheets 2 / 4" }),
   ).toBeVisible();

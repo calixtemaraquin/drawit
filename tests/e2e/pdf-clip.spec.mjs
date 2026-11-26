@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { downloadDrawing, openDrawing } from "./drawing.mjs";
+import { confirmPdfPages, downloadDrawing, openDrawing } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -29,6 +29,7 @@ test("clips a PDF region onto the current sheet, undoes the insert and reopens i
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture(2)),
   });
+  await confirmPdfPages(page);
   await expect(page.getByText("Added 2 PDF sheets.")).toBeVisible({
     timeout: 12000,
   });
@@ -59,10 +60,12 @@ test("clips a PDF region onto the current sheet, undoes the insert and reopens i
   const [image] = before.pages[0].json.objects;
   expect(before.pages[0].json.objects).toHaveLength(1);
   expect(image.src).toMatch(/^data:image\/png;base64,/);
-  expect(image.width).toBeGreaterThan(380);
-  expect(image.width).toBeLessThan(395);
-  expect(image.height).toBeGreaterThan(150);
-  expect(image.height).toBeLessThan(165);
+  // Rendered again from the original PDF at 4×, shown at the preview size.
+  expect(image.width).toBeGreaterThan(760);
+  expect(image.width * image.scaleX).toBeGreaterThan(380);
+  expect(image.width * image.scaleX).toBeLessThan(395);
+  expect(image.height * image.scaleY).toBeGreaterThan(150);
+  expect(image.height * image.scaleY).toBeLessThan(165);
   expect(image.pdfClip.sheetId).toBe(before.pages[2].id);
   expect(image.pdfClip.region.x).toBeCloseTo(0.1, 2);
   expect(image.pdfClip.region.y).toBeCloseTo(0.2, 2);

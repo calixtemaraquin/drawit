@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSource } from "./load-source.mjs";
-const { blankPage, normalizeProject } = await loadSource("../src/project.ts");
+const {
+  blankPage,
+  DELETED_SHEET_LIMIT,
+  normalizeProject,
+  rememberDeletedPage,
+} = await loadSource("../src/project.ts");
 const project = () => ({
   version: 1,
   name: "Carnet",
@@ -90,4 +95,29 @@ test("portable books embed each PDF once and hydrate all its sheets", async () =
     normalizeProject(portable).pages[0].document.original,
     undefined,
   );
+});
+
+test("deleted sheets keep only the most recent restorable entries", () => {
+  const deletion = (number) => ({
+    page: { id: `deleted-${number}`, name: `Sheet ${number}`, json: null },
+    index: 0,
+  });
+  let deleted = [];
+  for (let number = 1; number <= DELETED_SHEET_LIMIT + 5; number++)
+    deleted = rememberDeletedPage(deleted, deletion(number));
+  assert.equal(deleted.length, DELETED_SHEET_LIMIT);
+  assert.equal(deleted[0].page.id, "deleted-6");
+  assert.equal(deleted.at(-1).page.id, `deleted-${DELETED_SHEET_LIMIT + 5}`);
+
+  const data = project();
+  data.deletedPages = Array.from({ length: DELETED_SHEET_LIMIT + 5 }, (_, i) =>
+    deletion(i + 1),
+  );
+  const result = normalizeProject(data);
+  assert.equal(result.deletedPages.length, DELETED_SHEET_LIMIT);
+  assert.equal(
+    result.deletedPages.at(-1).page.id,
+    data.deletedPages.at(-1).page.id,
+  );
+  assert.equal(result.nextPageNumber, 1 + data.deletedPages.length + 1);
 });

@@ -6,6 +6,7 @@ import {
 } from "./project";
 import type { ToolPreferences } from "./toolPreferences";
 import {
+  assetReferences,
   embedImages,
   externalizeImages,
   writeImages,
@@ -388,7 +389,54 @@ export async function deleteStoredProject(id: string): Promise<LibraryIndex> {
       entries: current.entries.filter((entry) => entry.id !== id),
     };
   });
+  scheduleAssetCleanup();
   return index;
+}
+
+// Books share content-addressed assets, so a PDF or image can only be removed
+// once no stored value references it. One readwrite transaction over both
+// stores keeps a concurrent save from adding a reference mid-scan. Open books
+// keep their files as data URLs in memory and write them back if needed.
+export async function collectUnusedAssets(): Promise<number> {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(["projects", "images"], "readwrite");
+    const images = transaction.objectStore("images");
+    const used = new Set<string>();
+    let removed = 0;
+    const values = transaction.objectStore("projects").openCursor();
+    values.onsuccess = () => {
+      const cursor = values.result;
+      if (cursor) {
+        assetReferences(cursor.value, used);
+        cursor.continue();
+        return;
+      }
+      const keys = images.openKeyCursor();
+      keys.onsuccess = () => {
+        const key = keys.result;
+        if (!key) return;
+        if (!used.has(String(key.primaryKey))) {
+          images.delete(key.primaryKey);
+          removed++;
+        }
+        key.continue();
+      };
+    };
+    transaction.oncomplete = () => resolve(removed);
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function scheduleAssetCleanup(delay = 5000) {
+  clearTimeout(cleanupTimer);
+  cleanupTimer = setTimeout(() => {
+    cleanupTimer = undefined;
+    void collectUnusedAssets().catch(() => {});
+  }, delay);
 }
 
 export async function createStoredFolder(name: string): Promise<LibraryIndex> {

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { openDrawing, pointer } from "./drawing.mjs";
+import { confirmPdfPages, openDrawing, pointer } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 const names = (page) =>
@@ -18,6 +18,7 @@ async function importPdf(page) {
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture()),
   });
+  await confirmPdfPages(page);
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 2 / 4");
 }
 

@@ -20,7 +20,7 @@ import { attachLasso } from "./selectionGesture";
 import { pixelHex } from "./toolPreferences";
 import { InkBrush } from "./brushes";
 import { attachCanvasPointers, isPdfTextTarget } from "./canvasPointers";
-import { loadStoredLibrary } from "./storage";
+import { loadStoredLibrary, scheduleAssetCleanup } from "./storage";
 import { loadPage } from "./documents";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingView } from "./useDrawingView";
@@ -181,6 +181,7 @@ export function useDrawingCanvas({
         configure();
         commit();
         setLoading(false);
+        if (stored) scheduleAssetCleanup();
       } catch {
         if (!disposed) {
           notify(

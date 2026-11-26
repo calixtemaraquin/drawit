@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  confirmPdfPages,
   downloadDrawing,
   openAtActualSize,
   openDrawing,
@@ -178,6 +179,7 @@ test("explains the PNG memory limit before allocating an oversized export", asyn
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture(3)),
   });
+  await confirmPdfPages(page);
   await expect(page.getByText("Added 3 PDF sheets.")).toBeVisible();
   await page.getByRole("button", { name: "Next sheet" }).click();
   await page.getByRole("button", { name: "Next sheet" }).click();

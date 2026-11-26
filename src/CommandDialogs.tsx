@@ -21,11 +21,13 @@ export function CommandDialog({
   title,
   close,
   children,
+  className,
 }: {
   id: string;
   title: string;
   close: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -37,7 +39,7 @@ export function CommandDialog({
   }, []);
   return (
     <dialog
-      className="command-dialog"
+      className={className ? `command-dialog ${className}` : "command-dialog"}
       ref={dialog}
       aria-labelledby={id}
       onCancel={(event) => {

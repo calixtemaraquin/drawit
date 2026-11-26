@@ -17,3 +17,10 @@ export async function startPdf(data: Uint8Array) {
     isEvalSupported: false,
   });
 }
+
+export function pdfSourceBytes(source: string) {
+  const raw = atob(source.slice(source.indexOf(",") + 1));
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}

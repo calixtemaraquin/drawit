@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { blankPage, type DeletedPage } from "./project";
+import { blankPage, rememberDeletedPage, type DeletedPage } from "./project";
 import { loadPage, restorePage } from "./documents";
 import type { DrawingSession, SheetDeletion } from "./useDrawingSession";
 import type { DrawingView } from "./useDrawingView";
@@ -191,7 +191,7 @@ export function useDrawingPages({
         const remaining = pagesRef.current.filter((page) => page.id !== id);
         pagesRef.current = remaining;
         setPages(remaining);
-        deletedRef.current = [...deletedRef.current, deleted];
+        deletedRef.current = rememberDeletedPage(deletedRef.current, deleted);
         setDeletedPages(deletedRef.current);
         recentDeletion.current = true;
         restoredDeletion.current = null;
@@ -224,7 +224,7 @@ export function useDrawingPages({
         await (replay ? restorePage : loadPage)(c, next);
         pagesRef.current = remaining;
         setPages(remaining);
-        deletedRef.current = [...deletedRef.current, deleted];
+        deletedRef.current = rememberDeletedPage(deletedRef.current, deleted);
         setDeletedPages(deletedRef.current);
         activeRef.current = next.id;
         setActivePage(next.id);

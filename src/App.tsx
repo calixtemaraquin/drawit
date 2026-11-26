@@ -1,4 +1,6 @@
 import { PdfClipDialog } from "./PdfClipDialog";
+import { PdfImportDialog } from "./PdfImportDialog";
+import type { OpenedPdf } from "./documents";
 import { StudioProvider } from "./studioContexts";
 import { useStudioAction } from "./useStudioAction";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -60,6 +62,7 @@ export default function App() {
   const [tableEditorOpen, setTableEditorOpen] = useState(false);
   const [tableDraft, setTableDraft] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
+  const [pendingPdf, setPendingPdf] = useState<OpenedPdf | null>(null);
   const [rows, setRows] = useState(3);
   const [columns, setColumns] = useState(3);
   const helpDialog = useRef<HTMLDialogElement>(null);
@@ -67,6 +70,10 @@ export default function App() {
   const importInput = useRef<HTMLInputElement>(null);
   const currentIndex = d.pages.findIndex((page) => page.id === d.activePage);
   const currentPage = d.pages[currentIndex];
+  const returnSheet =
+    d.toast?.returnSheetId && d.toast.returnSheetId !== d.activePage
+      ? d.pages.find((page) => page.id === d.toast?.returnSheetId)
+      : undefined;
   const clip = d.selected?.pdfClip;
   const clipSource =
     clip && d.pages.find((page) => page.id === clip.sheetId && page.document);
@@ -145,10 +152,17 @@ export default function App() {
   const openImport = useStudioAction(() => {
     if (!d.loading) importInput.current?.click();
   });
+  async function importPdf(file: File) {
+    if (pendingPdf) return;
+    const pdf = await d.openPdfFile(file);
+    if (!pdf) return;
+    if (pdf.pageCount === 1) await d.importPdfPages(pdf, [1]);
+    else setPendingPdf(pdf);
+  }
   async function importFile(file: File) {
     const read =
       /\.pdf$/i.test(file.name) || file.type === "application/pdf"
-        ? d.importPdf
+        ? importPdf
         : /\.json$/i.test(file.name)
           ? d.importProject
           : file.type.startsWith("image/")
@@ -332,7 +346,13 @@ export default function App() {
           event.preventDefault();
           setDragging(false);
           const file = event.dataTransfer.files[0];
-          if (file && !replay && !presenting && commandDialog !== "clip")
+          if (
+            file &&
+            !replay &&
+            !presenting &&
+            !pendingPdf &&
+            commandDialog !== "clip"
+          )
             void importFile(file);
         }}
       >
@@ -446,6 +466,14 @@ export default function App() {
                   Restore
                 </button>
               )}
+            {returnSheet && (
+              <button
+                onClick={() => void d.switchPage(returnSheet.id)}
+                disabled={d.loading}
+              >
+                Back to {returnSheet.name}
+              </button>
+            )}
           </div>
         )}
         {dragging && (
@@ -490,6 +518,19 @@ export default function App() {
             commands={commands}
             keys={keys}
             close={closeCommandDialog}
+          />
+        )}
+        {pendingPdf && (
+          <PdfImportDialog
+            pdf={pendingPdf}
+            importPages={(pageNumbers) => {
+              setPendingPdf(null);
+              void d.importPdfPages(pendingPdf, pageNumbers);
+            }}
+            close={() => {
+              setPendingPdf(null);
+              void pendingPdf.destroy();
+            }}
           />
         )}
         {commandDialog === "clip" && (

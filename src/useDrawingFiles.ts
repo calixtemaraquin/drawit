@@ -1,7 +1,7 @@
 import type { PdfClipSource } from "./pdfClip";
 import { useCallback, useRef, useState } from "react";
-import { FabricImage } from "fabric";
-import { createPdf, readPdf } from "./documents";
+import { FabricImage, type IText } from "fabric";
+import { createPdf, openPdf, pdfSheets, type OpenedPdf } from "./documents";
 import {
   exportSheetImage,
   selectedSheet,
@@ -123,17 +123,45 @@ export function useDrawingFiles({
     setLoading,
     setOperation,
   ]);
-  const importPdf = useCallback(
-    async (file: File) => {
-      if (busy.current) return;
-      commit(false);
-      const keepSheet = !!canvas.current?.getObjects().length;
+  const openPdfFile = useCallback(
+    async (file: File): Promise<OpenedPdf | null> => {
+      if (busy.current) return null;
       busy.current = true;
       setLoading(true);
       setOperation("Opening PDF…");
       configure();
       try {
-        const imported = await readPdf(file, setOperation);
+        return await openPdf(file);
+      } catch (error) {
+        notify(
+          error instanceof Error ? error.message : "Could not open the PDF.",
+        );
+        return null;
+      } finally {
+        busy.current = false;
+        setLoading(false);
+        setOperation("");
+        configure();
+      }
+    },
+    [busy, configure, notify, setLoading, setOperation],
+  );
+  const importPdfPages = useCallback(
+    async (pdf: OpenedPdf, pageNumbers: number[]) => {
+      if (busy.current) {
+        void pdf.destroy();
+        return false;
+      }
+      const editing = canvas.current?.getActiveObject() as IText | undefined;
+      if (editing?.isEditing) editing.exitEditing();
+      commit(false);
+      const returnSheetId = activeRef.current;
+      busy.current = true;
+      setLoading(true);
+      setOperation("Preparing PDF…");
+      configure();
+      try {
+        const imported = await pdfSheets(pdf, pageNumbers, setOperation);
         const updatedAt = Date.now();
         pagesRef.current = [
           ...pagesRef.current,
@@ -141,19 +169,22 @@ export function useDrawingFiles({
         ];
         setPages(pagesRef.current);
         persist();
-        if (!keepSheet) {
-          busy.current = false;
-          await switchPage(imported[0].id);
-        }
+        busy.current = false;
+        const opened = await switchPage(imported[0].id);
         const count = imported.length;
         notify(
-          `Added ${count} PDF sheet${count === 1 ? "" : "s"}.${keepSheet ? " Find the PDF under Sheets." : ""}`,
+          `Added ${count} PDF sheet${count === 1 ? "" : "s"}.`,
+          undefined,
+          opened ? returnSheetId : undefined,
         );
+        return true;
       } catch (error) {
         notify(
           error instanceof Error ? error.message : "Could not open the PDF.",
         );
+        return false;
       } finally {
+        void pdf.destroy();
         busy.current = false;
         setLoading(false);
         setOperation("");
@@ -164,6 +195,7 @@ export function useDrawingFiles({
       busy,
       canvas,
       commit,
+      activeRef,
       setLoading,
       setOperation,
       configure,
@@ -237,7 +269,11 @@ export function useDrawingFiles({
     ],
   );
   const importImage = useCallback(
-    async (file: File, pdfClip?: PdfClipSource) => {
+    async (
+      file: File,
+      pdfClip?: PdfClipSource,
+      size?: { width: number; height: number },
+    ) => {
       if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
         notify("Choose an image under 15 MB.");
         return false;
@@ -255,7 +291,14 @@ export function useDrawingFiles({
           reader.readAsDataURL(file);
         });
         const image = await FabricImage.fromURL(source);
-        image.scale(Math.min(1, 600 / image.width, 450 / image.height));
+        const shown =
+          size && size.width > 0 && size.height > 0
+            ? size
+            : { width: image.width, height: image.height };
+        image.scale(
+          (Math.min(1, 600 / shown.width, 450 / shown.height) * shown.width) /
+            image.width,
+        );
         const center = c.getVpCenter();
         image.set({
           left: center.x - image.getScaledWidth() / 2,
@@ -288,7 +331,8 @@ export function useDrawingFiles({
     setImageOptions,
     isExportingImage: () => pendingImageExports.current > 0,
     exportPdf,
-    importPdf,
+    openPdfFile,
+    importPdfPages,
     exportProject,
     importProject,
     importImage,

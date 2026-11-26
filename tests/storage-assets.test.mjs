@@ -2,9 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSource } from "./load-source.mjs";
 
-const { externalizeImages, embedImages, writeImages } = await loadSource(
-  "../src/storageAssets.ts",
-);
+const { assetReferences, externalizeImages, embedImages, writeImages } =
+  await loadSource("../src/storageAssets.ts");
 
 const png = "data:image/png;base64,AAEC";
 const legacy = {
@@ -95,4 +94,48 @@ test("old IndexedDB Blob assets remain readable", async () => {
     type: "image/png",
   });
   assert.deepEqual(await embedImages(value, async () => previousAsset), legacy);
+});
+
+test("asset references list every stored file a book still needs", async () => {
+  const pdf = "data:application/pdf;base64,JVBERg==";
+  const { value, assets } = await externalizeImages({
+    ...legacy,
+    pages: [
+      ...legacy.pages,
+      { document: { src: png, original: { src: pdf } } },
+    ],
+  });
+  assert.deepEqual(assetReferences(value), new Set(assets.keys()));
+  assert.deepEqual(assetReferences(legacy), new Set());
+  const shared = assetReferences(value);
+  assetReferences(value, shared);
+  assert.equal(shared.size, 2);
+});
+
+test("repeated saves reuse identifiers without hashing unchanged files again", async () => {
+  const pdf = "data:application/pdf;base64,JVBERi0xLjQ=";
+  const book = { pages: [{ document: { original: { src: pdf } } }] };
+  const first = await externalizeImages(book);
+  const subtle = Object.getPrototypeOf(crypto.subtle);
+  const digest = subtle.digest;
+  let calls = 0;
+  subtle.digest = function (...args) {
+    calls++;
+    return digest.apply(this, args);
+  };
+  try {
+    const second = await externalizeImages(book);
+    assert.equal(calls, 0);
+    assert.deepEqual(second.value, first.value);
+    const [[id, asset]] = second.assets;
+    assert.equal(id, [...first.assets.keys()][0]);
+    assert.deepEqual(
+      asset.bytes,
+      Uint8Array.from(atob("JVBERi0xLjQ="), (c) => c.charCodeAt(0)),
+    );
+    await externalizeImages({ pages: [{ document: { src: png } }] });
+    assert.equal(calls, 1);
+  } finally {
+    subtle.digest = digest;
+  }
 });

@@ -3,6 +3,7 @@ import { CommandDialog } from "./CommandDialogs";
 import {
   clipRegion,
   cropPdfImage,
+  renderPdfRegion,
   type ClipPoint,
   type ClipRegion,
   type PdfClipSource,
@@ -10,7 +11,11 @@ import {
 import type { DrawingPage } from "./project";
 import "./pdf-clip.css";
 
-type InsertClip = (file: File, source: PdfClipSource) => Promise<boolean>;
+type InsertClip = (
+  file: File,
+  source: PdfClipSource,
+  size: { width: number; height: number },
+) => Promise<boolean>;
 
 export function PdfClipDialog({
   pages,
@@ -124,15 +129,30 @@ function ClipPreview({
   }
 
   async function insertRegion() {
-    if (!canInsert || !image.current) return;
+    const preview = image.current;
+    if (!canInsert || !preview) return;
     setInserting(true);
     setError("");
     try {
-      const png = await cropPdfImage(image.current, region);
+      const original = source.document?.original;
+      const png = original
+        ? await renderPdfRegion(
+            original.src,
+            source.document!.pageNumber,
+            region,
+          ).catch(() => cropPdfImage(preview, region))
+        : await cropPdfImage(preview, region);
+      // Keep the size the clip had in the sheet preview; the extra pixels only
+      // add sharpness when zooming or exporting.
+      const size = {
+        width: region.width * preview.naturalWidth,
+        height: region.height * preview.naturalHeight,
+      };
       if (
         !(await insert(
           new File([png], `${source.name} — clip.png`, { type: "image/png" }),
           { sheetId: source.id, region },
+          size,
         ))
       ) {
         throw new Error("Could not insert the clip.");

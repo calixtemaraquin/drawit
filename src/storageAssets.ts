@@ -27,20 +27,55 @@ function mapSources<T>(value: T, map: (source: string) => string): T {
   return (copy ?? value) as T;
 }
 
-async function toAsset(source: string) {
+const fromBase64 = (
+  Uint8Array as unknown as {
+    fromBase64?: (payload: string) => Uint8Array<ArrayBuffer>;
+  }
+).fromBase64;
+
+function decodeSource(source: string) {
   const comma = source.indexOf(",");
   if (comma < 0) throw new Error("Invalid embedded image");
   const header = source.slice(5, comma);
   const payload = source.slice(comma + 1);
-  const bytes = /;base64$/i.test(header)
-    ? Uint8Array.from(atob(payload), (char) => char.charCodeAt(0))
-    : new TextEncoder().encode(decodeURIComponent(payload));
-  const type = header.replace(/;base64$/i, "").toLowerCase();
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  if (!/;base64$/i.test(header))
+    return new TextEncoder().encode(decodeURIComponent(payload));
+  if (fromBase64) return fromBase64(payload);
+  const raw = atob(payload);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+function sourceType(source: string) {
+  return source
+    .slice(5, source.indexOf(","))
+    .replace(/;base64$/i, "")
+    .toLowerCase();
+}
+
+// Saves run after every edit. Hashing a large PDF each time would block the
+// page, so identifiers are remembered for the sources of the previous save.
+// Bytes are decoded again only when the store is missing the asset.
+let knownIds = new Map<string, string>();
+
+async function assetId(source: string) {
+  const known = knownIds.get(source);
+  if (known) return known;
+  const digest = await crypto.subtle.digest("SHA-256", decodeSource(source));
   const hash = Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-  return { hash, asset: { bytes, type } };
+  return sourceType(source) + "/" + hash;
+}
+
+function lazyAsset(source: string): BinaryAsset {
+  return {
+    type: sourceType(source),
+    get bytes() {
+      return decodeSource(source);
+    },
+  };
 }
 
 export async function externalizeImages<T>(value: T) {
@@ -51,11 +86,11 @@ export async function externalizeImages<T>(value: T) {
   });
   const assets = new Map<string, BinaryAsset>();
   for (const source of sources.keys()) {
-    const { hash, asset } = await toAsset(source);
-    const id = asset.type + "/" + hash;
+    const id = await assetId(source);
     sources.set(source, id);
-    assets.set(id, asset);
+    assets.set(id, lazyAsset(source));
   }
+  knownIds = sources;
   return {
     value: mapSources(value, (source) =>
       sources.has(source) ? PREFIX + sources.get(source) : source,
@@ -98,6 +133,14 @@ export async function embedImages<T>(
   return mapSources(value, (source) => references.get(source) ?? source);
 }
 
+export function assetReferences(value: unknown, into = new Set<string>()) {
+  mapSources(value, (source) => {
+    if (source.startsWith(PREFIX)) into.add(source.slice(PREFIX.length));
+    return source;
+  });
+  return into;
+}
+
 export function writeImages(
   store: IDBObjectStore,
   assets: Map<string, BinaryAsset>,
@@ -105,7 +148,8 @@ export function writeImages(
   for (const [id, asset] of assets) {
     const request = store.getKey(id);
     request.onsuccess = () => {
-      if (request.result === undefined) store.add(asset, id);
+      if (request.result === undefined)
+        store.add({ bytes: asset.bytes, type: asset.type }, id);
     };
   }
 }

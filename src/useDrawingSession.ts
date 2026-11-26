@@ -7,7 +7,11 @@ import type { FolderEntry, LibraryEntry } from "./storage";
 import { readProject, type DrawingPage, type SheetSize } from "./project";
 
 export type SheetDeletion = { sheetId: string; replacement?: DrawingPage };
-type Toast = { message: string; deletedSheetId?: string };
+type Toast = {
+  message: string;
+  deletedSheetId?: string;
+  returnSheetId?: string;
+};
 export type Commit = (addHistory?: boolean, replay?: -1 | 1) => void;
 export type DrawingSession = ReturnType<typeof useDrawingSession>;
 
@@ -48,13 +52,16 @@ export function useDrawingSession() {
   const busy = useRef(true);
   const gestureActive = useRef<() => boolean>(() => false);
   const notify = useCallback(
-    (message: string, deletedSheetId?: string) =>
-      setToast({ message, deletedSheetId }),
+    (message: string, deletedSheetId?: string, returnSheetId?: string) =>
+      setToast({ message, deletedSheetId, returnSheetId }),
     [],
   );
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3500);
+    const timer = setTimeout(
+      () => setToast(null),
+      toast.returnSheetId ? 6000 : 3500,
+    );
     return () => clearTimeout(timer);
   }, [toast]);
 
