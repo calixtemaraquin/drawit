@@ -11,7 +11,7 @@ async function pickPdf(page, name, count) {
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfFixture(count)),
   });
-  const dialog = page.getByRole("dialog", { name: "Import PDF pages" });
+  const dialog = page.getByRole("dialog", { name: "Import from PDF" });
   await expect(dialog).toBeVisible();
   return dialog;
 }

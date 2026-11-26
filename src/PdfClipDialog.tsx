@@ -1,14 +1,17 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { CommandDialog } from "./CommandDialogs";
 import {
   clipRegion,
   cropPdfImage,
   renderPdfRegion,
+  trimRegion,
   type ClipPoint,
   type ClipRegion,
   type PdfClipSource,
 } from "./pdfClip";
 import type { DrawingPage } from "./project";
+import { exerciseName, inkBounds } from "./exerciseDetection";
+import { exercisesInSource } from "./pdfExercises";
 import "./pdf-clip.css";
 
 type InsertClip = (
@@ -109,6 +112,32 @@ function ClipPreview({
   const [region, setRegion] = useState<ClipRegion>();
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [exercises, setExercises] = useState<
+    { id: string; title: string; region: ClipRegion }[]
+  >([]);
+  const original = source.document?.original?.src;
+  const pageNumber = source.document?.pageNumber;
+  useEffect(() => {
+    if (!original || !pageNumber) return;
+    let active = true;
+    void exercisesInSource(original).then((found) => {
+      if (!active) return;
+      setExercises(
+        found.flatMap((exercise) =>
+          exercise.parts
+            .filter((part) => part.pageNumber === pageNumber)
+            .map((part) => ({
+              id: exercise.id,
+              title: exercise.title,
+              region: part.region,
+            })),
+        ),
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [original, pageNumber]);
   const canInsert =
     ready && region && region.width > 0 && region.height > 0 && !inserting;
 
@@ -168,6 +197,32 @@ function ClipPreview({
   return (
     <>
       <p>Drag a rectangle around the part you want to insert.</p>
+      {exercises.length > 0 && (
+        <div
+          className="clip-exercises"
+          role="group"
+          aria-label="Exercises on this page"
+        >
+          <span>Exercises on this page</span>
+          {exercises.map((exercise) => (
+            <button
+              key={exercise.id}
+              type="button"
+              className="clip-exercise"
+              title={exercise.title}
+              disabled={!ready || inserting}
+              onClick={() => {
+                if (image.current)
+                  setRegion(
+                    trimRegion(image.current, exercise.region, inkBounds),
+                  );
+              }}
+            >
+              {exerciseName(exercise.title)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="clip-stage">
         <div
           className="clip-preview"

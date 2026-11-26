@@ -156,7 +156,8 @@ export default function App() {
     if (pendingPdf) return;
     const pdf = await d.openPdfFile(file);
     if (!pdf) return;
-    if (pdf.pageCount === 1) await d.importPdfPages(pdf, [1]);
+    if (pdf.pageCount === 1 && !pdf.exercises?.length)
+      await d.importPdfPages(pdf, [1]);
     else setPendingPdf(pdf);
   }
   async function importFile(file: File) {
@@ -470,8 +471,12 @@ export default function App() {
               <button
                 onClick={() => void d.switchPage(returnSheet.id)}
                 disabled={d.loading}
+                aria-label={`Back to ${returnSheet.name}`}
               >
-                Back to {returnSheet.name}
+                Back to{" "}
+                {returnSheet.name.length > 24
+                  ? `${returnSheet.name.slice(0, 23)}…`
+                  : returnSheet.name}
               </button>
             )}
           </div>
@@ -526,6 +531,10 @@ export default function App() {
             importPages={(pageNumbers) => {
               setPendingPdf(null);
               void d.importPdfPages(pendingPdf, pageNumbers);
+            }}
+            importExercises={(exercises, layout) => {
+              setPendingPdf(null);
+              void d.importPdfExercises(pendingPdf, exercises, layout);
             }}
             close={() => {
               setPendingPdf(null);

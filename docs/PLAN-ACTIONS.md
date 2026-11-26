@@ -42,6 +42,36 @@ Quand la feuille courante contenait des objets, même entièrement effacés, l'i
   - Les tests e2e existants valident le sélecteur via `confirmPdfPages`.
   - 144 tests e2e passent sous Chrome et Firefox. WebKit n'est pas installé ici.
 
+### Sprint 2 : livré
+
+- **Détection des exercices** (`exerciseDetection.ts`, code pur et testé).
+  - **Titres reconnus.**
+    - Mots-clés : *Exercice*, *Problème*, *Partie*, *Question*.
+    - Titres numérotés (`2. Entiers signés`), retenus s'ils se distinguent du texte : plus grands, ou en gras de même taille.
+    - Le niveau d'exigence est le plus strict qui trouve au moins deux titres. Les listes numérotées de code ne sont donc jamais prises pour des titres.
+  - **Hiérarchie.** Un *Problème* contient ses exercices numérotés. Une reprise comme « Problème 1 - Suite » prolonge le bloc ouvert. La numérotation peut continuer ou repartir à 1.
+  - **Pages.** En-têtes, pieds de page répétés, numéros de page et leurs filets sont exclus. Un exercice qui déborde sur la page suivante donne plusieurs parties.
+  - **Essais réels.** Les 10 sujets et TD de `Téléchargements` sont bien découpés. Aucun faux positif sur les présentations, fiches, notes et le roman de 188 pages.
+- **Images d'exercice** (`pdfExercises.ts`). Chaque partie est rendue depuis le PDF jusqu'à 3×. Les marges blanches sont rognées au pixel près. Les parties sont empilées avec un bord gauche commun.
+- **Onglet « Exercises »** du sélecteur. Il s'ouvre par défaut quand des exercices sont trouvés, avec :
+  - une liste hiérarchique à cocher ;
+  - un aperçu recadré de l'exercice survolé ;
+  - trois gabarits mémorisés : *Answer below* (feuille portrait), *Answer beside* (feuille paysage), *This sheet* (image annulable sur la feuille courante).
+  - **Parcours en 3 actions** : importer le PDF, cocher l'exercice, cliquer sur *Import*.
+  - Un PDF d'une seule page qui contient des exercices ouvre aussi le sélecteur.
+- **`/clip`.** « Exercises on this page » présélectionne la zone d'un exercice, rognée sur l'aperçu.
+- **Tests.**
+  - 12 tests unitaires de plus (75 au total).
+  - `tests/e2e/pdf-exercises.spec.mjs` sur un PDF généré : pied de page, exercice sur deux pages, figure.
+  - 152 tests e2e passent sous Chrome et Firefox.
+
+**Reste du sprint 2 prévu, non fait :**
+- les poignées pour ajuster le cadre dans l'onglet Exercises (on peut passer par `/clip`) ;
+- la commande `/ex 1` dans la palette ;
+- l'option de fond Seyès ou quadrillé dans la zone de réponse ;
+- l'incorporation vectorielle des énoncés à l'export PDF (aujourd'hui une image PNG nette) ;
+- l'OCR des scans, prévu au sprint 5.
+
 ### Relevé, à arbitrer (non corrigé)
 
 - **« Importer » depuis la bibliothèque ajoute le fichier au dernier livre ouvert**, et non à un nouveau livre. Ce choix est défendable, mais il surprend. Il faut au moins l'annoncer dans la notification.

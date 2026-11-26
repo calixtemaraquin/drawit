@@ -15,6 +15,7 @@ import { sheetBounds } from "./sheetBounds";
 import { startPdf } from "./pdfReader";
 import { MAX_PDF_IMPORT_PAGES } from "./pdfPageRange";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { Exercise } from "./exerciseDetection";
 import { dataUrl } from "./storageAssets";
 
 async function documentBackground(page: DrawingPage, signal?: AbortSignal) {
@@ -81,6 +82,7 @@ export type OpenedPdf = {
   pageCount: number;
   document: PDFDocumentProxy;
   destroy: () => Promise<void>;
+  exercises?: Exercise[];
 };
 
 export async function openPdf(file: File): Promise<OpenedPdf> {

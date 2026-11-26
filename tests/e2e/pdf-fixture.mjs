@@ -58,3 +58,41 @@ export async function pdfFixture(count = 3, extraText = false) {
   }
   return pdf.save();
 }
+
+// A two-page worksheet: a title, three exercises (the second one runs onto
+// page 2), a drawn figure and a footer repeated on every page.
+export async function exerciseFixture() {
+  const pdf = await PDFDocument.create();
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const [first, second] = [pdf.addPage([595, 842]), pdf.addPage([595, 842])];
+  const text = (page, value, y, size = 10, font = regular) =>
+    page.drawText(value, { x: 56, y, size, font, color: rgb(0.1, 0.1, 0.1) });
+  const body = (page, y, count) => {
+    for (let i = 0; i < count; i++)
+      text(
+        page,
+        `Line ${i + 1}: compute the value and justify each step.`,
+        y - i * 14,
+      );
+  };
+  text(first, "Course 1 - Worksheet", 780, 18, bold);
+  text(first, "Exercice 1 (4 points)", 720, 14, bold);
+  body(first, 700, 4);
+  text(first, "Exercice 2 (6 points)", 330, 14, bold);
+  body(first, 310, 12);
+  body(second, 790, 3);
+  text(second, "Exercice 3 (10 points)", 620, 14, bold);
+  body(second, 600, 2);
+  second.drawRectangle({
+    x: 120,
+    y: 420,
+    width: 220,
+    height: 120,
+    borderColor: rgb(0.2, 0.3, 0.6),
+    borderWidth: 3,
+  });
+  for (const [index, page] of [first, second].entries())
+    text(page, `Course 1 | Page ${index + 1}`, 30, 8);
+  return pdf.save();
+}

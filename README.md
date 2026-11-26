@@ -17,6 +17,16 @@ Open the local address printed by Vite. For a release build, run `npm run build`
 
 Choose **New sheet** to draw or **Import a file** to open a PDF, an image, or a saved `.drawit.json` book. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one. Use **Sheets** in the editor to name, duplicate, or reorder them.
 
+## Import one exercise
+
+When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question 3` or numbered titles like `2. Entiers signés`, the picker opens on **Exercises**. Choose one or more exercises, then where to place each one:
+
+- **Answer below** adds a portrait sheet with the statement at the top.
+- **Answer beside** adds a landscape sheet with the statement on the left.
+- **This sheet** inserts the statement as an image on the current sheet.
+
+Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages. Scanned PDFs without text show only the **Pages** tab.
+
 The Library shows your books. To organize them into projects, open **Organize library** and create another project. Selecting a project with one book opens that book directly.
 
 Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, sheets, or exports. Press **?** for the current shortcuts. **Settings** controls the theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.

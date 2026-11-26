@@ -90,7 +90,7 @@ export function renderPdfFirstPage(page, buffer) {
 
 // PDFs with several pages open a page picker before anything is imported.
 export async function confirmPdfPages(page, range) {
-  const dialog = page.getByRole("dialog", { name: "Import PDF pages" });
+  const dialog = page.getByRole("dialog", { name: "Import from PDF" });
   await dialog.waitFor();
   if (range !== undefined)
     await dialog.getByLabel("Pages", { exact: true }).fill(range);

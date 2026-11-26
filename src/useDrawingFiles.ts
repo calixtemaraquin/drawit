@@ -1,6 +1,6 @@
 import type { PdfClipSource } from "./pdfClip";
 import { useCallback, useRef, useState } from "react";
-import { FabricImage, type IText } from "fabric";
+import { ActiveSelection, FabricImage, type IText } from "fabric";
 import { createPdf, openPdf, pdfSheets, type OpenedPdf } from "./documents";
 import {
   exportSheetImage,
@@ -8,7 +8,20 @@ import {
   type ImageOptions,
 } from "./imageExport";
 import type { ImageFormat } from "./exportGeometry";
-import { normalizeProject, portableProject, UNTITLED_BOOK } from "./project";
+import {
+  blankPage,
+  normalizeProject,
+  portableProject,
+  UNTITLED_BOOK,
+  type DrawingPage,
+} from "./project";
+import { exerciseName, type Exercise } from "./exerciseDetection";
+import {
+  exercisePlacement,
+  exerciseSheetName,
+  type ExerciseLayout,
+} from "./exerciseLayout";
+import { findExercises, renderExercise } from "./pdfExercises";
 import { createStoredProject } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -49,6 +62,7 @@ export function useDrawingFiles({
   toolRef,
   setTool,
   commit,
+  nextPageNumber,
 }: DrawingSession &
   DrawingTools &
   DrawingPersistence &
@@ -131,7 +145,12 @@ export function useDrawingFiles({
       setOperation("Opening PDF…");
       configure();
       try {
-        return await openPdf(file);
+        const pdf = await openPdf(file);
+        setOperation("Looking for exercises…");
+        pdf.exercises = await findExercises(pdf.document, setOperation).catch(
+          () => [],
+        );
+        return pdf;
       } catch (error) {
         notify(
           error instanceof Error ? error.message : "Could not open the PDF.",
@@ -204,6 +223,133 @@ export function useDrawingFiles({
       persist,
       switchPage,
       notify,
+    ],
+  );
+  const importPdfExercises = useCallback(
+    async (pdf: OpenedPdf, exercises: Exercise[], layout: ExerciseLayout) => {
+      if (busy.current || !exercises.length) {
+        void pdf.destroy();
+        return false;
+      }
+      const editing = canvas.current?.getActiveObject() as IText | undefined;
+      if (editing?.isEditing) editing.exitEditing();
+      commit(false);
+      const returnSheetId = activeRef.current;
+      busy.current = true;
+      setLoading(true);
+      setOperation("Cropping exercises…");
+      configure();
+      const count = exercises.length;
+      try {
+        const images: { source: string; width: number; height: number }[] = [];
+        for (const [index, exercise] of exercises.entries()) {
+          setOperation(`Cropping exercise · ${index + 1} / ${count}`);
+          const image = await renderExercise(pdf.document, exercise);
+          images.push({
+            source: image.canvas.toDataURL("image/png"),
+            width: image.width,
+            height: image.height,
+          });
+          image.canvas.width = image.canvas.height = 0;
+        }
+        const objects = await Promise.all(
+          images.map(async (image, index) => {
+            const object = await FabricImage.fromURL(image.source);
+            object.set({ label: exercises[index].title });
+            return { object, size: image };
+          }),
+        );
+
+        if (layout === "current") {
+          const c = canvas.current;
+          if (!c) return false;
+          const center = c.getVpCenter();
+          const placed = objects.map(({ object, size }) => {
+            const { scale } = exercisePlacement("current", size, c);
+            object.scale((scale * size.width) / object.width);
+            return object;
+          });
+          const total =
+            placed.reduce((sum, object) => sum + object.getScaledHeight(), 0) +
+            24 * (placed.length - 1);
+          let top = center.y - total / 2;
+          for (const object of placed) {
+            object.set({ left: center.x - object.getScaledWidth() / 2, top });
+            top += object.getScaledHeight() + 24;
+            c.add(object);
+          }
+          toolRef.current = "select";
+          setTool("select");
+          configure();
+          c.setActiveObject(
+            placed.length === 1
+              ? placed[0]
+              : new ActiveSelection(placed, { canvas: c }),
+          );
+          commit();
+          notify(`Added ${count} exercise${count === 1 ? "" : "s"}.`);
+          return true;
+        }
+
+        const sheets: DrawingPage[] = objects.map(({ object, size }) => {
+          const sheet = blankPage(
+            nextPageNumber.current++,
+            layout === "below" ? "portrait" : "landscape",
+          );
+          const { left, top, scale } = exercisePlacement(layout, size, sheet);
+          object.set({ left, top, id: crypto.randomUUID() });
+          object.scale((scale * size.width) / object.width);
+          return {
+            ...sheet,
+            name: exerciseSheetName(
+              pdf.file.name,
+              exerciseName(object.label ?? ""),
+            ),
+            json: { objects: [object.toObject()] },
+          };
+        });
+        pagesRef.current = [...pagesRef.current, ...sheets];
+        setPages(pagesRef.current);
+        persist();
+        busy.current = false;
+        const opened = await switchPage(sheets[0].id);
+        notify(
+          `Added ${count} exercise sheet${count === 1 ? "" : "s"}.`,
+          undefined,
+          opened ? returnSheetId : undefined,
+        );
+        return true;
+      } catch (error) {
+        notify(
+          error instanceof Error
+            ? error.message
+            : "Could not crop the exercises.",
+        );
+        return false;
+      } finally {
+        void pdf.destroy();
+        busy.current = false;
+        setLoading(false);
+        setOperation("");
+        configure();
+      }
+    },
+    [
+      busy,
+      canvas,
+      commit,
+      activeRef,
+      setLoading,
+      setOperation,
+      configure,
+      toolRef,
+      setTool,
+      notify,
+      nextPageNumber,
+      pagesRef,
+      setPages,
+      persist,
+      switchPage,
     ],
   );
   const exportProject = useCallback(() => {
@@ -333,6 +479,7 @@ export function useDrawingFiles({
     exportPdf,
     openPdfFile,
     importPdfPages,
+    importPdfExercises,
     exportProject,
     importProject,
     importImage,

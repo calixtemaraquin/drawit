@@ -7,6 +7,9 @@ import {
 } from "react";
 import { CommandDialog } from "./CommandDialogs";
 import { renderPdfPreview, type OpenedPdf } from "./documents";
+import type { Exercise } from "./exerciseDetection";
+import { EXERCISE_LAYOUTS, type ExerciseLayout } from "./exerciseLayout";
+import { exercisePreview } from "./pdfExercises";
 import {
   formatPageRange,
   MAX_PDF_IMPORT_PAGES,
@@ -17,6 +20,73 @@ import "./pdf-import.css";
 type RenderPreview = (pageNumber: number) => Promise<string | undefined>;
 
 export function PdfImportDialog({
+  pdf,
+  importPages,
+  importExercises,
+  close,
+}: {
+  pdf: OpenedPdf;
+  importPages: (pageNumbers: number[]) => void;
+  importExercises: (exercises: Exercise[], layout: ExerciseLayout) => void;
+  close: () => void;
+}) {
+  const exercises = pdf.exercises ?? [];
+  const [tab, setTab] = useState<"exercises" | "pages">(
+    exercises.length ? "exercises" : "pages",
+  );
+  const tabs = [
+    ["exercises", "Exercises", exercises.length],
+    ["pages", "Pages", pdf.pageCount],
+  ] as const;
+  return (
+    <CommandDialog
+      id="pdf-import-title"
+      title="Import from PDF"
+      close={close}
+      className="pdf-import-dialog"
+    >
+      <p className="pdf-import-file">
+        <strong>{pdf.file.name}</strong> · {pdf.pageCount}{" "}
+        {pdf.pageCount === 1 ? "page" : "pages"}
+      </p>
+      {exercises.length > 0 && (
+        <div className="pdf-import-tabs" role="tablist" aria-label="Import">
+          {tabs.map(([id, label, count]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`pdf-import-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`pdf-import-panel-${id}`}
+              onClick={() => setTab(id)}
+            >
+              {label} <span>{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div
+        role={exercises.length ? "tabpanel" : undefined}
+        id={`pdf-import-panel-${tab}`}
+        aria-labelledby={exercises.length ? `pdf-import-tab-${tab}` : undefined}
+      >
+        {tab === "exercises" ? (
+          <ExercisesPanel
+            pdf={pdf}
+            exercises={exercises}
+            importExercises={importExercises}
+            close={close}
+          />
+        ) : (
+          <PagesPanel pdf={pdf} importPages={importPages} close={close} />
+        )}
+      </div>
+    </CommandDialog>
+  );
+}
+
+function PagesPanel({
   pdf,
   importPages,
   close,
@@ -80,96 +150,86 @@ export function PdfImportDialog({
   }
 
   return (
-    <CommandDialog
-      id="pdf-import-title"
-      title="Import PDF pages"
-      close={close}
-      className="pdf-import-dialog"
-    >
-      <form onSubmit={submit}>
-        <p className="pdf-import-file">
-          <strong>{pdf.file.name}</strong> · {pageCount} pages
-        </p>
-        <div className="pdf-import-range">
-          <label>
-            Pages
-            <input
-              value={rangeText}
-              placeholder="For example 3-5, 8"
-              aria-describedby="pdf-import-status"
-              aria-invalid={!!rangeError}
-              onChange={(event) => {
-                const text = event.currentTarget.value;
-                setRangeText(text);
-                const result = parsePageRange(text, pageCount);
-                if (result.error) setRangeError(result.error);
-                else {
-                  setRangeError("");
-                  setSelected(new Set(result.pages));
-                }
-              }}
-            />
-          </label>
-          {pageCount <= MAX_PDF_IMPORT_PAGES && (
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={count === pageCount}
-              onClick={() => choose(new Set(all))}
-            >
-              Select all
-            </button>
-          )}
+    <form onSubmit={submit}>
+      <div className="pdf-import-range">
+        <label>
+          Pages
+          <input
+            value={rangeText}
+            placeholder="For example 3-5, 8"
+            aria-describedby="pdf-import-status"
+            aria-invalid={!!rangeError}
+            onChange={(event) => {
+              const text = event.currentTarget.value;
+              setRangeText(text);
+              const result = parsePageRange(text, pageCount);
+              if (result.error) setRangeError(result.error);
+              else {
+                setRangeError("");
+                setSelected(new Set(result.pages));
+              }
+            }}
+          />
+        </label>
+        {pageCount <= MAX_PDF_IMPORT_PAGES && (
           <button
             type="button"
             className="secondary-button"
-            disabled={!count}
-            onClick={() => choose(new Set())}
+            disabled={count === pageCount}
+            onClick={() => choose(new Set(all))}
           >
-            Clear
+            Select all
           </button>
-        </div>
-        <ul className="pdf-import-grid" aria-label="Pages of the PDF">
-          {all.map((pageNumber) => (
-            <li key={pageNumber}>
-              <label
-                className="pdf-import-page"
-                data-selected={selected.has(pageNumber) || undefined}
-              >
-                <input
-                  type="checkbox"
-                  checked={selected.has(pageNumber)}
-                  aria-label={`Page ${pageNumber}`}
-                  onClick={(event) => (shift.current = event.shiftKey)}
-                  onChange={() => toggle(pageNumber)}
-                />
-                <PagePreview pageNumber={pageNumber} render={render} />
-                <span className="pdf-import-number">{pageNumber}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
-        <p
-          id="pdf-import-status"
-          role="status"
-          className={rangeError || tooMany ? "pdf-import-error" : undefined}
+        )}
+        <button
+          type="button"
+          className="secondary-button"
+          disabled={!count}
+          onClick={() => choose(new Set())}
         >
-          {status}
-        </p>
-        <div className="clip-actions">
-          <button type="button" className="secondary-button" onClick={close}>
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="primary-button"
-            disabled={!count || tooMany || !!rangeError}
-          >
-            {count === 1 ? "Import 1 page" : `Import ${count} pages`}
-          </button>
-        </div>
-      </form>
-    </CommandDialog>
+          Clear
+        </button>
+      </div>
+      <ul className="pdf-import-grid" aria-label="Pages of the PDF">
+        {all.map((pageNumber) => (
+          <li key={pageNumber}>
+            <label
+              className="pdf-import-page"
+              data-selected={selected.has(pageNumber) || undefined}
+            >
+              <input
+                type="checkbox"
+                checked={selected.has(pageNumber)}
+                aria-label={`Page ${pageNumber}`}
+                onClick={(event) => (shift.current = event.shiftKey)}
+                onChange={() => toggle(pageNumber)}
+              />
+              <PagePreview pageNumber={pageNumber} render={render} />
+              <span className="pdf-import-number">{pageNumber}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p
+        id="pdf-import-status"
+        role="status"
+        className={rangeError || tooMany ? "pdf-import-error" : undefined}
+      >
+        {status}
+      </p>
+      <div className="clip-actions">
+        <button type="button" className="secondary-button" onClick={close}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={!count || tooMany || !!rangeError}
+        >
+          {count === 1 ? "Import 1 page" : `Import ${count} pages`}
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -241,4 +301,182 @@ function PagePreview({
       {url && <img src={url} alt="" draggable={false} />}
     </span>
   );
+}
+
+const LAYOUT_KEY = "drawit.exercise-layout";
+
+function savedLayout(): ExerciseLayout {
+  try {
+    const value = localStorage.getItem(LAYOUT_KEY);
+    if (EXERCISE_LAYOUTS.some((layout) => layout.id === value))
+      return value as ExerciseLayout;
+  } catch {}
+  return "below";
+}
+
+function ExercisesPanel({
+  pdf,
+  exercises,
+  importExercises,
+  close,
+}: {
+  pdf: OpenedPdf;
+  exercises: Exercise[];
+  importExercises: (exercises: Exercise[], layout: ExerciseLayout) => void;
+  close: () => void;
+}) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [focused, setFocused] = useState(exercises[0]);
+  const [layout, setLayout] = useState(savedLayout);
+  const preview = useExercisePreview(pdf, focused);
+  const count = selected.size;
+  const tooMany = count > MAX_PDF_IMPORT_PAGES;
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!count || tooMany) return;
+    try {
+      localStorage.setItem(LAYOUT_KEY, layout);
+    } catch {}
+    importExercises(
+      exercises.filter((exercise) => selected.has(exercise.id)),
+      layout,
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      onKeyDown={(event) => {
+        const target = event.target as HTMLInputElement;
+        if (event.key === "Enter" && target.type === "checkbox") {
+          event.preventDefault();
+          event.currentTarget.requestSubmit();
+        }
+      }}
+    >
+      <div className="exercise-picker">
+        <ul className="exercise-list" aria-label="Exercises found in the PDF">
+          {exercises.map((exercise) => {
+            const pages = exercise.parts.map((part) => part.pageNumber);
+            return (
+              <li key={exercise.id}>
+                <label
+                  className="exercise-item"
+                  style={{ paddingInlineStart: 10 + exercise.level * 18 }}
+                  data-selected={selected.has(exercise.id) || undefined}
+                  data-focused={focused === exercise || undefined}
+                  onPointerEnter={() => setFocused(exercise)}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selected.has(exercise.id)}
+                    onFocus={() => setFocused(exercise)}
+                    onChange={() => {
+                      const next = new Set(selected);
+                      if (next.has(exercise.id)) next.delete(exercise.id);
+                      else next.add(exercise.id);
+                      setSelected(next);
+                      setFocused(exercise);
+                    }}
+                  />
+                  <span className="exercise-title">{exercise.title}</span>
+                  <span className="exercise-pages">
+                    {pages.length === 1
+                      ? `p. ${pages[0]}`
+                      : `p. ${pages[0]}–${pages.at(-1)}`}
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+        <figure className="exercise-preview" aria-live="polite">
+          {preview ? (
+            <img src={preview} alt={`Cropped preview of ${focused.title}`} />
+          ) : (
+            <span className="exercise-preview-loading">Cropping…</span>
+          )}
+          <figcaption>{focused.title}</figcaption>
+        </figure>
+      </div>
+      <fieldset className="exercise-layouts">
+        <legend>Place each exercise</legend>
+        {EXERCISE_LAYOUTS.map((option) => (
+          <label
+            key={option.id}
+            data-selected={layout === option.id || undefined}
+          >
+            <input
+              type="radio"
+              name="exercise-layout"
+              value={option.id}
+              checked={layout === option.id}
+              onChange={() => setLayout(option.id)}
+            />
+            <span>
+              <strong>{option.label}</strong>
+              <small>{option.hint}</small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p role="status" className={tooMany ? "pdf-import-error" : undefined}>
+        {tooMany
+          ? `Choose up to ${MAX_PDF_IMPORT_PAGES} exercises at a time.`
+          : count
+            ? `${count} of ${exercises.length} exercises selected`
+            : "Choose the exercises to import."}
+      </p>
+      <div className="clip-actions">
+        <button type="button" className="secondary-button" onClick={close}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={!count || tooMany}
+        >
+          {count === 1 ? "Import 1 exercise" : `Import ${count} exercises`}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// Crops the focused exercise for the preview and keeps the results while the
+// dialog is open.
+function useExercisePreview(pdf: OpenedPdf, exercise: Exercise) {
+  const cache = useRef(new Map<string, Promise<string | undefined>>());
+  const urls = useRef(new Set<string>());
+  const [shown, setShown] = useState<{ id: string; url?: string }>();
+  useEffect(() => {
+    const created = urls.current;
+    return () => {
+      for (const url of created) URL.revokeObjectURL(url);
+      created.clear();
+    };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    let job = cache.current.get(exercise.id);
+    if (!job) {
+      job = exercisePreview(pdf.document, exercise)
+        .then((url) => {
+          urls.current.add(url);
+          return url;
+        })
+        .catch(() => undefined);
+      cache.current.set(exercise.id, job);
+    }
+    void job.then((url) => {
+      if (active) setShown({ id: exercise.id, url });
+    });
+    return () => {
+      active = false;
+    };
+  }, [pdf, exercise]);
+  return shown?.id === exercise.id ? shown.url : undefined;
 }

@@ -1,4 +1,4 @@
-import type { PDFDocumentLoadingTask } from "pdfjs-dist";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api";
 import type { PageViewport } from "pdfjs-dist/types/src/display/display_utils";
 import { textLines, type PdfTextLine } from "./pdfTextGeometry";
@@ -8,6 +8,7 @@ import type { DrawingPage } from "./project";
 export type PdfTextRun = {
   text: string;
   fontFamily: string;
+  font: string;
   rtl: boolean;
   x: number;
   y: number;
@@ -46,6 +47,7 @@ async function extractRuns(
       {
         text: item.str,
         fontFamily: style.fontFamily,
+        font: item.fontName,
         rtl: item.dir === "rtl",
         x: matrix[4] + ascent * Math.sin(angle),
         y: matrix[5] - ascent * Math.cos(angle),
@@ -56,6 +58,24 @@ async function extractRuns(
       },
     ];
   });
+}
+
+// Reads the text lines of one page, in the coordinates of the page as it is
+// displayed at scale 1.
+export async function readPageLines(document: PDFDocumentProxy, index: number) {
+  const page = await document.getPage(index);
+  const viewport = page.getViewport({ scale: 1 });
+  try {
+    const content = await page.getTextContent();
+    const runs = await extractRuns(content, viewport);
+    return {
+      width: viewport.width,
+      height: viewport.height,
+      lines: textLines(runs),
+    };
+  } finally {
+    page.cleanup();
+  }
 }
 
 function openSource(source: string) {
