@@ -16,6 +16,7 @@ import {
   parsePageRange,
 } from "./pdfPageRange";
 import "./pdf-import.css";
+import { plural, t } from "./i18n";
 
 type RenderPreview = (pageNumber: number) => Promise<string | undefined>;
 
@@ -41,16 +42,20 @@ export function PdfImportDialog({
   return (
     <CommandDialog
       id="pdf-import-title"
-      title="Import from PDF"
+      title={t("Import from PDF")}
       close={close}
       className="pdf-import-dialog"
     >
       <p className="pdf-import-file">
-        <strong>{pdf.file.name}</strong> · {pdf.pageCount}{" "}
-        {pdf.pageCount === 1 ? "page" : "pages"}
+        <strong>{pdf.file.name}</strong> ·{" "}
+        {plural(pdf.pageCount, "{count} page", "{count} pages")}
       </p>
       {exercises.length > 0 && (
-        <div className="pdf-import-tabs" role="tablist" aria-label="Import">
+        <div
+          className="pdf-import-tabs"
+          role="tablist"
+          aria-label={t("Import")}
+        >
           {tabs.map(([id, label, count]) => (
             <button
               key={id}
@@ -61,7 +66,7 @@ export function PdfImportDialog({
               aria-controls={`pdf-import-panel-${id}`}
               onClick={() => setTab(id)}
             >
-              {label} <span>{count}</span>
+              {t(label)} <span>{count}</span>
             </button>
           ))}
         </div>
@@ -111,12 +116,22 @@ function PagesPanel({
   const status =
     rangeError ||
     (tooMany
-      ? `Choose up to ${MAX_PDF_IMPORT_PAGES} pages at a time.`
+      ? t("Choose up to {MAX_PDF_IMPORT_PAGES} pages at a time.", {
+          MAX_PDF_IMPORT_PAGES: MAX_PDF_IMPORT_PAGES,
+        })
       : count
-        ? `${count} of ${pageCount} pages selected`
+        ? plural(
+            count,
+            "{count} of {pageCount} pages selected#one",
+            "{count} of {pageCount} pages selected",
+            { pageCount },
+          )
         : pageCount > MAX_PDF_IMPORT_PAGES
-          ? `Choose the pages to import, up to ${MAX_PDF_IMPORT_PAGES} at a time.`
-          : "No page selected");
+          ? t(
+              "Choose the pages to import, up to {MAX_PDF_IMPORT_PAGES} at a time.",
+              { MAX_PDF_IMPORT_PAGES: MAX_PDF_IMPORT_PAGES },
+            )
+          : t("No page selected"));
 
   function choose(next: ReadonlySet<number>) {
     setSelected(next);
@@ -153,10 +168,10 @@ function PagesPanel({
     <form onSubmit={submit}>
       <div className="pdf-import-range">
         <label>
-          Pages
+          {t("Pages")}
           <input
             value={rangeText}
-            placeholder="For example 3-5, 8"
+            placeholder={t("For example 3-5, 8")}
             aria-describedby="pdf-import-status"
             aria-invalid={!!rangeError}
             onChange={(event) => {
@@ -178,7 +193,7 @@ function PagesPanel({
             disabled={count === pageCount}
             onClick={() => choose(new Set(all))}
           >
-            Select all
+            {t("Select all")}
           </button>
         )}
         <button
@@ -187,10 +202,10 @@ function PagesPanel({
           disabled={!count}
           onClick={() => choose(new Set())}
         >
-          Clear
+          {t("Clear")}
         </button>
       </div>
-      <ul className="pdf-import-grid" aria-label="Pages of the PDF">
+      <ul className="pdf-import-grid" aria-label={t("Pages of the PDF")}>
         {all.map((pageNumber) => (
           <li key={pageNumber}>
             <label
@@ -200,7 +215,7 @@ function PagesPanel({
               <input
                 type="checkbox"
                 checked={selected.has(pageNumber)}
-                aria-label={`Page ${pageNumber}`}
+                aria-label={t("Page {pageNumber}", { pageNumber: pageNumber })}
                 onClick={(event) => (shift.current = event.shiftKey)}
                 onChange={() => toggle(pageNumber)}
               />
@@ -219,14 +234,16 @@ function PagesPanel({
       </p>
       <div className="clip-actions">
         <button type="button" className="secondary-button" onClick={close}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="submit"
           className="primary-button"
           disabled={!count || tooMany || !!rangeError}
         >
-          {count === 1 ? "Import 1 page" : `Import ${count} pages`}
+          {count === 1
+            ? t("Import 1 page")
+            : t("Import {count} pages", { count: count })}
         </button>
       </div>
     </form>
@@ -358,7 +375,10 @@ function ExercisesPanel({
       }}
     >
       <div className="exercise-picker">
-        <ul className="exercise-list" aria-label="Exercises found in the PDF">
+        <ul
+          className="exercise-list"
+          aria-label={t("Exercises found in the PDF")}
+        >
           {exercises.map((exercise) => {
             const pages = exercise.parts.map((part) => part.pageNumber);
             return (
@@ -395,15 +415,18 @@ function ExercisesPanel({
         </ul>
         <figure className="exercise-preview" aria-live="polite">
           {preview ? (
-            <img src={preview} alt={`Cropped preview of ${focused.title}`} />
+            <img
+              src={preview}
+              alt={t("Cropped preview of {title}", { title: focused.title })}
+            />
           ) : (
-            <span className="exercise-preview-loading">Cropping…</span>
+            <span className="exercise-preview-loading">{t("Cropping…")}</span>
           )}
           <figcaption>{focused.title}</figcaption>
         </figure>
       </div>
       <fieldset className="exercise-layouts">
-        <legend>Place each exercise</legend>
+        <legend>{t("Place each exercise")}</legend>
         {EXERCISE_LAYOUTS.map((option) => (
           <label
             key={option.id}
@@ -425,21 +448,30 @@ function ExercisesPanel({
       </fieldset>
       <p role="status" className={tooMany ? "pdf-import-error" : undefined}>
         {tooMany
-          ? `Choose up to ${MAX_PDF_IMPORT_PAGES} exercises at a time.`
+          ? t("Choose up to {MAX_PDF_IMPORT_PAGES} exercises at a time.", {
+              MAX_PDF_IMPORT_PAGES: MAX_PDF_IMPORT_PAGES,
+            })
           : count
-            ? `${count} of ${exercises.length} exercises selected`
-            : "Choose the exercises to import."}
+            ? plural(
+                count,
+                "{count} of {length} exercises selected#one",
+                "{count} of {length} exercises selected",
+                { length: exercises.length },
+              )
+            : t("Choose the exercises to import.")}
       </p>
       <div className="clip-actions">
         <button type="button" className="secondary-button" onClick={close}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="submit"
           className="primary-button"
           disabled={!count || tooMany}
         >
-          {count === 1 ? "Import 1 exercise" : `Import ${count} exercises`}
+          {count === 1
+            ? t("Import 1 exercise")
+            : t("Import {count} exercises", { count: count })}
         </button>
       </div>
     </form>

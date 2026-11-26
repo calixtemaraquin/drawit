@@ -15,6 +15,7 @@ import { BookPreview } from "./BookPreview";
 import { SheetStart } from "./SheetStart";
 import { SheetThumbnails } from "./sheetThumbnails";
 import "./home.css";
+import { locale, plural, t } from "./i18n";
 
 export type LibraryAction = "project" | "book" | "rename";
 type Props = {
@@ -33,9 +34,14 @@ type Props = {
   onCreateBook: (name: string, folderId: string) => Promise<boolean>;
 };
 type Edit = { kind: "project" | "book"; id?: string };
-const modifiedDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
-const countOf = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? "" : "s"}`;
+const modifiedDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+const COUNTS = {
+  book: ["{count} book", "{count} books"],
+  project: ["{count} project", "{count} projects"],
+  sheet: ["{count} sheet", "{count} sheets"],
+} as const;
+const countOf = (count: number, word: keyof typeof COUNTS) =>
+  plural(count, COUNTS[word][0], COUNTS[word][1]);
 
 const LibraryHome = memo(function LibraryHome({
   view,
@@ -81,6 +87,20 @@ const LibraryHome = memo(function LibraryHome({
     !activePage?.document &&
     !activePage?.json?.objects?.length;
   const disabled = pending || bookState.loading;
+  const currentFolder = bookState.library.find(
+    (book) => book.id === bookState.projectId,
+  )?.folderId;
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
+    () => new Set(currentFolder ? [currentFolder] : []),
+  );
+  function toggleFolder(id: string) {
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
   useEffect(() => {
     heading.current?.focus();
     setEdit(undefined);
@@ -130,8 +150,8 @@ const LibraryHome = memo(function LibraryHome({
         key={edit.kind + edit.id}
         autoFocus
         required={edit.kind !== "book" || !!edit.id}
-        placeholder={edit.kind === "book" ? "Book name" : "Project name"}
-        aria-label={edit.kind === "book" ? "Book name" : "Project name"}
+        placeholder={edit.kind === "book" ? t("Book name") : t("Project name")}
+        aria-label={edit.kind === "book" ? t("Book name") : t("Project name")}
         value={draft}
         maxLength={60}
         disabled={disabled}
@@ -139,17 +159,17 @@ const LibraryHome = memo(function LibraryHome({
       />
       <button className="library-primary" disabled={disabled || !canSubmit}>
         {edit.id
-          ? "Save name"
+          ? t("Save name")
           : edit.kind === "book"
-            ? "Create book"
-            : "Create project"}
+            ? t("Create book")
+            : t("Create project")}
       </button>
       <button
         type="button"
         disabled={pending}
         onClick={() => setEdit(undefined)}
       >
-        Cancel
+        {t("Cancel")}
       </button>
     </form>
   );
@@ -159,60 +179,116 @@ const LibraryHome = memo(function LibraryHome({
         <button
           className="library-wordmark"
           onClick={onHome}
-          aria-label="Drawit library"
+          aria-label={t("Drawit library")}
         >
           <Brand />
         </button>
-        <nav className="library-navigation" aria-label="Workspace">
+        <nav className="library-navigation" aria-label={t("Workspace")}>
+          <div className="command-row">
+            <button
+              className="command-launch"
+              onClick={onCommands}
+              aria-label={t("Search, command palette")}
+              title={t("Command palette ({shortcut})", {
+                shortcut: shortcut("palette"),
+              })}
+            >
+              <Icon name="search" size={18} />
+              <span>{t("Search")}</span>
+            </button>
+            {shortcut("palette") && (
+              <kbd aria-hidden="true">{shortcut("palette")}</kbd>
+            )}
+          </div>
           <button
             className="library-index"
             onClick={onHome}
             aria-current={view === "home" ? "page" : undefined}
           >
             <Icon name="books" size={18} />
-            Library
-          </button>
-          <button
-            className="command-launch"
-            onClick={onCommands}
-            aria-label="Command palette"
-            title={`Command palette (${shortcut("palette")})`}
-          >
-            <Icon name="search" size={18} />
-            <span>Command palette</span>
+            {t("Library")}
           </button>
           <button
             className="settings-launch"
             onClick={onSettings}
-            aria-label="Settings"
-            title="Settings"
+            aria-label={t("Settings")}
+            title={t("Settings")}
           >
             <Icon name="settings" size={18} />
-            <span>Settings</span>
+            <span>{t("Settings")}</span>
           </button>
         </nav>
-        {bookState.folders.length > 1 && (
-          <nav className="library-projects" aria-label="Projects">
-            <span>Projects</span>
-            {bookState.folders.map((item) => (
-              <button
-                key={item.id}
-                title={item.name}
-                aria-current={folder?.id === item.id ? "page" : undefined}
-                disabled={disabled}
-                onClick={() => manageProject(item.id)}
-              >
-                <Icon name="folder" size={18} />
-                <span>{item.name}</span>
-              </button>
-            ))}
-          </nav>
-        )}
+        <nav className="library-projects" aria-label={t("Projects")}>
+          <span className="library-projects-label">{t("Projects")}</span>
+          <ul>
+            {bookState.folders.map((item) => {
+              const open = expanded.has(item.id);
+              const members = bookState.library
+                .filter((book) => book.folderId === item.id)
+                .sort((a, b) => b.updatedAt - a.updatedAt);
+              return (
+                <li key={item.id}>
+                  <div className="tree-row">
+                    <button
+                      className="tree-toggle"
+                      aria-expanded={open}
+                      aria-label={
+                        open
+                          ? t("Hide books in {name}", { name: item.name })
+                          : t("Show books in {name}", { name: item.name })
+                      }
+                      title={open ? t("Hide books") : t("Show books")}
+                      onClick={() => toggleFolder(item.id)}
+                    >
+                      <Icon name="right" size={18} />
+                    </button>
+                    <button
+                      className="tree-project"
+                      title={item.name}
+                      aria-current={folder?.id === item.id ? "page" : undefined}
+                      disabled={disabled}
+                      onClick={() => manageProject(item.id)}
+                    >
+                      <Icon name="folder" size={18} />
+                      <span>{item.name}</span>
+                    </button>
+                  </div>
+                  {open && (
+                    <ul className="tree-books">
+                      {members.map((book) => (
+                        <li key={book.id}>
+                          <button
+                            className="tree-book"
+                            aria-label={t("Open book {name}", {
+                              name: book.name,
+                            })}
+                            title={book.name}
+                            data-current={
+                              book.id === bookState.projectId || undefined
+                            }
+                            disabled={disabled}
+                            onClick={() => onOpenBook(book.id)}
+                          >
+                            <Icon name="page" size={18} />
+                            <span>{book.name}</span>
+                          </button>
+                        </li>
+                      ))}
+                      {!members.length && (
+                        <li className="tree-empty">{t("No books yet")}</li>
+                      )}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </header>
       <main className="library-content">
         {folder && !single && (
-          <nav className="library-crumbs" aria-label="Location">
-            <button onClick={onHome}>Library</button>
+          <nav className="library-crumbs" aria-label={t("Location")}>
+            <button onClick={onHome}>{t("Library")}</button>
             <Icon name="right" size={18} />
             <span aria-current="page">{folder.name}</span>
           </nav>
@@ -220,7 +296,7 @@ const LibraryHome = memo(function LibraryHome({
         <div className="library-title">
           <div>
             <h1 ref={heading} tabIndex={-1}>
-              {folder && !single ? folder.name : "Library"}
+              {folder && !single ? folder.name : t("Library")}
             </h1>
             <p>
               {folder
@@ -235,18 +311,18 @@ const LibraryHome = memo(function LibraryHome({
               onClick={() => onOpenBook(bookState.projectId)}
             >
               <Icon name="pencil" size={18} />
-              Resume drawing
+              {t("Resume drawing")}
             </button>
             {folder && !single && (
               <button
                 className="library-rename-project"
-                aria-label="Rename project"
-                title="Rename project"
+                aria-label={t("Rename project")}
+                title={t("Rename project")}
                 disabled={disabled}
                 onClick={() => start("project", folder.id, folder.name)}
               >
                 <Icon name="edit" size={18} />
-                <span>Rename project</span>
+                <span>{t("Rename project")}</span>
               </button>
             )}
             <button
@@ -255,11 +331,14 @@ const LibraryHome = memo(function LibraryHome({
               onClick={() => start(folder ? "book" : "project")}
             >
               <Icon name="plus" size={18} />
-              {folder ? "New book" : "New project"}
+              {folder ? t("New book") : t("New project")}
             </button>
             {single && (
               <details className="library-organize">
-                <summary aria-label="Organize library" title="Organize library">
+                <summary
+                  aria-label={t("Organize library")}
+                  title={t("Organize library")}
+                >
                   <Icon name="more" size={18} />
                 </summary>
                 <button
@@ -269,7 +348,7 @@ const LibraryHome = memo(function LibraryHome({
                     start("project");
                   }}
                 >
-                  New project
+                  {t("New project")}
                 </button>
               </details>
             )}
@@ -281,12 +360,12 @@ const LibraryHome = memo(function LibraryHome({
         )}
         {folder ? (
           books.length ? (
-            <ul className="book-shelf" aria-label="Books">
+            <ul className="book-shelf" aria-label={t("Books")}>
               {books.map((book) => (
                 <li key={book.id}>
                   <button
                     className="book-pick"
-                    aria-label={`Open ${book.name}`}
+                    aria-label={t("Open {name}", { name: book.name })}
                     disabled={disabled}
                     onClick={() => onOpenBook(book.id)}
                   >
@@ -306,7 +385,7 @@ const LibraryHome = memo(function LibraryHome({
                     <small className="book-meta">
                       <span>{countOf(book.pageCount, "sheet")}</span>
                       <time
-                        title="Last modified"
+                        title={t("Last modified")}
                         dateTime={new Date(book.updatedAt).toISOString()}
                       >
                         {modifiedDate.format(book.updatedAt)}
@@ -315,8 +394,8 @@ const LibraryHome = memo(function LibraryHome({
                     <button
                       className="library-icon-button"
                       disabled={disabled}
-                      aria-label={`Rename ${book.name}`}
-                      title="Rename book"
+                      aria-label={t("Rename {name}", { name: book.name })}
+                      title={t("Rename book")}
                       onClick={() => start("book", book.id, book.name)}
                     >
                       <Icon name="edit" size={18} />
@@ -324,8 +403,8 @@ const LibraryHome = memo(function LibraryHome({
                     <button
                       className="library-icon-button"
                       disabled={disabled}
-                      aria-label={`Delete ${book.name}`}
-                      title="Delete book"
+                      aria-label={t("Delete {name}", { name: book.name })}
+                      title={t("Delete book")}
                       onClick={() => {
                         setEdit(undefined);
                         setDeleting(book.id);
@@ -336,12 +415,12 @@ const LibraryHome = memo(function LibraryHome({
                   </div>
                   {deleting === book.id && (
                     <div className="book-confirm">
-                      <p>Delete this book and its sheets?</p>
+                      <p>{t("Delete this book and its sheets?")}</p>
                       <button
                         disabled={disabled}
                         onClick={() => setDeleting(undefined)}
                       >
-                        Cancel
+                        {t("Cancel")}
                       </button>
                       <button
                         className="library-danger"
@@ -356,7 +435,7 @@ const LibraryHome = memo(function LibraryHome({
                           }
                         }}
                       >
-                        Delete book
+                        {t("Delete book")}
                       </button>
                     </div>
                   )}
@@ -365,7 +444,7 @@ const LibraryHome = memo(function LibraryHome({
             </ul>
           ) : (
             <div className="library-empty">
-              <p>This project has no books yet.</p>
+              <p>{t("This project has no books yet.")}</p>
               <button
                 className="library-danger"
                 disabled={disabled}
@@ -378,12 +457,12 @@ const LibraryHome = memo(function LibraryHome({
                   }
                 }}
               >
-                Delete empty project
+                {t("Delete empty project")}
               </button>
             </div>
           )
         ) : (
-          <ul className="book-shelf" aria-label="Projects">
+          <ul className="book-shelf" aria-label={t("Projects")}>
             {bookState.folders.map((item) => {
               const members = bookState.library.filter(
                 (book) => book.folderId === item.id,
@@ -397,7 +476,7 @@ const LibraryHome = memo(function LibraryHome({
                 <li key={item.id}>
                   <button
                     className="book-pick"
-                    aria-label={`Open ${item.name}`}
+                    aria-label={t("Open {name}", { name: item.name })}
                     onClick={() => onProject(item.id)}
                     disabled={disabled}
                   >
@@ -412,7 +491,7 @@ const LibraryHome = memo(function LibraryHome({
                         }
                       />
                     ) : (
-                      <div className="cover-sheet">No sheets yet</div>
+                      <div className="cover-sheet">{t("No sheets yet")}</div>
                     )}
                     <strong>
                       <Icon name="folder" size={18} />
@@ -423,8 +502,8 @@ const LibraryHome = memo(function LibraryHome({
                     <small>{countOf(members.length, "book")}</small>
                     <button
                       className="library-icon-button"
-                      title="Manage project"
-                      aria-label={`Manage ${item.name}`}
+                      title={t("Manage project")}
+                      aria-label={t("Manage {name}", { name: item.name })}
                       disabled={disabled}
                       onClick={() => manageProject(item.id)}
                     >

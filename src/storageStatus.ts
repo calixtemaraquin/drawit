@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 const requestedKey = "drawit.storage-requested";
 let requested = false;
 let activeRequest: Promise<boolean> | undefined;
@@ -74,7 +75,7 @@ export async function storageStatus(storage?: StorageManager) {
 }
 
 export function storageSize(bytes?: number) {
-  if (bytes === undefined || !Number.isFinite(bytes)) return "Unavailable";
+  if (bytes === undefined || !Number.isFinite(bytes)) return t("Unavailable");
   let value = bytes;
   const units = ["B", "KiB", "MiB", "GiB", "TiB"];
   let index = 0;

@@ -101,7 +101,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 8px 28px #26324b20;
+  box-shadow: 0 8px 28px rgb(var(--shadow) / 0.13);
   z-index: 50;
   padding: 12px;
   color: var(--muted);
@@ -253,14 +253,14 @@
 .table-preview {
   margin: 15px 8px;
   display: grid;
-  border-left: 1px solid #c9d5f6;
-  border-top: 1px solid #c9d5f6;
+  border-left: 1px solid var(--accent-line);
+  border-top: 1px solid var(--accent-line);
 }
 .table-preview > span {
   height: 10px;
   min-height: 6px;
-  border-bottom: 1px solid #c9d5f6;
-  border-right: 1px solid #c9d5f6;
+  border-bottom: 1px solid var(--accent-line);
+  border-right: 1px solid var(--accent-line);
   background: var(--surface-raised);
 }
 .operation-overlay {
@@ -278,7 +278,7 @@
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid #e0e7f9;
+  border: 2px solid var(--surface-selected);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -292,18 +292,18 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  background: #26324b;
+  background: var(--tooltip);
   color: #fff;
   padding: 13px 18px;
   border-radius: 9px;
   font-size: 11px;
-  box-shadow: 0 7px 25px #26324b1f;
+  box-shadow: 0 7px 25px rgb(var(--shadow) / 0.12);
   max-width: calc(100vw - 32px);
   line-height: 1.6;
   width: max-content;
 }
 .toast > svg {
-  color: #a5badf;
+  color: var(--control-line);
   flex-shrink: 0;
 }
 .toast button {
@@ -319,7 +319,7 @@
   inset: 12px;
   z-index: 100;
   background: var(--surface-raised);
-  border: 2px dashed #99adeb;
+  border: 2px dashed var(--accent-line);
   border-radius: 14px;
   display: flex;
   flex-direction: column;
@@ -346,7 +346,7 @@
   max-width: calc(100vw - 28px);
   max-height: 90dvh;
   color: var(--ink);
-  box-shadow: 0 20px 70px #26324b22;
+  box-shadow: 0 20px 70px rgb(var(--shadow) / 0.13);
 }
 .table-dialog {
   width: 590px;
@@ -358,13 +358,13 @@
   border-radius: 18px;
   color: var(--ink);
   background: var(--surface);
-  box-shadow: 0 24px 90px #26324b33;
+  box-shadow: 0 24px 90px rgb(var(--shadow) / 0.2);
 }
 .table-dialog {
   width: 1000px;
 }
 .table-dialog::backdrop {
-  background: #1f2d4c63;
+  background: rgb(var(--shadow) / 0.39);
   backdrop-filter: blur(4px);
 }
 
@@ -398,7 +398,7 @@
   flex-shrink: 0;
   width: 78px;
   height: 48px;
-  color: #515d73;
+  color: var(--muted);
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 3px;
@@ -428,7 +428,7 @@
   z-index: 1;
   height: 2px;
   border-radius: 3px;
-  background: #526fde;
+  background: var(--accent);
   pointer-events: none;
 }
 .sheet-actions,

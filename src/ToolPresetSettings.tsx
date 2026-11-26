@@ -1,6 +1,7 @@
 import { useStudioPresets, useStudioTools } from "./studioContexts";
 import { useState } from "react";
 import { MAX_PRESETS } from "./toolPreferences";
+import { t } from "./i18n";
 
 export function ToolPresetSettings({
   shortcut,
@@ -14,9 +15,9 @@ export function ToolPresetSettings({
   const [draft, setDraft] = useState<{ name: string; id?: string }>();
 
   return (
-    <section className="tool-presets" aria-label="Tool presets">
+    <section className="tool-presets" aria-label={t("Tool presets")}>
       <label>
-        Tool preset
+        {t("Tool preset")}
         <select
           value={selected?.id ?? ""}
           onChange={(event) => {
@@ -27,7 +28,7 @@ export function ToolPresetSettings({
           }}
         >
           <option value="" disabled>
-            Choose a preset
+            {t("Choose a preset")}
           </option>
           {presets.map((item, index) => (
             <option key={item.id} value={item.id}>
@@ -57,7 +58,7 @@ export function ToolPresetSettings({
           }}
         >
           <label>
-            Preset name
+            {t("Preset name")}
             <input
               autoFocus
               value={draft.name}
@@ -69,10 +70,10 @@ export function ToolPresetSettings({
           </label>
           <div className="preset-actions">
             <button type="submit" disabled={!draft.name.trim()}>
-              Save preset
+              {t("Save preset")}
             </button>
             <button type="button" onClick={() => setDraft(undefined)}>
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </form>
@@ -83,25 +84,25 @@ export function ToolPresetSettings({
             disabled={presets.length >= MAX_PRESETS}
             onClick={() => setDraft({ name: "" })}
           >
-            New preset
+            {t("New preset")}
           </button>
           {selected && (
             <>
               <button
                 type="button"
-                aria-label="Edit preset"
+                aria-label={t("Edit preset")}
                 onClick={() =>
                   setDraft({ name: selected.name, id: selected.id })
                 }
               >
-                Edit
+                {t("Edit")}
               </button>
               <button
                 type="button"
-                aria-label="Delete preset"
+                aria-label={t("Delete preset")}
                 onClick={() => removePreset(selected.id)}
               >
-                Delete
+                {t("Delete")}
               </button>
             </>
           )}
@@ -116,8 +117,8 @@ export function RecentColors() {
   const tools = useStudioTools();
   if (!preferences.recent.length) return null;
   return (
-    <section className="recent-colors" aria-label="Recent colors">
-      <div className="settings-heading">Recent colors</div>
+    <section className="recent-colors" aria-label={t("Recent colors")}>
+      <div className="settings-heading">{t("Recent colors")}</div>
       <div className="color-palette">
         {preferences.recent.map((color) => (
           <button
@@ -125,7 +126,7 @@ export function RecentColors() {
             key={color}
             className={`swatch ${tools.color === color ? "selected" : ""}`}
             style={{ background: color }}
-            aria-label={`Recent color ${color}`}
+            aria-label={t("Recent color {color}", { color: color })}
             aria-pressed={tools.color === color}
             onClick={() => tools.changeColor(color)}
           />

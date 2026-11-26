@@ -25,6 +25,7 @@ import { ReplayDialog } from "./ReplayDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { usePwa } from "./usePwa";
 import { usePdfSearch } from "./usePdfSearch";
+import { saveLanguageSetting, t } from "./i18n";
 
 export default function App() {
   const d = useDrawing();
@@ -170,7 +171,7 @@ export default function App() {
             ? d.importImage
             : undefined;
     if (!read) {
-      d.notify("Choose a PDF, an image, or a .drawit.json file.");
+      d.notify(t("Choose a PDF, an image, or a .drawit.json file."));
       return;
     }
     if (screen !== "book") setScreen("book");
@@ -181,7 +182,7 @@ export default function App() {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      d.notify("Full screen is unavailable. Try F11.");
+      d.notify(t("Full screen is unavailable. Try F11."));
     }
   });
   const openTableEditor = useStudioAction(() => {
@@ -312,12 +313,12 @@ export default function App() {
     commands.push(
       ...(d.folders.length > 1 ? d.folders : []).map((folder) => ({
         id: `project:${folder.id}`,
-        label: `Open project: ${folder.name}`,
+        label: t("Open project: {name}", { name: folder.name }),
         run: () => enterProject(folder.id),
       })),
       ...d.library.map((book) => ({
         id: `book:${book.id}`,
-        label: `Open book: ${book.name}`,
+        label: t("Open book: {name}", { name: book.name }),
         run: () => openBook(book.id),
       })),
     );
@@ -450,7 +451,7 @@ export default function App() {
         {menu && (
           <button
             className="menu-backdrop"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             onClick={() => setMenu(null)}
           />
         )}
@@ -464,19 +465,21 @@ export default function App() {
                   onClick={() => void d.restoreDeletedPage()}
                   disabled={d.loading}
                 >
-                  Restore
+                  {t("Restore")}
                 </button>
               )}
             {returnSheet && (
               <button
                 onClick={() => void d.switchPage(returnSheet.id)}
                 disabled={d.loading}
-                aria-label={`Back to ${returnSheet.name}`}
+                aria-label={t("Back to {name}", { name: returnSheet.name })}
               >
-                Back to{" "}
-                {returnSheet.name.length > 24
-                  ? `${returnSheet.name.slice(0, 23)}…`
-                  : returnSheet.name}
+                {t("Back to {name}", {
+                  name:
+                    returnSheet.name.length > 24
+                      ? `${returnSheet.name.slice(0, 23)}…`
+                      : returnSheet.name,
+                })}
               </button>
             )}
           </div>
@@ -484,8 +487,8 @@ export default function App() {
         {dragging && (
           <div className="drop-overlay">
             <Icon name="import" size={20} />
-            <h2>Drop a file here</h2>
-            <p>PDF, image, or Drawit file</p>
+            <h2>{t("Drop a file here")}</h2>
+            <p>{t("PDF, image, or Drawit file")}</p>
           </div>
         )}
         <StudioDialogs
@@ -559,15 +562,15 @@ export default function App() {
           />
         )}
         {update.available && (
-          <aside className="update-banner" aria-label="Drawit update">
-            <span role="status">Update available</span>
+          <aside className="update-banner" aria-label={t("Drawit update")}>
+            <span role="status">{t("Update available")}</span>
             <button
               type="button"
               className="primary-button"
               disabled={d.loading || update.applying}
               onClick={() => void update.reload()}
             >
-              {update.applying ? "Reloading…" : "Reload"}
+              {update.applying ? t("Reloading…") : t("Reload")}
             </button>
           </aside>
         )}
@@ -586,6 +589,13 @@ export default function App() {
           <SettingsDialog
             timing={d.timing}
             appearance={appearance}
+            changeLanguage={(setting) => {
+              void d.flushProject().then((saved) => {
+                if (!saved) return;
+                saveLanguageSetting(setting);
+                location.reload();
+              });
+            }}
             close={closeCommandDialog}
             shortcuts={() => setCommandDialog("shortcuts")}
           />

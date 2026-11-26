@@ -48,7 +48,7 @@
   border-top: 1px solid var(--line);
 }
 .help-dialog::backdrop {
-  background: #26324b30;
+  background: rgb(var(--shadow) / 0.19);
   backdrop-filter: blur(4px);
 }
 .help-heading {
@@ -109,7 +109,7 @@
   border-radius: 50%;
   background: var(--surface);
   color: var(--muted);
-  box-shadow: 0 2px 15px #26324b15;
+  box-shadow: 0 2px 15px rgb(var(--shadow) / 0.08);
 }
 .motion-deleting {
   animation: paper-away 0.3s ease-in forwards;
@@ -144,7 +144,7 @@
   .canvas-hint {
     display: none;
   }
-  .command-launch > span {
+  .header-actions .command-launch > span {
     display: none;
   }
 }

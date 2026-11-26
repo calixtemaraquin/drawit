@@ -6,6 +6,7 @@ import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingPages } from "./useDrawingPages";
 import type { DrawingHistory } from "./useDrawingHistory";
 import type { DrawingView } from "./useDrawingView";
+import { t } from "./i18n";
 
 export function useDrawingExample({
   canvas,
@@ -27,7 +28,7 @@ export function useDrawingExample({
   const createExample = useCallback(async () => {
     if (busy.current) return;
     const page = blankPage(nextPageNumber.current++);
-    page.name = "Drawit sample sheet";
+    page.name = t("Drawit sample sheet");
     pagesRef.current = [...pagesRef.current, page];
     setPages(pagesRef.current);
     await switchPage(page.id);
@@ -86,10 +87,10 @@ export function useDrawingExample({
         ),
       );
     const cells = [
-      ["Subject", "Tool", "Note"],
-      ["Leaf rubbing", "Pencil", "Trace the edges"],
-      ["Trail map", "Highlighter", "Mark the creek crossing"],
-      ["Weather log", "Table", "Record temperature"],
+      [t("Subject"), t("Tool"), t("Note")],
+      [t("Leaf rubbing"), t("Pencil"), t("Trace the edges")],
+      [t("Trail map"), t("Highlighter"), t("Mark the creek crossing")],
+      [t("Weather log"), t("Table"), t("Record temperature")],
     ];
     cells.forEach((row, ri) =>
       row.forEach((value, ci) =>
@@ -153,7 +154,7 @@ export function useDrawingExample({
     configure();
     commit();
     fit();
-    notify("Sample sheet added to your book.");
+    notify(t("Sample sheet added to your book."));
   }, [
     busy,
     nextPageNumber,

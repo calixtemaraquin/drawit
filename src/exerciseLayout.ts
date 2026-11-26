@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export type ExerciseLayout = "below" | "beside" | "current";
 
 export const EXERCISE_LAYOUTS: {
@@ -5,9 +6,9 @@ export const EXERCISE_LAYOUTS: {
   label: string;
   hint: string;
 }[] = [
-  { id: "below", label: "Answer below", hint: "New portrait sheet" },
-  { id: "beside", label: "Answer beside", hint: "New landscape sheet" },
-  { id: "current", label: "This sheet", hint: "Insert as an image" },
+  { id: "below", label: t("Answer below"), hint: t("New portrait sheet") },
+  { id: "beside", label: t("Answer beside"), hint: t("New landscape sheet") },
+  { id: "current", label: t("This sheet"), hint: t("Insert as an image") },
 ];
 
 const MAX_ENLARGEMENT = 2.2;

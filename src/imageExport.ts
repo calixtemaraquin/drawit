@@ -9,6 +9,7 @@ import {
 import type { DrawingPage } from "./project";
 import { sheetBounds } from "./sheetBounds";
 import { setSvgMasks } from "./svgMasks";
+import { t } from "./i18n";
 
 export type ImageOptions = {
   scale: PngScale;
@@ -33,7 +34,9 @@ function imageBlob(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (blob) =>
-        blob ? resolve(blob) : reject(new Error("Could not encode the PNG.")),
+        blob
+          ? resolve(blob)
+          : reject(new Error(t("Could not encode the PNG."))),
       "image/png",
     ),
   );
@@ -87,7 +90,7 @@ export async function exportSheetImage(
     });
     const document = new DOMParser().parseFromString(svg, "image/svg+xml");
     if (document.documentElement.localName !== "svg")
-      throw new Error("Could not create a valid SVG.");
+      throw new Error(t("Could not create a valid SVG."));
     setSvgMasks(document, objects);
     if (!selection) {
       const background = document.createElementNS(

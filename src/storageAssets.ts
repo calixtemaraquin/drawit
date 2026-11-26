@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 type BinaryAsset = { bytes: Uint8Array<ArrayBuffer>; type: string };
 export type StoredAsset = Blob | BinaryAsset;
 
@@ -35,7 +36,7 @@ const fromBase64 = (
 
 function decodeSource(source: string) {
   const comma = source.indexOf(",");
-  if (comma < 0) throw new Error("Invalid embedded image");
+  if (comma < 0) throw new Error(t("Invalid embedded image"));
   const header = source.slice(5, comma);
   const payload = source.slice(comma + 1);
   if (!/;base64$/i.test(header))
@@ -126,7 +127,7 @@ export async function embedImages<T>(
         !asset ||
         (!(asset instanceof Blob) && !(asset.bytes instanceof Uint8Array))
       )
-        throw new Error("Stored image not found");
+        throw new Error(t("Stored image not found"));
       references.set(key, await dataUrl(asset));
     }),
   );

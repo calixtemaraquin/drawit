@@ -1,5 +1,6 @@
 import type { Canvas } from "fabric";
 import type { Guide } from "./alignment";
+import { t } from "./i18n";
 
 export type PdfOriginal = {
   src: string;
@@ -35,7 +36,7 @@ export type Project = {
   deletedPages: DeletedPage[];
   nextPageNumber: number;
 };
-export const UNTITLED_BOOK = "Untitled book";
+export const UNTITLED_BOOK = t("Untitled book");
 // Deleted sheets keep their PDF background and original file. Without a
 // limit, every deletion would stay in storage and in exported books forever.
 export const DELETED_SHEET_LIMIT = 20;
@@ -60,7 +61,7 @@ export function blankPage(
 ): DrawingPage {
   return {
     id: crypto.randomUUID(),
-    name: `Sheet ${number}`,
+    name: t("Sheet {number}", { number }),
     json: { objects: [] },
     ...SHEET_SIZES[size],
     updatedAt: Date.now(),
@@ -208,7 +209,7 @@ export function normalizeProject(
   startBlankOnUpgrade = false,
 ): Project {
   if (!value || typeof value !== "object")
-    throw new Error("Invalid Drawit file");
+    throw new Error(t("Invalid Drawit file"));
   const p = value as Project & { pdfSources?: unknown };
   if (
     p.version !== 1 ||
@@ -218,9 +219,9 @@ export function normalizeProject(
     p.pages.length > 1000 ||
     !p.pages.every(validPage)
   )
-    throw new Error("Invalid Drawit file");
+    throw new Error(t("Invalid Drawit file"));
   if (new Set(p.pages.map((page) => page.id)).size !== p.pages.length)
-    throw new Error("Duplicate sheet IDs");
+    throw new Error(t("Duplicate sheet IDs"));
   const pages = p.pages.map((page) => normalizePage(page, p.pdfSources));
   const validDeletions = (
     Array.isArray(p.deletedPages) ? p.deletedPages : []

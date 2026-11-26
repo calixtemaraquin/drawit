@@ -1,5 +1,5 @@
 :root {
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   color: var(--ink);
   background: var(--app-ground);
   font-synthesis: none;
@@ -61,11 +61,11 @@ input[type="file"][hidden] {
   isolation: isolate;
 }
 .app-header {
-  height: 64px;
+  height: 56px;
   display: flex;
   align-items: center;
-  padding: 0 18px;
-  gap: 14px;
+  padding: 0 16px;
+  gap: 8px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   position: relative;
@@ -76,15 +76,35 @@ input[type="file"][hidden] {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 21px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.01em;
   padding: 0;
   background: transparent;
   text-align: left;
 }
 .brand-symbol {
   flex: none;
+}
+.app-header .brand-symbol {
+  width: 26px;
+  height: 26px;
+}
+.project-crumb {
+  max-width: min(220px, 18vw);
+  overflow: hidden;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-crumb:hover:not(:disabled) {
+  background: var(--surface-raised);
+  color: var(--ink);
 }
 kbd,
 textarea,
@@ -99,8 +119,13 @@ select {
   min-width: 0;
 }
 .book-path-divider {
-  color: var(--muted);
+  display: inline-flex;
+  color: var(--control-line);
   flex: none;
+}
+.book-path-divider svg {
+  width: 16px;
+  height: 16px;
 }
 .project-info .book-title {
   width: 100%;
@@ -109,7 +134,7 @@ select {
   padding: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -276,7 +301,7 @@ input.book-title {
   padding: 10px 12px;
   font-size: 11px;
   white-space: nowrap;
-  box-shadow: 0 4px 12px #26324b20;
+  box-shadow: 0 4px 12px rgb(var(--shadow) / 0.13);
   z-index: 60;
   pointer-events: none;
   align-items: center;
@@ -338,7 +363,7 @@ kbd {
   height: 88px;
   display: grid;
   place-items: center;
-  background: #e9edf5;
+  background: var(--surface-raised);
   border-radius: 9px;
   margin: 19px 0 21px;
   overflow: hidden;
@@ -378,7 +403,7 @@ input[type="range"]::-webkit-slider-thumb {
   background: var(--surface);
   border: 3px solid var(--accent);
   border-radius: 50%;
-  box-shadow: 0 1px 4px #26324b15;
+  box-shadow: 0 1px 4px rgb(var(--shadow) / 0.08);
 }
 input[type="range"]::-moz-range-thumb {
   width: 7px;

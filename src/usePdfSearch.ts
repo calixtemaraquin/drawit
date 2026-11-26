@@ -10,6 +10,7 @@ import {
 import { searchPdfBook, type PdfSearchHit } from "./pdfSearch";
 import { positionOnPage } from "./pdfTextGeometry";
 import type { StudioDrawing } from "./studioControls";
+import { t } from "./i18n";
 
 export function usePdfSearch(
   d: Pick<
@@ -130,10 +131,10 @@ export function usePdfSearch(
     status: !needle
       ? ""
       : !ready
-        ? "Searching…"
+        ? t("Searching…")
         : !hits.length
-          ? "No results"
-          : `${index + 1} of ${hits.length}`,
+          ? t("No results")
+          : t("{index} of {count}", { index: index + 1, count: hits.length }),
     highlight: match?.sheet === activePage && !loading ? match : undefined,
     show,
     close,

@@ -12,6 +12,7 @@ import {
   writeImages,
   type StoredAsset,
 } from "./storageAssets";
+import { t } from "./i18n";
 
 export type LibraryEntry = {
   id: string;
@@ -92,7 +93,7 @@ function normalizeIndex(value: unknown): LibraryIndex | null {
     return index;
   const folders = index.entries.map((entry) => ({
     id: crypto.randomUUID(),
-    name: entry.name || "Untitled project",
+    name: entry.name || t("Untitled project"),
     updatedAt: entry.updatedAt,
   }));
   return {
@@ -219,7 +220,7 @@ function writeIndex(
         transaction.oncomplete = () => resolve(result);
         transaction.onerror = () => reject(transaction.error);
         transaction.onabort = () =>
-          reject(transaction.error || new Error("Book not found"));
+          reject(transaction.error || new Error(t("Book not found")));
       }),
   );
 }
@@ -257,7 +258,7 @@ export async function loadStoredLibrary(
         return { ...index, project };
       } catch {}
     }
-    throw new Error("No readable book in the library");
+    throw new Error(t("No readable book in the library"));
   }
   const old = await getValue("current");
   let project = fallback;
@@ -269,7 +270,7 @@ export async function loadStoredLibrary(
   const id = crypto.randomUUID();
   const folder: FolderEntry = {
     id: crypto.randomUUID(),
-    name: project.name || "My project",
+    name: project.name || t("My project"),
     updatedAt: Date.now(),
   };
   const entry = entryFor(id, folder.id, project);
@@ -304,7 +305,7 @@ export async function storeProject(
     const book = await externalizeImages(project);
     return writeIndex((current, store) => {
       const entry = current.entries.find((entry) => entry.id === id);
-      if (!entry) throw new Error("Book not found");
+      if (!entry) throw new Error(t("Book not found"));
       putBook(store, book, id);
       return {
         activeId: current.activeId,
@@ -341,7 +342,7 @@ export async function createStoredProject(
   const book = await externalizeImages(project);
   const index = await writeIndex((current, store) => {
     if (!current.folders.some((folder) => folder.id === folderId))
-      throw new Error("Project not found");
+      throw new Error(t("Project not found"));
     if (nameUntitled && !project.name) {
       const names = new Set(
         current.entries.map((entry) => entry.name.toLowerCase()),
@@ -369,11 +370,11 @@ export async function selectStoredProject(
   id: string,
 ): Promise<LibrarySnapshot> {
   const value = await getValue(projectKey(id));
-  if (!value) throw new Error("Book not found");
+  if (!value) throw new Error(t("Book not found"));
   const project = await readBook(value);
   const index = await writeIndex((current) => {
     if (!current.entries.some((entry) => entry.id === id))
-      throw new Error("Book not found");
+      throw new Error(t("Book not found"));
     return { ...current, activeId: id };
   });
   return { ...index, project };
@@ -382,7 +383,7 @@ export async function selectStoredProject(
 export async function deleteStoredProject(id: string): Promise<LibraryIndex> {
   const index = await writeIndex((current, store) => {
     if (current.activeId === id || current.entries.length < 2)
-      throw new Error("Open another book before deleting this one");
+      throw new Error(t("Open another book before deleting this one"));
     store.delete(projectKey(id));
     return {
       ...current,
@@ -445,7 +446,7 @@ export async function createStoredFolder(name: string): Promise<LibraryIndex> {
     folders: [
       {
         id: crypto.randomUUID(),
-        name: name.trim().slice(0, 60) || "New project",
+        name: name.trim().slice(0, 60) || t("New project"),
         updatedAt: Date.now(),
       },
       ...current.folders,
@@ -459,7 +460,7 @@ export async function renameStoredFolder(
 ): Promise<LibraryIndex> {
   return writeIndex((current) => {
     if (!current.folders.some((folder) => folder.id === id))
-      throw new Error("Project not found");
+      throw new Error(t("Project not found"));
     return {
       ...current,
       folders: current.folders.map((folder) =>
@@ -476,7 +477,7 @@ export async function deleteEmptyStoredFolder(
 ): Promise<LibraryIndex> {
   return writeIndex((current) => {
     if (current.entries.some((entry) => entry.folderId === id))
-      throw new Error("Remove the books before deleting the project");
+      throw new Error(t("Remove the books before deleting the project"));
     return {
       ...current,
       folders: current.folders.filter((folder) => folder.id !== id),
@@ -490,12 +491,12 @@ export async function renameStoredBook(
 ): Promise<LibraryIndex> {
   return writeIndex((current, store) => {
     const book = current.entries.find((entry) => entry.id === id);
-    if (!book) throw new Error("Book not found");
+    if (!book) throw new Error(t("Book not found"));
     const nextName = name.trim().slice(0, 60) || book.name;
     const request = store.get(projectKey(id));
     request.onsuccess = () => {
       try {
-        if (!request.result) throw new Error("Book not found");
+        if (!request.result) throw new Error(t("Book not found"));
         const project = { ...request.result, name: nextName };
         store.put(project, projectKey(id));
       } catch {

@@ -8,6 +8,7 @@ import {
 } from "./exerciseDetection";
 import { canvasPng, renderPageRegion } from "./pdfClip";
 import { readPageLines } from "./pdfPageText";
+import { t } from "./i18n";
 
 export const EXERCISE_SCAN_PAGES = 80;
 
@@ -19,7 +20,13 @@ export async function findExercises(
   const count = Math.min(document.numPages, EXERCISE_SCAN_PAGES);
   const pages: ExercisePage[] = [];
   for (let index = 1; index <= count; index++) {
-    if (count > 10) onProgress?.(`Looking for exercises · ${index} / ${count}`);
+    if (count > 10)
+      onProgress?.(
+        t("Looking for exercises · {index} / {count}", {
+          index: index,
+          count: count,
+        }),
+      );
     const { width, height, lines } = await readPageLines(document, index);
     pages.push({ width, height, lines: lines.map(exerciseLine) });
   }
@@ -79,7 +86,7 @@ export async function renderExercise(
       right = Math.max(right, ink.left + ink.width);
       crops.push({ canvas, top: ink.top, bottom: ink.top + ink.height });
     }
-    if (!crops.length) throw new Error("This exercise looks empty.");
+    if (!crops.length) throw new Error(t("This exercise looks empty."));
     const pad = Math.round(8 * scale);
     const width = right - left + pad * 2;
     const height =

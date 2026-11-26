@@ -7,12 +7,14 @@ import {
   storageStatus,
 } from "./storageStatus";
 import type { Theme, useAppearance } from "./useAppearance";
+import { languageSetting, t, type LanguageSetting } from "./i18n";
 
 export function SettingsDialog({
   timing,
   appearance,
   close,
   shortcuts,
+  changeLanguage,
 }: {
   timing: Pick<
     import("./studioControls").StudioDrawing["timing"],
@@ -21,6 +23,7 @@ export function SettingsDialog({
   appearance: ReturnType<typeof useAppearance>;
   close: () => void;
   shortcuts: () => void;
+  changeLanguage: (setting: LanguageSetting) => void;
 }) {
   const [storage, setStorage] =
     useState<Awaited<ReturnType<typeof storageStatus>>>();
@@ -33,11 +36,13 @@ export function SettingsDialog({
       setStorage(await storageStatus(navigator.storage));
       setStorageMessage(
         granted
-          ? "Persistent storage granted."
-          : "The browser kept storage non-persistent.",
+          ? t("Persistent storage granted.")
+          : t("The browser kept storage non-persistent."),
       );
     } catch {
-      setStorageMessage("The browser could not change the storage permission.");
+      setStorageMessage(
+        t("The browser could not change the storage permission."),
+      );
     } finally {
       setRequesting(false);
     }
@@ -53,20 +58,37 @@ export function SettingsDialog({
   }, []);
 
   return (
-    <CommandDialog id="settings-title" title="Settings" close={close}>
+    <CommandDialog id="settings-title" title={t("Settings")} close={close}>
       <label className="theme-choice">
-        Interface theme
+        {t("Interface theme")}
         <select
           value={appearance.theme}
           onChange={(event) => appearance.setTheme(event.target.value as Theme)}
         >
-          <option value="system">Follow system</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
+          <option value="system">{t("Follow system")}</option>
+          <option value="light">{t("Light")}</option>
+          <option value="dark">{t("Dark")}</option>
         </select>
       </label>
       <label className="theme-choice">
-        Record drawing timing
+        {t("Language")}
+        <select
+          value={languageSetting()}
+          onChange={(event) =>
+            changeLanguage(event.target.value as LanguageSetting)
+          }
+        >
+          <option value="system">{t("Follow system")}</option>
+          <option value="fr" lang="fr">
+            {t("Français")}
+          </option>
+          <option value="en" lang="en">
+            {t("English")}
+          </option>
+        </select>
+      </label>
+      <label className="theme-choice">
+        {t("Record drawing timing")}
         <input
           style={{ width: "auto" }}
           type="checkbox"
@@ -76,35 +98,36 @@ export function SettingsDialog({
       </label>
       <dl className="app-settings">
         <div>
-          <dt>App version</dt>
+          <dt>{t("App version")}</dt>
           <dd>{version}</dd>
         </div>
         <div>
-          <dt>Local storage</dt>
+          <dt>{t("Local storage")}</dt>
           <dd>
             {!storage
-              ? "Checking…"
+              ? t("Checking…")
               : storage.persisted === undefined
-                ? "Unavailable"
+                ? t("Unavailable")
                 : storage.persisted
-                  ? "Persistent"
-                  : "Non-persistent"}
+                  ? t("Persistent")
+                  : t("Non-persistent")}
           </dd>
         </div>
         <div>
-          <dt>Space used</dt>
-          <dd>{storage ? storageSize(storage.usage) : "Checking…"}</dd>
+          <dt>{t("Space used")}</dt>
+          <dd>{storage ? storageSize(storage.usage) : t("Checking…")}</dd>
         </div>
         <div>
-          <dt>Space available</dt>
-          <dd>{storage ? storageSize(storage.available) : "Checking…"}</dd>
+          <dt>{t("Space available")}</dt>
+          <dd>{storage ? storageSize(storage.available) : t("Checking…")}</dd>
         </div>
       </dl>
       {storage?.persisted === false && (
         <section className="storage-permission">
           <p>
-            Persistent storage protects saved books when the browser frees up
-            space.
+            {t(
+              "Persistent storage protects saved books when the browser frees up space.",
+            )}
           </p>
           <button
             className="secondary-button"
@@ -112,13 +135,13 @@ export function SettingsDialog({
             disabled={requesting || !navigator.storage?.persist}
             onClick={() => void requestStorage()}
           >
-            {requesting ? "Requesting…" : "Request persistent storage"}
+            {requesting ? t("Requesting…") : t("Request persistent storage")}
           </button>
         </section>
       )}
       {storageMessage && <p role="status">{storageMessage}</p>}
       <button type="button" className="secondary-button" onClick={shortcuts}>
-        Keyboard shortcuts
+        {t("Keyboard shortcuts")}
       </button>
     </CommandDialog>
   );

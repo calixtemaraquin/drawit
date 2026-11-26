@@ -29,6 +29,7 @@ import type { DrawingPersistence } from "./useDrawingPersistence";
 import type { DrawingHistory } from "./useDrawingHistory";
 import type { DrawingPages } from "./useDrawingPages";
 import type { DrawingBooks } from "./useDrawingBooks";
+import { plural, t } from "./i18n";
 
 export function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -83,7 +84,7 @@ export function useDrawingFiles({
       const page = pagesRef.current.find((p) => p.id === activeRef.current);
       if (!page) return;
       const target = selection ? selectedSheet(c, page) : page;
-      const name = nameRef.current || "My drawing";
+      const name = nameRef.current || t("My drawing");
       pendingImageExports.current++;
       try {
         const blob = await exportSheetImage(
@@ -93,12 +94,16 @@ export function useDrawingFiles({
           selection,
         );
         download(blob, `${name}${selection ? "-selection" : ""}.${format}`);
-        notify(`${format.toUpperCase()} downloaded.`);
+        notify(
+          t("{toUpperCase} downloaded.", { toUpperCase: format.toUpperCase() }),
+        );
       } catch (error) {
         notify(
           error instanceof Error
             ? error.message
-            : `Could not export the ${format.toUpperCase()}.`,
+            : t("Could not export the {toUpperCase}.", {
+                toUpperCase: format.toUpperCase(),
+              }),
         );
       } finally {
         pendingImageExports.current--;
@@ -118,9 +123,9 @@ export function useDrawingFiles({
         new Blob([bytes as BlobPart], { type: "application/pdf" }),
         `${nameRef.current || UNTITLED_BOOK}.pdf`,
       );
-      notify("PDF downloaded.");
+      notify(t("PDF downloaded."));
     } catch {
-      notify("Could not export the PDF. Try a smaller book.");
+      notify(t("Could not export the PDF. Try a smaller book."));
     } finally {
       busy.current = false;
       setLoading(false);
@@ -142,18 +147,18 @@ export function useDrawingFiles({
       if (busy.current) return null;
       busy.current = true;
       setLoading(true);
-      setOperation("Opening PDF…");
+      setOperation(t("Opening PDF…"));
       configure();
       try {
         const pdf = await openPdf(file);
-        setOperation("Looking for exercises…");
+        setOperation(t("Looking for exercises…"));
         pdf.exercises = await findExercises(pdf.document, setOperation).catch(
           () => [],
         );
         return pdf;
       } catch (error) {
         notify(
-          error instanceof Error ? error.message : "Could not open the PDF.",
+          error instanceof Error ? error.message : t("Could not open the PDF."),
         );
         return null;
       } finally {
@@ -177,7 +182,7 @@ export function useDrawingFiles({
       const returnSheetId = activeRef.current;
       busy.current = true;
       setLoading(true);
-      setOperation("Preparing PDF…");
+      setOperation(t("Preparing PDF…"));
       configure();
       try {
         const imported = await pdfSheets(pdf, pageNumbers, setOperation);
@@ -192,14 +197,18 @@ export function useDrawingFiles({
         const opened = await switchPage(imported[0].id);
         const count = imported.length;
         notify(
-          `Added ${count} PDF sheet${count === 1 ? "" : "s"}.`,
+          plural(
+            count,
+            "Added {count} PDF sheet.",
+            "Added {count} PDF sheets.",
+          ),
           undefined,
           opened ? returnSheetId : undefined,
         );
         return true;
       } catch (error) {
         notify(
-          error instanceof Error ? error.message : "Could not open the PDF.",
+          error instanceof Error ? error.message : t("Could not open the PDF."),
         );
         return false;
       } finally {
@@ -237,13 +246,18 @@ export function useDrawingFiles({
       const returnSheetId = activeRef.current;
       busy.current = true;
       setLoading(true);
-      setOperation("Cropping exercises…");
+      setOperation(t("Cropping exercises…"));
       configure();
       const count = exercises.length;
       try {
         const images: { source: string; width: number; height: number }[] = [];
         for (const [index, exercise] of exercises.entries()) {
-          setOperation(`Cropping exercise · ${index + 1} / ${count}`);
+          setOperation(
+            t("Cropping exercise · {value} / {count}", {
+              value: index + 1,
+              count: count,
+            }),
+          );
           const image = await renderExercise(pdf.document, exercise);
           images.push({
             source: image.canvas.toDataURL("image/png"),
@@ -287,7 +301,13 @@ export function useDrawingFiles({
               : new ActiveSelection(placed, { canvas: c }),
           );
           commit();
-          notify(`Added ${count} exercise${count === 1 ? "" : "s"}.`);
+          notify(
+            plural(
+              count,
+              "Added {count} exercise.",
+              "Added {count} exercises.",
+            ),
+          );
           return true;
         }
 
@@ -314,7 +334,11 @@ export function useDrawingFiles({
         busy.current = false;
         const opened = await switchPage(sheets[0].id);
         notify(
-          `Added ${count} exercise sheet${count === 1 ? "" : "s"}.`,
+          plural(
+            count,
+            "Added {count} exercise sheet.",
+            "Added {count} exercise sheets.",
+          ),
           undefined,
           opened ? returnSheetId : undefined,
         );
@@ -323,7 +347,7 @@ export function useDrawingFiles({
         notify(
           error instanceof Error
             ? error.message
-            : "Could not crop the exercises.",
+            : t("Could not crop the exercises."),
         );
         return false;
       } finally {
@@ -359,9 +383,9 @@ export function useDrawingFiles({
       new Blob([JSON.stringify(portableProject(projectData()), null, 2)], {
         type: "application/json",
       }),
-      `${nameRef.current || "My drawing"}.drawit.json`,
+      `${nameRef.current || t("My drawing")}.drawit.json`,
     );
-    notify("Drawit file downloaded. You can reopen it here.");
+    notify(t("Drawit file downloaded. You can reopen it here."));
   }, [busy, commit, nameRef, notify, projectData]);
   const importProject = useCallback(
     async (file: File) => {
@@ -379,7 +403,7 @@ export function useDrawingFiles({
         const folderId = library.find(
           (entry) => entry.id === projectIdRef.current,
         )?.folderId;
-        if (!folderId) throw new Error("Project not found");
+        if (!folderId) throw new Error(t("Project not found"));
         const stored = await createStoredProject(project, folderId);
         restoring.current = true;
         await activateProject(stored);
@@ -387,10 +411,12 @@ export function useDrawingFiles({
         busy.current = false;
         configure();
         commit();
-        notify("Book added to this project.");
+        notify(t("Book added to this project."));
       } catch {
         notify(
-          "Could not import the book. Check the .drawit.json file and browser storage.",
+          t(
+            "Could not import the book. Check the .drawit.json file and browser storage.",
+          ),
         );
       } finally {
         busy.current = false;
@@ -421,7 +447,7 @@ export function useDrawingFiles({
       size?: { width: number; height: number },
     ) => {
       if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
-        notify("Choose an image under 15 MB.");
+        notify(t("Choose an image under 15 MB."));
         return false;
       }
       const c = canvas.current;
@@ -460,7 +486,7 @@ export function useDrawingFiles({
         commit();
         return true;
       } catch {
-        notify("Could not open the image. Try a PNG or JPEG.");
+        notify(t("Could not open the image. Try a PNG or JPEG."));
         return false;
       } finally {
         busy.current = false;

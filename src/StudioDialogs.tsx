@@ -3,6 +3,7 @@ import { memo } from "react";
 import type { RefObject } from "react";
 import { definitions } from "./commands";
 import { IconButton, type Setter } from "./studioControls";
+import { t } from "./i18n";
 
 export const StudioDialogs = memo(function StudioDialogs({
   tableEditorOpen,
@@ -40,16 +41,16 @@ export const StudioDialogs = memo(function StudioDialogs({
         >
           <div className="dialog-heading">
             <div>
-              <span className="dialog-eyebrow">Selected table</span>
-              <h2 id="table-editor-title">Edit cells</h2>
+              <span className="dialog-eyebrow">{t("Selected table")}</span>
+              <h2 id="table-editor-title">{t("Edit cells")}</h2>
             </div>
             <IconButton
               icon="close"
-              label="Close table editor"
+              label={t("Close table editor")}
               onClick={() => setTableEditorOpen(false)}
             />
           </div>
-          <p className="dialog-intro">Text moves with the table.</p>
+          <p className="dialog-intro">{t("Text moves with the table.")}</p>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -71,7 +72,7 @@ export const StudioDialogs = memo(function StudioDialogs({
                   return (
                     <label key={index}>
                       <span>
-                        Row {row} · Column {column}
+                        {t("Row")} {row} {t("· Column")} {column}
                       </span>
                       <input
                         value={value}
@@ -83,7 +84,10 @@ export const StudioDialogs = memo(function StudioDialogs({
                             ),
                           )
                         }
-                        aria-label={`Row ${row}, column ${column}`}
+                        aria-label={t("Row {row}, column {column}", {
+                          row: row,
+                          column: column,
+                        })}
                       />
                     </label>
                   );
@@ -96,9 +100,9 @@ export const StudioDialogs = memo(function StudioDialogs({
                 className="secondary-button"
                 onClick={() => setTableEditorOpen(false)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
-              <button className="primary-button">Apply</button>
+              <button className="primary-button">{t("Apply")}</button>
             </div>
           </form>
         </dialog>
@@ -114,10 +118,10 @@ export const StudioDialogs = memo(function StudioDialogs({
           }}
         >
           <div className="help-heading">
-            <h2 id="help-title">Keyboard shortcuts</h2>
+            <h2 id="help-title">{t("Keyboard shortcuts")}</h2>
             <IconButton
               icon="close"
-              label="Close help"
+              label={t("Close help")}
               onClick={() => setHelp(false)}
             />
           </div>
@@ -135,15 +139,15 @@ export const StudioDialogs = memo(function StudioDialogs({
             ))}
           </div>
           <p className="help-note">
-            On Mac, use ⌘ in place of Ctrl. PDF export preserves the original
-            pages when available. Export a Drawit file to keep annotations
-            editable.
+            {t(
+              "On Mac, use ⌘ in place of Ctrl. PDF export preserves the original pages when available. Export a Drawit file to keep annotations editable.",
+            )}
           </p>
           <button
             className="primary-button full-width"
             onClick={() => setHelp(false)}
           >
-            Done
+            {t("Done")}
           </button>
         </dialog>
       )}

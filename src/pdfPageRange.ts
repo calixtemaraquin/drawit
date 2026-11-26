@@ -1,3 +1,5 @@
+import { plural, t } from "./i18n";
+
 export const MAX_PDF_IMPORT_PAGES = 30;
 
 export type PageRangeResult =
@@ -14,7 +16,7 @@ export function parsePageRange(
   const pages = new Set<number>();
   for (const part of text.split(/[\s,;]+/).filter(Boolean)) {
     const match = part.match(/^(\d+)(?:-(\d*))?$/);
-    if (!match) return { error: `“${part}” is not a page number.` };
+    if (!match) return { error: t("“{part}” is not a page number.", { part }) };
     const start = Number(match[1]);
     const end =
       match[2] === undefined
@@ -24,7 +26,11 @@ export function parsePageRange(
           : Number(match[2]);
     if (start < 1 || end < 1 || start > pageCount || end > pageCount)
       return {
-        error: `This PDF has ${pageCount} page${pageCount === 1 ? "" : "s"}.`,
+        error: plural(
+          pageCount,
+          "This PDF has {count} page.",
+          "This PDF has {count} pages.",
+        ),
       };
     const [low, high] = start <= end ? [start, end] : [end, start];
     for (let page = low; page <= high; page++) pages.add(page);

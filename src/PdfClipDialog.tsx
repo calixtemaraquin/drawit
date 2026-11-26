@@ -13,6 +13,7 @@ import type { DrawingPage } from "./project";
 import { exerciseName, inkBounds } from "./exerciseDetection";
 import { exercisesInSource } from "./pdfExercises";
 import "./pdf-clip.css";
+import { t } from "./i18n";
 
 type InsertClip = (
   file: File,
@@ -40,7 +41,7 @@ export function PdfClipDialog({
   return (
     <CommandDialog
       id="pdf-clip-title"
-      title="Clip from PDF"
+      title={t("Clip from PDF")}
       close={() => {
         if (!inserting) close();
       }}
@@ -48,7 +49,7 @@ export function PdfClipDialog({
       {source ? (
         <>
           <label className="clip-source">
-            Source sheet
+            {t("Source sheet")}
             <select
               value={source.id}
               onChange={(event) => setSourceId(event.currentTarget.value)}
@@ -68,7 +69,7 @@ export function PdfClipDialog({
         </>
       ) : (
         <>
-          <p>Import a PDF into this book to select an excerpt.</p>
+          <p>{t("Import a PDF into this book to select an excerpt.")}</p>
           <button
             type="button"
             className="primary-button"
@@ -77,7 +78,7 @@ export function PdfClipDialog({
               openImport();
             }}
           >
-            Import a file
+            {t("Import a file")}
           </button>
         </>
       )}
@@ -184,11 +185,11 @@ function ClipPreview({
           size,
         ))
       ) {
-        throw new Error("Could not insert the clip.");
+        throw new Error(t("Could not insert the clip."));
       }
       close();
     } catch {
-      setError("Could not insert the clip. Try selecting the area again.");
+      setError(t("Could not insert the clip. Try selecting the area again."));
     } finally {
       setInserting(false);
     }
@@ -196,14 +197,14 @@ function ClipPreview({
 
   return (
     <>
-      <p>Drag a rectangle around the part you want to insert.</p>
+      <p>{t("Drag a rectangle around the part you want to insert.")}</p>
       {exercises.length > 0 && (
         <div
           className="clip-exercises"
           role="group"
-          aria-label="Exercises on this page"
+          aria-label={t("Exercises on this page")}
         >
-          <span>Exercises on this page</span>
+          <span>{t("Exercises on this page")}</span>
           {exercises.map((exercise) => (
             <button
               key={exercise.id}
@@ -253,10 +254,10 @@ function ClipPreview({
           <img
             ref={image}
             src={source.document?.src}
-            alt={`PDF preview of ${source.name}`}
+            alt={t("PDF preview of {name}", { name: source.name })}
             draggable={false}
             onLoad={() => setReady(true)}
-            onError={() => setError("Could not open the PDF preview.")}
+            onError={() => setError(t("Could not open the PDF preview."))}
           />
           {region && (
             <span
@@ -273,11 +274,11 @@ function ClipPreview({
         </div>
       </div>
       <details className="clip-adjust">
-        <summary>Adjust crop</summary>
+        <summary>{t("Adjust crop")}</summary>
         <div>
           {fields.map(([key, label]) => (
             <label key={key}>
-              {label} (%)
+              {t("{label} (%)", { label: t(label) })}
               <input
                 type="number"
                 min="0"
@@ -301,7 +302,7 @@ function ClipPreview({
           disabled={!ready || inserting}
           onClick={() => setRegion(wholePage)}
         >
-          Select entire page
+          {t("Select entire page")}
         </button>
         <button
           type="button"
@@ -309,7 +310,7 @@ function ClipPreview({
           disabled={!canInsert}
           onClick={() => void insertRegion()}
         >
-          {inserting ? "Inserting…" : "Insert clip"}
+          {inserting ? t("Inserting…") : t("Insert clip")}
         </button>
       </div>
     </>

@@ -15,6 +15,7 @@ import {
 } from "./commands";
 import { IconButton } from "./studioControls";
 import type { useBindings } from "./useCommands";
+import { t } from "./i18n";
 
 export function CommandDialog({
   id,
@@ -54,7 +55,7 @@ export function CommandDialog({
         <h2 id={id}>{title}</h2>
         <IconButton
           icon="close"
-          label={`Close ${title.toLowerCase()}`}
+          label={t("Close {name}", { name: title.toLowerCase() })}
           onClick={close}
         />
       </div>
@@ -102,18 +103,22 @@ export function CommandPalette({
     event.preventDefault();
   }
   return (
-    <CommandDialog id="palette-title" title="Command palette" close={close}>
+    <CommandDialog
+      id="palette-title"
+      title={t("Command palette")}
+      close={close}
+    >
       <input
         autoFocus
         role="combobox"
-        aria-label="Search commands"
+        aria-label={t("Search commands")}
         aria-expanded="true"
         aria-autocomplete="list"
         aria-controls="command-results"
         aria-activedescendant={
           active < 0 ? undefined : `command-result-${active}`
         }
-        placeholder="Search commands or sheets…"
+        placeholder={t("Search commands or sheets…")}
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -125,7 +130,7 @@ export function CommandPalette({
         className="command-results"
         id="command-results"
         role="listbox"
-        aria-label="Commands"
+        aria-label={t("Commands")}
       >
         {matches.map((command, row) => (
           <li
@@ -147,7 +152,7 @@ export function CommandPalette({
           </li>
         ))}
       </ul>
-      {!matches.length && <p role="status">No matching commands.</p>}
+      {!matches.length && <p role="status">{t("No matching commands.")}</p>}
     </CommandDialog>
   );
 }
@@ -173,7 +178,11 @@ export function ShortcutSettings({
       undefined,
     );
     if (collision) {
-      setMessage(`This shortcut is already assigned to ${collision.label}.`);
+      setMessage(
+        t("This shortcut is already assigned to {label}.", {
+          label: collision.label,
+        }),
+      );
       return;
     }
     keys.setBindings((current) => {
@@ -186,10 +195,15 @@ export function ShortcutSettings({
     setMessage("");
   }
   return (
-    <CommandDialog id="shortcut-title" title="Shortcut settings" close={close}>
+    <CommandDialog
+      id="shortcut-title"
+      title={t("Shortcut settings")}
+      close={close}
+    >
       <p>
-        Choose an action, then press a key combination. Ctrl also works as ⌘ on
-        Mac.
+        {t(
+          "Choose an action, then press a key combination. Ctrl also works as ⌘ on Mac.",
+        )}
       </p>
       {message && (
         <p className="shortcut-error" role="alert">
@@ -201,12 +215,14 @@ export function ShortcutSettings({
           <div className="shortcut-row" key={id}>
             <span>{label}</span>
             {fixed ? (
-              <kbd>{shortcutLabel(keys.shortcut(id))} · Reserved</kbd>
+              <kbd>
+                {shortcutLabel(keys.shortcut(id))} {t("· Reserved")}
+              </kbd>
             ) : (
               <button
                 type="button"
                 className="secondary-button"
-                aria-label={`Change shortcut for ${label}`}
+                aria-label={t("Change shortcut for {label}", { label: label })}
                 aria-pressed={capture === id}
                 onClick={() => {
                   setMessage("");
@@ -231,18 +247,18 @@ export function ShortcutSettings({
                 }}
               >
                 {capture === id
-                  ? "Press keys…"
-                  : shortcutLabel(keys.shortcut(id)) || "Set shortcut"}
+                  ? t("Press keys…")
+                  : shortcutLabel(keys.shortcut(id)) || t("Set shortcut")}
               </button>
             )}
             {!fixed && Object.hasOwn(keys.bindings, id) && (
               <button
                 className="secondary-button"
                 type="button"
-                aria-label={`Reset shortcut for ${label}`}
+                aria-label={t("Reset shortcut for {label}", { label: label })}
                 onClick={() => bind(id, "", true)}
               >
-                Reset
+                {t("Reset")}
               </button>
             )}
           </div>
@@ -257,7 +273,7 @@ export function ShortcutSettings({
           setMessage("");
         }}
       >
-        Reset all shortcuts
+        {t("Reset all shortcuts")}
       </button>
     </CommandDialog>
   );

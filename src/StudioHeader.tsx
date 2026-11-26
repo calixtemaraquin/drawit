@@ -10,6 +10,7 @@ import type {
   StudioScreen,
   ToggleMenu,
 } from "./studioControls";
+import { t } from "./i18n";
 
 function BookTitle({
   name,
@@ -31,7 +32,7 @@ function BookTitle({
       ref={button}
       type="button"
       className="book-title"
-      title="Rename book"
+      title={t("Rename book")}
       disabled={disabled}
       onClick={() => setDraft(name)}
     >
@@ -42,7 +43,7 @@ function BookTitle({
       className="book-title"
       value={draft}
       maxLength={60}
-      aria-label="Book name"
+      aria-label={t("Book name")}
       autoFocus
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setDraft(event.target.value)}
@@ -82,18 +83,44 @@ export const StudioHeader = memo(function StudioHeader({
   shortcut: (id: string) => string;
 }) {
   const bookState = useStudioBooks();
+  const folderId = bookState.library.find(
+    (book) => book.id === bookState.projectId,
+  )?.folderId;
+  const project =
+    bookState.folders.length > 1
+      ? bookState.folders.find((folder) => folder.id === folderId)
+      : undefined;
   return (
     <header className="app-header" inert={screen !== "book"}>
       <button
         className="brand"
         onClick={() => showLibrary()}
-        aria-label="Drawit library"
+        aria-label={t("Drawit library")}
       >
         <Brand />
       </button>
       <span className="book-path-divider" aria-hidden="true">
         <Icon name="right" size={18} />
       </span>
+      {project && (
+        <>
+          <button
+            type="button"
+            className="project-crumb"
+            title={t("Open project {name}", { name: project.name })}
+            disabled={bookState.loading}
+            onClick={() => showLibrary(true)}
+          >
+            {project.name}
+          </button>
+          <span
+            className="book-path-divider project-crumb-divider"
+            aria-hidden="true"
+          >
+            <Icon name="right" size={18} />
+          </span>
+        </>
+      )}
       <div className="project-info">
         <BookTitle
           key={screen + bookState.projectId}
@@ -104,7 +131,7 @@ export const StudioHeader = memo(function StudioHeader({
           }
         />
         <span
-          className={`save-status ${bookState.saveState === "Saved on this device" ? "saved" : ""}`}
+          className={`save-status ${bookState.saveState === t("Saved on this device") ? "saved" : ""}`}
           title={bookState.saveState}
         >
           <span aria-hidden="true" />
@@ -115,42 +142,44 @@ export const StudioHeader = memo(function StudioHeader({
         <button
           className="secondary-button library-button"
           onClick={() => showLibrary(true)}
-          aria-label="Books"
-          title="Books"
+          aria-label={t("Books")}
+          title={t("Books")}
           disabled={bookState.loading}
         >
           <Icon name="folder" size={18} />
-          <span>Books</span>
+          <span>{t("Books")}</span>
         </button>
         <button
           className="secondary-button import-button"
           onClick={openImport}
           disabled={bookState.loading}
-          aria-label="Import a file"
-          title="Import a file"
+          aria-label={t("Import a file")}
+          title={t("Import a file")}
         >
           <Icon name="import" size={18} />
-          <span>Import</span>
+          <span>{t("Import")}</span>
         </button>
         <button
           className="secondary-button command-launch"
           onClick={showPalette}
-          aria-label="Command palette"
+          aria-label={t("Command palette")}
           title={
             shortcut("palette")
-              ? `Command palette (${shortcut("palette")})`
-              : "Command palette"
+              ? t("Command palette ({shortcut})", {
+                  shortcut: shortcut("palette"),
+                })
+              : t("Command palette")
           }
         >
           <Icon name="search" size={18} />
-          <span>Command palette</span>
+          <span>{t("Command palette")}</span>
         </button>
         <button
           type="button"
           className="secondary-button command-launch"
           onClick={openSettings}
-          aria-label="Settings"
-          title="Settings"
+          aria-label={t("Settings")}
+          title={t("Settings")}
         >
           <Icon name="settings" size={18} />
         </button>
@@ -159,11 +188,11 @@ export const StudioHeader = memo(function StudioHeader({
             className="primary-button"
             onClick={() => toggleMenu("export")}
             aria-expanded={menu === "export"}
-            aria-label="Export"
+            aria-label={t("Export")}
             disabled={bookState.loading}
           >
             <Icon name="download" size={18} />
-            <span>Export</span>
+            <span>{t("Export")}</span>
             <Icon name="chevron" size={18} />
           </button>
           {menu === "export" && (

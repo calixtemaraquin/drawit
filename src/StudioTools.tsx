@@ -16,6 +16,7 @@ import {
   type ToggleMenu,
 } from "./studioControls";
 import { StudioToolSettings } from "./StudioToolSettings";
+import { t } from "./i18n";
 
 const drawingTools = TOOLS.slice(0, 5);
 const shapeTools = TOOLS.slice(5, 8);
@@ -130,7 +131,7 @@ export const StudioTools = memo(function StudioTools({
                 onClick={() => setMenu("table")}
               >
                 <Icon name="table" size={18} />
-                Insert table{" "}
+                {t("Insert table")}{" "}
                 {shortcut("table") && <kbd>{shortcut("table")}</kbd>}
               </button>
             )}
@@ -142,43 +143,52 @@ export const StudioTools = memo(function StudioTools({
   return (
     <aside
       className="studio-sidebar"
-      aria-label="Tools and settings"
+      aria-label={t("Tools and settings")}
       inert={screen !== "book"}
     >
       <div
         className="tool-rail"
         role="toolbar"
-        aria-label="Drawing tools"
+        aria-label={t("Drawing tools")}
         aria-orientation={mobile ? "horizontal" : "vertical"}
       >
-        <div className="tool-block" role="group" aria-label="Drawing">
+        <div className="tool-block" role="group" aria-label={t("Drawing")}>
           {drawingTools.map(direct)}
         </div>
-        <div className="tool-block" role="group" aria-label="Shapes and text">
+        <div
+          className="tool-block"
+          role="group"
+          aria-label={t("Shapes and text")}
+        >
           {mobile
-            ? toolMenu("shapes", "Shapes and text", "shapes", shapeTools)
+            ? toolMenu("shapes", t("Shapes and text"), "shapes", shapeTools)
             : shapeTools.map(direct)}
         </div>
         <div
           className="tool-block"
           role="group"
-          aria-label="Annotations and reading"
+          aria-label={t("Annotations and reading")}
         >
           {toolMenu(
             "annotations",
-            "Annotation tools",
+            t("Annotation tools"),
             "annotations",
             ANNOTATION_CONTROLS,
           )}
           {mobile
-            ? toolMenu("reading", "Reading and tables", "books", readingTools)
+            ? toolMenu(
+                "reading",
+                t("Reading and tables"),
+                "books",
+                readingTools,
+              )
             : readingTools.map(direct)}
           <div className={mobile ? "mobile-table-anchor" : "table-anchor"}>
             {!mobile && (
               <button
                 type="button"
                 className={`tool-button ${menu === "table" ? "selected" : ""}`}
-                aria-label="Insert table"
+                aria-label={t("Insert table")}
                 title={title("Insert table", "table")}
                 aria-expanded={menu === "table"}
                 onClick={() => toggleMenu("table")}
@@ -193,12 +203,12 @@ export const StudioTools = memo(function StudioTools({
             {menu === "table" && (
               <section
                 className="popover table-popover"
-                aria-label="Insert table"
+                aria-label={t("Insert table")}
               >
-                <h2>Insert table</h2>
+                <h2>{t("Insert table")}</h2>
                 <div className="table-inputs">
                   <label>
-                    Rows
+                    {t("Rows")}
                     <input
                       type="number"
                       min="1"
@@ -215,7 +225,7 @@ export const StudioTools = memo(function StudioTools({
                     />
                   </label>
                   <label>
-                    Columns
+                    {t("Columns")}
                     <input
                       type="number"
                       min="1"
@@ -244,7 +254,7 @@ export const StudioTools = memo(function StudioTools({
                     setMenu(null);
                   }}
                 >
-                  Insert table
+                  {t("Insert table")}
                 </button>
               </section>
             )}
@@ -258,12 +268,16 @@ export const StudioTools = memo(function StudioTools({
             setMenu(null);
           }}
           aria-label={
-            settingsCollapsed ? "Show tool settings" : "Hide tool settings"
+            settingsCollapsed
+              ? t("Show tool settings")
+              : t("Hide tool settings")
           }
           aria-expanded={!settingsCollapsed}
           aria-controls="tool-settings"
           title={
-            settingsCollapsed ? "Show tool settings" : "Hide tool settings"
+            settingsCollapsed
+              ? t("Show tool settings")
+              : t("Hide tool settings")
           }
         >
           <Icon
@@ -271,7 +285,9 @@ export const StudioTools = memo(function StudioTools({
             size={20}
           />
           <span className="tool-tooltip">
-            {settingsCollapsed ? "Show tool settings" : "Hide tool settings"}
+            {settingsCollapsed
+              ? t("Show tool settings")
+              : t("Hide tool settings")}
           </span>
         </button>
       </div>

@@ -5,6 +5,7 @@ import type { SerializedObject } from "./canvasHistory";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingHistory } from "./useDrawingHistory";
+import { t } from "./i18n";
 
 type Clipboard = {
   objects: SerializedObject[];
@@ -103,7 +104,7 @@ export function useDrawingClipboard({
         c.requestRenderAll();
         commit();
       })
-      .catch(() => notify("Could not paste the selected objects."));
+      .catch(() => notify(t("Could not paste the selected objects.")));
     return true;
   }, [
     activeRef,

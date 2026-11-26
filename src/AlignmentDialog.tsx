@@ -7,6 +7,7 @@ import {
   type Guide,
 } from "./alignment";
 import type { DrawingAlignment } from "./useDrawingAlignment";
+import { t } from "./i18n";
 
 export function AlignmentDialog({
   alignment,
@@ -21,7 +22,7 @@ export function AlignmentDialog({
   return (
     <CommandDialog
       id="alignment-title"
-      title="Alignment settings"
+      title={t("Alignment settings")}
       close={close}
     >
       <div className="alignment-options">
@@ -34,10 +35,10 @@ export function AlignmentDialog({
               setOptions((current) => ({ ...current, snap }));
             }}
           />
-          Snap to grid
+          {t("Snap to grid")}
         </label>
         <label>
-          Grid spacing (px)
+          {t("Grid spacing (px)")}
           <input
             type="number"
             min={GRID_MIN}
@@ -61,7 +62,7 @@ export function AlignmentDialog({
               setOptions((current) => ({ ...current, smart }));
             }}
           />
-          Smart alignment guides
+          {t("Smart alignment guides")}
         </label>
         <label>
           <input
@@ -72,24 +73,26 @@ export function AlignmentDialog({
               setOptions((current) => ({ ...current, rulers }));
             }}
           />
-          Show rulers
+          {t("Show rulers")}
         </label>
       </div>
       {options.rulers && (
-        <p>Drag from a ruler onto the sheet to add a guide.</p>
+        <p>{t("Drag from a ruler onto the sheet to add a guide.")}</p>
       )}
       {!!guides.length && (
-        <ul className="saved-guides" aria-label="Guides on this sheet">
+        <ul className="saved-guides" aria-label={t("Guides on this sheet")}>
           {guides.map((guide) => (
             <li key={`${guide.axis}:${guide.value}`}>
               <span>{guideLabel(guide)}</span>
               <button
                 className="secondary-button"
                 type="button"
-                aria-label={`Remove ${guideLabel(guide)}`}
+                aria-label={t("Remove {guideLabel}", {
+                  guideLabel: guideLabel(guide),
+                })}
                 onClick={() => alignment.changeGuide(undefined, guide)}
               >
-                Remove
+                {t("Remove")}
               </button>
             </li>
           ))}

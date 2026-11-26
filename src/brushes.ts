@@ -12,6 +12,7 @@ import {
 import { finishStroke } from "./drawingTiming";
 import { eraseGesture, type EraserMode } from "./eraser";
 import { recognizeShape, strokePath, type InkPoint } from "./strokes";
+import { t } from "./i18n";
 
 config.configure({ minCacheSideLimit: 48 });
 
@@ -116,7 +117,7 @@ export class InkBrush extends BaseBrush {
           ],
           style,
         );
-        object.label = "Line straightened";
+        object.label = t("Line straightened");
       } else if (recognized?.kind === "rectangle") {
         object = new Rect({
           ...style,
@@ -127,7 +128,7 @@ export class InkBrush extends BaseBrush {
           rx: 2,
           ry: 2,
         });
-        object.label = "Rectangle straightened";
+        object.label = t("Rectangle straightened");
       } else {
         const path = strokePath(
           this.points,
@@ -145,7 +146,9 @@ export class InkBrush extends BaseBrush {
         });
         object.objectCaching =
           this.points.length >= 24 && object.width * object.height <= 250_000;
-        object.label = this.marker ? "Highlighter stroke" : "Pencil stroke";
+        object.label = this.marker
+          ? t("Highlighter stroke")
+          : t("Pencil stroke");
       }
       finishStroke(
         object,
@@ -165,8 +168,8 @@ export class InkBrush extends BaseBrush {
       if (recognized)
         this.onRecognized(
           recognized.kind === "line"
-            ? "Line straightened"
-            : "Rectangle straightened",
+            ? t("Line straightened")
+            : t("Rectangle straightened"),
         );
       this.canvas.requestRenderAll();
       this.onComplete();

@@ -59,7 +59,7 @@
   border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 5px 16px #26324b20;
+  box-shadow: 0 5px 16px rgb(var(--shadow) / 0.13);
 }
 .sheet-notes-list {
   right: 0;

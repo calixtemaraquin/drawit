@@ -1,4 +1,5 @@
 import type { ReplayScene } from "./replayScene";
+import { t } from "./i18n";
 
 export function videoTypes() {
   if (
@@ -24,7 +25,7 @@ export async function recordReplay(
 ) {
   const types = videoTypes();
   if (!types.length)
-    throw new Error("Video recording is unavailable in this browser.");
+    throw new Error(t("Video recording is unavailable in this browser."));
   signal.throwIfAborted();
   scene.resize((height * 16) / 9, height);
   scene.draw(0);
@@ -55,7 +56,9 @@ export async function recordReplay(
           };
           recorder.onerror = () => {
             stop();
-            reject(new Error("The video encoder could not record this sheet."));
+            reject(
+              new Error(t("The video encoder could not record this sheet.")),
+            );
           };
           recorder.onstop = () => {
             signal.removeEventListener("abort", abort);
@@ -63,7 +66,8 @@ export async function recordReplay(
               type: recorder.mimeType || mimeType,
             });
             if (blob.size) resolve(blob);
-            else reject(new Error("The video encoder returned an empty file."));
+            else
+              reject(new Error(t("The video encoder returned an empty file.")));
           };
           recorder.start();
           signal.addEventListener("abort", abort, { once: true });
@@ -81,7 +85,7 @@ export async function recordReplay(
         if (signal.aborted || mimeType === types.at(-1)) throw error;
       }
     }
-    throw new Error("Video recording is unavailable in this browser.");
+    throw new Error(t("Video recording is unavailable in this browser."));
   } finally {
     stream.getTracks().forEach((track) => track.stop());
   }

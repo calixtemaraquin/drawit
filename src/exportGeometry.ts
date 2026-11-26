@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export type ExportBounds = {
   left: number;
   top: number;
@@ -22,7 +23,7 @@ export function selectionBounds(
   padding: number,
 ): ExportBounds {
   if (!boxes.length)
-    throw new Error("Select at least one visible object to export.");
+    throw new Error(t("Select at least one visible object to export."));
   const margin = exportMargin(padding);
   const left = Math.floor(Math.min(...boxes.map((box) => box.left)) - margin);
   const top = Math.floor(Math.min(...boxes.map((box) => box.top)) - margin);
@@ -56,7 +57,9 @@ export function pngResolution(
     output.width * output.height > MAX_IMAGE_PIXELS
   )
     throw new Error(
-      "This PNG exceeds the canvas limit (8,192 px per side or 16.8 megapixels). Choose a lower resolution or export a smaller selection.",
+      t(
+        "This PNG exceeds the canvas limit (8,192 px per side or 16.8 megapixels). Choose a lower resolution or export a smaller selection.",
+      ),
     );
   return output;
 }

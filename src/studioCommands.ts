@@ -1,6 +1,7 @@
 import { definitions, toolCommands, type Command } from "./commands";
 import type { DrawingPage } from "./project";
 import type { StudioDrawing } from "./studioControls";
+import { t } from "./i18n";
 
 type Action = (() => unknown) | false | undefined;
 
@@ -89,7 +90,7 @@ export function studioCommands(
     for (const { id } of toolCommands) actions[id] ??= () => d.setTool(id);
     d.preferences.presets.forEach((preset, index) => {
       const id = `preset-${index + 1}`;
-      names[id] = `Use preset: ${preset.name}`;
+      names[id] = t("Use preset: {name}", { name: preset.name });
       actions[id] = () => d.choosePreset(index);
     });
   }
@@ -116,7 +117,10 @@ export function studioCommands(
     commands.push(
       ...d.pages.map((sheet, index) => ({
         id: `sheet:${sheet.id}`,
-        label: `Open sheet: ${sheet.name} (${index + 1})`,
+        label: t("Open sheet: {name} ({value})", {
+          name: sheet.name,
+          value: index + 1,
+        }),
         run: () => d.switchPage(sheet.id),
         repeat: false,
       })),

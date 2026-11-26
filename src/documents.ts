@@ -17,6 +17,7 @@ import { MAX_PDF_IMPORT_PAGES } from "./pdfPageRange";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import type { Exercise } from "./exerciseDetection";
 import { dataUrl } from "./storageAssets";
+import { t } from "./i18n";
 
 async function documentBackground(page: DrawingPage, signal?: AbortSignal) {
   if (!page.document) return undefined;
@@ -86,7 +87,8 @@ export type OpenedPdf = {
 };
 
 export async function openPdf(file: File): Promise<OpenedPdf> {
-  if (file.size > MAX_PDF_BYTES) throw new Error("Choose a PDF under 50 MB.");
+  if (file.size > MAX_PDF_BYTES)
+    throw new Error(t("Choose a PDF under 50 MB."));
   const task = await startPdf(new Uint8Array(await file.arrayBuffer()));
   let destroyed: Promise<void> | undefined;
   const destroy = () => (destroyed ??= task.destroy());
@@ -97,7 +99,7 @@ export async function openPdf(file: File): Promise<OpenedPdf> {
     await destroy();
     if (error instanceof Error && error.name === "PasswordException")
       throw new Error(
-        "This PDF is password protected. Import an unlocked copy.",
+        t("This PDF is password protected. Import an unlocked copy."),
       );
     throw error;
   }
@@ -107,7 +109,9 @@ function canvasBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (blob) =>
-        blob ? resolve(blob) : reject(new Error("Could not render the page.")),
+        blob
+          ? resolve(blob)
+          : reject(new Error(t("Could not render the page."))),
       type,
       quality,
     ),
@@ -167,13 +171,20 @@ export async function pdfSheets(
     )
   )
     throw new Error(
-      `Choose between 1 and ${MAX_PDF_IMPORT_PAGES} pages to import.`,
+      t("Choose between 1 and {MAX_PDF_IMPORT_PAGES} pages to import.", {
+        MAX_PDF_IMPORT_PAGES: MAX_PDF_IMPORT_PAGES,
+      }),
     );
   const { file, document } = pdf;
   const source = await dataUrl(file.slice(0, file.size, "application/pdf"));
   const pages: DrawingPage[] = [];
   for (const [position, index] of chosen.entries()) {
-    onProgress(`Preparing PDF · ${position + 1} / ${chosen.length}`);
+    onProgress(
+      t("Preparing PDF · {value} / {length}", {
+        value: position + 1,
+        length: chosen.length,
+      }),
+    );
     const page = await document.getPage(index);
     const base = page.getViewport({ scale: 1 });
     const scale = Math.min(2, 1800 / Math.max(base.width, base.height));
@@ -215,7 +226,10 @@ export async function readPdf(
   try {
     if (!pageNumbers && pdf.pageCount > MAX_PDF_IMPORT_PAGES)
       throw new Error(
-        `This PDF has more than ${MAX_PDF_IMPORT_PAGES} pages. Import a shorter excerpt.`,
+        t(
+          "This PDF has more than {MAX_PDF_IMPORT_PAGES} pages. Import a shorter excerpt.",
+          { MAX_PDF_IMPORT_PAGES: MAX_PDF_IMPORT_PAGES },
+        ),
       );
     return await pdfSheets(
       pdf,

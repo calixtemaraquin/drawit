@@ -12,6 +12,7 @@ import { loadSignature, writeSignature } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingHistory } from "./useDrawingHistory";
+import { t } from "./i18n";
 
 type StampPreset = (typeof STAMPS)[number] | "custom";
 
@@ -135,9 +136,9 @@ export function useDrawingAnnotations({
       await writeSignature(paths);
       setSignature(paths);
       setSignatureOpen(false);
-      notify("Signature saved on this device.");
+      notify(t("Signature saved on this device."));
     } catch {
-      notify("Could not save the signature on this device.");
+      notify(t("Could not save the signature on this device."));
     }
   }
 

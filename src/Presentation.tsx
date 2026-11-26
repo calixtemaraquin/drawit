@@ -13,6 +13,7 @@ import { attachPresentationSurface } from "./presentationSurface";
 import { inkLifetime, type PresentationTool } from "./presentationGestures";
 import { localRead, localWrite } from "./useAppearance";
 import { Icon } from "./icons";
+import { t } from "./i18n";
 
 function Slide({ page }: { page: DrawingPage }) {
   const host = useRef<HTMLDivElement>(null);
@@ -65,7 +66,7 @@ function Slide({ page }: { page: DrawingPage }) {
       role="img"
       aria-label={page.name}
     >
-      {failed && <span>Could not display this sheet.</span>}
+      {failed && <span>{t("Could not display this sheet.")}</span>}
     </div>
   );
 }
@@ -104,7 +105,7 @@ function PointerSurface({
     <canvas
       ref={canvas}
       className="presentation-pointer"
-      aria-label="Presentation pointer surface"
+      aria-label={t("Presentation pointer surface")}
       data-tool={tool}
     />
   );
@@ -168,7 +169,7 @@ export function Presentation({
   return (
     <dialog
       className="presentation"
-      aria-label="Presentation"
+      aria-label={t("Presentation")}
       tabIndex={-1}
       ref={dialog}
       onCancel={(e) => {
@@ -206,7 +207,7 @@ export function Presentation({
         />
         <div className="presentation-controls">
           <button
-            aria-label="Presentation controls"
+            aria-label={t("Presentation controls")}
             aria-expanded={controls}
             onClick={() => setControls((v) => !v)}
           >
@@ -216,7 +217,7 @@ export function Presentation({
             <div className="presentation-options">
               <div className="presentation-navigation">
                 <button
-                  aria-label="Previous slide"
+                  aria-label={t("Previous slide")}
                   disabled={!index}
                   onClick={() => navigate(-1)}
                 >
@@ -226,7 +227,7 @@ export function Presentation({
                   {index + 1} / {pages.length} · {page.name}
                 </span>
                 <button
-                  aria-label="Next slide"
+                  aria-label={t("Next slide")}
                   disabled={index === pages.length - 1}
                   onClick={() => navigate(1)}
                 >
@@ -237,16 +238,16 @@ export function Presentation({
                 aria-pressed={tool === "laser"}
                 onClick={() => setTool("laser")}
               >
-                Laser pointer
+                {t("Laser pointer")}
               </button>
               <button
                 aria-pressed={tool === "ink"}
                 onClick={() => setTool("ink")}
               >
-                Temporary ink
+                {t("Temporary ink")}
               </button>
               <label>
-                Ink lifetime{" "}
+                {t("Ink lifetime")}{" "}
                 <select
                   value={seconds}
                   onChange={(e) => {
@@ -262,7 +263,7 @@ export function Presentation({
                   ))}
                 </select>
               </label>
-              <button onClick={close}>Exit presentation</button>
+              <button onClick={close}>{t("Exit presentation")}</button>
             </div>
           )}
         </div>

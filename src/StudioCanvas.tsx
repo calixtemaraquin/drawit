@@ -18,6 +18,7 @@ import { AlignmentOverlay } from "./AlignmentOverlay";
 import { Icon } from "./icons";
 import { IconButton, type StudioScreen } from "./studioControls";
 import type { DrawingPage } from "./project";
+import { t } from "./i18n";
 
 export const StudioCanvas = memo(function StudioCanvas({
   screen,
@@ -53,7 +54,7 @@ export const StudioCanvas = memo(function StudioCanvas({
   return (
     <main
       className="workspace"
-      aria-label="Drawing sheet"
+      aria-label={t("Drawing sheet")}
       aria-busy={bookState.loading}
       inert={screen !== "book"}
     >
@@ -67,14 +68,14 @@ export const StudioCanvas = memo(function StudioCanvas({
           {openClipSource && (
             <IconButton
               icon="page"
-              label="Open clip source"
+              label={t("Open clip source")}
               onClick={openClipSource}
               disabled={bookState.loading}
             />
           )}
           {currentPage?.document && (
             <div className="pdf-sheet-actions">
-              <span>PDF background is locked</span>
+              <span>{t("PDF background is locked")}</span>
               <IconButton
                 icon="search"
                 label={findLabel}
@@ -98,7 +99,7 @@ export const StudioCanvas = memo(function StudioCanvas({
             : undefined
         }
       >
-        <canvas ref={viewport.canvasEl} aria-label="Drawing canvas" />
+        <canvas ref={viewport.canvasEl} aria-label={t("Drawing canvas")} />
         {currentPage?.document && (
           <div
             className="document-boundary"
@@ -166,7 +167,7 @@ export const StudioCanvas = memo(function StudioCanvas({
       {bookState.loading && (
         <div className="operation-overlay" role="status">
           <span className="spinner" />
-          <span>{viewport.operation || "Loading sheet…"}</span>
+          <span>{viewport.operation || t("Loading sheet…")}</span>
         </div>
       )}
     </main>

@@ -94,7 +94,7 @@
 }
 .pdf-import-page[data-selected] .pdf-import-preview {
   outline: 2px solid var(--accent);
-  box-shadow: 0 2px 10px #26324b1f;
+  box-shadow: 0 2px 10px rgb(var(--shadow) / 0.12);
 }
 .pdf-import-page:has(input:focus-visible) .pdf-import-preview {
   outline: 3px solid var(--accent);
@@ -229,7 +229,7 @@
   margin: auto;
   background: #fff;
   border-radius: 4px;
-  box-shadow: 0 1px 6px #26324b26;
+  box-shadow: 0 1px 6px rgb(var(--shadow) / 0.15);
   object-fit: contain;
 }
 .exercise-preview-loading {

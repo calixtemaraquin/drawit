@@ -18,6 +18,7 @@ import { usePdfText } from "./usePdfText";
 import { useDrawingAnnotations } from "./useDrawingAnnotations";
 import type { IText } from "fabric";
 import { useDrawingAlignment } from "./useDrawingAlignment";
+import { t } from "./i18n";
 
 export { DEFAULT_HIGHLIGHTER_COLOR, type Tool } from "./useDrawingTools";
 export type { TableInfo } from "./useDrawingTables";
@@ -89,7 +90,7 @@ export function useDrawing() {
       !isEditingText(),
     lockForUpdate: () => {
       session.busy.current = true;
-      session.setOperation("Updating Drawit…");
+      session.setOperation(t("Updating Drawit…"));
       session.setLoading(true);
       tools.configure();
       return () => {

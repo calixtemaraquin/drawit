@@ -1,4 +1,5 @@
 import type { PDFPageProxy } from "pdfjs-dist";
+import { t } from "./i18n";
 export type ClipPoint = { x: number; y: number };
 export type ClipRegion = ClipPoint & { width: number; height: number };
 export type PdfClipSource = { sheetId: string; region: ClipRegion };
@@ -23,7 +24,7 @@ export async function cropPdfImage(
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Could not prepare the clip.");
+  if (!context) throw new Error(t("Could not prepare the clip."));
   context.drawImage(
     image,
     region.x * image.naturalWidth,
@@ -38,7 +39,7 @@ export async function cropPdfImage(
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
-      else reject(new Error("Could not prepare the clip."));
+      else reject(new Error(t("Could not prepare the clip.")));
     });
   });
 }
@@ -64,7 +65,7 @@ export async function renderPageRegion(
   canvas.width = Math.max(1, Math.round(region.width * base.width * scale));
   canvas.height = Math.max(1, Math.round(region.height * base.height * scale));
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Could not prepare the clip.");
+  if (!context) throw new Error(t("Could not prepare the clip."));
   context.fillStyle = "#fff";
   context.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvasContext: context, viewport }).promise;
@@ -74,7 +75,9 @@ export async function renderPageRegion(
 export function canvasPng(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((blob) =>
-      blob ? resolve(blob) : reject(new Error("Could not prepare the clip.")),
+      blob
+        ? resolve(blob)
+        : reject(new Error(t("Could not prepare the clip."))),
     ),
   );
 }

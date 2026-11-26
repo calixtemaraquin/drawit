@@ -7,6 +7,7 @@ import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
 import { useSheetDrag } from "./useSheetDrag";
 import type { SheetThumbnails } from "./sheetThumbnails";
 import type { DrawingPage } from "./project";
+import { plural, t } from "./i18n";
 
 const SheetPreview = memo(function SheetPreview({
   cache,
@@ -78,15 +79,16 @@ export function SheetPanel({
   const menuPage = pages.find((page) => page.id === actions);
 
   return (
-    <section className="popover sheets-popover" aria-label="Choose a sheet">
+    <section
+      className="popover sheets-popover"
+      aria-label={t("Choose a sheet")}
+    >
       <h2>
-        Sheets{" "}
-        <span>
-          {pages.length} {pages.length === 1 ? "sheet" : "sheets"}
-        </span>
+        {t("Sheets")}{" "}
+        <span>{plural(pages.length, "{count} sheet", "{count} sheets")}</span>
       </h2>
       <label className="sheet-rename">
-        Sheet name
+        {t("Sheet name")}
         <input
           value={currentPage?.name || ""}
           maxLength={60}
@@ -95,11 +97,11 @@ export function SheetPanel({
             sheets.renamePage(activePage, event.target.value)
           }
           onBlur={() => void bookState.flushProject()}
-          aria-label="Sheet name"
+          aria-label={t("Sheet name")}
         />
       </label>
       <label className="sheet-rename">
-        New sheet size
+        {t("New sheet size")}
         <select
           value={sheets.sheetSize}
           onChange={(event) =>
@@ -107,9 +109,9 @@ export function SheetPanel({
           }
           disabled={loading}
         >
-          <option value="landscape">Landscape (1600 × 1000)</option>
-          <option value="portrait">Portrait (1000 × 1600)</option>
-          <option value="a4">A4 portrait (595 × 842)</option>
+          <option value="landscape">{t("Landscape (1600 × 1000)")}</option>
+          <option value="portrait">{t("Portrait (1000 × 1600)")}</option>
+          <option value="a4">{t("A4 portrait (595 × 842)")}</option>
         </select>
       </label>
       <div
@@ -174,7 +176,7 @@ export function SheetPanel({
                 <button
                   type="button"
                   className="sheet-reorder"
-                  aria-label={`Reorder ${page.name}`}
+                  aria-label={t("Reorder {name}", { name: page.name })}
                   aria-keyshortcuts={["move-up", "move-down"]
                     .map((id) => shortcutFor(bindings, id))
                     .join(" ")}
@@ -203,7 +205,7 @@ export function SheetPanel({
                 <button
                   type="button"
                   className="sheet-row-menu"
-                  aria-label={`Actions for ${page.name}`}
+                  aria-label={t("Actions for {name}", { name: page.name })}
                   aria-expanded={actions === page.id}
                   disabled={loading}
                   onClick={() => {
@@ -233,7 +235,7 @@ export function SheetPanel({
         <div
           className="sheet-actions"
           role="group"
-          aria-label={`Actions for ${menuPage.name}`}
+          aria-label={t("Actions for {name}", { name: menuPage.name })}
         >
           {rename !== undefined ? (
             <form
@@ -246,12 +248,12 @@ export function SheetPanel({
             >
               <input
                 autoFocus
-                aria-label="Rename sheet"
+                aria-label={t("Rename sheet")}
                 value={rename}
                 maxLength={60}
                 onChange={(event) => setRename(event.target.value)}
               />
-              <button type="submit">Save name</button>
+              <button type="submit">{t("Save name")}</button>
             </form>
           ) : (
             <>
@@ -262,10 +264,10 @@ export function SheetPanel({
                   close();
                 }}
               >
-                Duplicate sheet
+                {t("Duplicate sheet")}
               </button>
               <button type="button" onClick={() => setRename(menuPage.name)}>
-                Rename sheet
+                {t("Rename sheet")}
               </button>
               <button
                 type="button"
@@ -274,7 +276,7 @@ export function SheetPanel({
                   close();
                 }}
               >
-                Delete sheet
+                {t("Delete sheet")}
               </button>
             </>
           )}
@@ -289,7 +291,7 @@ export function SheetPanel({
         }}
         disabled={loading}
       >
-        <Icon name="trash" size={18} /> Delete this sheet
+        <Icon name="trash" size={18} /> {t("Delete this sheet")}
       </button>
       {sheets.deletedPages.length > 0 && (
         <button
@@ -300,7 +302,7 @@ export function SheetPanel({
           }}
           disabled={loading}
         >
-          <Icon name="undo" size={18} /> Restore last deleted sheet
+          <Icon name="undo" size={18} /> {t("Restore last deleted sheet")}
         </button>
       )}
     </section>

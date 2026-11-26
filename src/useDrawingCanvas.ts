@@ -27,6 +27,7 @@ import type { DrawingView } from "./useDrawingView";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingPersistence } from "./useDrawingPersistence";
 import type { DrawingHistory } from "./useDrawingHistory";
+import { t } from "./i18n";
 
 declare module "fabric" {
   interface FabricObject {
@@ -136,7 +137,7 @@ export function useDrawingCanvas({
     });
     canvas.current = c;
     c.upperCanvasEl.tabIndex = 0;
-    c.upperCanvasEl.setAttribute("aria-label", "Drawing canvas");
+    c.upperCanvasEl.setAttribute("aria-label", t("Drawing canvas"));
     const brush = new InkBrush(c);
     brush.snapText = (points, width, color) => {
       const active = pdfTextRef.current;
@@ -147,7 +148,8 @@ export function useDrawingCanvas({
       if (!brush.erasing) rememberColor(brush.color);
       commit();
     };
-    brush.onRecognized = (label) => notify(`${label} · Ctrl+Z to undo`);
+    brush.onRecognized = (label) =>
+      notify(t("{label} · Ctrl+Z to undo", { label: label }));
     c.freeDrawingBrush = brush;
     let disposed = false;
     const initialize = async () => {
@@ -185,7 +187,7 @@ export function useDrawingCanvas({
       } catch {
         if (!disposed) {
           notify(
-            "This book could not be opened. Try importing a different file.",
+            t("This book could not be opened. Try importing a different file."),
           );
           busy.current = false;
           setLoading(false);
@@ -354,7 +356,7 @@ export function useDrawingCanvas({
             const [r, g, b, a] = c.getContext().getImageData(x, y, 1, 1).data;
             pickColor(pixelHex(r, g, b, a));
           } catch {
-            notify("Could not pick a color from this sheet.");
+            notify(t("Could not pick a color from this sheet."));
           }
         }
         return;

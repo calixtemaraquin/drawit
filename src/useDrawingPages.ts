@@ -6,6 +6,7 @@ import type { DrawingView } from "./useDrawingView";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingPersistence } from "./useDrawingPersistence";
 import type { DrawingHistory } from "./useDrawingHistory";
+import { t } from "./i18n";
 
 function motionDelay(milliseconds: number) {
   return new Promise((resolve) =>
@@ -90,7 +91,7 @@ export function useDrawingPages({
           syncView();
         } else fit();
       } catch {
-        notify("Could not open the sheet.");
+        notify(t("Could not open the sheet."));
       } finally {
         busy.current = false;
         restoring.current = false;
@@ -154,7 +155,7 @@ export function useDrawingPages({
       const copy = {
         ...original,
         id: crypto.randomUUID(),
-        name: `Copy of ${original.name}`.slice(0, 60),
+        name: t("Copy of {name}", { name: original.name }).slice(0, 60),
         updatedAt: Date.now(),
         json: structuredClone(original.json),
       };
@@ -197,7 +198,7 @@ export function useDrawingPages({
         restoredDeletion.current = null;
         syncHistory();
         persist();
-        notify("Sheet deleted. Press Ctrl+Z to restore it.", id);
+        notify(t("Sheet deleted. Press Ctrl+Z to restore it."), id);
         return;
       }
       busy.current = true;
@@ -245,9 +246,12 @@ export function useDrawingPages({
         recentDeletion.current = true;
         restoredDeletion.current = null;
         syncHistory();
-        notify("Sheet deleted. Press Ctrl+Z to restore it.", deleted.page.id);
+        notify(
+          t("Sheet deleted. Press Ctrl+Z to restore it."),
+          deleted.page.id,
+        );
       } catch {
-        notify("Could not delete the sheet.");
+        notify(t("Could not delete the sheet."));
       } finally {
         if (canvas.current === c) {
           restoring.current = false;
@@ -326,9 +330,9 @@ export function useDrawingPages({
       persist();
       restoredDeletion.current = { sheetId: deleted.page.id, replacement };
       syncHistory();
-      notify("Sheet restored.");
+      notify(t("Sheet restored."));
     } catch {
-      notify("Could not restore the sheet.");
+      notify(t("Could not restore the sheet."));
     } finally {
       restoring.current = false;
       busy.current = false;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 import type { PdfPageText } from "./pdfPageText";
 import type { DrawingView } from "./useDrawingView";
+import { t } from "./i18n";
 
 function caretAt(x: number, y: number) {
   const caret = document.caretPositionFromPoint?.(x, y);
@@ -82,7 +83,7 @@ export function PdfTextSelection({
     <div
       className="pdf-text-selection"
       role="region"
-      aria-label="PDF text"
+      aria-label={t("PDF text")}
       style={{
         transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom * scaleX * unit}, ${view.zoom * scaleY * unit})`,
       }}

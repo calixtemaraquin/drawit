@@ -12,6 +12,7 @@ import {
   type Coordinate,
   type LineOptions,
 } from "./annotationGeometry";
+import { t } from "./i18n";
 
 export type AnnotationKind =
   "line" | "arrow" | "check" | "stamp" | "note" | "signature";
@@ -88,7 +89,7 @@ export function createLine(
   const tips = geometry.tips.map(
     (tip) => new Path(vertices(tip), { fill: options.color, strokeWidth: 0 }),
   );
-  return annotation(kind, kind === "line" ? "Line" : "Arrow", [
+  return annotation(kind, kind === "line" ? t("Line") : t("Arrow"), [
     segment,
     ...tips,
   ]);
@@ -118,7 +119,7 @@ export function createCheck(point: Coordinate, color: string, cross: boolean) {
     },
   );
   return place(
-    annotation("check", cross ? "Cross box" : "Checkbox", [box, mark]),
+    annotation("check", cross ? t("Cross box") : t("Checkbox"), [box, mark]),
     point,
   );
 }
@@ -153,7 +154,7 @@ export function createStamp(point: Coordinate, value: string, color: string) {
     stroke: color,
     strokeWidth: 2,
   });
-  return place(annotation("stamp", "Stamp", [frame, text]), point);
+  return place(annotation("stamp", t("Stamp"), [frame, text]), point);
 }
 
 export function createNote(point: Coordinate, text: string) {
@@ -169,7 +170,7 @@ export function createNote(point: Coordinate, text: string) {
     strokeWidth: 1.6,
     strokeLineCap: "round",
   });
-  const object = annotation("note", "Note", [pin, icon]);
+  const object = annotation("note", t("Note"), [pin, icon]);
   object.set("noteText", text);
   return place(object, point);
 }
@@ -182,7 +183,7 @@ export function signatureObject(
   const strokes = paths.map(
     (path) => new Path(path, { fill: color, strokeWidth: 0 }),
   );
-  const object = annotation("signature", "Signature", strokes);
+  const object = annotation("signature", t("Signature"), strokes);
   object.scale(
     Math.min(
       1.5,

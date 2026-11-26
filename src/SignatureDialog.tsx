@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { strokePath, type InkPoint } from "./strokes";
+import { t } from "./i18n";
 
 export function SignatureDialog({
   close,
@@ -40,13 +41,13 @@ export function SignatureDialog({
     <dialog
       ref={dialog}
       className="signature-dialog"
-      aria-label="Draw signature"
+      aria-label={t("Draw signature")}
       onCancel={close}
     >
-      <h2>Draw signature</h2>
+      <h2>{t("Draw signature")}</h2>
       <svg
         className="signature-pad"
-        aria-label="Signature drawing area"
+        aria-label={t("Signature drawing area")}
         role="img"
         viewBox="0 0 360 140"
         onPointerDown={(event) => {
@@ -88,7 +89,7 @@ export function SignatureDialog({
           disabled={saving}
           onClick={() => setPaths([])}
         >
-          Clear
+          {t("Clear")}
         </button>
         <button
           type="button"
@@ -96,7 +97,7 @@ export function SignatureDialog({
           disabled={saving}
           onClick={close}
         >
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="button"
@@ -108,7 +109,7 @@ export function SignatureDialog({
             setSaving(false);
           }}
         >
-          Save signature
+          {t("Save signature")}
         </button>
       </div>
     </dialog>

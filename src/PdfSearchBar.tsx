@@ -1,5 +1,6 @@
 import { IconButton } from "./studioControls";
 import type { usePdfSearch } from "./usePdfSearch";
+import { t } from "./i18n";
 
 export function PdfSearchBar({
   search,
@@ -26,25 +27,29 @@ export function PdfSearchBar({
       <input
         ref={search.input}
         type="search"
-        aria-label="Find in PDF book"
-        placeholder="Find in PDF book"
+        aria-label={t("Find in PDF book")}
+        placeholder={t("Find in PDF book")}
         value={search.query}
         onChange={(event) => search.changeQuery(event.target.value)}
       />
       <output aria-live="polite">{search.status}</output>
       <IconButton
         icon="left"
-        label="Previous result"
+        label={t("Previous result")}
         disabled={loading || !search.count}
         onClick={() => search.move(-1)}
       />
       <IconButton
         icon="right"
-        label="Next result"
+        label={t("Next result")}
         disabled={loading || !search.count}
         onClick={() => search.move(1)}
       />
-      <IconButton icon="close" label="Close search" onClick={search.close} />
+      <IconButton
+        icon="close"
+        label={t("Close search")}
+        onClick={search.close}
+      />
     </div>
   );
 }

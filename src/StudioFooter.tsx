@@ -17,6 +17,7 @@ import {
   type StudioScreen,
   type ToggleMenu,
 } from "./studioControls";
+import { t } from "./i18n";
 
 export const StudioFooter = memo(function StudioFooter({
   screen,
@@ -60,27 +61,27 @@ export const StudioFooter = memo(function StudioFooter({
       <div className="history-controls">
         <IconButton
           icon="undo"
-          label="Undo (Ctrl+Z)"
+          label={t("Undo (Ctrl+Z)")}
           onClick={history.undo}
           disabled={!history.historyState.undo || bookState.loading}
         />
         <IconButton
           icon="redo"
-          label="Redo (Ctrl+Shift+Z)"
+          label={t("Redo (Ctrl+Shift+Z)")}
           onClick={history.redo}
           disabled={!history.historyState.redo || bookState.loading}
         />
         <span className="status-divider" />
         <IconButton
           icon="help"
-          label="Help and shortcuts"
+          label={t("Help and shortcuts")}
           onClick={() => setHelp(true)}
         />
       </div>
       <div className="sheet-controls">
         <IconButton
           icon="left"
-          label="Previous sheet"
+          label={t("Previous sheet")}
           onClick={() => sheets.adjacentPage(-1)}
           disabled={currentIndex === 0 || bookState.loading}
         />
@@ -88,10 +89,13 @@ export const StudioFooter = memo(function StudioFooter({
           className="sheet-picker"
           onClick={() => toggleMenu("sheets")}
           aria-expanded={menu === "sheets"}
-          aria-label={`Sheets ${currentIndex + 1} / ${sheets.pages.length}`}
+          aria-label={t("Sheets {value} / {length}", {
+            value: currentIndex + 1,
+            length: sheets.pages.length,
+          })}
         >
           <Icon name="layers" size={18} />
-          <span>Sheets</span>{" "}
+          <span>{t("Sheets")}</span>{" "}
           <span className="sheet-count">
             {currentIndex + 1} / {sheets.pages.length}
           </span>
@@ -99,7 +103,7 @@ export const StudioFooter = memo(function StudioFooter({
         </button>
         <IconButton
           icon="right"
-          label="Next sheet"
+          label={t("Next sheet")}
           onClick={() => sheets.adjacentPage(1)}
           disabled={
             currentIndex === sheets.pages.length - 1 || bookState.loading
@@ -109,8 +113,8 @@ export const StudioFooter = memo(function StudioFooter({
           icon="plus"
           label={
             shortcut("new-sheet")
-              ? `New sheet (${shortcut("new-sheet")})`
-              : "New sheet"
+              ? t("New sheet ({shortcut})", { shortcut: shortcut("new-sheet") })
+              : t("New sheet")
           }
           onClick={sheets.addPage}
           disabled={bookState.loading}
@@ -127,57 +131,61 @@ export const StudioFooter = memo(function StudioFooter({
       <span className="canvas-hint">
         {shortcut("pan") && (
           <>
-            <kbd>{shortcut("pan")}</kbd> to pan{" "}
+            <kbd>{shortcut("pan")}</kbd> {t("to pan")}{" "}
             <span aria-hidden="true">·</span>{" "}
           </>
         )}
-        Scroll to zoom
+        {t("Scroll to zoom")}
       </span>
       <div className="view-controls">
         <IconButton
           icon="grid"
-          label="Toggle grid"
+          label={t("Toggle grid")}
           onClick={() => setGrid((value) => !value)}
           active={grid}
         />
         <span className="status-divider" />
         <IconButton
           icon="minus"
-          label="Zoom out"
+          label={t("Zoom out")}
           onClick={() => viewport.zoom(1 / 1.2)}
         />
         <button
           className="zoom-value"
           onClick={viewport.fit}
           title={
-            shortcut("fit") ? `Reset view (${shortcut("fit")})` : "Reset view"
+            shortcut("fit")
+              ? t("Reset view ({shortcut})", { shortcut: shortcut("fit") })
+              : t("Reset view")
           }
         >
           {Math.round(viewport.view.zoom * 100)} %
         </button>
         <IconButton
           icon="plus"
-          label="Zoom in"
+          label={t("Zoom in")}
           onClick={() => viewport.zoom(1.2)}
         />
         <IconButton
           icon="ruler"
-          label="Alignment settings"
+          label={t("Alignment settings")}
           onClick={openAlignment}
         />
         <IconButton
           icon="presentation"
           label={
             shortcut("presentation")
-              ? `Start presentation (${shortcut("presentation")})`
-              : "Start presentation"
+              ? t("Start presentation ({shortcut})", {
+                  shortcut: shortcut("presentation"),
+                })
+              : t("Start presentation")
           }
           onClick={startPresentation}
           disabled={bookState.loading}
         />
         <IconButton
           icon="expand"
-          label="Full screen"
+          label={t("Full screen")}
           onClick={() => void toggleFullscreen()}
         />
       </div>

@@ -10,6 +10,7 @@ import {
   type PngScale,
 } from "./exportGeometry";
 import { hasVectorAnnotations } from "./pdfMode";
+import { t } from "./i18n";
 
 export function StudioExportMenu({
   openReplay,
@@ -51,12 +52,13 @@ export function StudioExportMenu({
   };
 
   return (
-    <section className="popover export-popover" aria-label="Export book">
-      <h2>Export</h2>
+    <section className="popover export-popover" aria-label={t("Export book")}>
+      <h2>{t("Export")}</h2>
       <button className="menu-item" onClick={run(exports.exportPdf)}>
         <Icon name="page" />
         <span>
-          Book as PDF<small>{pdfHint}</small>
+          {t("Book as PDF")}
+          <small>{pdfHint}</small>
         </span>
       </button>
       <button
@@ -64,14 +66,14 @@ export function StudioExportMenu({
         onClick={run(() => exports.exportImage("png"))}
       >
         <Icon name="image" />
-        <span>Current sheet as PNG</span>
+        <span>{t("Current sheet as PNG")}</span>
       </button>
       <button
         className="menu-item"
         onClick={run(() => exports.exportImage("svg"))}
       >
         <Icon name="rectangle" />
-        <span>Current sheet as SVG</span>
+        <span>{t("Current sheet as SVG")}</span>
       </button>
       <div className="menu-separator" />
       <button
@@ -80,7 +82,7 @@ export function StudioExportMenu({
         onClick={run(() => exports.exportImage("png", true))}
       >
         <Icon name="image" />
-        <span>Selection as PNG</span>
+        <span>{t("Selection as PNG")}</span>
       </button>
       <button
         className="menu-item"
@@ -88,16 +90,16 @@ export function StudioExportMenu({
         onClick={run(() => exports.exportImage("svg", true))}
       >
         <Icon name="rectangle" />
-        <span>Selection as SVG</span>
+        <span>{t("Selection as SVG")}</span>
       </button>
       <button className="menu-item" onClick={run(openReplay)}>
         <Icon name="layers" />
-        <span>Sheet replay and video</span>
+        <span>{t("Sheet replay and video")}</span>
       </button>
       <details className="image-export-options">
-        <summary>Image options</summary>
+        <summary>{t("Image options")}</summary>
         <label>
-          PNG resolution
+          {t("PNG resolution")}
           <select
             value={imageOptions.scale}
             onChange={(event) => {
@@ -120,11 +122,13 @@ export function StudioExportMenu({
               setImageOptions((options) => ({ ...options, transparent }));
             }}
           />
-          Transparent background
+          {t("Transparent background")}
         </label>
-        {onPdf && <p>Full PDF sheets always include their background.</p>}
+        {onPdf && (
+          <p>{t("Full PDF sheets always include their background.")}</p>
+        )}
         <label>
-          Selection margin (px)
+          {t("Selection margin (px)")}
           <input
             type="number"
             min={0}
@@ -145,7 +149,8 @@ export function StudioExportMenu({
       <button className="menu-item" onClick={run(exports.exportProject)}>
         <Icon name="folder" />
         <span>
-          Editable Drawit book<small>Reopen in Drawit to keep editing</small>
+          {t("Editable Drawit book")}
+          <small>{t("Reopen in Drawit to keep editing")}</small>
         </span>
         {shortcut && <kbd>{shortcut}</kbd>}
       </button>

@@ -6,6 +6,7 @@ import type { BrushSettings } from "./toolPreferences";
 import type { InkBrush } from "./brushes";
 import type { EraserMode } from "./eraser";
 import type { Commit, DrawingSession } from "./useDrawingSession";
+import { t } from "./i18n";
 
 export type Tool =
   | AnnotationKind
@@ -22,22 +23,22 @@ export type Tool =
 export const DEFAULT_HIGHLIGHTER_COLOR = "#ffe14d";
 const HIGHLIGHTER_COLOR_KEY = "drawit.highlighter-color";
 const TOOL_NAMES: Record<Tool, string> = {
-  select: "Select",
-  hand: "Pan",
-  pencil: "Pencil",
-  rectangle: "Rectangle",
-  ellipse: "Ellipse",
-  text: "Text",
-  "text-select": "Text select",
-  eyedropper: "Eyedropper",
-  line: "Line",
-  arrow: "Arrow",
-  check: "Checkbox",
-  stamp: "Stamp",
-  note: "Note",
-  signature: "Signature",
-  eraser: "Eraser",
-  marker: "Highlighter",
+  select: t("Select"),
+  hand: t("Pan"),
+  pencil: t("Pencil"),
+  rectangle: t("Rectangle"),
+  ellipse: t("Ellipse"),
+  text: t("Text"),
+  "text-select": t("Text select"),
+  eyedropper: t("Eyedropper"),
+  line: t("Line"),
+  arrow: t("Arrow"),
+  check: t("Checkbox"),
+  stamp: t("Stamp"),
+  note: t("Note"),
+  signature: t("Signature"),
+  eraser: t("Eraser"),
+  marker: t("Highlighter"),
 };
 function readHighlighterColor() {
   try {
@@ -318,7 +319,7 @@ export function useDrawingTools({
     const copy = await o.clone();
     copy.set({ left: o.left + 24, top: o.top + 24, id: crypto.randomUUID() });
     if (copy.type === "activeselection") {
-      notify("Select one object at a time to duplicate it.");
+      notify(t("Select one object at a time to duplicate it."));
       return;
     }
     c.add(copy);

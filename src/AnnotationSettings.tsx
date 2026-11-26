@@ -1,6 +1,7 @@
 import { useStudioAnnotations, useStudioTools } from "./studioContexts";
 import { simpleText, unsupportedStampCharacters } from "./annotationGeometry";
 import { STAMPS } from "./annotations";
+import { t } from "./i18n";
 
 export function AnnotationSettings() {
   const annotations = useStudioAnnotations();
@@ -14,7 +15,7 @@ export function AnnotationSettings() {
       {line && (
         <>
           <label>
-            Arrowheads
+            {t("Arrowheads")}
             <select
               value={a.lineHeads[line]}
               onChange={(event) => {
@@ -23,26 +24,27 @@ export function AnnotationSettings() {
                 a.setLineHeads((current) => ({ ...current, [line]: value }));
               }}
             >
-              <option value="none">None</option>
-              <option value="arrow">Arrow</option>
-              <option value="double">Double</option>
+              <option value="none">{t("None")}</option>
+              <option value="arrow">{t("Arrow")}</option>
+              <option value="double">{t("Double")}</option>
             </select>
           </label>
           <label>
-            Line style
+            {t("Line style")}
             <select
               value={a.lineStyle}
               onChange={(event) =>
                 a.setLineStyle(event.target.value as typeof a.lineStyle)
               }
             >
-              <option value="solid">Solid</option>
-              <option value="dotted">Dotted</option>
-              <option value="dashed">Dashed</option>
+              <option value="solid">{t("Solid")}</option>
+              <option value="dotted">{t("Dotted")}</option>
+              <option value="dashed">{t("Dashed")}</option>
             </select>
           </label>
           <label className="range-label">
-            Width<span>{tools.strokeWidth} px</span>
+            {t("Width")}
+            <span>{tools.strokeWidth} px</span>
             <input
               type="range"
               min="1"
@@ -51,27 +53,27 @@ export function AnnotationSettings() {
               onChange={(event) =>
                 tools.changeWidth(Number(event.target.value))
               }
-              aria-label="Line width"
+              aria-label={t("Line width")}
             />
           </label>
         </>
       )}
       {tools.tool === "check" && (
         <label>
-          Mark
+          {t("Mark")}
           <select
             value={a.cross ? "cross" : "check"}
             onChange={(event) => a.setCross(event.target.value === "cross")}
           >
-            <option value="check">Check</option>
-            <option value="cross">Cross</option>
+            <option value="check">{t("Check")}</option>
+            <option value="cross">{t("Cross")}</option>
           </select>
         </label>
       )}
       {tools.tool === "stamp" && (
         <>
           <label>
-            Stamp preset
+            {t("Stamp preset")}
             <select
               value={a.stampPreset}
               onChange={(event) =>
@@ -81,11 +83,11 @@ export function AnnotationSettings() {
               {STAMPS.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-              <option value="custom">Custom</option>
+              <option value="custom">{t("Custom")}</option>
             </select>
           </label>
           <label>
-            Stamp text
+            {t("Stamp text")}
             <input
               value={a.stamp}
               maxLength={60}
@@ -103,7 +105,7 @@ export function AnnotationSettings() {
           >
             {missing.length > 0 && (
               <>
-                Unsupported by the PDF font ·{" "}
+                {t("Unsupported by the PDF font ·")}{" "}
                 {missing
                   .map((character) =>
                     /[\p{C}\p{M}]/u.test(character)
@@ -123,7 +125,9 @@ export function AnnotationSettings() {
             className="secondary-button"
             onClick={() => a.setSignatureOpen(true)}
           >
-            {a.signature.length ? "Replace signature" : "Create signature"}
+            {a.signature.length
+              ? t("Replace signature")
+              : t("Create signature")}
           </button>
           {a.signature.length > 0 && (
             <button
@@ -131,17 +135,17 @@ export function AnnotationSettings() {
               className="primary-button"
               onClick={() => a.insertSignature()}
             >
-              Insert saved signature
+              {t("Insert saved signature")}
             </button>
           )}
         </>
       )}
       {tools.tool !== "note" && (
         <label className="custom-color">
-          <span>Color</span>
+          <span>{t("Color")}</span>
           <input
             type="color"
-            aria-label="Annotation color"
+            aria-label={t("Annotation color")}
             value={tools.color}
             onChange={(event) => tools.changeColor(event.target.value)}
           />

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Project } from "./project";
+import { UNTITLED_BOOK, type Project } from "./project";
 import { storeProject } from "./storage";
 import { requestStoragePersistence } from "./storageStatus";
 import type { Commit, DrawingSession } from "./useDrawingSession";
+import { t } from "./i18n";
 
 export type DrawingPersistence = ReturnType<typeof useDrawingPersistence>;
 
@@ -20,7 +21,7 @@ export function useDrawingPersistence({
   notify,
   commit,
 }: DrawingSession & { commit: Commit }) {
-  const [saveState, setSaveState] = useState("Opening book…");
+  const [saveState, setSaveState] = useState(() => t("Opening book…"));
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -52,12 +53,12 @@ export function useDrawingPersistence({
         modifiedAt.current = undefined;
         setLibrary(index.entries);
         setFolders(index.folders);
-        setSaveState("Saved on this device");
+        setSaveState(t("Saved on this device"));
       }
       return true;
     } catch {
       if (revision === saveRevision.current)
-        setSaveState("Storage unavailable. Download a copy.");
+        setSaveState(t("Storage unavailable. Download a copy."));
       return false;
     }
   }, [projectData, projectIdRef, setFolders, setLibrary]);
@@ -67,13 +68,13 @@ export function useDrawingPersistence({
       saveRevision.current++;
       if (modified) modifiedAt.current = Date.now();
       const updatedAt = modifiedAt.current;
-      setSaveState("Saving…");
+      setSaveState(t("Saving…"));
       setLibrary((entries) =>
         entries.map((entry) =>
           entry.id === projectIdRef.current
             ? {
                 ...entry,
-                name: nameRef.current || "Untitled book",
+                name: nameRef.current || UNTITLED_BOOK,
                 pageCount: pagesRef.current.length,
                 updatedAt: updatedAt ?? entry.updatedAt,
               }
@@ -116,7 +117,7 @@ export function useDrawingPersistence({
     commit(false);
     clearTimeout(saveTimer.current);
     const saved = await saveNow();
-    if (!saved) notify("Could not save. Export this book to keep a copy.");
+    if (!saved) notify(t("Could not save. Export this book to keep a copy."));
     return saved;
   }, [busy, commit, notify, saveNow]);
   return {

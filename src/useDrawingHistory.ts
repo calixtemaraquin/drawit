@@ -6,6 +6,7 @@ import { applyObjectChanges, type SerializedObject } from "./canvasHistory";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingPersistence } from "./useDrawingPersistence";
+import { t } from "./i18n";
 
 export type DrawingHistory = ReturnType<typeof useDrawingHistory>;
 
@@ -174,7 +175,7 @@ export function useDrawingHistory({
         restoring.current = false;
         commit(false, direction);
       } catch {
-        notify("Could not restore this step.");
+        notify(t("Could not restore this step."));
       } finally {
         restoring.current = false;
         busy.current = false;

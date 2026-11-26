@@ -4,7 +4,15 @@
 
 The Library lists books directly until a second project exists. Book covers show the last edited sheet. Older books use their active sheet until they record an edit. A project cover uses its most recently modified book. Previews use the sheet thumbnail renderer, including the PDF background. The empty Library and studio read their five shortcut hints from the current key bindings.
 
-The Library groups navigation and projects in a desktop sidebar. The mobile header retains the command palette and Settings, with a breadcrumb inside projects. The studio and Library share a slate palette, blue accents, and system-ui at 400, 600 and 700. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
+The Library sidebar holds Search (the command palette), Library and Settings, then a tree of projects. Each project expands to its books, so any book opens in one click. The mobile header keeps Search and Settings, with a breadcrumb inside projects. In the studio, the header reads Drawit › project › book when the library has several projects.
+
+The interface is a desk around paper. Chrome uses warm neutrals (desk `#f7f7f5`, ink `#2c2b28`, graphite `#6b6963`, rules `#e6e4df`) so that sheets carry the colour. Fountain-pen blue `#2d5fd4` is the only accent, used where the user acts: primary buttons, focus, selection and the active tool. The dark theme uses neutral greys (`#191918`, `#222220`) with `#8db0f7`. Shadows appear only on floating layers. A book cover is a stack of paper: the last edited sheet lies on the desk, with a second sheet behind it when the book has several.
+
+Public Sans Variable sets the interface at 400 to 700. It ships with the app, so it also works offline and in `Drawit.html`. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
+
+## Language
+
+The interface follows the browser language: French when the first preferred language is French, English otherwise. **Settings → Language** overrides it and reloads the app after saving. The code passes English text to `t()` from `src/i18n.ts`, and `src/locales/fr.ts` maps it to French. A unit test checks that every text has a translation with the same placeholders, and that French uses no-break spaces before double punctuation. Default names such as `Sheet 1` and `Untitled book` follow the language in use when they are created.
 
 ## Sheet and viewport
 
@@ -18,11 +26,13 @@ IndexedDB stores the library index, books and background Blobs. An editable book
 
 PDF.js renders page backgrounds and extracts text on demand. PDF export copies each available original page and maps annotations back through its page transform. Paths and supported text stay vector. Objects with unsupported glyphs or effects can use a transparent image. Free sheets and older PDF sheets without an original use the flattened PDF export.
 
-## Interface comparisons
+## Interface captures
 
-Each image shows the same view before and after the finishing pass. The Library contains two books with different drawings.
+The library contains two projects: one book with a PDF course and a pencil stroke, and one book with two cropped exercises.
 
-| View    | Desktop, light                      | Desktop, dark                      | 390 px, light                      | 390 px, dark                      |
-| ------- | ----------------------------------- | ---------------------------------- | ---------------------------------- | --------------------------------- |
-| Library | [Compare](ui/home-1280-light.png)   | [Compare](ui/home-1280-dark.png)   | [Compare](ui/home-390-light.png)   | [Compare](ui/home-390-dark.png)   |
-| Studio  | [Compare](ui/studio-1280-light.png) | [Compare](ui/studio-1280-dark.png) | [Compare](ui/studio-390-light.png) | [Compare](ui/studio-390-dark.png) |
+| View    | Desktop, light                   | Desktop, dark                   | 390 px, light                   | 390 px, dark                   |
+| ------- | -------------------------------- | ------------------------------- | ------------------------------- | ------------------------------ |
+| Library | [Open](ui/home-1280-light.png)   | [Open](ui/home-1280-dark.png)   | [Open](ui/home-390-light.png)   | [Open](ui/home-390-dark.png)   |
+| Studio  | [Open](ui/studio-1280-light.png) | [Open](ui/studio-1280-dark.png) | [Open](ui/studio-390-light.png) | [Open](ui/studio-390-dark.png) |
+
+The [exercise picker in French](ui/import-exercises-fr.png) shows a worksheet with its problems and numbered exercises.

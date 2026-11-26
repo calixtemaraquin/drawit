@@ -3,6 +3,7 @@ import { Group, Line, Text, type FabricObject } from "fabric";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingHistory } from "./useDrawingHistory";
+import { t } from "./i18n";
 
 export type TableInfo = { rows: number; columns: number; cells: string[] };
 function tableInfo(obj: FabricObject | null): TableInfo | null {
@@ -100,7 +101,7 @@ export function useDrawingTables({
       configure();
       c.setActiveObject(table);
       commit();
-      notify("Table added. Select it to edit its cells.");
+      notify(t("Table added. Select it to edit its cells."));
     },
     [canvas, busy, colorRef, toolRef, setTool, configure, commit, notify],
   );
@@ -142,7 +143,7 @@ export function useDrawingTables({
       table.setCoords();
       c.requestRenderAll();
       commit();
-      notify("Table cells updated.");
+      notify(t("Table cells updated."));
     },
     [busy, canvas, colorRef, commit, notify],
   );

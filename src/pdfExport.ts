@@ -4,6 +4,7 @@ import { hasVectorAnnotations } from "./pdfMode";
 import { drawPDFAnnotations } from "./pdfAnnotations";
 import { restorePDFLinks } from "./pdfLinks";
 import type { PdfFonts } from "./pdfText";
+import { t } from "./i18n";
 
 type RenderPage = (page: DrawingPage) => Promise<HTMLCanvasElement>;
 
@@ -76,7 +77,12 @@ export async function exportBookPDF(
   const fonts: PdfFonts = new Map();
   const images = new Map<string, Promise<PDFImage>>();
   for (let index = 0; index < pages.length; index++) {
-    onProgress(`Exporting book · ${index + 1} / ${pages.length}`);
+    onProgress(
+      t("Exporting book · {value} / {length}", {
+        value: index + 1,
+        length: pages.length,
+      }),
+    );
     const sheet = pages[index];
     const vector = copied.get(index);
     if (vector || hasVectorAnnotations(sheet)) {

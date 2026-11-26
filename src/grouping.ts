@@ -1,4 +1,5 @@
 import { ActiveSelection, Group, type Canvas } from "fabric";
+import { t } from "./i18n";
 
 declare module "fabric" {
   interface FabricObject {
@@ -18,7 +19,7 @@ export function groupSelection(canvas: Canvas) {
   const index = stack.indexOf(members[0]);
   canvas.discardActiveObject();
   canvas.remove(...members);
-  const group = new Group(members, { userGroup: true, label: "Group" });
+  const group = new Group(members, { userGroup: true, label: t("Group") });
   canvas.insertAt(index, group);
   canvas.setActiveObject(group);
   return true;

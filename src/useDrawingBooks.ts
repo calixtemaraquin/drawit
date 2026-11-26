@@ -17,6 +17,7 @@ import type { DrawingView } from "./useDrawingView";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingPersistence } from "./useDrawingPersistence";
 import type { DrawingHistory } from "./useDrawingHistory";
+import { t } from "./i18n";
 
 export type DrawingBooks = ReturnType<typeof useDrawingBooks>;
 
@@ -59,7 +60,7 @@ export function useDrawingBooks({
   const activateProject = useCallback(
     async (stored: LibrarySnapshot) => {
       const c = canvas.current;
-      if (!c) throw new Error("Canvas unavailable");
+      if (!c) throw new Error(t("Canvas unavailable"));
       const project = stored.project;
       const page =
         project.pages.find((item) => item.id === project.activePage) ||
@@ -116,7 +117,7 @@ export function useDrawingBooks({
       commit(false);
       clearTimeout(saveTimer.current);
       try {
-        if (!(await saveNow())) throw new Error("Could not save");
+        if (!(await saveNow())) throw new Error(t("Could not save"));
         const stored = await selectStoredProject(id);
         restoring.current = true;
         await activateProject(stored);
@@ -124,10 +125,10 @@ export function useDrawingBooks({
         busy.current = false;
         configure();
         commit();
-        notify("Book opened.");
+        notify(t("Book opened."));
         return true;
       } catch {
-        notify("Could not open the book. Check browser storage.");
+        notify(t("Could not open the book. Check browser storage."));
         return false;
       } finally {
         restoring.current = false;
@@ -159,7 +160,7 @@ export function useDrawingBooks({
       commit(false);
       clearTimeout(saveTimer.current);
       try {
-        if (!(await saveNow())) throw new Error("Could not save");
+        if (!(await saveNow())) throw new Error(t("Could not save"));
         const page = blankPage(1, sheetSize);
         const project: Project = {
           version: 1,
@@ -177,10 +178,10 @@ export function useDrawingBooks({
         busy.current = false;
         configure();
         commit();
-        notify("Book created.");
+        notify(t("Book created."));
         return true;
       } catch {
-        notify("Could not create the book. Check browser storage.");
+        notify(t("Could not create the book. Check browser storage."));
         return false;
       } finally {
         restoring.current = false;
@@ -220,10 +221,10 @@ export function useDrawingBooks({
         const index = await deleteStoredProject(id);
         setLibrary(index.entries);
         setFolders(index.folders);
-        notify("Book deleted from this device.");
+        notify(t("Book deleted from this device."));
         return true;
       } catch {
-        notify("Could not delete the book.");
+        notify(t("Could not delete the book."));
         return false;
       }
     },
@@ -243,10 +244,10 @@ export function useDrawingBooks({
       try {
         const index = await createStoredFolder(name);
         setFolders(index.folders);
-        notify("Project created.");
+        notify(t("Project created."));
         return index.folders[0].id;
       } catch {
-        notify("Could not create the project.");
+        notify(t("Could not create the project."));
         return null;
       }
     },
@@ -259,7 +260,7 @@ export function useDrawingBooks({
         setFolders(index.folders);
         return true;
       } catch {
-        notify("Could not rename the project.");
+        notify(t("Could not rename the project."));
         return false;
       }
     },
@@ -270,10 +271,10 @@ export function useDrawingBooks({
       try {
         const index = await deleteEmptyStoredFolder(id);
         setFolders(index.folders);
-        notify("Empty project deleted.");
+        notify(t("Empty project deleted."));
         return true;
       } catch {
-        notify("Remove the books before deleting the project.");
+        notify(t("Remove the books before deleting the project."));
         return false;
       }
     },
@@ -287,7 +288,7 @@ export function useDrawingBooks({
         rename(name);
         clearTimeout(saveTimer.current);
         const saved = await saveNow();
-        if (!saved) notify("Could not save the book name.");
+        if (!saved) notify(t("Could not save the book name."));
         return saved;
       }
       try {
@@ -295,7 +296,7 @@ export function useDrawingBooks({
         setLibrary(index.entries);
         return true;
       } catch {
-        notify("Could not rename the book.");
+        notify(t("Could not rename the book."));
         return false;
       }
     },

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supportsWebWorker } from "./storageStatus";
+import { t } from "./i18n";
 
 function activate(worker: ServiceWorker) {
   return new Promise<boolean>((resolve) => {
@@ -78,7 +79,7 @@ export function usePwa({
   async function reload() {
     if (!waiting || requested.current) return;
     if (!canReload()) {
-      notify("Finish the current action before reloading.");
+      notify(t("Finish the current action before reloading."));
       return;
     }
     requested.current = true;
@@ -88,18 +89,18 @@ export function usePwa({
     try {
       if (!(await flush())) return;
       if (!canReload()) {
-        notify("Finish the current action before reloading.");
+        notify(t("Finish the current action before reloading."));
         return;
       }
       unlock = lock();
       if (!(await activate(waiting))) {
-        notify("Could not apply the update. Try again.");
+        notify(t("Could not apply the update. Try again."));
         return;
       }
       location.reload();
       reloading = true;
     } catch {
-      notify("Could not apply the update. Try again.");
+      notify(t("Could not apply the update. Try again."));
     } finally {
       if (!reloading) {
         unlock?.();

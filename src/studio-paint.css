@@ -18,7 +18,7 @@
   gap: 12px 8px;
 }
 .swatch {
-  border: 1px solid #26324b0d;
+  border: 1px solid rgb(var(--shadow) / 0.05);
   border-radius: 50%;
   width: 23px;
   height: 23px;
@@ -27,7 +27,7 @@
   place-items: center;
 }
 .swatch.selected {
-  outline: 1.5px solid #889cc9;
+  outline: 1.5px solid var(--accent-line);
   outline-offset: 3px;
 }
 .custom-color {
@@ -262,7 +262,10 @@
   inset: var(--grid-offset) 0 0 var(--grid-offset);
   z-index: 1;
   pointer-events: none;
-  background-image: radial-gradient(#52638255 0.8px, transparent 0.8px);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--muted) 35%, transparent) 0.8px,
+    transparent 0.8px
+  );
   background-size: inherit;
   background-position: inherit;
 }
@@ -273,8 +276,8 @@
   z-index: 1;
   position: absolute;
   pointer-events: none;
-  border: 1px solid #d1d9e8;
-  box-shadow: 0 4px 16px #26324b0c;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px rgb(var(--shadow) / 0.05);
 }
 .eraser-cursor {
   position: absolute;
@@ -282,12 +285,12 @@
   top: 0;
   left: 0;
   pointer-events: none;
-  border: 1.5px solid #6c8de8;
+  border: 1.5px solid var(--accent);
   border-radius: 50%;
   box-shadow:
     0 0 0 2px #ffffffbb,
-    0 2px 8px #36554733;
-  background: #b8cdf51a;
+    0 2px 8px rgb(var(--shadow) / 0.18);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   will-change: transform;
   z-index: 4;
 }
@@ -372,7 +375,7 @@
 .empty-canvas .sheet-start-actions button {
   color: var(--ink);
   background: #fff;
-  border-color: #8996a7;
+  border-color: var(--control-line);
 }
 .empty-canvas .sheet-start-actions button:first-of-type {
   background: var(--accent);
@@ -384,9 +387,9 @@
 }
 .empty-canvas .sheet-start kbd {
   padding: 1px 4px;
-  border: 1px solid #dce2ea;
+  border: 1px solid var(--line);
   border-radius: 3px;
-  background: #f4f6f9;
+  background: var(--app-ground);
   color: var(--ink);
 }
 .pdf-text-selection,
@@ -422,7 +425,7 @@
   transform-origin: 0 0;
 }
 .pdf-text-layer ::selection {
-  background: #4065df55;
+  background: color-mix(in srgb, var(--accent) 33%, transparent);
   color: transparent;
 }
 
@@ -449,7 +452,7 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--surface);
-  box-shadow: 0 4px 12px #26324b18;
+  box-shadow: 0 4px 12px rgb(var(--shadow) / 0.09);
 }
 .pdf-search-bar input {
   width: 174px;

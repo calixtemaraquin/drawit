@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export type BrushSettings = {
   tool: "pencil" | "marker";
   color: string;
@@ -14,7 +15,7 @@ export const DEFAULT_TOOL_PREFERENCES: ToolPreferences = {
   presets: [
     {
       id: "fine-pen",
-      name: "Fine pen",
+      name: t("Fine pen"),
       tool: "pencil",
       color: "#26324b",
       width: 2,
@@ -22,7 +23,7 @@ export const DEFAULT_TOOL_PREFERENCES: ToolPreferences = {
     },
     {
       id: "felt-tip",
-      name: "Felt-tip",
+      name: t("Felt-tip"),
       tool: "pencil",
       color: "#4364df",
       width: 8,
@@ -30,7 +31,7 @@ export const DEFAULT_TOOL_PREFERENCES: ToolPreferences = {
     },
     {
       id: "highlighter",
-      name: "Highlighter",
+      name: t("Highlighter"),
       tool: "marker",
       color: "#ffe14d",
       width: 4,

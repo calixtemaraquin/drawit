@@ -8,6 +8,7 @@ import {
 import { sheetNotes } from "./annotations";
 import { useState } from "react";
 import { IconButton, type StudioDrawing } from "./studioControls";
+import { t } from "./i18n";
 
 export function SheetNotes() {
   const annotations = useStudioAnnotations();
@@ -24,13 +25,16 @@ export function SheetNotes() {
     <div className="sheet-notes">
       <IconButton
         icon="note"
-        label="Sheet notes"
+        label={t("Sheet notes")}
         active={open}
         onClick={() => setOpenSheet(open ? undefined : sheetKey)}
       />
       {open && (
-        <section className="sheet-notes-list" aria-label="Notes on this sheet">
-          <h2>Sheet notes</h2>
+        <section
+          className="sheet-notes-list"
+          aria-label={t("Notes on this sheet")}
+        >
+          <h2>{t("Sheet notes")}</h2>
           {notes.map((item) => (
             <button
               type="button"
@@ -64,7 +68,7 @@ export function NoteEditor({
   return (
     <form
       className="sheet-note-editor"
-      aria-label="Edit sheet note"
+      aria-label={t("Edit sheet note")}
       style={{
         left: `clamp(6px, ${x}px, calc(100% - 254px))`,
         top: `clamp(31px, ${y}px, calc(100% - 150px))`,
@@ -81,7 +85,7 @@ export function NoteEditor({
       }}
     >
       <label>
-        Note
+        {t("Note")}
         <textarea
           autoFocus
           rows={3}
@@ -96,14 +100,14 @@ export function NoteEditor({
           className="secondary-button"
           onClick={annotations.closeNote}
         >
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="submit"
           className="primary-button"
           disabled={!text.trim()}
         >
-          Save note
+          {t("Save note")}
         </button>
       </div>
     </form>

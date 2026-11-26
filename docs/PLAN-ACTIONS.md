@@ -72,6 +72,33 @@ Quand la feuille courante contenait des objets, même entièrement effacés, l'i
 - l'incorporation vectorielle des énoncés à l'export PDF (aujourd'hui une image PNG nette) ;
 - l'OCR des scans, prévu au sprint 5.
 
+### Sprint 3 : livré
+
+- **Jetons** (`appearance.css`). Bureau `#F7F7F5`, papier blanc, encre `#2C2B28`, graphite `#6B6963`, filets `#E6E4DF`. Un seul accent, le bleu encre `#2D5FD4` (`#8DB0F7` en sombre). Le thème sombre est en gris neutres chauds. Les ombres teintées ardoise sont remplacées par des ombres neutres, réservées aux calques flottants.
+- **Typographie.** Public Sans Variable, intégrée à l'app : hors ligne, et dans `Drawit.html`, qui intègre maintenant les `.woff2`.
+- **Bibliothèque.**
+  - Barre latérale : *Rechercher* (palette, raccourci affiché), *Bibliothèque*, *Réglages*.
+  - Arbre *Projets → Carnets* dépliable, qui ouvre un carnet en un clic.
+  - Couvertures en pile de feuilles posées sur le bureau.
+- **Studio.** Fil d'Ariane *Drawit › projet › carnet*. En-tête plus compact.
+- **Interface en français** (`i18n.ts`, `locales/fr.ts`).
+  - 520 textes, détection de la langue du navigateur, choix dans les Réglages.
+  - Pluriels à la française, typographie française (espaces insécables, guillemets « »).
+  - Raccourcis affichés en *Espace* et *Maj*.
+  - Le vocabulaire passe à *carnet* plutôt que *livre*.
+  - L'anglais reste la langue de repli, donc les tests e2e en anglais n'ont pas changé.
+- **Accessibilité.** axe-core sans erreur WCAG 2.1 AA, en anglais et en français, en clair et en sombre. Il a relevé un défaut corrigé : le nom du bouton de recherche ne contenait pas son texte visible.
+- **Captures** dans `docs/ui/`, référencées par `docs/CONCEPTION.md`.
+- **Tests.**
+  - 4 tests unitaires de traduction (79 au total).
+  - `tests/e2e/french.spec.mjs` : langue, bascule, arbre, sélecteur et audits.
+  - 158 tests e2e passent sous Chrome et Firefox.
+
+**Choix assumés :**
+- Le logo bleu marine est conservé (identité posée au commit précédent).
+- La 3D décorative est écartée (voir 4.4).
+- La barre d'outils reste un rail latéral : la pilule flottante et le menu `/` dans la feuille sont reportés au sprint 4.
+
 ### Relevé, à arbitrer (non corrigé)
 
 - **« Importer » depuis la bibliothèque ajoute le fichier au dernier livre ouvert**, et non à un nouveau livre. Ce choix est défendable, mais il surprend. Il faut au moins l'annoncer dans la notification.

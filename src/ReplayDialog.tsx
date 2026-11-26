@@ -4,6 +4,7 @@ import { replayScene, type ReplayScene } from "./replayScene";
 import { recordReplay, videoTypes } from "./replayVideo";
 import { download } from "./useDrawingFiles";
 import type { DrawingPage } from "./project";
+import { t } from "./i18n";
 
 function clock(ms: number) {
   const seconds = Math.floor(ms / 1000);
@@ -53,7 +54,7 @@ export function ReplayDialog({
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setMessage("Could not open this sheet for replay.");
+          setMessage(t("Could not open this sheet for replay."));
       });
     return () => {
       controller.abort();
@@ -101,7 +102,7 @@ export function ReplayDialog({
         setMessage(
           error instanceof Error
             ? error.message
-            : "Could not export the video.",
+            : t("Could not export the video."),
         );
     } finally {
       exportController.current = null;
@@ -113,8 +114,12 @@ export function ReplayDialog({
     }
   }
   return (
-    <CommandDialog id="replay-title" title="Sheet replay" close={close}>
-      <div className="replay-screen" ref={host} aria-label="Replay preview" />
+    <CommandDialog id="replay-title" title={t("Sheet replay")} close={close}>
+      <div
+        className="replay-screen"
+        ref={host}
+        aria-label={t("Replay preview")}
+      />
       <div className="replay-controls">
         <button
           className="secondary-button"
@@ -125,10 +130,10 @@ export function ReplayDialog({
             setPlaying(!playing);
           }}
         >
-          {playing ? "Pause" : "Play"}
+          {playing ? t("Pause") : t("Play")}
         </button>
         <label>
-          Speed{" "}
+          {t("Speed")}{" "}
           <select
             value={speed}
             disabled={exporting}
@@ -147,7 +152,7 @@ export function ReplayDialog({
       </div>
       <input
         type="range"
-        aria-label="Replay position"
+        aria-label={t("Replay position")}
         min={0}
         max={scene?.duration ?? 1}
         value={Math.round(time)}
@@ -159,7 +164,7 @@ export function ReplayDialog({
       />
       <div className="replay-controls">
         <label>
-          Video resolution{" "}
+          {t("Video resolution")}{" "}
           <select
             value={height}
             disabled={exporting}
@@ -174,7 +179,7 @@ export function ReplayDialog({
             className="secondary-button"
             onClick={() => exportController.current?.abort()}
           >
-            Cancel export
+            {t("Cancel export")}
           </button>
         ) : (
           <button
@@ -182,20 +187,20 @@ export function ReplayDialog({
             disabled={!scene || !supported}
             onClick={() => void saveVideo()}
           >
-            Export video
+            {t("Export video")}
           </button>
         )}
       </div>
       {exporting && (
         <progress
-          aria-label="Video export progress"
+          aria-label={t("Video export progress")}
           value={time}
           max={scene?.duration}
         />
       )}
       {(!supported || message) && (
         <p role="status">
-          {message || "Video recording is unavailable in this browser."}
+          {message || t("Video recording is unavailable in this browser.")}
         </p>
       )}
     </CommandDialog>

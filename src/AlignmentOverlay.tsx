@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { guideLabel, rulerTicks, type Axis, type Guide } from "./alignment";
 import type { DrawingAlignment } from "./useDrawingAlignment";
+import { t } from "./i18n";
 
 type View = { x: number; y: number; zoom: number };
 type Drag = { pointer: number; axis: Axis; offset: number; previous?: Guide };
@@ -160,7 +161,11 @@ function SheetRulers({
             key={axis}
             className={`ruler ruler-${axis}`}
             role="group"
-            aria-label={`${orientation === "horizontal" ? "Horizontal" : "Vertical"} ruler (px)`}
+            aria-label={
+              orientation === "horizontal"
+                ? t("Horizontal ruler (px)")
+                : t("Vertical ruler (px)")
+            }
             onPointerDown={(event) => start(event, axis)}
           >
             {rulerTicks(size[axis], view[axis], view.zoom)
@@ -186,8 +191,12 @@ function SheetRulers({
                     key={guide.value}
                     className="ruler-handle"
                     type="button"
-                    aria-label={`Move ${guideLabel(guide)}`}
-                    title={`${guideLabel(guide)} · Delete to remove`}
+                    aria-label={t("Move {guideLabel}", {
+                      guideLabel: guideLabel(guide),
+                    })}
+                    title={t("{guideLabel} · Delete to remove", {
+                      guideLabel: guideLabel(guide),
+                    })}
                     data-guide-value={guide.value}
                     style={{ [position]: pixel }}
                     onKeyDown={(event) => {

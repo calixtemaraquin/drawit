@@ -117,9 +117,12 @@ test("library shows the last edited sheet and keeps its modification date when b
       "border-top-width",
       "1px",
     );
-    await expect(pick.locator(".cover-sheet")).not.toHaveCSS(
-      "box-shadow",
-      "none",
+    // The book is a stack of paper: the sheet casts the shadow and a second
+    // sheet peeks out behind it when the book has several.
+    await expect(picture).not.toHaveCSS("box-shadow", "none");
+    await expect(pick.locator(".cover-sheet")).toHaveAttribute(
+      "data-stack",
+      "true",
     );
     await expect(pick.locator("..").locator("time")).toHaveAttribute(
       "datetime",

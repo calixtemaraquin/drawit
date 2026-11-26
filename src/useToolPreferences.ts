@@ -8,6 +8,7 @@ import {
   type BrushSettings,
   type ToolPreferences,
 } from "./toolPreferences";
+import { t } from "./i18n";
 
 type Mutation = (preferences: ToolPreferences) => ToolPreferences;
 
@@ -20,7 +21,7 @@ export function useToolPreferences(notify: (message: string) => void) {
   const save = useCallback(
     (value: ToolPreferences) => {
       void writeToolPreferences(value).catch(() =>
-        notify("Could not save tool preferences on this device."),
+        notify(t("Could not save tool preferences on this device.")),
       );
     },
     [notify],
