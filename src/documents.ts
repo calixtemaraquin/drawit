@@ -1,5 +1,8 @@
 import {
   FabricImage,
+  Group,
+  Path,
+  Rect,
   StaticCanvas,
   util,
   type Canvas,
@@ -14,13 +17,47 @@ import {
 import { sheetBounds } from "./sheetBounds";
 import { startPdf } from "./pdfReader";
 import { MAX_PDF_IMPORT_PAGES } from "./pdfPageRange";
+import { paperStrokes } from "./paper";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import type { Exercise } from "./exerciseDetection";
 import { dataUrl } from "./storageAssets";
 import { t } from "./i18n";
 
+// Ruled or squared paper, drawn as vector paths over the sheet area.
+export function paperBackground(
+  page: Pick<DrawingPage, "paper" | "width" | "height">,
+) {
+  const strokes = paperStrokes(page.paper, page.width, page.height);
+  if (!strokes.length) return undefined;
+  const area = new Rect({
+    left: 0,
+    top: 0,
+    width: page.width,
+    height: page.height,
+    fill: "",
+    strokeWidth: 0,
+  });
+  const lines = strokes
+    .filter((stroke) => stroke.d)
+    .map(
+      (stroke) =>
+        new Path(stroke.d, {
+          fill: "",
+          stroke: stroke.color,
+          strokeWidth: stroke.width,
+          strokeLineCap: stroke.dots ? "round" : "butt",
+        }),
+    );
+  return new Group([area, ...lines], {
+    left: 0,
+    top: 0,
+    selectable: false,
+    evented: false,
+  });
+}
+
 async function documentBackground(page: DrawingPage, signal?: AbortSignal) {
-  if (!page.document) return undefined;
+  if (!page.document) return paperBackground(page);
   const background = await FabricImage.fromURL(page.document.src, { signal });
   background.set({
     left: 0,

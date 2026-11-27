@@ -58,6 +58,10 @@ import {
   Lock,
   MessageSquareText,
   Shapes,
+  Sigma,
+  NotebookPen,
+  Scissors,
+  FileText,
 } from "lucide-react";
 
 const icons = {
@@ -119,6 +123,10 @@ const icons = {
   lock: Lock,
   annotations: MessageSquareText,
   shapes: Shapes,
+  equation: Sigma,
+  paper: NotebookPen,
+  clip: Scissors,
+  exercise: FileText,
 };
 export type IconName = keyof typeof icons;
 export function Icon({

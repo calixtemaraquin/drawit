@@ -1,4 +1,5 @@
 import type { PDFPageProxy } from "pdfjs-dist";
+import { pdfSourceBytes, startPdf } from "./pdfReader";
 import { t } from "./i18n";
 export type ClipPoint = { x: number; y: number };
 export type ClipRegion = ClipPoint & { width: number; height: number };
@@ -87,7 +88,6 @@ export async function renderPdfRegion(
   pageNumber: number,
   region: ClipRegion,
 ): Promise<Blob> {
-  const { pdfSourceBytes, startPdf } = await import("./pdfReader");
   const task = await startPdf(pdfSourceBytes(source));
   let canvas: HTMLCanvasElement | undefined;
   try {

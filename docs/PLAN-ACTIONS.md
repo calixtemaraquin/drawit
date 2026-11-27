@@ -99,6 +99,29 @@ Quand la feuille courante contenait des objets, même entièrement effacés, l'i
 - La 3D décorative est écartée (voir 4.4).
 - La barre d'outils reste un rail latéral : la pilule flottante et le menu `/` dans la feuille sont reportés au sprint 4.
 
+### Sprint 4 : livré
+
+- **Équations LaTeX** (`equations.ts`, `EquationDialog.tsx`, `useDrawingEquations.ts`).
+  - **Éditeur** : `Ctrl+M` ouvre un éditeur avec aperçu en direct, barre de symboles (fraction, racine, puissance, indice, somme, intégrale, limite, vecteur, ℝ, grec…) et trois tailles. `Entrée` insère, et un double-clic modifie.
+  - **Rendu** : MathJax (chargé à la demande, 1,3 Mo à part) produit des chemins vectoriels Fabric. L'export PDF les garde en vectoriel ; c'est vérifié par un test qui contrôle l'absence d'image dans le PDF.
+  - **Erreurs** : une erreur TeX s'affiche (« Erreur dans la formule : Missing close brace ») et bloque l'insertion.
+- **Papiers** (`paper.ts`) : uni, ligné, quadrillé 5 mm, Seyès (2 mm, 8 mm, marge rouge), millimétré, pointé. Ils sont tracés à l'échelle (le grand côté de la feuille vaut 297 mm) et visibles dans les aperçus et tous les exports. On les choisit dans le panneau Feuilles, la palette ou le menu `/`.
+- **Menu `/`** (`InsertMenu.tsx`) au curseur, filtrable en français ou en anglais : équation, texte, tableau, exercice ou extrait d'un PDF, image, note, case à cocher, papiers, nouvelle feuille. L'équation s'insère à l'endroit pointé.
+- **Corrigé en route** :
+  - Sous Firefox, l'équation ne s'insérait pas : l'attribut `xmlns` était en double dans le SVG, ce que le lecteur XML strict refuse.
+  - Le build signalait un import dynamique inutile, et la limite de taille de la version autonome a été ajustée.
+- **Tests.**
+  - 6 tests unitaires de papier (85 au total).
+  - `tests/e2e/math.spec.mjs` : insertion, édition, erreurs, export vectoriel, menu `/`, papier persistant.
+  - 164 tests e2e passent sous Chrome et Firefox.
+
+**Choix assumés :**
+- La barre d'outils reste un rail vertical flottant. Une pilule en bas entrerait en conflit avec la navigation des feuilles et la barre mobile, et masquerait le bas de la feuille où l'on écrit.
+- Pas de barre contextuelle au-dessus de la sélection pour l'instant. Une équation se modifie par double-clic ou par la palette (« Modifier l'équation »).
+- Les feuilles libres sans équation ni annotation restent exportées en image, comme avant : c'est un choix testé du projet.
+- Le grapheur `y = f(x)`, les outils de géométrie et les blocs de code ne sont pas faits : à placer dans un sprint suivant.
+- La version autonome `Drawit.html` pèse 4,9 Mo, car elle embarque MathJax.
+
 ### Relevé, à arbitrer (non corrigé)
 
 - **« Importer » depuis la bibliothèque ajoute le fichier au dernier livre ouvert**, et non à un nouveau livre. Ce choix est défendable, mais il surprend. Il faut au moins l'annoncer dans la notification.

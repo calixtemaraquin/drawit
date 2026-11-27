@@ -10,7 +10,8 @@ export default defineConfig(({ mode }) => ({
           outDir: "dist/portable",
           assetsInlineLimit: (filePath) => /\.(webp|woff2)$/.test(filePath),
           rollupOptions: { output: { inlineDynamicImports: true } },
-          chunkSizeWarningLimit: 3000,
+          // The single-file build carries PDF.js and MathJax.
+          chunkSizeWarningLimit: 6000,
         }
       : { chunkSizeWarningLimit: 1500 },
 }));

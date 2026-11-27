@@ -1,0 +1,74 @@
+.insert-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.insert-menu {
+  position: fixed;
+  z-index: 141;
+  display: grid;
+  width: min(300px, calc(100vw - 16px));
+  max-height: min(380px, calc(100dvh - 16px));
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-float);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.insert-menu input {
+  margin: 6px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.insert-menu input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.insert-menu ul {
+  margin: 0;
+  padding: 2px 6px 6px;
+  overflow: auto;
+  list-style: none;
+}
+.insert-menu li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.insert-menu li svg {
+  color: var(--muted);
+}
+.insert-menu li[aria-selected="true"] {
+  background: var(--surface-selected);
+}
+.insert-menu li[aria-selected="true"] svg {
+  color: var(--accent);
+}
+.insert-menu li span {
+  flex: 1;
+}
+.insert-menu kbd {
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+}
+.insert-menu .insert-empty {
+  color: var(--muted);
+  cursor: default;
+}

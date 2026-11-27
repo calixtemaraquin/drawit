@@ -8,6 +8,7 @@ import {
 } from "./exerciseDetection";
 import { canvasPng, renderPageRegion } from "./pdfClip";
 import { readPageLines } from "./pdfPageText";
+import { pdfSourceBytes, startPdf } from "./pdfReader";
 import { t } from "./i18n";
 
 export const EXERCISE_SCAN_PAGES = 80;
@@ -140,7 +141,6 @@ export function exercisesInSource(source: string) {
   let job = sourceExercises.get(source);
   if (!job) {
     job = (async () => {
-      const { pdfSourceBytes, startPdf } = await import("./pdfReader");
       const task = await startPdf(pdfSourceBytes(source));
       try {
         return await findExercises(await task.promise);

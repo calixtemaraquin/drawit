@@ -1,0 +1,113 @@
+.command-dialog.equation-dialog {
+  width: min(640px, calc(100vw - 28px));
+}
+.equation-dialog form {
+  display: grid;
+  gap: 12px;
+}
+.equation-field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.command-dialog .equation-field textarea {
+  width: 100%;
+  min-height: 74px;
+  padding: 9px 11px;
+  resize: vertical;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font:
+    14px/1.5 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+}
+.equation-field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.equation-snippets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.equation-snippets button {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", serif;
+  font-size: 15px;
+}
+.equation-snippets button:hover {
+  background: var(--surface-raised);
+}
+/* The preview sits on paper, as the equation will on the sheet. */
+.equation-preview {
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+  max-height: 34dvh;
+  padding: 16px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #6b6963;
+  font-size: 13px;
+}
+.equation-preview img {
+  max-width: 100%;
+  height: auto;
+  max-height: 30dvh;
+}
+.equation-dialog [role="status"] {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.equation-dialog .equation-error {
+  color: var(--danger);
+}
+.equation-sizes {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.equation-sizes legend {
+  float: left;
+  margin-right: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.equation-sizes label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.equation-sizes label[data-selected] {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+}
+.command-dialog .equation-sizes input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}

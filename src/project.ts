@@ -1,5 +1,6 @@
 import type { Canvas } from "fabric";
 import type { Guide } from "./alignment";
+import { isPaper, type Paper } from "./paper";
 import { t } from "./i18n";
 
 export type PdfOriginal = {
@@ -14,6 +15,7 @@ export type DrawingPage = {
   width: number;
   height: number;
   guides?: Guide[];
+  paper?: Paper;
   updatedAt?: number;
   document?: {
     src: string;
@@ -198,6 +200,9 @@ function normalizePage(page: DrawingPage, pdfSources: unknown): DrawingPage {
     width: page.document ? (page.width ?? 1000) : size.width,
     height: page.document ? (page.height ?? 700) : size.height,
     ...(page.document ? { document: page.document } : {}),
+    ...(!page.document && isPaper(page.paper) && page.paper !== "plain"
+      ? { paper: page.paper }
+      : {}),
     ...(guides.length ? { guides } : {}),
     ...(Number.isFinite(page.updatedAt) && (page.updatedAt ?? 0) > 0
       ? { updatedAt: page.updatedAt }

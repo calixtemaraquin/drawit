@@ -36,6 +36,8 @@ declare module "fabric" {
     pdfClip?: PdfClipSource;
     tableRows?: number;
     tableColumns?: number;
+    latex?: string;
+    equationSize?: number;
   }
   interface SerializedObjectProps {
     id?: string;
@@ -43,6 +45,8 @@ declare module "fabric" {
     pdfClip?: PdfClipSource;
     tableRows?: number;
     tableColumns?: number;
+    latex?: string;
+    equationSize?: number;
   }
 }
 BaseFabricObject.customProperties = [
@@ -51,6 +55,8 @@ BaseFabricObject.customProperties = [
   "pdfClip",
   "tableRows",
   "tableColumns",
+  "latex",
+  "equationSize",
   "annotationKind",
   "noteText",
   "userGroup",

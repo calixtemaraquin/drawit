@@ -1,0 +1,129 @@
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "./icons";
+import { t } from "./i18n";
+import "./insert-menu.css";
+
+export type InsertItem = {
+  id: string;
+  label: string;
+  icon: IconName;
+  hint?: string;
+  keywords?: string;
+  run: () => void;
+};
+
+const normalize = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+// A small menu opened with "/" at the pointer, like a slash command.
+export function InsertMenu({
+  at,
+  items,
+  close,
+}: {
+  at: { x: number; y: number };
+  items: InsertItem[];
+  close: () => void;
+}) {
+  const id = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const [position, setPosition] = useState(at);
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const matches = items.filter((item) => {
+    const text = normalize(`${item.label} ${item.keywords ?? ""}`);
+    return words.every((word) => text.includes(word));
+  });
+  const current = Math.min(active, matches.length - 1);
+
+  // Keep the menu on screen: flip above or left of the pointer when needed.
+  useLayoutEffect(() => {
+    const node = panel.current;
+    if (!node) return;
+    const { width, height } = node.getBoundingClientRect();
+    setPosition({
+      x: Math.max(8, Math.min(at.x, innerWidth - width - 8)),
+      y: at.y + height + 8 > innerHeight ? Math.max(8, at.y - height) : at.y,
+    });
+  }, [at]);
+
+  function run(item: InsertItem | undefined) {
+    if (!item) return;
+    close();
+    item.run();
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="insert-backdrop"
+        aria-label={t("Close menu")}
+        tabIndex={-1}
+        onClick={close}
+      />
+      <div
+        ref={panel}
+        className="insert-menu"
+        role="dialog"
+        aria-label={t("Insert")}
+        style={{ left: position.x, top: position.y }}
+      >
+        <input
+          autoFocus
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={`${id}-list`}
+          aria-activedescendant={
+            matches[current] ? `${id}-${matches[current].id}` : undefined
+          }
+          aria-label={t("Search what to insert")}
+          placeholder={t("Insert…")}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActive(0);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              const step = event.key === "ArrowDown" ? 1 : -1;
+              setActive(
+                (current + step + matches.length) % Math.max(1, matches.length),
+              );
+            } else if (event.key === "Enter") {
+              event.preventDefault();
+              run(matches[current]);
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              close();
+            } else if (event.key === "Backspace" && !query) close();
+          }}
+        />
+        <ul id={`${id}-list`} role="listbox" aria-label={t("Insert")}>
+          {matches.map((item, index) => (
+            <li
+              key={item.id}
+              id={`${id}-${item.id}`}
+              role="option"
+              aria-selected={index === current}
+              onPointerMove={() => setActive(index)}
+              onClick={() => run(item)}
+            >
+              <Icon name={item.icon} size={18} />
+              <span>{item.label}</span>
+              {item.hint && <kbd>{item.hint}</kbd>}
+            </li>
+          ))}
+          {!matches.length && (
+            <li className="insert-empty" role="presentation">
+              {t("Nothing to insert by that name.")}
+            </li>
+          )}
+        </ul>
+      </div>
+    </>
+  );
+}

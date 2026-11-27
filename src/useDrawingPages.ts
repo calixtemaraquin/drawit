@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { blankPage, rememberDeletedPage, type DeletedPage } from "./project";
-import { loadPage, restorePage } from "./documents";
+import { loadPage, paperBackground, restorePage } from "./documents";
+import type { Paper } from "./paper";
 import type { DrawingSession, SheetDeletion } from "./useDrawingSession";
 import type { DrawingView } from "./useDrawingView";
 import type { DrawingTools } from "./useDrawingTools";
@@ -67,6 +68,25 @@ export function useDrawingPages({
       persist();
     },
     [busy, pagesRef, persist, setPages],
+  );
+  const setPaper = useCallback(
+    (paper: Paper) => {
+      const c = canvas.current;
+      const page = pagesRef.current.find((p) => p.id === activeRef.current);
+      if (!c || !page || page.document || busy.current) return;
+      if ((page.paper ?? "plain") === paper) return;
+      const next = { ...page, updatedAt: Date.now() };
+      if (paper === "plain") delete next.paper;
+      else next.paper = paper;
+      pagesRef.current = pagesRef.current.map((p) =>
+        p.id === page.id ? next : p,
+      );
+      setPages(pagesRef.current);
+      c.backgroundImage = paperBackground(next);
+      c.requestRenderAll();
+      persist();
+    },
+    [activeRef, busy, canvas, pagesRef, persist, setPages],
   );
   const switchPage = useCallback(
     async (id: string) => {
@@ -371,6 +391,7 @@ export function useDrawingPages({
   }, [activeRef, deletePage, restore, restoredDeletion]);
   return {
     renamePage,
+    setPaper,
     duplicatePage,
     reorderPage,
     movePageBy,

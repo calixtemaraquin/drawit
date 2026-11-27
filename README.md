@@ -17,6 +17,14 @@ Open the local address printed by Vite. For a release build, run `npm run build`
 
 Choose **New sheet** to draw or **Import a file** to open a PDF, an image, or a saved `.drawit.json` book. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one. Use **Sheets** in the editor to name, duplicate, or reorder them.
 
+## Write maths and choose paper
+
+Press **/** on a sheet to open the insert menu at the pointer: equation, text, table, an exercise or clip from a PDF, an image, a note, a checkbox, paper, or a new sheet. Type to filter, then press Enter.
+
+**Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.
+
+Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it under **Sheets → Paper**, in the command palette, or from the **/** menu. Paper appears in previews and every export.
+
 ## Import one exercise
 
 When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question 3` or numbered titles like `2. Entiers signés`, the picker opens on **Exercises**. Choose one or more exercises, then where to place each one:

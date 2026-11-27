@@ -14,6 +14,7 @@ function sameContent(a: DrawingPage, b: DrawingPage) {
   return (
     a.json === b.json &&
     a.document === b.document &&
+    a.paper === b.paper &&
     a.width === b.width &&
     a.height === b.height
   );

@@ -1,5 +1,9 @@
 import { PdfClipDialog } from "./PdfClipDialog";
 import { PdfImportDialog } from "./PdfImportDialog";
+import { EquationDialog } from "./EquationDialog";
+import { InsertMenu, type InsertItem } from "./InsertMenu";
+import { PAPERS } from "./paper";
+import type { EquationTarget } from "./useDrawingEquations";
 import type { OpenedPdf } from "./documents";
 import { StudioProvider } from "./studioContexts";
 import { useStudioAction } from "./useStudioAction";
@@ -15,7 +19,7 @@ import { StudioCanvas } from "./StudioCanvas";
 import { StudioFooter } from "./StudioFooter";
 import { StudioDialogs } from "./StudioDialogs";
 import { CommandPalette, ShortcutSettings } from "./CommandDialogs";
-import { shortcutFor, shortcutLabel } from "./commands";
+import { definitions, shortcutFor, shortcutLabel } from "./commands";
 import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
@@ -64,6 +68,45 @@ export default function App() {
   const [tableDraft, setTableDraft] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
   const [pendingPdf, setPendingPdf] = useState<OpenedPdf | null>(null);
+  const [equation, setEquation] = useState<{
+    target?: EquationTarget;
+    point?: { x: number; y: number };
+  } | null>(null);
+  const [insertAt, setInsertAt] = useState<{ x: number; y: number } | null>(
+    null,
+  );
+  const pointer = useRef<{ x: number; y: number }>(undefined);
+  useEffect(() => {
+    const stage = d.stageEl.current;
+    if (!stage) return;
+    const track = (event: PointerEvent) => {
+      pointer.current = { x: event.clientX, y: event.clientY };
+    };
+    const leave = () => (pointer.current = undefined);
+    stage.addEventListener("pointermove", track);
+    stage.addEventListener("pointerleave", leave);
+    return () => {
+      stage.removeEventListener("pointermove", track);
+      stage.removeEventListener("pointerleave", leave);
+    };
+  }, [d.stageEl]);
+  const sheetPoint = (client: { x: number; y: number }) => {
+    const rect = d.stageEl.current?.getBoundingClientRect();
+    if (!rect) return undefined;
+    return {
+      x: (client.x - rect.left - d.view.x) / d.view.zoom,
+      y: (client.y - rect.top - d.view.y) / d.view.zoom,
+    };
+  };
+  const { watchEquationEdits } = d;
+  useEffect(
+    () =>
+      watchEquationEdits((target) => {
+        setMenu(null);
+        setEquation({ target });
+      }),
+    [watchEquationEdits],
+  );
   const [rows, setRows] = useState(3);
   const [columns, setColumns] = useState(3);
   const helpDialog = useRef<HTMLDialogElement>(null);
@@ -300,6 +343,35 @@ export default function App() {
         setSettingsCollapsed(false);
       },
       table: () => setMenu("table"),
+      ...Object.fromEntries(
+        PAPERS.map((paper) => [
+          `paper-${paper}`,
+          !!currentPage && !currentPage.document && (() => d.setPaper(paper)),
+        ]),
+      ),
+      "insert-menu": () => {
+        if (!d.canReload()) return;
+        const rect = d.stageEl.current?.getBoundingClientRect();
+        if (!rect) return;
+        setMenu(null);
+        setInsertAt(
+          pointer.current ?? {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 3,
+          },
+        );
+      },
+      equation: () => {
+        if (!d.canReload()) return;
+        setMenu(null);
+        setEquation({});
+      },
+      "edit-equation":
+        !!d.selectedEquation() &&
+        (() => {
+          const target = d.selectedEquation();
+          if (target && d.canReload()) setEquation({ target });
+        }),
       "table-cells": !!d.selectedTable && openTableEditor,
       signature: () => {
         d.setTool("signature");
@@ -329,6 +401,85 @@ export default function App() {
     return true;
   });
   const closeCommandDialog = () => setCommandDialog(undefined);
+  const insertItems = (at: { x: number; y: number }): InsertItem[] => [
+    {
+      id: "equation",
+      label: t("Equation"),
+      icon: "equation",
+      hint: shortcut("equation"),
+      keywords: "latex math maths formule formula équation",
+      run: () => setEquation({ point: sheetPoint(at) }),
+    },
+    {
+      id: "text",
+      label: t("Text"),
+      icon: "text",
+      hint: shortcut("text"),
+      keywords: "texte",
+      run: () => d.setTool("text"),
+    },
+    {
+      id: "table",
+      label: t("Table"),
+      icon: "table",
+      keywords: "tableau grille grid",
+      run: () => setMenu("table"),
+    },
+    {
+      id: "exercise",
+      label: t("Exercise from a PDF"),
+      icon: "exercise",
+      keywords: "exercice cours sujet td pdf import",
+      run: openImport,
+    },
+    {
+      id: "clip",
+      label: t("Clip from PDF"),
+      icon: "clip",
+      keywords: "extrait clip pdf",
+      run: () => setCommandDialog("clip"),
+    },
+    {
+      id: "image",
+      label: t("Image"),
+      icon: "image",
+      keywords: "photo png jpeg capture",
+      run: openImport,
+    },
+    {
+      id: "note",
+      label: t("Note"),
+      icon: "note",
+      keywords: "commentaire comment",
+      run: () => d.setTool("note"),
+    },
+    {
+      id: "check",
+      label: t("Checkbox"),
+      icon: "checkbox",
+      keywords: "case coche check",
+      run: () => d.setTool("check"),
+    },
+    ...(currentPage && !currentPage.document
+      ? PAPERS.map((paper): InsertItem => ({
+          id: `paper-${paper}`,
+          label:
+            definitions.find((item) => item.id === `paper-${paper}`)?.label ??
+            paper,
+          icon: "paper",
+          keywords: "papier paper fond background",
+          run: () => d.setPaper(paper),
+        }))
+      : []),
+    {
+      id: "sheet",
+      label: t("New sheet"),
+      icon: "plus",
+      hint: shortcut("new-sheet"),
+      keywords: "feuille page",
+      run: d.addPage,
+    },
+  ];
 
   return (
     <StudioProvider model={d}>
@@ -543,6 +694,27 @@ export default function App() {
               setPendingPdf(null);
               void pendingPdf.destroy();
             }}
+          />
+        )}
+        {insertAt && (
+          <InsertMenu
+            at={insertAt}
+            close={() => setInsertAt(null)}
+            items={insertItems(insertAt)}
+          />
+        )}
+        {equation && (
+          <EquationDialog
+            initial={equation.target}
+            submit={(tex, size) =>
+              d.placeEquation(
+                tex,
+                size,
+                equation.point,
+                equation.target?.object,
+              )
+            }
+            close={() => setEquation(null)}
           />
         )}
         {commandDialog === "clip" && (

@@ -29,6 +29,7 @@ import { PDF_TEXT_HIGHLIGHT } from "./pdfHighlights";
 import { vectorClip } from "./pdfClipping";
 import { drawPdfNote } from "./pdfNotes";
 import { sheetBounds } from "./sheetBounds";
+import { paperBackground } from "./documents";
 import type { DrawingPage } from "./project";
 import { drawTextLines, prepareText, type PdfFonts } from "./pdfText";
 
@@ -355,6 +356,9 @@ export async function drawPDFAnnotations(
       concatTransformationMatrix(...transform),
     );
     const layer = { transform, grouped: false, opacity: 1 };
+    const paper =
+      original || sheet.document ? undefined : paperBackground(sheet);
+    if (paper) await drawObject(page, paper, bounds, fonts, images, layer);
     for (const object of objects)
       await drawObject(page, object, bounds, fonts, images, layer);
     page.pushOperators(popGraphicsState());

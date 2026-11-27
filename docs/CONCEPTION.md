@@ -10,6 +10,12 @@ The interface is a desk around paper. Chrome uses warm neutrals (desk `#f7f7f5`,
 
 Public Sans Variable sets the interface at 400 to 700. It ships with the app, so it also works offline and in `Drawit.html`. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
 
+## Equations and paper
+
+Equations load MathJax on first use. TeX becomes SVG with one path per glyph, which Fabric groups into vector paths. The group keeps its TeX source and size, so a double-click reopens the editor. A sheet that contains an equation uses the vector PDF export. The preview is an image, so links in TeX cannot run.
+
+Paper is a property of free sheets, not an object. `src/paper.ts` turns it into vector strokes, with the long side of a sheet standing for 297 mm. The canvas draws them as the sheet background, so previews, PNG, SVG and PDF exports include the paper without storing it in the drawing.
+
 ## Language
 
 The interface follows the browser language: French when the first preferred language is French, English otherwise. **Settings → Language** overrides it and reloads the app after saving. The code passes English text to `t()` from `src/i18n.ts`, and `src/locales/fr.ts` maps it to French. A unit test checks that every text has a translation with the same placeholders, and that French uses no-break spaces before double punctuation. Default names such as `Sheet 1` and `Untitled book` follow the language in use when they are created.

@@ -35,7 +35,7 @@ export function CommandDialog({
     const node = dialog.current;
     if (!node) return;
     node.showModal();
-    node.querySelector("input")?.focus();
+    node.querySelector<HTMLElement>("input, textarea")?.focus();
     return () => node.close();
   }, []);
   return (

@@ -7,7 +7,17 @@ import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
 import { useSheetDrag } from "./useSheetDrag";
 import type { SheetThumbnails } from "./sheetThumbnails";
 import type { DrawingPage } from "./project";
+import type { Paper } from "./paper";
 import { plural, t } from "./i18n";
+
+export const PAPER_OPTIONS: [Paper, string][] = [
+  ["plain", t("Plain")],
+  ["lines", t("Lined")],
+  ["squares", t("Squared (5 mm)")],
+  ["seyes", t("Seyès")],
+  ["graph", t("Graph paper (mm)")],
+  ["dots", t("Dot grid")],
+];
 
 const SheetPreview = memo(function SheetPreview({
   cache,
@@ -44,6 +54,7 @@ export function SheetPanel({
   const bookState = useStudioBooks();
   const pages = sheets.pages;
   const activePage = sheets.activePage;
+  const current = pages.find((page) => page.id === activePage);
   const reorderPage = sheets.reorderPage;
   const loading = bookState.loading;
   const drag = useSheetDrag(pages, reorderPage);
@@ -99,6 +110,25 @@ export function SheetPanel({
           onBlur={() => void bookState.flushProject()}
           aria-label={t("Sheet name")}
         />
+      </label>
+      <label className="sheet-rename">
+        {t("Paper")}
+        <select
+          value={current?.paper ?? "plain"}
+          onChange={(event) => sheets.setPaper(event.target.value as Paper)}
+          disabled={loading || !current || !!current.document}
+          title={
+            current?.document
+              ? t("PDF sheets keep their own background.")
+              : undefined
+          }
+        >
+          {PAPER_OPTIONS.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="sheet-rename">
         {t("New sheet size")}

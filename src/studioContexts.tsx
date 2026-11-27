@@ -71,6 +71,7 @@ const [Sheets, useStudioSheets] = domain("Sheets", (d) =>
     "duplicatePage",
     "deletedPages",
     "renamePage",
+    "setPaper",
     "restoreDeletedPage",
     "sheetSize",
     "setSheetSize",
