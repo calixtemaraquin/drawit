@@ -385,12 +385,13 @@
 .empty-canvas .sheet-start ul {
   color: var(--muted);
 }
+/* The sheet stays white paper in both themes, so its keys use paper colours. */
 .empty-canvas .sheet-start kbd {
-  padding: 1px 4px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--app-ground);
-  color: var(--ink);
+  padding: 1px 5px;
+  border: 1px solid #dcd9d2;
+  border-radius: 4px;
+  background: #f4f3f0;
+  color: #2c2b28;
 }
 .pdf-text-selection,
 .pdf-text-layer {

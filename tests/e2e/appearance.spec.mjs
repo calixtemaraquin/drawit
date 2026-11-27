@@ -74,6 +74,17 @@ for (const colorScheme of ["light", "dark"]) {
     await audit(page);
     await auditIcon(launcher.locator("svg"), launcher);
     await page.getByRole("button", { name: "Resume drawing" }).click();
+    // The empty sheet stays white paper, so its shortcut keys must too.
+    const key = page.locator(".empty-canvas .sheet-start kbd").first();
+    await expect(key).toBeVisible();
+    const [text, paper] = await key.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return [style.color, style.backgroundColor];
+    });
+    const [light, dark] = [luminance(text), luminance(paper)].sort(
+      (a, b) => b - a,
+    );
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
     await page.getByRole("button", { name: "Show tool settings" }).click();
     await audit(page);
     await auditIcon(
