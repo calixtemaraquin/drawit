@@ -14,6 +14,8 @@ export function useDrawingPersistence({
   deletedRef,
   nextPageNumber,
   projectIdRef,
+  bookVersionRef,
+  setProjectId,
   setLibrary,
   setFolders,
   busy,
@@ -43,11 +45,20 @@ export function useDrawingPersistence({
   const saveNow = useCallback(async () => {
     const revision = saveRevision.current;
     try {
-      const index = await storeProject(
+      const cursor = bookVersionRef.current;
+      if (!cursor) throw new Error(t("Book not found"));
+      const { index, forked } = await storeProject(
         projectData(),
-        projectIdRef.current,
+        cursor,
         modifiedAt.current,
       );
+      if (cursor !== bookVersionRef.current) return true;
+      if (forked) {
+        projectIdRef.current = cursor.id;
+        setProjectId(cursor.id);
+        setLibrary(index.entries);
+        notify(t("Concurrent changes saved in a recovered copy."));
+      }
       requestStoragePersistence();
       if (revision === saveRevision.current) {
         modifiedAt.current = undefined;
@@ -61,7 +72,15 @@ export function useDrawingPersistence({
         setSaveState(t("Storage unavailable. Download a copy."));
       return false;
     }
-  }, [projectData, projectIdRef, setFolders, setLibrary]);
+  }, [
+    projectData,
+    projectIdRef,
+    bookVersionRef,
+    setProjectId,
+    notify,
+    setFolders,
+    setLibrary,
+  ]);
   const persist = useCallback(
     (modified = true) => {
       clearTimeout(saveTimer.current);

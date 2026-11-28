@@ -40,6 +40,7 @@ export function useDrawingBooks({
   nameRef,
   setName,
   projectIdRef,
+  bookVersionRef,
   setProjectId,
   library,
   setLibrary,
@@ -70,6 +71,7 @@ export function useDrawingBooks({
       restoredDeletion.current = null;
       pageViews.current = {};
       recentDeletion.current = false;
+      bookVersionRef.current = stored.version;
       projectIdRef.current = stored.activeId;
       setProjectId(stored.activeId);
       setLibrary(stored.entries);
@@ -96,6 +98,7 @@ export function useDrawingBooks({
       pageViews,
       pagesRef,
       projectIdRef,
+      bookVersionRef,
       recentDeletion,
       restoredDeletion,
       setActivePage,
@@ -144,6 +147,7 @@ export function useDrawingBooks({
       configure,
       notify,
       projectIdRef,
+
       restoring,
       saveNow,
       saveTimer,
@@ -235,6 +239,7 @@ export function useDrawingBooks({
       notify,
       openProject,
       projectIdRef,
+
       setFolders,
       setLibrary,
     ],

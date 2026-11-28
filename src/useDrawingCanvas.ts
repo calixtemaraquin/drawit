@@ -94,6 +94,7 @@ export function useDrawingCanvas({
   nameRef,
   setName,
   projectIdRef,
+  bookVersionRef,
   setProjectId,
   setLibrary,
   setFolders,
@@ -168,6 +169,7 @@ export function useDrawingCanvas({
         if (disposed) return;
         const project = stored?.project || initial;
         if (stored) {
+          bookVersionRef.current = stored.version;
           projectIdRef.current = stored.activeId;
           setProjectId(stored.activeId);
           setLibrary(stored.entries);
@@ -462,6 +464,7 @@ export function useDrawingCanvas({
     busy,
     setLoading,
     projectIdRef,
+    bookVersionRef,
     setProjectId,
     setLibrary,
     setFolders,

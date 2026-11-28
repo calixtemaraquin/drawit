@@ -3,7 +3,7 @@ import { useMobileLayout } from "./mobileLayout";
 import type { Canvas } from "fabric";
 import type { ObjectHistory } from "./history";
 import type { SerializedObject } from "./canvasHistory";
-import type { FolderEntry, LibraryEntry } from "./storage";
+import type { BookVersion, FolderEntry, LibraryEntry } from "./storage";
 import { readProject, type DrawingPage, type SheetSize } from "./project";
 
 export type SheetDeletion = { sheetId: string; replacement?: DrawingPage };
@@ -26,6 +26,7 @@ export function useDrawingSession() {
   const [name, setName] = useState(initial.name);
   const nameRef = useRef(name);
   const [projectId, setProjectId] = useState<string>(() => crypto.randomUUID());
+  const bookVersionRef = useRef<BookVersion | null>(null);
   const projectIdRef = useRef(projectId);
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [folders, setFolders] = useState<FolderEntry[]>([]);
@@ -76,6 +77,7 @@ export function useDrawingSession() {
     projectId,
     setProjectId,
     projectIdRef,
+    bookVersionRef,
     library,
     setLibrary,
     folders,

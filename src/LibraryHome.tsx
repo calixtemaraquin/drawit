@@ -270,7 +270,10 @@ const LibraryHome = memo(function LibraryHome({
                             onClick={() => onOpenBook(book.id)}
                           >
                             <Icon name="page" size={18} />
-                            <span>{book.name}</span>
+                            <span>
+                              {book.name}
+                              {book.recovered && " · " + t("Recovered copy")}
+                            </span>
                           </button>
                         </li>
                       ))}
@@ -378,7 +381,10 @@ const LibraryHome = memo(function LibraryHome({
                     />
                     <strong>
                       <Icon name="page" size={18} />
-                      <span>{book.name}</span>
+                      <span>
+                        {book.name}
+                        {book.recovered && " · " + t("Recovered copy")}
+                      </span>
                     </strong>
                   </button>
                   <div className="book-details">

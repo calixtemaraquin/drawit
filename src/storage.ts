@@ -19,6 +19,8 @@ export type LibraryEntry = {
   folderId: string;
   name: string;
   pageCount: number;
+  revision?: number;
+  recovered?: boolean;
   updatedAt: number;
 };
 export type FolderEntry = { id: string; name: string; updatedAt: number };
@@ -27,7 +29,17 @@ export type LibraryIndex = {
   entries: LibraryEntry[];
   folders: FolderEntry[];
 };
-export type LibrarySnapshot = LibraryIndex & { project: Project };
+export type BookVersion = { id: string; revision: number; folderId: string };
+export type LibrarySnapshot = LibraryIndex & {
+  project: Project;
+  version: BookVersion;
+};
+
+function bookVersion(index: LibraryIndex, value: unknown): BookVersion {
+  const entry = index.entries.find((item) => item.id === index.activeId)!;
+  const revision = (value as { storageRevision?: number }).storageRevision ?? 0;
+  return { id: entry.id, revision, folderId: entry.folderId };
+}
 
 const TOOL_PREFERENCES_KEY = "tool-preferences";
 const SIGNATURE_KEY = "signature";
@@ -188,10 +200,11 @@ function putBook(
   store: IDBObjectStore,
   book: Awaited<ReturnType<typeof externalizeImages<Project>>>,
   id: string,
+  revision = 0,
 ) {
   if (book.assets.size)
     writeImages(store.transaction.objectStore("images"), book.assets);
-  store.put(book.value, projectKey(id));
+  store.put({ ...book.value, storageRevision: revision }, projectKey(id));
 }
 
 function writeIndex(
@@ -255,7 +268,7 @@ export async function loadStoredLibrary(
           id === normalized.activeId
             ? normalized
             : await writeIndex((current) => ({ ...current, activeId: id }));
-        return { ...index, project };
+        return { ...index, project, version: bookVersion(index, value) };
       } catch {}
     }
     throw new Error(t("No readable book in the library"));
@@ -293,37 +306,54 @@ export async function loadStoredLibrary(
   } catch (error) {
     if (!old) throw error;
   }
-  return { ...index, project };
+  return { ...index, project, version: bookVersion(index, project) };
 }
 
 export async function storeProject(
   project: Project,
-  id: string,
+  version: BookVersion,
   updatedAt?: number,
-): Promise<LibraryIndex> {
+) {
   const result = saving.then(async () => {
     const book = await externalizeImages(project);
-    return writeIndex((current, store) => {
-      const entry = current.entries.find((entry) => entry.id === id);
-      if (!entry) throw new Error(t("Book not found"));
-      putBook(store, book, id);
+    let written: BookVersion | undefined;
+    let forked = false;
+    const index = await writeIndex((current, store) => {
+      const entry = current.entries.find((item) => item.id === version.id);
+      const stale = !entry || (entry.revision ?? 0) !== version.revision;
+      // Navigating or hiding an idle stale tab must not replace a newer edit.
+      if (stale && updatedAt === undefined) return current;
+      forked = stale;
+      const id = stale ? crypto.randomUUID() : version.id;
+      const folderId =
+        entry?.folderId ??
+        current.folders.find((item) => item.id === version.folderId)?.id ??
+        current.folders[0].id;
+      const revision =
+        (stale ? 0 : version.revision) + (updatedAt !== undefined ? 1 : 0);
+      const next = {
+        ...entryFor(id, folderId, project),
+        revision,
+        ...(forked || entry?.recovered ? { recovered: true } : {}),
+        updatedAt: updatedAt ?? entry!.updatedAt,
+      };
+      putBook(store, book, id, revision);
+      written = { id, revision, folderId };
       return {
-        activeId: current.activeId,
-        entries: current.entries.map((item) =>
-          item.id === id
-            ? {
-                ...entryFor(id, item.folderId, project),
-                updatedAt: updatedAt ?? item.updatedAt,
-              }
-            : item,
-        ),
+        activeId: stale ? id : current.activeId,
+        entries: stale
+          ? [next, ...current.entries]
+          : current.entries.map((item) => (item.id === id ? next : item)),
         folders: current.folders.map((folder) =>
-          folder.id === entry.folderId && updatedAt !== undefined
+          folder.id === folderId && updatedAt !== undefined
             ? { ...folder, updatedAt }
             : folder,
         ),
       };
     });
+    // Queued saves from this editor share a cursor only after the transaction commits.
+    if (written) Object.assign(version, written);
+    return { index, forked };
   });
   saving = result.then(
     () => {},
@@ -363,7 +393,11 @@ export async function createStoredProject(
       ),
     };
   });
-  return { ...index, project: namedProject };
+  return {
+    ...index,
+    project: namedProject,
+    version: bookVersion(index, namedProject),
+  };
 }
 
 export async function selectStoredProject(
@@ -377,7 +411,7 @@ export async function selectStoredProject(
       throw new Error(t("Book not found"));
     return { ...current, activeId: id };
   });
-  return { ...index, project };
+  return { ...index, project, version: bookVersion(index, value) };
 }
 
 export async function deleteStoredProject(id: string): Promise<LibraryIndex> {
@@ -497,7 +531,11 @@ export async function renameStoredBook(
     request.onsuccess = () => {
       try {
         if (!request.result) throw new Error(t("Book not found"));
-        const project = { ...request.result, name: nextName };
+        const project = {
+          ...request.result,
+          name: nextName,
+          storageRevision: (book.revision ?? 0) + 1,
+        };
         store.put(project, projectKey(id));
       } catch {
         store.transaction.abort();
@@ -507,7 +545,12 @@ export async function renameStoredBook(
       ...current,
       entries: current.entries.map((entry) =>
         entry.id === id
-          ? { ...entry, name: nextName, updatedAt: Date.now() }
+          ? {
+              ...entry,
+              name: nextName,
+              revision: (book.revision ?? 0) + 1,
+              updatedAt: Date.now(),
+            }
           : entry,
       ),
     };

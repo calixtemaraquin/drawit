@@ -17,6 +17,9 @@ export const fr: Record<string, string> = {
   "Answer below": "Réponse dessous",
   "Answer beside": "Réponse à côté",
   "App version": "Version de l’application",
+  "Recovered copy": "Copie récupérée",
+  "Concurrent changes saved in a recovered copy.":
+    "Vos modifications ont été enregistrées dans une copie récupérée du carnet.",
   Apply: "Appliquer",
   Arrow: "Flèche",
   Arrowheads: "Pointes de flèche",
