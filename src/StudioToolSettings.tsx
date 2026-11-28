@@ -93,10 +93,20 @@ export function StudioToolSettings({
         </button>
       )}
       {selection.selectedTable && (
-        <button className="table-edit-button" onClick={openTableEditor}>
-          <Icon name="table" size={18} />
-          {t("Edit cells")}
-        </button>
+        <>
+          <button
+            className="table-edit-button"
+            onClick={() => selection.openTableCell()}
+          >
+            <Icon name="text" size={18} />
+            {t("Type in a table cell")}
+            {shortcut("table-cell") && <kbd>{shortcut("table-cell")}</kbd>}
+          </button>
+          <button className="table-edit-button" onClick={openTableEditor}>
+            <Icon name="table" size={18} />
+            {t("Edit cells")}
+          </button>
+        </>
       )}
       {tools.tool === "eyedropper" ? (
         <p className="settings-note">

@@ -179,6 +179,8 @@ export const fr: Record<string, string> = {
   "Edit preset": "Modifier le préréglage",
   "Edit sheet note": "Modifier la note de la feuille",
   "Edit table cells": "Modifier les cellules du tableau",
+  "Enter saves, Escape cancels, and Tab moves to the next cell.":
+    "Entrée valide, Échap annule et Tab passe à la cellule suivante.",
   "Editable Drawit book": "Carnet Drawit modifiable",
   Ellipse: "Ellipse",
   "Empty project deleted.": "Projet vide supprimé.",
@@ -489,6 +491,11 @@ export const fr: Record<string, string> = {
   "Table added. Select it to edit its cells.":
     "Tableau ajouté. Sélectionnez-le pour modifier ses cellules.",
   "Table cells updated.": "Cellules du tableau mises à jour.",
+  "Table added. Double-click a cell to type.":
+    "Tableau ajouté. Double-cliquez sur une cellule pour écrire.",
+  "Point to a table cell or select a table first.":
+    "Placez le pointeur sur une cellule ou sélectionnez d’abord un tableau.",
+  "Type in a table cell": "Écrire dans une cellule du tableau",
   "Temporarily pan": "Déplacer temporairement",
   "Temporary ink": "Encre éphémère",
   Text: "Texte",

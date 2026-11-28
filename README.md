@@ -23,6 +23,8 @@ Press **/** on a sheet to open the insert menu at the pointer: equation, text, t
 
 **Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.
 
+**Shift+T** inserts a table. Point to a cell and press **C**, or double-click it with the Select tool to type on the sheet. Text wraps and shrinks to fit the cell. **Enter** saves, **Shift+Enter** adds a line, **Escape** cancels, and **Tab** or **Shift+Tab** saves and moves between cells.
+
 **Solid or surface** (in the **/** menu or the command palette) draws a cube, rectangular box, square pyramid, triangular prism, tetrahedron, cylinder, cone or sphere with its hidden edges dashed, in cavalier perspective or in a free view you turn by dragging. Polyhedra can name their vertices (ABCDEFGH for a cube). It also draws surfaces such as `z = sin(x) * cos(y)`. Double-click a figure to change it; figures stay vector paths in PDF exports.
 
 Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it under **Sheets → Paper**, in the command palette, or from the **/** menu. Paper appears in previews and every export.
@@ -42,6 +44,8 @@ The Library shows your books. To organize them into projects, open **Organize li
 Drawit is in French when your browser prefers French, and in English otherwise. Change it in **Settings → Language**.
 
 Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, sheets, or exports. Press **?** for the current shortcuts. **Settings** controls the language, theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
+
+Use **X** for checkboxes, **D** for stamps, **N** for notes, **Shift+S** for signatures, and **F** for solids and surfaces. **G** toggles the grid, **+** and **−** zoom, and **Shift+←** / **Shift+→** adjust the eraser size.
 
 Use `/clip` in the command palette to insert a region from a PDF sheet in the current book. Drawit renders the region again from the original PDF, so small text stays sharp. Select the clip and choose **Open clip source** to return to that region.
 

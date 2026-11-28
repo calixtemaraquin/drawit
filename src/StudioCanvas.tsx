@@ -15,6 +15,7 @@ import { PdfSearchBar } from "./PdfSearchBar";
 import type { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
 import { AlignmentOverlay } from "./AlignmentOverlay";
+import { TableCellEditor } from "./TableCellEditor";
 import { Icon } from "./icons";
 import { IconButton, type StudioScreen } from "./studioControls";
 import type { DrawingPage } from "./project";
@@ -100,6 +101,16 @@ export const StudioCanvas = memo(function StudioCanvas({
         }
       >
         <canvas ref={viewport.canvasEl} aria-label={t("Drawing canvas")} />
+        {screen === "book" &&
+          !bookState.loading &&
+          selection.tableCellEditor && (
+            <TableCellEditor
+              key={selection.tableCellEditor.target.index}
+              editor={selection.tableCellEditor}
+              view={viewport.view}
+              finish={selection.editTableCell}
+            />
+          )}
         {currentPage?.document && (
           <div
             className="document-boundary"

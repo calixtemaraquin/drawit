@@ -23,7 +23,7 @@ import { useDrawingAlignment } from "./useDrawingAlignment";
 import { t } from "./i18n";
 
 export { DEFAULT_HIGHLIGHTER_COLOR, type Tool } from "./useDrawingTools";
-export type { TableInfo } from "./useDrawingTables";
+export type { TableInfo } from "./tableCells";
 
 export function useDrawing() {
   const session = useDrawingSession();

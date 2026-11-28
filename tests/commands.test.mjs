@@ -8,6 +8,7 @@ const {
   readBindings,
   shortcutConflict,
   shortcutFor,
+  shortcutLabel,
 } = await loadSource("../src/commands.ts");
 
 test("normalizes shortcuts across platforms, shifted punctuation and navigation keys", () => {
@@ -18,12 +19,36 @@ test("normalizes shortcuts across platforms, shifted punctuation and navigation 
     "Ctrl+Shift+Z",
   );
   assert.equal(eventShortcut({ key: "?", shiftKey: true }), "?");
+  assert.equal(eventShortcut({ key: "+", shiftKey: true }), "Plus");
+  assert.equal(shortcutLabel("Plus"), "+");
+  assert.equal(
+    eventShortcut({
+      key: "]",
+      ctrlKey: true,
+      altKey: true,
+      getModifierState: (key) => key === "AltGraph",
+    }),
+    "]",
+  );
   assert.equal(
     eventShortcut({ key: "ArrowUp", altKey: true, shiftKey: true }),
     "Alt+Shift+ArrowUp",
   );
   assert.equal(eventShortcut({ key: "Shift", shiftKey: true }), "");
   assert.equal(eventShortcut({ key: "k", isComposing: true }), "");
+});
+
+test("new studio shortcuts keep saved custom keys and respect presentation scope", () => {
+  assert.equal(shortcutFor({}, "table"), "Shift+T");
+  assert.equal(shortcutFor({}, "table-cell"), "C");
+  assert.equal(shortcutFor({}, "note"), "N");
+  assert.equal(shortcutConflict({}, "presentation-ink", "N"), undefined);
+  assert.deepEqual(readBindings('{"pencil":"C","eraser":"Shift+T"}'), {
+    pencil: "C",
+    eraser: "Shift+T",
+    table: "",
+    "table-cell": "",
+  });
 });
 
 test("detects reserved, default and custom shortcut conflicts", () => {

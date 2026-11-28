@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 import { definitions } from "./commands";
 import { IconButton, type Setter } from "./studioControls";
 import { t } from "./i18n";
+import { TABLE_CELL_LIMIT } from "./tableCells";
 
 export const StudioDialogs = memo(function StudioDialogs({
   tableEditorOpen,
@@ -74,9 +75,10 @@ export const StudioDialogs = memo(function StudioDialogs({
                       <span>
                         {t("Row")} {row} {t("· Column")} {column}
                       </span>
-                      <input
+                      <textarea
                         value={value}
-                        maxLength={80}
+                        rows={2}
+                        maxLength={TABLE_CELL_LIMIT}
                         onChange={(event) =>
                           setTableDraft((current) =>
                             current.map((cell, i) =>

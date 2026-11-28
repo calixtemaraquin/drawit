@@ -201,9 +201,15 @@ export const StudioTools = memo(function StudioTools({
               </button>
             )}
             {menu === "table" && (
-              <section
+              <form
                 className="popover table-popover"
+                role="region"
                 aria-label={t("Insert table")}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  selection.addTable(rows, columns);
+                  setMenu(null);
+                }}
               >
                 <h2>{t("Insert table")}</h2>
                 <div className="table-inputs">
@@ -247,16 +253,10 @@ export const StudioTools = memo(function StudioTools({
                     <span key={i} />
                   ))}
                 </div>
-                <button
-                  className="primary-button full-width"
-                  onClick={() => {
-                    selection.addTable(rows, columns);
-                    setMenu(null);
-                  }}
-                >
+                <button className="primary-button full-width" type="submit">
                   {t("Insert table")}
                 </button>
-              </section>
+              </form>
             )}
           </div>
         </div>

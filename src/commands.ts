@@ -43,8 +43,23 @@ export type Command = Definition & {
   repeat?: boolean;
 };
 
+const studioShortcuts: Record<string, string> = {
+  check: "X",
+  stamp: "D",
+  note: "N",
+  signature: "Shift+S",
+  table: "Shift+T",
+  "table-cell": "C",
+  figure: "F",
+  grid: "G",
+  "zoom-in": "Plus",
+  "zoom-out": "-",
+  "smaller-eraser": "Shift+ArrowLeft",
+  "larger-eraser": "Shift+ArrowRight",
+};
+
 export const toolCommands = [...TOOLS, ...ANNOTATION_CONTROLS];
-export const definitions: Definition[] = [
+const commandDefinitions: Definition[] = [
   ...toolCommands.map((tool) => ({
     id: tool.id,
     label: tool.label,
@@ -105,8 +120,8 @@ export const definitions: Definition[] = [
   },
   { id: "duplicate", label: t("Duplicate selection"), key: "Ctrl+D" },
   { id: "deselect", label: t("Clear selection"), key: "Escape" },
-  { id: "smaller-eraser", label: t("Decrease eraser size"), key: "[" },
-  { id: "larger-eraser", label: t("Increase eraser size"), key: "]" },
+  { id: "smaller-eraser", label: t("Decrease eraser size"), alternate: "[" },
+  { id: "larger-eraser", label: t("Increase eraser size"), alternate: "]" },
   { id: "pan", label: t("Temporarily pan"), key: "Space" },
   { id: "fit", label: t("Reset view"), key: "0" },
   { id: "zoom-in", label: t("Zoom in") },
@@ -144,6 +159,7 @@ export const definitions: Definition[] = [
   { id: "edit-equation", label: t("Edit equation") },
   { id: "figure", label: t("Insert a solid or surface") },
   { id: "edit-figure", label: t("Edit figure") },
+  { id: "table-cell", label: t("Type in a table cell") },
   { id: "table-cells", label: t("Edit table cells") },
   { id: "sample", label: t("Open sample sheet") },
   ...Array.from({ length: 9 }, (_, index) => ({
@@ -152,6 +168,10 @@ export const definitions: Definition[] = [
     key: String(index + 1),
   })),
 ];
+export const definitions: Definition[] = commandDefinitions.map((command) => ({
+  ...command,
+  key: studioShortcuts[command.id] ?? command.key,
+}));
 
 export function shortcutFor(bindings: Bindings, id: string) {
   return bindings[id] ?? definitions.find((item) => item.id === id)?.key ?? "";
@@ -164,7 +184,8 @@ export function shortcutLabel(key: string) {
     .replace(/ArrowUp/g, "↑")
     .replace(/ArrowDown/g, "↓")
     .replace(/ArrowLeft/g, "←")
-    .replace(/ArrowRight/g, "→");
+    .replace(/ArrowRight/g, "→")
+    .replace(/\bPlus\b/g, "+");
 }
 
 export function alternateFor(bindings: Bindings, id: string) {
@@ -183,9 +204,10 @@ export function eventShortcut(event: KeyboardEvent) {
     )
   )
     return "";
+  const altGraph = key.length === 1 && event.getModifierState?.("AltGraph");
   return [
-    event.ctrlKey || event.metaKey ? "Ctrl" : "",
-    event.altKey ? "Alt" : "",
+    event.metaKey || (event.ctrlKey && !altGraph) ? "Ctrl" : "",
+    event.altKey && !altGraph ? "Alt" : "",
     event.shiftKey && (key.length > 1 || /^[a-z ]$/i.test(key)) ? "Shift" : "",
     key === " "
       ? "Space"
@@ -227,24 +249,27 @@ export function readBindings(value: string | null): Bindings {
       if (!item.fixed && typeof key === "string" && key.length < 48)
         result[item.id] = key;
     }
-    if (
-      result.presentation === undefined &&
-      Object.entries(result).some(
-        ([id, key]) =>
-          key === "P" &&
-          !definitions.find((item) => item.id === id)?.presentationOnly,
+    // Added defaults yield to saved custom keys in the same shortcut scope.
+    const canYield = (id: string) =>
+      id === "presentation" || Object.hasOwn(studioShortcuts, id);
+    for (const { id, key, alternate } of definitions) {
+      if (
+        canYield(id) &&
+        result[id] === undefined &&
+        [key, alternate].some((choice) => {
+          const conflict = choice && shortcutConflict(result, id, choice);
+          return conflict && result[conflict.id] === choice;
+        })
       )
-    )
-      result.presentation = "";
-    let invalid = Object.entries(result).filter(
-      ([id, key]) => key && shortcutConflict(result, id, key),
-    );
-    while (invalid.length) {
-      invalid.forEach(([id]) => delete result[id]);
-      invalid = Object.entries(result).filter(
-        ([id, key]) => key && shortcutConflict(result, id, key),
-      );
+        result[id] = "";
     }
+    let invalid: string[];
+    do {
+      invalid = Object.keys(result).filter(
+        (id) => result[id] && shortcutConflict(result, id, result[id]),
+      );
+      invalid.forEach((id) => delete result[id]);
+    } while (invalid.length);
     return result;
   } catch {
     return {};

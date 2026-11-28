@@ -93,18 +93,20 @@ export default function App() {
     };
   }, [d.stageEl]);
   const sheetPoint = (client: { x: number; y: number }) => {
-    const rect = d.stageEl.current?.getBoundingClientRect();
-    if (!rect) return undefined;
+    const stage = d.stageEl.current;
+    if (!stage) return undefined;
+    const rect = stage.getBoundingClientRect();
     return {
-      x: (client.x - rect.left - d.view.x) / d.view.zoom,
-      y: (client.y - rect.top - d.view.y) / d.view.zoom,
+      x: (client.x - rect.left - stage.clientLeft - d.view.x) / d.view.zoom,
+      y: (client.y - rect.top - stage.clientTop - d.view.y) / d.view.zoom,
     };
   };
   const [figure, setFigure] = useState<{
     target?: FigureTarget;
     point?: { x: number; y: number };
   } | null>(null);
-  const { watchEquationEdits, watchFigureEdits } = d;
+  const { watchEquationEdits, watchFigureEdits, watchTableEdits } = d;
+  useEffect(watchTableEdits, [watchTableEdits]);
   useEffect(
     () =>
       watchFigureEdits((target) => {
@@ -248,6 +250,23 @@ export default function App() {
     setMenu(null);
     setTableEditorOpen(true);
   });
+  const openTableMenu = useStudioAction(() => {
+    setUiHidden(false);
+    setMenu("table");
+    requestAnimationFrame(() => {
+      const rows = document.querySelector<HTMLInputElement>(
+        ".table-inputs input",
+      );
+      rows?.focus();
+      rows?.select();
+    });
+  });
+  function typeInTableCell(at = pointer.current) {
+    if (!d.canReload()) return;
+    setMenu(null);
+    if (!d.openTableCell(at && sheetPoint(at)))
+      d.notify(t("Point to a table cell or select a table first."));
+  }
   const manageProject = useStudioAction((id: string) => {
     setFolderId(id);
     setScreen("project");
@@ -356,7 +375,7 @@ export default function App() {
         d.setTool("pencil");
         setSettingsCollapsed(false);
       },
-      table: () => setMenu("table"),
+      table: openTableMenu,
       ...Object.fromEntries(
         PAPERS.map((paper) => [
           `paper-${paper}`,
@@ -398,6 +417,7 @@ export default function App() {
           if (target && d.canReload()) setEquation({ target });
         }),
       "table-cells": !!d.selectedTable && openTableEditor,
+      "table-cell": () => typeInTableCell(),
       signature: () => {
         d.setTool("signature");
         setSettingsCollapsed(false);
@@ -455,9 +475,22 @@ export default function App() {
       id: "table",
       label: t("Table"),
       icon: "table",
+      hint: shortcut("table"),
       keywords: "tableau grille grid",
-      run: () => setMenu("table"),
+      run: openTableMenu,
     },
+    ...(d.selectedTable
+      ? [
+          {
+            id: "table-cell",
+            label: t("Type in a table cell"),
+            icon: "text" as const,
+            hint: shortcut("table-cell"),
+            keywords: "tableau cellule case table cell",
+            run: () => typeInTableCell(at),
+          },
+        ]
+      : []),
     {
       id: "exercise",
       label: t("Exercise from a PDF"),
