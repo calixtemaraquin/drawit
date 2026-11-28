@@ -5,11 +5,12 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { OCR_AVAILABLE } from "./ocrSupport";
 import { CommandDialog } from "./CommandDialogs";
 import { renderPdfPreview, type OpenedPdf } from "./documents";
 import type { Exercise } from "./exerciseDetection";
 import { EXERCISE_LAYOUTS, type ExerciseLayout } from "./exerciseLayout";
-import { exercisePreview } from "./pdfExercises";
+import { exercisePreview, findExercises } from "./pdfExercises";
 import {
   formatPageRange,
   MAX_PDF_IMPORT_PAGES,
@@ -31,10 +32,76 @@ export function PdfImportDialog({
   importExercises: (exercises: Exercise[], layout: ExerciseLayout) => void;
   close: () => void;
 }) {
-  const exercises = pdf.exercises ?? [];
+  const [exercises, setExercises] = useState(pdf.exercises ?? []);
+  const [scanned, setScanned] = useState(pdf.scanned);
+  const [searching, setSearching] = useState<string | undefined>(
+    pdf.exercises ? undefined : t("Looking for exercises…"),
+  );
   const [tab, setTab] = useState<"exercises" | "pages">(
     exercises.length ? "exercises" : "pages",
   );
+  // Once someone starts choosing pages, found exercises no longer take over.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (pdf.exercises) return;
+    const controller = new AbortController();
+    void findExercises(pdf.document, setSearching, controller.signal)
+      .then((found) => {
+        if (controller.signal.aborted) return;
+        setExercises(found.exercises);
+        setScanned(found.scanned);
+        if (found.exercises.length && !touched.current) {
+          setTab("exercises");
+          // The page field had focus and is gone: move to the first exercise.
+          requestAnimationFrame(() =>
+            document
+              .querySelector<HTMLInputElement>(".exercise-list input")
+              ?.focus(),
+          );
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setSearching(undefined);
+      });
+    return () => controller.abort();
+  }, [pdf]);
+  const [reading, setReading] = useState<{ busy: boolean; message: string }>();
+  const reader = useRef<AbortController>(undefined);
+  useEffect(() => () => reader.current?.abort(), []);
+  const canRead =
+    !!scanned && OCR_AVAILABLE && !exercises.length && !reading?.busy;
+
+  async function readScan() {
+    reader.current?.abort();
+    const controller = new AbortController();
+    reader.current = controller;
+    setReading({ busy: true, message: t("Loading text recognition…") });
+    try {
+      const { recognizeExercises } = await import("./ocr");
+      const found = await recognizeExercises(
+        pdf.document,
+        (message) => setReading({ busy: true, message }),
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      if (found.length) {
+        setExercises(found);
+        setTab("exercises");
+        setReading(undefined);
+      } else
+        setReading({
+          busy: false,
+          message: t("No exercise headings were found in the scan."),
+        });
+    } catch {
+      if (!controller.signal.aborted)
+        setReading({
+          busy: false,
+          message: t("Text recognition failed. Choose the pages instead."),
+        });
+    }
+  }
   const tabs = [
     ["exercises", "Exercises", exercises.length],
     ["pages", "Pages", pdf.pageCount],
@@ -49,7 +116,33 @@ export function PdfImportDialog({
       <p className="pdf-import-file">
         <strong>{pdf.file.name}</strong> ·{" "}
         {plural(pdf.pageCount, "{count} page", "{count} pages")}
+        {/* On the same line, so nothing moves when the search ends. */}
+        <span className="pdf-import-searching" role="status">
+          {searching ? ` · ${searching}` : ""}
+        </span>
       </p>
+      {scanned && !exercises.length && OCR_AVAILABLE && (
+        <div className="pdf-import-scan">
+          <p>
+            {t(
+              "This PDF is a scan without text. Read it to find its exercises.",
+            )}
+          </p>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={!canRead}
+            onClick={() => void readScan()}
+          >
+            {t("Read the text (OCR)")}
+          </button>
+          {reading && (
+            <span role="status" aria-live="polite">
+              {reading.message}
+            </span>
+          )}
+        </div>
+      )}
       {exercises.length > 0 && (
         <div
           className="pdf-import-tabs"
@@ -73,6 +166,8 @@ export function PdfImportDialog({
       )}
       <div
         role={exercises.length ? "tabpanel" : undefined}
+        onPointerDownCapture={() => (touched.current = true)}
+        onKeyDownCapture={() => (touched.current = true)}
         id={`pdf-import-panel-${tab}`}
         aria-labelledby={exercises.length ? `pdf-import-tab-${tab}` : undefined}
       >

@@ -142,6 +142,8 @@ export const definitions: Definition[] = [
   { id: "paper-graph", label: t("Graph paper (mm)") },
   { id: "paper-dots", label: t("Dotted paper") },
   { id: "edit-equation", label: t("Edit equation") },
+  { id: "figure", label: t("Insert a solid or surface") },
+  { id: "edit-figure", label: t("Edit figure") },
   { id: "table-cells", label: t("Edit table cells") },
   { id: "sample", label: t("Open sample sheet") },
   ...Array.from({ length: 9 }, (_, index) => ({

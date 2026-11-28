@@ -13,14 +13,17 @@ import { t } from "./i18n";
 
 export const EXERCISE_SCAN_PAGES = 80;
 
-// Reads the text of the first pages and finds the exercise headings.
+// Reads the text of the first pages and finds the exercise headings. A PDF
+// without any text is probably a scan.
 export async function findExercises(
   document: PDFDocumentProxy,
   onProgress?: (message: string) => void,
-): Promise<Exercise[]> {
+  signal?: AbortSignal,
+): Promise<{ exercises: Exercise[]; scanned: boolean }> {
   const count = Math.min(document.numPages, EXERCISE_SCAN_PAGES);
   const pages: ExercisePage[] = [];
   for (let index = 1; index <= count; index++) {
+    signal?.throwIfAborted();
     if (count > 10)
       onProgress?.(
         t("Looking for exercises · {index} / {count}", {
@@ -31,7 +34,12 @@ export async function findExercises(
     const { width, height, lines } = await readPageLines(document, index);
     pages.push({ width, height, lines: lines.map(exerciseLine) });
   }
-  return detectExercises(pages);
+  return {
+    exercises: detectExercises(pages),
+    scanned: pages.every(
+      (page) => !page.lines.some((line) => line.text.trim()),
+    ),
+  };
 }
 
 export type ExerciseImage = {
@@ -143,7 +151,7 @@ export function exercisesInSource(source: string) {
     job = (async () => {
       const task = await startPdf(pdfSourceBytes(source));
       try {
-        return await findExercises(await task.promise);
+        return (await findExercises(await task.promise)).exercises;
       } finally {
         await task.destroy();
       }

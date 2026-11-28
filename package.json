@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.0",
+    "@tesseract.js-data/fra": "^1.0.0",
     "fabric": "^7.0.0",
     "lucide-react": "^1.77.0",
     "mathjax-full": "^3.2.2",
@@ -23,7 +24,8 @@
     "pdfjs-dist": "^4.10.38",
     "perfect-freehand": "^1.2.3",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

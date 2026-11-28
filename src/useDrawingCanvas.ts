@@ -1,4 +1,5 @@
 import type { PdfClipSource } from "./pdfClip";
+import type { FigureSettings } from "./solidObjects";
 import { useEffect } from "react";
 import { snapPoint } from "./alignment";
 import { attachAlignment } from "./canvasAlignment";
@@ -38,6 +39,7 @@ declare module "fabric" {
     tableColumns?: number;
     latex?: string;
     equationSize?: number;
+    solid?: FigureSettings;
   }
   interface SerializedObjectProps {
     id?: string;
@@ -47,6 +49,7 @@ declare module "fabric" {
     tableColumns?: number;
     latex?: string;
     equationSize?: number;
+    solid?: FigureSettings;
   }
 }
 BaseFabricObject.customProperties = [
@@ -57,6 +60,7 @@ BaseFabricObject.customProperties = [
   "tableColumns",
   "latex",
   "equationSize",
+  "solid",
   "annotationKind",
   "noteText",
   "userGroup",

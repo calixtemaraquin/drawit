@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => ({
   base: "./",
   plugins: [react()],
+  // Loaded on demand; bundled up front so the dev server never reloads mid-use.
+  optimizeDeps: { include: ["tesseract.js"] },
   build:
     mode === "standalone"
       ? {

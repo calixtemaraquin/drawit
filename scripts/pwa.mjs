@@ -9,8 +9,17 @@ const fonts = new URL(
   import.meta.url,
 );
 
+const ocrLanguage = new URL(
+  "../node_modules/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz",
+  import.meta.url,
+);
+// Text recognition loads only when someone reads a scan, so its files stay
+// out of the offline install.
+const onDemand = /^assets\/(worker\.min|tesseract-core)/;
+
 export async function buildPwa(directory) {
   await cp(fonts, resolve(directory, "pdf-fonts"), { recursive: true });
+  await cp(ocrLanguage, resolve(directory, "ocr", "fra.traineddata.gz"));
   const files = [
     "index.html",
     "favicon.svg",
@@ -24,7 +33,9 @@ export async function buildPwa(directory) {
     ...(await readdir(resolve(directory, "pdf-fonts")))
       .filter((name) => /\.(pfb|ttf)$/.test(name))
       .map((name) => `pdf-fonts/${name}`),
-  ].sort();
+  ]
+    .filter((file) => !onDemand.test(file))
+    .sort();
   const source = await readFile(worker, "utf8");
   const hash = createHash("sha256").update(source);
   for (const file of files)

@@ -236,3 +236,23 @@ test("sheet names drop the points and stay short", () => {
     "6 Parcours d’un tableau d’entiers et de…",
   );
 });
+
+test("exercises that start at the top of each page are not running headers", () => {
+  const top = (text) => line(text, 40, { height: 14, font: "bold" });
+  const pages = [
+    page(top("Exercice 1"), body(80), body(400), top("Course 1 | Page 1")),
+    page(top("Exercice 2"), body(80), body(400)),
+    page(top("Exercice 3"), body(80)),
+  ];
+  assert.deepEqual(
+    detectExercises(pages).map(({ title, parts }) => [
+      title,
+      parts.map((part) => part.pageNumber),
+    ]),
+    [
+      ["Exercice 1", [1]],
+      ["Exercice 2", [2]],
+      ["Exercice 3", [3]],
+    ],
+  );
+});

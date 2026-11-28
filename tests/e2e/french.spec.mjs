@@ -78,7 +78,7 @@ for (const colorScheme of ["light", "dark"]) {
       dialog.getByRole("tab", { name: "Exercices 3" }),
     ).toBeVisible();
     await dialog.locator(".exercise-title", { hasText: "Exercice 1" }).click();
-    await expect(dialog.getByRole("status")).toHaveText(
+    await expect(dialog.getByRole("status").last()).toHaveText(
       "1 exercice sélectionné sur 3",
     );
     await expect(

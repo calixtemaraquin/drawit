@@ -1,0 +1,108 @@
+.command-dialog.figure-dialog {
+  width: min(760px, calc(100vw - 28px));
+}
+.figure-dialog form {
+  display: grid;
+  gap: 12px;
+}
+.figure-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px;
+}
+.figure-controls {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.figure-controls label,
+.figure-sizes label,
+.figure-angles label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.figure-controls select,
+.figure-controls input:not([type="radio"], [type="checkbox"]) {
+  width: 100%;
+}
+.figure-controls input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.figure-sizes,
+.figure-angles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+}
+/* Sliders keep the browser track; the generic field style would hide it. */
+.command-dialog .figure-angles input[type="range"] {
+  all: revert;
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+.figure-views {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.figure-views legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.figure-views label,
+.figure-controls .figure-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.command-dialog .figure-views input,
+.command-dialog .figure-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+/* The preview is paper, as the figure will be on the sheet. */
+.figure-preview {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+.figure-preview:active {
+  cursor: grabbing;
+}
+.figure-preview svg {
+  width: 100%;
+  max-height: 340px;
+}
+.figure-dialog [role="status"] {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.figure-dialog .figure-error {
+  color: var(--danger);
+}
+@media (max-width: 640px) {
+  .figure-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figure-preview {
+    min-height: 220px;
+  }
+}

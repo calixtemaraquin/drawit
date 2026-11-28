@@ -23,6 +23,8 @@ Press **/** on a sheet to open the insert menu at the pointer: equation, text, t
 
 **Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.
 
+**Solid or surface** (in the **/** menu or the command palette) draws a cube, rectangular box, square pyramid, triangular prism, tetrahedron, cylinder, cone or sphere with its hidden edges dashed, in cavalier perspective or in a free view you turn by dragging. Polyhedra can name their vertices (ABCDEFGH for a cube). It also draws surfaces such as `z = sin(x) * cos(y)`. Double-click a figure to change it; figures stay vector paths in PDF exports.
+
 Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it under **Sheets → Paper**, in the command palette, or from the **/** menu. Paper appears in previews and every export.
 
 ## Import one exercise
@@ -33,7 +35,7 @@ When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question
 - **Answer beside** adds a landscape sheet with the statement on the left.
 - **This sheet** inserts the statement as an image on the current sheet.
 
-Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages. Scanned PDFs without text show only the **Pages** tab.
+Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages while the picker is open. For a scanned PDF without text, **Read the text (OCR)** recognizes the first 20 pages on this device and then lists their exercises. Text recognition is not available in the single-file `Drawit.html`.
 
 The Library shows your books. To organize them into projects, open **Organize library** and create another project. Selecting a project with one book opens that book directly.
 

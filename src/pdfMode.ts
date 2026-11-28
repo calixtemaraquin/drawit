@@ -7,7 +7,14 @@ export function hasVectorAnnotations(sheet: DrawingPage) {
         annotationKind?: string;
         userGroup?: boolean;
         latex?: string;
-      }) => !!(object.annotationKind || object.userGroup || object.latex),
+        solid?: object;
+      }) =>
+        !!(
+          object.annotationKind ||
+          object.userGroup ||
+          object.latex ||
+          object.solid
+        ),
     ) ?? false
   );
 }

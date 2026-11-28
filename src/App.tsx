@@ -1,6 +1,8 @@
 import { PdfClipDialog } from "./PdfClipDialog";
 import { PdfImportDialog } from "./PdfImportDialog";
 import { EquationDialog } from "./EquationDialog";
+import { FigureDialog } from "./FigureDialog";
+import type { FigureTarget } from "./useDrawingFigures";
 import { InsertMenu, type InsertItem } from "./InsertMenu";
 import { PAPERS } from "./paper";
 import type { EquationTarget } from "./useDrawingEquations";
@@ -98,7 +100,19 @@ export default function App() {
       y: (client.y - rect.top - d.view.y) / d.view.zoom,
     };
   };
-  const { watchEquationEdits } = d;
+  const [figure, setFigure] = useState<{
+    target?: FigureTarget;
+    point?: { x: number; y: number };
+  } | null>(null);
+  const { watchEquationEdits, watchFigureEdits } = d;
+  useEffect(
+    () =>
+      watchFigureEdits((target) => {
+        setMenu(null);
+        setFigure({ target });
+      }),
+    [watchFigureEdits],
+  );
   useEffect(
     () =>
       watchEquationEdits((target) => {
@@ -366,6 +380,17 @@ export default function App() {
         setMenu(null);
         setEquation({});
       },
+      figure: () => {
+        if (!d.canReload()) return;
+        setMenu(null);
+        setFigure({});
+      },
+      "edit-figure":
+        !!d.selectedFigure() &&
+        (() => {
+          const target = d.selectedFigure();
+          if (target && d.canReload()) setFigure({ target });
+        }),
       "edit-equation":
         !!d.selectedEquation() &&
         (() => {
@@ -409,6 +434,14 @@ export default function App() {
       hint: shortcut("equation"),
       keywords: "latex math maths formule formula équation",
       run: () => setEquation({ point: sheetPoint(at) }),
+    },
+    {
+      id: "figure",
+      label: t("Solid or surface"),
+      icon: "solid",
+      keywords:
+        "3d solide volume cube pavé pyramide prisme tétraèdre cylindre cône sphère surface cavalière box cylinder cone sphere",
+      run: () => setFigure({ point: sheetPoint(at) }),
     },
     {
       id: "text",
@@ -701,6 +734,15 @@ export default function App() {
             at={insertAt}
             close={() => setInsertAt(null)}
             items={insertItems(insertAt)}
+          />
+        )}
+        {figure && (
+          <FigureDialog
+            initial={figure.target?.settings}
+            submit={(settings) =>
+              d.placeFigure(settings, figure.point, figure.target?.object)
+            }
+            close={() => setFigure(null)}
           />
         )}
         {equation && (

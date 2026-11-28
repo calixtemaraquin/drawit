@@ -121,6 +121,8 @@ export type OpenedPdf = {
   document: PDFDocumentProxy;
   destroy: () => Promise<void>;
   exercises?: Exercise[];
+  // True when no page has a text layer, as in a scan.
+  scanned?: boolean;
 };
 
 export async function openPdf(file: File): Promise<OpenedPdf> {

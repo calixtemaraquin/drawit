@@ -16,6 +16,12 @@ Equations load MathJax on first use. TeX becomes SVG with one path per glyph, wh
 
 Paper is a property of free sheets, not an object. `src/paper.ts` turns it into vector strokes, with the long side of a sheet standing for 297 mm. The canvas draws them as the sheet background, so previews, PNG, SVG and PDF exports include the paper without storing it in the drawing.
 
+## Solids, surfaces and text recognition
+
+`src/solids.ts` builds each solid as vertices and faces. An edge is hidden when no face next to it faces the viewer, which gives the textbook dashes in cavalier perspective (45°, ratio 0.5) and in a free orthographic view. Cylinders and cones use 72 facets and draw only their outline generators. Vertex names sit in the widest free angle between edges. Surfaces `z = f(x, y)` are drawn back to front with shaded cells; `src/mathExpression.ts` parses the formula without evaluating code. The inserted group stores its settings, so a double-click reopens the dialog.
+
+Text recognition uses tesseract.js with the French LSTM model, loaded only when someone reads a scan. The worker, the 3.8 MB engine and the model are served by Drawit itself and stay out of the offline precache. Recognized lines feed the same exercise detection as PDF text.
+
 ## Language
 
 The interface follows the browser language: French when the first preferred language is French, English otherwise. **Settings → Language** overrides it and reloads the app after saving. The code passes English text to `t()` from `src/i18n.ts`, and `src/locales/fr.ts` maps it to French. A unit test checks that every text has a translation with the same placeholders, and that French uses no-break spaces before double punctuation. Default names such as `Sheet 1` and `Untitled book` follow the language in use when they are created.

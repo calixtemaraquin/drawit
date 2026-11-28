@@ -62,6 +62,7 @@ import {
   NotebookPen,
   Scissors,
   FileText,
+  Box,
 } from "lucide-react";
 
 const icons = {
@@ -127,6 +128,7 @@ const icons = {
   paper: NotebookPen,
   clip: Scissors,
   exercise: FileText,
+  solid: Box,
 };
 export type IconName = keyof typeof icons;
 export function Icon({

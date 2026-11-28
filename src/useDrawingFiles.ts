@@ -151,10 +151,16 @@ export function useDrawingFiles({
       configure();
       try {
         const pdf = await openPdf(file);
-        setOperation(t("Looking for exercises…"));
-        pdf.exercises = await findExercises(pdf.document, setOperation).catch(
-          () => [],
-        );
+        // A single page decides whether the picker opens at all; longer PDFs
+        // open the picker at once and look for exercises there.
+        if (pdf.pageCount === 1) {
+          const found = await findExercises(pdf.document).catch(() => ({
+            exercises: [],
+            scanned: false,
+          }));
+          pdf.exercises = found.exercises;
+          pdf.scanned = found.scanned;
+        }
         return pdf;
       } catch (error) {
         notify(

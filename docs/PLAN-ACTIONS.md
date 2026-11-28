@@ -122,6 +122,29 @@ Quand la feuille courante contenait des objets, même entièrement effacés, l'i
 - Le grapheur `y = f(x)`, les outils de géométrie et les blocs de code ne sont pas faits : à placer dans un sprint suivant.
 - La version autonome `Drawit.html` pèse 4,9 Mo, car elle embarque MathJax.
 
+### Sprint 5 : livré
+
+- **Solides** (`solids.ts`, `solidObjects.ts`, `FigureDialog.tsx`) : cube, pavé droit, pyramide à base carrée, prisme droit, tétraèdre, cylindre, cône, sphère.
+  - **Dessin** : perspective cavalière (45°, coefficient 0,5) ou vue libre que l'on fait pivoter en glissant. Les arêtes cachées sont calculées par la visibilité des faces et tracées en pointillés.
+  - **Sommets** : on peut les nommer (ABCDEFGH pour le cube). Les noms se placent dans le plus grand angle libre.
+  - **Utilisation** : un double-clic modifie la figure, et l'export PDF reste vectoriel.
+- **Surfaces z = f(x, y)** : un analyseur maison (`mathExpression.ts`, sans `eval`) accepte la notation des élèves (`2x`, `xy`, `0,5x`, `cos π`). Les cellules sont dessinées de l'arrière vers l'avant et ombrées. Les surfaces trop hautes sont aplaties, et la boîte l'annonce.
+- **OCR des scans** (`ocr.ts`) : tesseract.js et le modèle français compact, chargés à la demande (4,5 Mo hors pré-cache, aucun appel à un CDN).
+  - Sur ton sujet `CC_blanc` scanné, il retrouve les 10 exercices en 10 s.
+  - Il n'est pas disponible dans `Drawit.html`.
+- **Corrigé en route** :
+  - Des exercices placés en haut de page (« Exercice 1 », « Exercice 3 ») étaient pris pour un en-tête répété et ignorés.
+  - Le sélecteur attendait la recherche d'exercices sur toutes les pages avant de s'ouvrir. Il s'ouvre maintenant tout de suite et la recherche tourne en arrière-plan, sans décaler la mise en page.
+  - Les curseurs de la vue libre avaient perdu leur rail.
+- **Tests.**
+  - 11 tests unitaires de plus (96 au total).
+  - `tests/e2e/figures.spec.mjs` et `tests/e2e/ocr.spec.mjs` (scan généré, aucune requête externe).
+  - 171 tests e2e passent. L'OCR n'est testé que dans Chromium, car il occupe un cœur pendant 20 s ; il a été vérifié à la main dans Firefox.
+
+**Choix assumés :**
+- **Pas de three.js.** La vue 3D est une projection orthographique calculée dans Drawit. L'aperçu correspond exactement au dessin inséré. Le bundle principal ne gagne que 21 Ko (802 → 823 Ko) pour les solides et l'analyseur. L'OCR et MathJax restent chargés à part.
+- **Pas encore faits :** les molécules, le grapheur `y = f(x)` (l'analyseur est prêt), les outils de géométrie, les blocs de code et les poignées d'ajustement du cadre d'un exercice.
+
 ### Relevé, à arbitrer (non corrigé)
 
 - **« Importer » depuis la bibliothèque ajoute le fichier au dernier livre ouvert**, et non à un nouveau livre. Ce choix est défendable, mais il surprend. Il faut au moins l'annoncer dans la notification.

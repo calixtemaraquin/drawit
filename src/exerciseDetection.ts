@@ -110,12 +110,19 @@ function furniture(pages: ExercisePage[]) {
       : line.y + line.height > page.height * (1 - BOTTOM_ZONE)
         ? "bottom"
         : undefined;
+  // Page numbers change from page to page, so digits are ignored, except in
+  // exercise headings: "Exercice 1" and "Exercice 3" at the top of two pages
+  // are headings, not a running header.
+  const repeated = (text: string) =>
+    KEYWORD.test(text.trim())
+      ? text.toLowerCase().replace(/\s+/g, " ").trim()
+      : normalized(text);
   const seen = new Map<string, Set<number>>();
   pages.forEach((page, index) => {
     for (const line of page.lines) {
       const where = zone(page, line);
       if (!where) continue;
-      const key = `${where}:${normalized(line.text)}`;
+      const key = `${where}:${repeated(line.text)}`;
       if (!seen.has(key)) seen.set(key, new Set());
       seen.get(key)!.add(index);
     }
@@ -123,10 +130,10 @@ function furniture(pages: ExercisePage[]) {
   return (page: ExercisePage, line: ExerciseLine) => {
     const where = zone(page, line);
     if (!where) return false;
-    const text = normalized(line.text);
     return (
-      PAGE_NUMBER.test(text) ||
-      (pages.length > 1 && (seen.get(`${where}:${text}`)?.size ?? 0) > 1)
+      PAGE_NUMBER.test(normalized(line.text)) ||
+      (pages.length > 1 &&
+        (seen.get(`${where}:${repeated(line.text)}`)?.size ?? 0) > 1)
     );
   };
 }

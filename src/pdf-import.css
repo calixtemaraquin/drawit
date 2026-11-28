@@ -298,3 +298,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.pdf-import-scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  font-size: 13px;
+}
+.pdf-import-dialog .pdf-import-scan p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--ink);
+}
+.pdf-import-scan [role="status"] {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.pdf-import-searching {
+  color: var(--muted);
+}

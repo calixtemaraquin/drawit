@@ -30,7 +30,9 @@ test("imports only the pages typed in the picker and opens the first one", async
   const pages = dialog.getByRole("checkbox");
   await expect(pages).toHaveCount(5);
   for (const box of await pages.all()) await expect(box).toBeChecked();
-  await expect(dialog.getByRole("status")).toHaveText("5 of 5 pages selected");
+  await expect(dialog.locator("#pdf-import-status")).toHaveText(
+    "5 of 5 pages selected",
+  );
   await expect(
     dialog.locator('.pdf-import-preview[data-loaded="true"]'),
   ).toHaveCount(5);
@@ -53,7 +55,7 @@ test("opens long PDFs with nothing selected and limits each import to 30 pages",
   await openDrawing(page);
   const dialog = await pickPdf(page, "long.pdf", 40);
   await expect(dialog.getByText("long.pdf · 40 pages")).toBeVisible();
-  await expect(dialog.getByRole("status")).toHaveText(
+  await expect(dialog.locator("#pdf-import-status")).toHaveText(
     "Choose the pages to import, up to 30 at a time.",
   );
   await expect(button(dialog, "Select all")).toHaveCount(0);
@@ -61,12 +63,14 @@ test("opens long PDFs with nothing selected and limits each import to 30 pages",
 
   const range = dialog.getByLabel("Pages", { exact: true });
   await range.fill("1-31");
-  await expect(dialog.getByRole("status")).toHaveText(
+  await expect(dialog.locator("#pdf-import-status")).toHaveText(
     "Choose up to 30 pages at a time.",
   );
   await expect(button(dialog, "Import 31 pages")).toBeDisabled();
   await range.fill("41");
-  await expect(dialog.getByRole("status")).toHaveText("This PDF has 40 pages.");
+  await expect(dialog.locator("#pdf-import-status")).toHaveText(
+    "This PDF has 40 pages.",
+  );
   await button(dialog, "Clear").click();
 
   await dialog.getByLabel("Page 38").click();

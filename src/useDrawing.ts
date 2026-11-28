@@ -14,6 +14,7 @@ import { useDrawingFiles } from "./useDrawingFiles";
 import { useDrawingCanvas } from "./useDrawingCanvas";
 import { useDrawingTables } from "./useDrawingTables";
 import { useDrawingEquations } from "./useDrawingEquations";
+import { useDrawingFigures } from "./useDrawingFigures";
 import { useDrawingExample } from "./useDrawingExample";
 import { usePdfText } from "./usePdfText";
 import { useDrawingAnnotations } from "./useDrawingAnnotations";
@@ -67,6 +68,7 @@ export function useDrawing() {
   const files = useDrawingFiles({ ...drawing, ...pages, ...books });
   const tables = useDrawingTables(drawing);
   const equations = useDrawingEquations(drawing);
+  const figures = useDrawingFigures(drawing);
   const example = useDrawingExample({ ...drawing, ...pages });
   const annotations = useDrawingAnnotations(drawing);
   const annotationRef = useRef(annotations);
@@ -122,6 +124,7 @@ export function useDrawing() {
     ...clipboard,
     ...tables,
     ...equations,
+    ...figures,
     ...example,
     canvasEl: session.canvasEl,
     stageEl: session.stageEl,
