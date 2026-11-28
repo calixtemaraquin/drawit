@@ -1,4 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Point } from "fabric";
 import type { StudioDrawing } from "./studioControls";
 import {
@@ -43,6 +50,22 @@ export function TableCellEditor({
     finished.current = true;
     finish(target, value, step);
   }
+
+  const saveBeforeLeaving = useEffectEvent(() => {
+    if (input.current) done(input.current.value);
+  });
+  useEffect(() => {
+    const hidden = () => {
+      if (document.visibilityState === "hidden") saveBeforeLeaving();
+    };
+    // Commit the current input before the persistence hook flushes the book.
+    document.addEventListener("visibilitychange", hidden, true);
+    window.addEventListener("pagehide", saveBeforeLeaving, true);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden, true);
+      window.removeEventListener("pagehide", saveBeforeLeaving, true);
+    };
+  }, []);
 
   return (
     <textarea
