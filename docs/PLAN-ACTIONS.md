@@ -4,6 +4,14 @@
 
 **Priorité absolue — pouvoir rouvrir demain le travail enregistré aujourd’hui.** Drawit sait déjà extraire un exercice d’un PDF, reconnaître un scan, insérer des équations et des solides, écrire dans un tableau et exporter la correction. Le parcours de référence pour les prochaines versions est celui d’une personne qui prépare un TD, le complète en cours, puis retrouve et partage sa réponse.
 
+### Avancement au 28 novembre 2026
+
+**Lot 1 réalisé.** Quand deux onglets modifient le même carnet, le second conserve son travail dans une copie récupérée. Drawit reconstruit un index endommagé à partir des carnets lisibles et garde l’index d’origine. Si le stockage est plein, on peut télécharger le carnet éditable. Passer en arrière-plan valide aussi le texte de la cellule active. Depuis le panneau **Feuilles**, on peut désormais supprimer le carnet ouvert et toutes ses feuilles après confirmation.
+
+Les 25 fichiers de tests unitaires passent. Les 10 scénarios ciblés passent sous Chromium et Firefox, dont la poursuite de l’édition après un conflit, la récupération de deux carnets avec leurs images et la réouverture d’une copie exportée après saturation du stockage. Le typage, ESLint, le formatage et la compilation passent également. Les essais sous WebKit, sur tablette physique et avec de nouveaux utilisateurs restent à faire.
+
+**Prochain ticket du lot 2.** Afficher le nom du carnet destinataire et la liste des fichiers lors d’un dépôt multiple, puis permettre de reprendre un import partiellement réussi.
+
 ### Ce que révèle la revue du code
 
 Revue ciblée de `main` au commit `d43912c`, avec les modifications locales des raccourcis et des tableaux. Les 25 fichiers de tests unitaires passent, ainsi que le typage et ESLint. Un essai supplémentaire dans Chrome a utilisé deux onglets d’un profil de test et les fonctions de stockage de l’application. Les autres constats ci-dessous proviennent de la lecture du code. Les objectifs de temps et d’utilisabilité plus bas restent à mesurer sur le terrain.
@@ -42,7 +50,7 @@ Les charges sont des estimations pour une personne connaissant le projet, tests 
 1. **Avant le premier lot**, chronométrer trois tâches avec cinq élèves ou enseignants, sur ordinateur et tablette selon leur usage habituel. Garder le même petit corpus pour la comparaison ultérieure — un PDF texte de 80 pages, un scan dont le cadre coupe une figure et un ancien carnet annoté. Noter temps, erreurs et recours à l’aide.
 2. **À chaque version**, exécuter les tests de stockage, d’import, d’édition et d’export dans Chromium et Firefox, puis le parcours critique dans WebKit et sur une tablette réelle. Inclure le clavier AZERTY, le stylet, la reprise hors ligne et le passage d’un ancien carnet à la nouvelle version. Une perte de contenu reproductible bloque la livraison.
 3. **Sur une grande feuille**, mesurer le délai entre la fin d’un trait et la prochaine interaction sur un appareil identifié. Aujourd’hui chaque validation sérialise le canevas entier (`src/useDrawingHistory.ts:48`). Mesurer 30 traits sur une feuille de 2 000 objets et viser un 95e percentile inférieur à 100 ms. Si la mesure dépasse la cible, profiler séparément sérialisation, historique et écriture avant de choisir quoi optimiser.
-4. **Après chaque lot**, refaire les tâches concernées avec de nouveaux utilisateurs. Consigner le résultat et la prochaine décision dans cette section. Le premier ticket à ouvrir est la sauvegarde concurrente avec le scénario à deux onglets décrit plus haut.
+4. **Après chaque lot**, refaire les tâches concernées avec de nouveaux utilisateurs. Consigner le résultat et la prochaine décision dans la section d’avancement.
 
 ---
 

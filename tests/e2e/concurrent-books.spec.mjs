@@ -5,10 +5,14 @@ test("two editors preserve both edits and keep writing to the recovered book", a
   context,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Resume drawing" }).waitFor();
+  await page
+    .getByRole("button", { name: "Open Untitled book", exact: true })
+    .waitFor();
   const other = await context.newPage();
   await other.goto("/");
-  await other.getByRole("button", { name: "Resume drawing" }).waitFor();
+  await other
+    .getByRole("button", { name: "Open Untitled book", exact: true })
+    .waitFor();
   const read = async () => {
     const { loadStoredLibrary } = await import("/src/storage.ts");
     window.snapshot = await loadStoredLibrary(null);
@@ -48,4 +52,38 @@ test("two editors preserve both edits and keep writing to the recovered book", a
     [original, copy.id],
   );
   expect(names).toEqual(["First edit", "Second edit continued"]);
+});
+
+test("the second editor continues working in its recovered copy", async ({
+  page,
+  context,
+}) => {
+  const first = page;
+  const second = await context.newPage();
+  for (const tab of [first, second]) {
+    await tab.goto("/");
+    await tab
+      .getByRole("button", { name: "Open Untitled book", exact: true })
+      .click();
+    await expect(tab.locator(".save-status.saved")).toBeVisible();
+  }
+  const rename = async (tab, name) => {
+    await tab.locator("button.book-title").click();
+    const title = tab.getByRole("textbox", { name: "Book name" });
+    await title.fill(name);
+    await title.press("Enter");
+    await expect(tab.locator("button.book-title")).toHaveText(name);
+    await expect(tab.locator(".save-status.saved")).toBeVisible();
+  };
+  await rename(first, "First version");
+  await rename(second, "Second version");
+  await expect(
+    second.getByText("Concurrent changes saved in a recovered copy."),
+  ).toBeVisible();
+  await rename(second, "Continued copy");
+  await second.getByRole("button", { name: "Books", exact: true }).click();
+  const books = second.getByRole("list", { name: "Books" });
+  await expect(books.getByRole("listitem")).toHaveCount(2);
+  await expect(books.getByText("First version", { exact: true })).toBeVisible();
+  await expect(books.getByText(/Continued copy.*Recovered copy/)).toBeVisible();
 });
