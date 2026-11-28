@@ -141,6 +141,7 @@ export function useDrawing() {
     pageMotion: session.pageMotion,
     toast: session.toast,
     loading: session.loading,
+    libraryReadFailed: session.libraryReadFailed,
     notify: session.notify,
     rename: persistence.rename,
     flushProject: persistence.flushProject,

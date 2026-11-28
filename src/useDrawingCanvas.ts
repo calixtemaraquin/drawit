@@ -102,6 +102,7 @@ export function useDrawingCanvas({
   setDeletedPages,
   nextPageNumber,
   setLoading,
+  setLibraryReadFailed,
   notify,
   commit,
   configure,
@@ -165,16 +166,14 @@ export function useDrawingCanvas({
     let disposed = false;
     const initialize = async () => {
       try {
-        const stored = await loadStoredLibrary(initial).catch(() => null);
+        const stored = await loadStoredLibrary(initial);
         if (disposed) return;
-        const project = stored?.project || initial;
-        if (stored) {
-          bookVersionRef.current = stored.version;
-          projectIdRef.current = stored.activeId;
-          setProjectId(stored.activeId);
-          setLibrary(stored.entries);
-          setFolders(stored.folders);
-        }
+        const project = stored.project;
+        bookVersionRef.current = stored.version;
+        projectIdRef.current = stored.activeId;
+        setProjectId(stored.activeId);
+        setLibrary(stored.entries);
+        setFolders(stored.folders);
         pagesRef.current = project.pages;
         setPages(project.pages);
         activeRef.current = project.activePage;
@@ -195,15 +194,11 @@ export function useDrawingCanvas({
         configure();
         commit();
         setLoading(false);
-        if (stored) scheduleAssetCleanup();
+        if (stored.repaired)
+          notify(t("Library recovered. Your books are in Recovered books."));
+        scheduleAssetCleanup();
       } catch {
-        if (!disposed) {
-          notify(
-            t("This book could not be opened. Try importing a different file."),
-          );
-          busy.current = false;
-          setLoading(false);
-        }
+        if (!disposed) setLibraryReadFailed(true);
       }
     };
     void initialize();
@@ -463,6 +458,7 @@ export function useDrawingCanvas({
     nextPageNumber,
     busy,
     setLoading,
+    setLibraryReadFailed,
     projectIdRef,
     bookVersionRef,
     setProjectId,

@@ -20,6 +20,12 @@ export const fr: Record<string, string> = {
   "Recovered copy": "Copie récupérée",
   "Concurrent changes saved in a recovered copy.":
     "Vos modifications ont été enregistrées dans une copie récupérée du carnet.",
+  "Recovered books": "Carnets récupérés",
+  "Library recovered. Your books are in Recovered books.":
+    "Bibliothèque restaurée. Retrouvez vos carnets dans Carnets récupérés.",
+  "Could not read the library on this device.":
+    "Lecture de la bibliothèque impossible sur cet appareil.",
+  Retry: "Réessayer",
   Apply: "Appliquer",
   Arrow: "Flèche",
   Arrowheads: "Pointes de flèche",

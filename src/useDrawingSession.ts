@@ -47,6 +47,7 @@ export function useDrawingSession() {
   );
   const [operation, setOperation] = useState("");
   const [toast, setToast] = useState<Toast | null>(null);
+  const [libraryReadFailed, setLibraryReadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const histories = useRef<Record<string, ObjectHistory<SerializedObject>>>({});
   const restoring = useRef(false);
@@ -104,6 +105,8 @@ export function useDrawingSession() {
     toast,
     loading,
     setLoading,
+    libraryReadFailed,
+    setLibraryReadFailed,
     histories,
     restoring,
     busy,

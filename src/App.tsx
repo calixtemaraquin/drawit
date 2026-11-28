@@ -808,6 +808,17 @@ export default function App() {
             close={closeCommandDialog}
           />
         )}
+        {d.libraryReadFailed && (
+          <aside className="update-banner" role="alert">
+            <span>{t("Could not read the library on this device.")}</span>
+            <button
+              className="primary-button"
+              onClick={() => location.reload()}
+            >
+              {t("Retry")}
+            </button>
+          </aside>
+        )}
         {update.available && (
           <aside className="update-banner" aria-label={t("Drawit update")}>
             <span role="status">{t("Update available")}</span>

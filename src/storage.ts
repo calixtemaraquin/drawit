@@ -238,21 +238,81 @@ function writeIndex(
   );
 }
 
+// Inspect and repair the catalogue atomically. The individual book records and
+// their shared images stay intact, including books that cannot be decoded.
+async function loadIndex() {
+  const db = await openDatabase();
+  return new Promise<{ index: LibraryIndex | null; repaired: boolean }>(
+    (resolve, reject) => {
+      const tx = db.transaction("projects", "readwrite");
+      const store = tx.objectStore("projects");
+      let index: LibraryIndex | null = null;
+      let repaired = false;
+      const request = store.get(LIBRARY_KEY);
+      request.onsuccess = () => {
+        const original = request.result;
+        index = normalizeIndex(original);
+        if (index) {
+          if (index !== original) {
+            if (original.folders) store.put(original, "library-before-repair");
+            store.put(index, LIBRARY_KEY);
+          }
+          return;
+        }
+        const folder = {
+          id: crypto.randomUUID(),
+          name: t("Recovered books"),
+          updatedAt: Date.now(),
+        };
+        const entries: LibraryEntry[] = [];
+        const scan = store.openCursor(
+          IDBKeyRange.bound("project:", "project;"),
+        );
+        let foundRecords = false;
+        scan.onsuccess = () => {
+          const cursor = scan.result;
+          if (cursor) {
+            foundRecords = true;
+            // Stored pages may reference external images. Fully validate each book
+            // after hydrating those assets in readBook, outside this transaction.
+            const project = cursor.value;
+            if (
+              project?.version === 1 &&
+              typeof project.name === "string" &&
+              Array.isArray(project.pages) &&
+              project.pages.length
+            ) {
+              entries.push({
+                ...entryFor(
+                  String(cursor.key).slice("project:".length),
+                  folder.id,
+                  project,
+                ),
+                revision: project.storageRevision ?? 0,
+              });
+            }
+            cursor.continue();
+          } else if (entries.length) {
+            index = { activeId: entries[0].id, entries, folders: [folder] };
+            if (original !== undefined)
+              store.put(original, "library-before-repair");
+            store.put(index, LIBRARY_KEY);
+            repaired = true;
+          } else if (original !== undefined || foundRecords) tx.abort();
+        };
+      };
+      tx.oncomplete = () => resolve({ index, repaired });
+      tx.onabort = () =>
+        reject(tx.error ?? new Error(t("No readable book in the library")));
+    },
+  );
+}
+
 export async function loadStoredLibrary(
   fallback: Project,
-): Promise<LibrarySnapshot> {
-  const indexValue = await getValue(LIBRARY_KEY);
-  const normalized = normalizeIndex(indexValue);
+): Promise<LibrarySnapshot & { repaired?: boolean }> {
+  const { index: normalized, repaired } = await loadIndex();
   if (normalized) {
-    if (!Array.isArray((indexValue as LibraryIndex).folders)) {
-      const db = await openDatabase();
-      await new Promise<void>((resolve, reject) => {
-        const transaction = db.transaction(["projects", "images"], "readwrite");
-        transaction.objectStore("projects").put(normalized, LIBRARY_KEY);
-        transaction.oncomplete = () => resolve();
-        transaction.onerror = () => reject(transaction.error);
-      });
-    }
     const ordered = [
       normalized.activeId,
       ...normalized.entries
@@ -268,18 +328,18 @@ export async function loadStoredLibrary(
           id === normalized.activeId
             ? normalized
             : await writeIndex((current) => ({ ...current, activeId: id }));
-        return { ...index, project, version: bookVersion(index, value) };
+        return {
+          ...index,
+          repaired,
+          project,
+          version: bookVersion(index, value),
+        };
       } catch {}
     }
     throw new Error(t("No readable book in the library"));
   }
   const old = await getValue("current");
-  let project = fallback;
-  if (old) {
-    try {
-      project = await readBook(old);
-    } catch {}
-  }
+  const project = old ? await readBook(old) : fallback;
   const id = crypto.randomUUID();
   const folder: FolderEntry = {
     id: crypto.randomUUID(),
@@ -299,12 +359,14 @@ export async function loadStoredLibrary(
       const transaction = db.transaction(["projects", "images"], "readwrite");
       const store = transaction.objectStore("projects");
       putBook(store, book, id);
-      store.put(index, LIBRARY_KEY);
+      store.add(index, LIBRARY_KEY);
       transaction.oncomplete = () => resolve();
       transaction.onabort = () => reject(transaction.error);
     });
   } catch (error) {
-    if (!old) throw error;
+    if (error instanceof DOMException && error.name === "ConstraintError")
+      return loadStoredLibrary(fallback);
+    throw error;
   }
   return { ...index, project, version: bookVersion(index, project) };
 }
