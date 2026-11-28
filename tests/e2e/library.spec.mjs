@@ -102,3 +102,29 @@ test("project previews show the recent sheet, open a sole book directly and keep
     page.getByRole("heading", { name: "Library", exact: true }),
   ).toBeVisible();
 });
+
+test("deletes the open book including its sheets only after confirmation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await button(page, "Resume drawing").click();
+  await page.locator(".book-title").click();
+  await page.getByLabel("Book name").fill("Disposable");
+  await page.getByLabel("Book name").press("Enter");
+  await page.keyboard.press("Control+Enter");
+  const sheets = button(page, "Sheets 2 / 2");
+  await sheets.click();
+  await button(page, "Delete book").click();
+  const confirmation = page.getByRole("dialog", { name: "Delete book" });
+  await expect(confirmation).toContainText("Disposable");
+  await confirmation.getByRole("button", { name: "Cancel" }).click();
+  await expect(sheets).toBeVisible();
+  await button(page, "Delete book").click();
+  await button(confirmation, "Delete book").click();
+  await expect(button(page, "Sheets 1 / 1")).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("list", { name: "Books" }).getByRole("listitem"),
+  ).toHaveCount(1);
+  await expect(button(page, "Open Disposable")).toHaveCount(0);
+});

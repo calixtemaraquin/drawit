@@ -145,6 +145,8 @@ export const fr: Record<string, string> = {
   Dashed: "Tirets",
   "Decrease eraser size": "Réduire la gomme",
   Delete: "Supprimer",
+  "Delete “{name}” and all its sheets from this device?":
+    "Supprimer « {name} » et toutes ses feuilles de cet appareil ?",
   "Delete book": "Supprimer le carnet",
   "Delete empty project": "Supprimer le projet vide",
   "Delete preset": "Supprimer le préréglage",

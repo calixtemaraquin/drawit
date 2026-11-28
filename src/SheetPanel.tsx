@@ -2,6 +2,7 @@ import { type SheetSize } from "./project";
 import { useStudioSheets, useStudioBooks } from "./studioContexts";
 import { memo, useEffect, useLayoutEffect, useState } from "react";
 import { eventShortcut, shortcutFor, type Bindings } from "./commands";
+import { CommandDialog } from "./CommandDialogs";
 import { Icon } from "./icons";
 import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
 import { useSheetDrag } from "./useSheetDrag";
@@ -63,6 +64,11 @@ export function SheetPanel({
     height: SHEET_ROW_HEIGHT * 5,
   });
   const [actions, setActions] = useState<string>();
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [rename, setRename] = useState<string>();
 
   function updateRange(node: HTMLDivElement) {
@@ -323,6 +329,58 @@ export function SheetPanel({
       >
         <Icon name="trash" size={18} /> {t("Delete this sheet")}
       </button>
+      <button
+        type="button"
+        className="secondary-button"
+        disabled={loading}
+        onClick={() =>
+          setDeleteTarget({ id: bookState.projectId, name: bookState.name })
+        }
+      >
+        <Icon name="trash" size={18} /> {t("Delete book")}
+      </button>
+      {deleteTarget && (
+        <CommandDialog
+          id="delete-open-book"
+          title={t("Delete book")}
+          close={() => {
+            if (!deleting) setDeleteTarget(null);
+          }}
+        >
+          <p>
+            {t("Delete “{name}” and all its sheets from this device?", {
+              name: deleteTarget.name,
+            })}
+          </p>
+          <div className="dialog-actions">
+            <button
+              type="button"
+              autoFocus
+              className="secondary-button"
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+            >
+              {t("Cancel")}
+            </button>
+            <button
+              type="button"
+              className="secondary-button library-danger"
+              disabled={deleting}
+              onClick={async () => {
+                setDeleting(true);
+                try {
+                  if (await bookState.removeProject(deleteTarget.id)) close();
+                } finally {
+                  setDeleting(false);
+                  setDeleteTarget(null);
+                }
+              }}
+            >
+              {t("Delete book")}
+            </button>
+          </div>
+        </CommandDialog>
+      )}
       {sheets.deletedPages.length > 0 && (
         <button
           className="menu-item"
