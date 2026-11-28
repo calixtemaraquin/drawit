@@ -1,4 +1,4 @@
-import { useStudioBooks } from "./studioContexts";
+import { useStudioBooks, useStudioExports } from "./studioContexts";
 import { memo, useRef, useState } from "react";
 import { StudioExportMenu } from "./StudioExportMenu";
 import { Brand } from "./Brand";
@@ -83,6 +83,7 @@ export const StudioHeader = memo(function StudioHeader({
   shortcut: (id: string) => string;
 }) {
   const bookState = useStudioBooks();
+  const { exportProject } = useStudioExports();
   const folderId = bookState.library.find(
     (book) => book.id === bookState.projectId,
   )?.folderId;
@@ -130,6 +131,11 @@ export const StudioHeader = memo(function StudioHeader({
             void bookState.renameBook(bookState.projectId, value)
           }
         />
+        {bookState.saveState === t("Storage unavailable. Download a copy.") && (
+          <button className="secondary-button" onClick={exportProject}>
+            {t("Download a copy")}
+          </button>
+        )}
         <span
           className={`save-status ${bookState.saveState === t("Saved on this device") ? "saved" : ""}`}
           title={bookState.saveState}

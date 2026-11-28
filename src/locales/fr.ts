@@ -163,6 +163,7 @@ export const fr: Record<string, string> = {
   "Delete {name}": "Supprimer « {name} »",
   Diameter: "Diamètre",
   Direct: "Direct",
+  "Download a copy": "Télécharger une copie",
   Done: "Terminé",
   Dotted: "Pointillés",
   Double: "Double",
