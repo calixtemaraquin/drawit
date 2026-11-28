@@ -1,5 +1,53 @@
 # Drawit — plan d'actions
 
+## Feuille de route active du 28 novembre 2026
+
+**Priorité absolue — pouvoir rouvrir demain le travail enregistré aujourd’hui.** Drawit sait déjà extraire un exercice d’un PDF, reconnaître un scan, insérer des équations et des solides, écrire dans un tableau et exporter la correction. Le parcours de référence pour les prochaines versions est celui d’une personne qui prépare un TD, le complète en cours, puis retrouve et partage sa réponse.
+
+### Ce que révèle la revue du code
+
+Revue ciblée de `main` au commit `d43912c`, avec les modifications locales des raccourcis et des tableaux. Les 25 fichiers de tests unitaires passent, ainsi que le typage et ESLint. Un essai supplémentaire dans Chrome a utilisé deux onglets d’un profil de test et les fonctions de stockage de l’application. Les autres constats ci-dessous proviennent de la lecture du code. Les objectifs de temps et d’utilisabilité plus bas restent à mesurer sur le terrain.
+
+| Priorité | Scénario et effet pour la personne | Correction et preuve attendue |
+| --- | --- | --- |
+| P0 · reproduit | Deux onglets lisent le même carnet. A renomme la feuille et enregistre. B renomme le carnet à partir de sa copie et enregistre. À la réouverture, le nom de feuille de A a disparu. La file d’écriture est locale à chaque onglet et l’écriture remplace le carnet entier. `src/storage.ts:304` | Comparer la révision lue à la révision stockée dans la même transaction IndexedDB. En cas de conflit, conserver la modification de B dans une copie récupérable. Rejouer les deux ordres d’écriture, y compris quand un onglet passe en arrière-plan. |
+| P0 · lecture du code | Un index de bibliothèque présent mais invalide peut suivre le parcours de première ouverture. Un nouvel index est alors écrit et les anciens carnets peuvent disparaître de la liste. Une erreur générale de lecture peut aussi ouvrir une feuille vierge. `src/storage.ts:231`, `src/storage.ts:289`, `src/useDrawingCanvas.ts:167` | Distinguer première visite, erreur temporaire et index endommagé. Préserver l’index original, inventorier les carnets lisibles et proposer récupération ou export. Injecter un index invalide avec deux carnets intacts et vérifier que les deux peuvent être récupérés avec leurs images. |
+| P1 · lecture du code | Le texte en cours de saisie dans une cellule vit dans le composant. Tant que la cellule garde le focus, la sauvegarde de fond lit le carnet sans ce brouillon. `src/TableCellEditor.tsx:68`, `src/useDrawingPersistence.ts:91` | Rendre le brouillon récupérable par feuille et cellule. Tester saisie → passage en arrière-plan → fermeture → reprise, puis vérifier qu’Échap abandonne bien le brouillon et que Tab produit une seule modification annulable. |
+| P1 · lecture du code | Après agrandissement d’une équation sur la feuille, modifier uniquement son LaTeX remplace l’objet en recopiant sa position et sa rotation, mais omet son échelle. `src/useDrawingEquations.ts:40` | Conserver la transformation appliquée par la personne. Vérifier édition, annulation et export sur une équation étirée et tournée. Le choix explicite d’une autre taille dans l’éditeur doit rester effectif. |
+| P1 · lecture du code | Déposer trois fichiers transmet uniquement le premier à l’importateur. Depuis la bibliothèque, la destination d’un PDF ou d’une image dépend du carnet déjà actif. `src/App.tsx:567`, `src/App.tsx:214` | Afficher le carnet destinataire et le nombre de fichiers avant validation. Traiter la liste dans l’ordre. Avec deux fichiers valides et un illisible, indiquer exactement lesquels ont été ajoutés et permettre de reprendre le troisième. |
+| P2 · lecture du code | Dans le menu `/`, les flèches changent l’option active sans faire défiler la liste. En français, le texte initial de l’outil Texte et une ligne de l’aide restent en anglais. `src/InsertMenu.tsx:89`, `src/useDrawingCanvas.ts:268`, `src/StudioDialogs.tsx:135` | Garder l’option active visible comme dans la palette. Tester la dernière option sur un écran de 390 px et le parcours Texte → Aide en français. |
+
+### Ordre de réalisation proposé
+
+Les charges sont des estimations pour une personne connaissant le projet, tests compris. Chaque lot peut être livré séparément.
+
+| Lot | Travail à livrer | Condition pour passer au suivant |
+| --- | --- | --- |
+| **1. Fiabilité du carnet** · 4–7 jours | Traiter les deux P0, la reprise de saisie et le cas du quota plein. Ajouter une action « Télécharger une copie » au message d’échec. Transformer l’essai à deux onglets en test de régression du dépôt. | Les deux modifications concurrentes sont récupérables. Une panne de lecture conserve la bibliothèque originale. En simulant un quota plein, on peut exporter le travail courant et le rouvrir dans un profil vierge. |
+| **2. Première utilisation** · 3–5 jours | Rendre la destination d’import explicite, traiter les dépôts multiples, corriger l’échelle des équations et les deux problèmes d’interface relevés. Donner au menu d’insertion un bouton tactile visible. Utiliser les mêmes actions et libellés dans ce bouton, le menu `/` et la palette. | Au moins 4 personnes sur 5 découvrant Drawit importent un exercice, remplissent deux cellules et retrouvent leur carnet sans aide. Réussite au tactile et au clavier. Relever le premier endroit où chacune hésite. |
+| **3. Préparer un TD et y revenir** · 4–7 jours | Permettre de corriger le cadre d’un exercice détecté avant insertion. Ajouter un sommaire local basé sur les exercices importés, avec titre modifiable et lien vers la feuille. Conserver les identifiants quand on renomme ou déplace les feuilles. | Un énoncé coupé sur un scan peut être récupéré avec sa figure. Dans un carnet de 30 feuilles, 4 personnes sur 5 retrouvent l’exercice demandé en moins de 15 secondes. Les liens fonctionnent après export et réimport du carnet éditable. |
+| **4. Tracer une fonction dans la réponse** · 3–5 jours, après validation de l’usage | Ajouter « Courbe de fonction » dans Insertion. Réutiliser `mathExpression.ts` pour saisir une expression, choisir des bornes et insérer axes et courbe en vectoriel. Conserver l’expression pour le double-clic. | Tester `x²` avec une syntaxe explicitement indiquée dans l’éditeur, une sinusoïde, une expression invalide et `1/x`. Le tracé laisse une coupure à l’asymptote. La courbe reste modifiable après réouverture et nette dans le PDF. |
+
+**Arbitrage produit.** La corbeille de carnets est la prochaine candidate si les essais montrent que la récupération pose encore problème. La suppression actuelle efface le carnet et programme le nettoyage des ressources (`src/storage.ts:387`). Une corbeille devra conserver les PDF et images référencés jusqu’à expiration. Si les essais montrent surtout des difficultés pour retrouver les corrections, investir d’abord dans le sommaire et la recherche des notes et cellules.
+
+### Ce que Drawit peut reprendre d’autres applications
+
+- **Goodnotes** permet d’ajouter une page à un sommaire nommé. Dans Drawit, l’import connaît déjà le titre de l’exercice. Créer l’entrée à ce moment-là évite de demander à l’élève de classer une seconde fois son travail. [Documentation Goodnotes](https://support.goodnotes.com/hc/en-us/articles/7353757101071-Create-and-manage-document-outlines)
+- **OneNote** propose une annulation immédiate et un espace où retrouver les pages supprimées ultérieurement. Pour Drawit, la question à poser en test est « Hier, tu as supprimé le mauvais carnet. Où vas-tu le chercher aujourd’hui ? ». [Documentation Microsoft](https://support.microsoft.com/en-us/onenote/delete-a-page-in-onenote-for-windows)
+- **Desmos** associe une expression à son tracé visible. Une prévisualisation pendant la saisie permettrait de vérifier les bornes et la courbe avant de les placer à côté de la réponse. [Guide Desmos](https://help.desmos.com/hc/en-us/articles/4406040715149-Getting-Started-Desmos-Graphing-Calculator)
+- **W3C et Vercel** donnent des critères concrets pour l’interaction. Pour le recadrage, prévoir à la fois les poignées et des boutons pour ajuster chaque bord. Vérifier que l’élément actif reste visible au clavier, y compris quand le clavier virtuel réduit la hauteur disponible. [W3C, gestes de déplacement](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements) · [Guide de revue d’interface Vercel](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md)
+
+### Comment décider qu’une version est prête
+
+1. **Avant le premier lot**, chronométrer trois tâches avec cinq élèves ou enseignants, sur ordinateur et tablette selon leur usage habituel. Garder le même petit corpus pour la comparaison ultérieure — un PDF texte de 80 pages, un scan dont le cadre coupe une figure et un ancien carnet annoté. Noter temps, erreurs et recours à l’aide.
+2. **À chaque version**, exécuter les tests de stockage, d’import, d’édition et d’export dans Chromium et Firefox, puis le parcours critique dans WebKit et sur une tablette réelle. Inclure le clavier AZERTY, le stylet, la reprise hors ligne et le passage d’un ancien carnet à la nouvelle version. Une perte de contenu reproductible bloque la livraison.
+3. **Sur une grande feuille**, mesurer le délai entre la fin d’un trait et la prochaine interaction sur un appareil identifié. Aujourd’hui chaque validation sérialise le canevas entier (`src/useDrawingHistory.ts:48`). Mesurer 30 traits sur une feuille de 2 000 objets et viser un 95e percentile inférieur à 100 ms. Si la mesure dépasse la cible, profiler séparément sérialisation, historique et écriture avant de choisir quoi optimiser.
+4. **Après chaque lot**, refaire les tâches concernées avec de nouveaux utilisateurs. Consigner le résultat et la prochaine décision dans cette section. Le premier ticket à ouvrir est la sauvegarde concurrente avec le scénario à deux onglets décrit plus haut.
+
+---
+
+## Historique et propositions des sprints 1 à 5
+
 Novembre 2026. Ce plan part d'une review du code (v0.4.0, commit `62c5275`). Il couvre trois sujets :
 
 1. les corrections faites pendant la review ;
