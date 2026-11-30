@@ -85,6 +85,16 @@ export const StudioCanvas = memo(function StudioCanvas({
               />
             </div>
           )}
+          <IconButton
+            icon="trash"
+            label={
+              shortcut("delete-sheet")
+                ? `${t("Delete this sheet")} (${shortcut("delete-sheet")})`
+                : t("Delete this sheet")
+            }
+            onClick={() => sheets.deletePage()}
+            disabled={bookState.loading}
+          />
         </div>
       </div>
       <div

@@ -708,4 +708,12 @@ export const fr: Record<string, string> = {
   "This PDF is a scan without text. Read it to find its exercises.":
     "Ce PDF est un scan sans texte. Lisez-le pour trouver ses exercices.",
   "Read the text (OCR)": "Lire le texte (OCR)",
+  Tools: "Outils",
+  View: "Affichage",
+  "Book and commands": "Carnet et commandes",
+  Other: "Autres",
+  "Constrain line to 15° increments": "Contraindre la ligne par pas de 15°",
+  "Your text": "Votre texte",
+  Editing: "Édition",
+  Insertion: "Insertion",
 };

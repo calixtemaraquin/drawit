@@ -1,6 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { openDrawing } from "./drawing.mjs";
 
+test("Ctrl+B opens and closes the tool settings panel, and the grouped help lists it", async ({
+  page,
+}) => {
+  await openDrawing(page);
+  const toggle = page.getByRole("button", { name: /tool settings$/ });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Control+b");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Control+b");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("?");
+  const view = page
+    .getByRole("dialog", { name: "Keyboard shortcuts" })
+    .getByRole("region", { name: "View" });
+  await expect(
+    view
+      .locator(".shortcut-list > div")
+      .filter({ hasText: "Toggle tool settings" })
+      .locator("kbd"),
+  ).toHaveText(["Ctrl", "B"]);
+});
+
 test("groups tools on desktop and exposes every tool in a compact mobile rail", async ({
   page,
 }) => {

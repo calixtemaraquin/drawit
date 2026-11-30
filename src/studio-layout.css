@@ -63,29 +63,67 @@
   font-weight: 400;
 }
 .help-dialog > p {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.8;
-  margin: 10px 0 18px;
+  line-height: 1.6;
+  margin: 14px 0 18px;
+}
+.shortcut-sections {
+  columns: 3 230px;
+  column-gap: 34px;
+  max-height: 62dvh;
+  overflow: auto;
+  margin-top: 16px;
+  padding-right: 4px;
+}
+.shortcut-sections section {
+  break-inside: avoid;
+  margin-bottom: 22px;
+}
+.shortcut-sections h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.shortcut-list {
+  margin: 0;
 }
 .shortcut-list > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  padding: 11px 0;
+  gap: 12px;
+  padding: 7px 0;
   border-bottom: 1px solid var(--line);
-  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.shortcut-list dd {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin: 0;
 }
 .shortcut-list kbd {
-  font-size: 9px;
-  padding: 4px 7px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-bottom-width: 2px;
+  border-radius: 6px;
   background: var(--surface-raised);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
-  color: var(--muted);
 }
 .hide-controls .workspace {
   inset: 0;

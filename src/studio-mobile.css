@@ -345,12 +345,6 @@
   .help-dialog {
     padding: 17px;
   }
-  .shortcut-list > div {
-    font-size: 9px;
-  }
-  .shortcut-list kbd {
-    font-size: 8px;
-  }
 }
 @media (max-width: 420px) {
   .brand > span:last-child {

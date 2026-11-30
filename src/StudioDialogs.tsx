@@ -1,10 +1,82 @@
 import { useStudioSelection } from "./studioContexts";
 import { memo } from "react";
 import type { RefObject } from "react";
-import { definitions } from "./commands";
+import { definitions, toolCommands } from "./commands";
 import { IconButton, type Setter } from "./studioControls";
 import { t } from "./i18n";
 import { TABLE_CELL_LIMIT } from "./tableCells";
+
+const HELP_SECTIONS: [string, string[]][] = [
+  [
+    t("Tools"),
+    [...toolCommands.map(({ id }) => id), "smaller-eraser", "larger-eraser"],
+  ],
+  [
+    t("Insertion"),
+    ["insert-menu", "equation", "table", "table-cell", "figure"],
+  ],
+  [
+    t("Editing"),
+    [
+      ...["undo", "redo", "copy", "cut", "paste", "duplicate", "delete"],
+      ...["group", "ungroup", "deselect"],
+    ],
+  ],
+  [
+    t("Sheets"),
+    [
+      ...["new-sheet", "previous-sheet", "next-sheet", "move-up", "move-down"],
+      ...["delete-sheet", "duplicate-sheet", "rename-sheet", "restore-sheet"],
+      "sheets",
+    ],
+  ],
+  [
+    t("View"),
+    [
+      ...["pan", "fit", "zoom-in", "zoom-out", "grid", "snap-grid"],
+      ...["show-rulers", "controls", "tool-settings", "fullscreen"],
+    ],
+  ],
+  [
+    t("Presentation"),
+    ["presentation", "presentation-laser", "presentation-ink"],
+  ],
+  [
+    t("Book and commands"),
+    ["palette", "find", "book", "import", "settings", "library", "help"],
+  ],
+];
+
+function helpSections(shortcut: (id: string) => string) {
+  const row = ({ id, label }: { id: string; label: string }) => ({
+    label,
+    keys: shortcut(id),
+  });
+  const byId = new Map(definitions.map((item) => [item.id, item]));
+  const presets = definitions.filter(({ id }) => id.startsWith("preset-"));
+  const presetsAsDefault = presets.every(({ id, key }) => shortcut(id) === key);
+  const listed = new Set(HELP_SECTIONS.flatMap(([, ids]) => ids));
+  const sections = HELP_SECTIONS.map(([title, ids]) => ({
+    title,
+    rows: ids.map((id) => row(byId.get(id)!)),
+  }));
+  sections[0].rows.push(
+    { label: t("Constrain line to 15° increments"), keys: t("Shift") },
+    ...(presetsAsDefault ? [{ label: t("Tool presets"), keys: "1 – 9" }] : []),
+  );
+  sections.push({
+    title: t("Other"),
+    rows: definitions
+      .filter(
+        ({ id }) =>
+          !listed.has(id) && !(presetsAsDefault && id.startsWith("preset-")),
+      )
+      .map(row),
+  });
+  return sections
+    .map(({ title, rows }) => ({ title, rows: rows.filter((r) => r.keys) }))
+    .filter(({ rows }) => rows.length);
+}
 
 export const StudioDialogs = memo(function StudioDialogs({
   tableEditorOpen,
@@ -127,17 +199,24 @@ export const StudioDialogs = memo(function StudioDialogs({
               onClick={() => setHelp(false)}
             />
           </div>
-          <div className="shortcut-list">
-            {[
-              ...definitions.flatMap(({ id, label }) =>
-                shortcut(id) ? [[label, shortcut(id)]] : [],
-              ),
-              ["Constrain line to 15° increments", "Shift"],
-            ].map(([label, key]) => (
-              <div key={label}>
-                <span>{label}</span>
-                <kbd>{key}</kbd>
-              </div>
+          <div className="shortcut-sections">
+            {helpSections(shortcut).map(({ title, rows }) => (
+              <section key={title} aria-label={title}>
+                <h3>{title}</h3>
+                <dl className="shortcut-list">
+                  {rows.map(({ label, keys }) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>
+                        {/* Split between keys, but keep a lone "+" key. */}
+                        {keys.split(/\+(?=.)/).map((key, index) => (
+                          <kbd key={index}>{key}</kbd>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
             ))}
           </div>
           <p className="help-note">

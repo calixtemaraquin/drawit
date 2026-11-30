@@ -8,9 +8,11 @@ import {
   BaseFabricObject,
   Canvas,
   Ellipse,
+  FabricText,
   InteractiveFabricObject,
   IText,
   Rect,
+  type FabricObject,
   type Point,
 } from "fabric";
 import { pdfHighlights } from "./pdfHighlights";
@@ -79,6 +81,30 @@ Object.assign(InteractiveFabricObject.ownDefaults, {
   borderScaleFactor: 1.5,
   padding: 4,
 });
+// As in Canva, text is never stretched: only its corners resize it, it is
+// drawn live instead of from a scaled cache, and the scale becomes font size.
+Object.assign(FabricText.ownDefaults, { objectCaching: false });
+FabricText.createControls = () => {
+  const { tl, tr, bl, br, mtr } =
+    InteractiveFabricObject.createControls().controls;
+  return { controls: { tl, tr, bl, br, mtr } };
+};
+
+function settleTextScale(object: FabricObject | undefined) {
+  if (
+    !(object instanceof FabricText) ||
+    object.group ||
+    (object.scaleX === 1 && object.scaleY === 1)
+  )
+    return false;
+  object.set({
+    fontSize: object.fontSize * object.scaleY,
+    scaleX: 1,
+    scaleY: 1,
+  });
+  object.setCoords();
+  return true;
+}
 
 export function useDrawingCanvas({
   initial,
@@ -210,7 +236,10 @@ export function useDrawingCanvas({
     c.on("selection:created", syncSelection);
     c.on("selection:updated", syncSelection);
     c.on("selection:cleared", syncSelection);
-    c.on("object:modified", () => commit());
+    c.on("object:modified", ({ target }) => {
+      settleTextScale(target);
+      commit();
+    });
     c.on("text:editing:exited", () => commit());
 
     const alignmentEvents = attachAlignment(c, {
@@ -262,7 +291,7 @@ export function useDrawingCanvas({
     });
     gestureActive.current = pointers.active;
     function insertText(p: Point) {
-      const text = new IText("Your text", {
+      const text = new IText(t("Your text"), {
         left: p.x,
         top: p.y,
         fontSize: 36,

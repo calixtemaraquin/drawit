@@ -30,7 +30,9 @@ test("reorders PDF sheets with the mouse and keyboard, undoes once, and persists
   await importPdf(page);
   await page.getByRole("button", { name: "Previous sheet" }).click();
   await picker(page).click();
-  await page.getByRole("button", { name: "Delete this sheet" }).click();
+  await page
+    .getByRole("button", { name: "Delete this sheet", exact: true })
+    .click();
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 1 / 3");
   await picker(page).click();
   const grip = page.getByRole("button", { name: "Reorder fixture · 3" });
@@ -151,6 +153,22 @@ test("each sheet has independent rename, duplicate and recoverable delete action
   await picker(page).click();
   await expect(row(page, "Review")).toBeVisible();
   await expect(row(page, "Copy of Review")).toBeVisible();
+});
+
+test("the trash button above the sheet deletes it, and Ctrl+Z restores it", async ({
+  page,
+}) => {
+  await openDrawing(page);
+  await importPdf(page);
+  await page
+    .getByRole("button", { name: "Delete this sheet (Ctrl+Shift+Backspace)" })
+    .click();
+  await expect(picker(page)).toHaveAttribute("aria-label", /\/ 3$/);
+  await expect(
+    page.getByText("Sheet deleted. Press Ctrl+Z to restore it."),
+  ).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(picker(page)).toHaveAttribute("aria-label", /\/ 4$/);
 });
 
 test("virtualizes a 100-sheet book and reaches the final sheet", async ({

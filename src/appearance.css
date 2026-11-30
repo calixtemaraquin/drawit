@@ -77,11 +77,6 @@ input::placeholder {
   flex: none;
   padding-inline: 9px;
 }
-.shortcut-list {
-  max-height: 52dvh;
-  overflow: auto;
-  padding-inline: 2px;
-}
 .command-dialog {
   width: min(580px, calc(100vw - 28px));
   max-height: calc(100dvh - 30px);

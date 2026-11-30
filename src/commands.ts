@@ -56,6 +56,7 @@ const studioShortcuts: Record<string, string> = {
   "zoom-out": "-",
   "smaller-eraser": "Shift+ArrowLeft",
   "larger-eraser": "Shift+ArrowRight",
+  "tool-settings": "Ctrl+B",
 };
 
 export const toolCommands = [...TOOLS, ...ANNOTATION_CONTROLS];

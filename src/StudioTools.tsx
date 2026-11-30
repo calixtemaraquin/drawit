@@ -274,20 +274,24 @@ export const StudioTools = memo(function StudioTools({
           }
           aria-expanded={!settingsCollapsed}
           aria-controls="tool-settings"
-          title={
+          title={title(
             settingsCollapsed
               ? t("Show tool settings")
-              : t("Hide tool settings")
-          }
+              : t("Hide tool settings"),
+            "tool-settings",
+          )}
         >
           <Icon
             name={settingsCollapsed ? "panelOpen" : "panelClose"}
             size={20}
           />
           <span className="tool-tooltip">
-            {settingsCollapsed
-              ? t("Show tool settings")
-              : t("Hide tool settings")}
+            {title(
+              settingsCollapsed
+                ? t("Show tool settings")
+                : t("Hide tool settings"),
+              "tool-settings",
+            )}
           </span>
         </button>
       </div>

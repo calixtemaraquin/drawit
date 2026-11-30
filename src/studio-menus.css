@@ -342,8 +342,7 @@
   padding: 25px;
   border: 1px solid var(--line);
   border-radius: 15px;
-  width: 490px;
-  max-width: calc(100vw - 28px);
+  width: min(900px, calc(100vw - 28px));
   max-height: 90dvh;
   color: var(--ink);
   box-shadow: 0 20px 70px rgb(var(--shadow) / 0.13);
