@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+      - run: node scripts/check-bundle.mjs
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:e2e -- --project=chromium --project=firefox
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-results
+          path: test-results/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Drawit.html
+          path: dist/Drawit.html
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        with:
+          path: dist
+
+  # First WebKit (Safari, iPad) run of the project. It does not block deploys
+  # until its first failures are fixed.
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:e2e -- --project=webkit
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: webkit-results
+          path: test-results/
+
+  # GitHub Pages needs a public repository on a free account.
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

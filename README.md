@@ -57,6 +57,7 @@ npx tsc -b
 npm run lint
 npm run format:check
 npm run build
+node scripts/check-bundle.mjs
 npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
