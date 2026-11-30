@@ -1,5 +1,7 @@
 # Drawit — plan d'actions
 
+> La suite, validée le 30 novembre 2026, est décrite dans [PLAN-SUITE.md](PLAN-SUITE.md).
+
 ## Feuille de route active du 28 novembre 2026
 
 **Priorité absolue — pouvoir rouvrir demain le travail enregistré aujourd’hui.** Drawit sait déjà extraire un exercice d’un PDF, reconnaître un scan, insérer des équations et des solides, écrire dans un tableau et exporter la correction. Le parcours de référence pour les prochaines versions est celui d’une personne qui prépare un TD, le complète en cours, puis retrouve et partage sa réponse.
