@@ -2,6 +2,7 @@ import { useStudioBooks, useStudioSheets } from "./studioContexts";
 import {
   memo,
   useEffect,
+  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -53,6 +54,41 @@ const COUNTS = {
 } as const;
 const countOf = (count: number, word: keyof typeof COUNTS) =>
   plural(count, COUNTS[word][0], COUNTS[word][1]);
+
+// A small "are you sure?" card under the item about to be deleted.
+function DeleteConfirm({
+  message,
+  action,
+  disabled,
+  cancel,
+  confirm,
+}: {
+  message: string;
+  action: string;
+  disabled: boolean;
+  cancel: () => void;
+  confirm: () => void;
+}) {
+  const id = useId();
+  return (
+    <div
+      className="book-confirm"
+      role="alertdialog"
+      aria-labelledby={id}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") cancel();
+      }}
+    >
+      <p id={id}>{message}</p>
+      <button disabled={disabled} onClick={cancel} autoFocus>
+        {t("Cancel")}
+      </button>
+      <button className="library-danger" disabled={disabled} onClick={confirm}>
+        {action}
+      </button>
+    </div>
+  );
+}
 
 const LibraryHome = memo(function LibraryHome({
   view,
@@ -117,6 +153,28 @@ const LibraryHome = memo(function LibraryHome({
     setEdit(undefined);
     setDeleting(undefined);
   }, [view, folderId]);
+  function folderDeletion(id: string, name: string) {
+    const count = bookState.library.filter(
+      (book) => book.folderId === id,
+    ).length;
+    return count
+      ? t("Delete the project “{name}” and {books}? This cannot be undone.", {
+          name,
+          books: countOf(count, "book"),
+        })
+      : t("Delete the empty project “{name}”?", { name });
+  }
+  async function deleteFolder(id: string, then?: () => void) {
+    setPending(true);
+    try {
+      if (await bookState.deleteFolder(id)) {
+        setDeleting(undefined);
+        then?.();
+      }
+    } finally {
+      setPending(false);
+    }
+  }
   function start(kind: Edit["kind"], id?: string, name = "") {
     setDeleting(undefined);
     setDraft(name);
@@ -339,6 +397,21 @@ const LibraryHome = memo(function LibraryHome({
                 <span>{t("Rename project")}</span>
               </button>
             )}
+            {folder && !single && (
+              <button
+                className="library-rename-project library-delete-project"
+                aria-label={t("Delete project")}
+                title={t("Delete project")}
+                disabled={disabled}
+                onClick={() => {
+                  setEdit(undefined);
+                  setDeleting(folder.id);
+                }}
+              >
+                <Icon name="trash" size={18} />
+                <span>{t("Delete project")}</span>
+              </button>
+            )}
             <button
               className="library-primary"
               disabled={disabled}
@@ -369,6 +442,15 @@ const LibraryHome = memo(function LibraryHome({
           </div>
         </div>
         {edit && form}
+        {folder && !single && deleting === folder.id && (
+          <DeleteConfirm
+            message={folderDeletion(folder.id, folder.name)}
+            action={t("Delete project")}
+            disabled={disabled}
+            cancel={() => setDeleting(undefined)}
+            confirm={() => deleteFolder(folder.id, onHome)}
+          />
+        )}
         {empty && !bookState.loading && (
           <SheetStart {...{ shortcut, newSheet, openImport: onImport }} />
         )}
@@ -432,30 +514,21 @@ const LibraryHome = memo(function LibraryHome({
                     </button>
                   </div>
                   {deleting === book.id && (
-                    <div className="book-confirm">
-                      <p>{t("Delete this book and its sheets?")}</p>
-                      <button
-                        disabled={disabled}
-                        onClick={() => setDeleting(undefined)}
-                      >
-                        {t("Cancel")}
-                      </button>
-                      <button
-                        className="library-danger"
-                        disabled={disabled}
-                        onClick={async () => {
-                          setPending(true);
-                          try {
-                            if (await bookState.removeProject(book.id))
-                              setDeleting(undefined);
-                          } finally {
-                            setPending(false);
-                          }
-                        }}
-                      >
-                        {t("Delete book")}
-                      </button>
-                    </div>
+                    <DeleteConfirm
+                      message={t("Delete this book and its sheets?")}
+                      action={t("Delete book")}
+                      disabled={disabled}
+                      cancel={() => setDeleting(undefined)}
+                      confirm={async () => {
+                        setPending(true);
+                        try {
+                          if (await bookState.removeProject(book.id))
+                            setDeleting(undefined);
+                        } finally {
+                          setPending(false);
+                        }
+                      }}
+                    />
                   )}
                 </li>
               ))}
@@ -532,7 +605,30 @@ const LibraryHome = memo(function LibraryHome({
                     >
                       <Icon name="settings" size={18} />
                     </button>
+                    <button
+                      className="library-icon-button"
+                      title={t("Delete project")}
+                      aria-label={t("Delete project {name}", {
+                        name: item.name,
+                      })}
+                      disabled={disabled}
+                      onClick={() => {
+                        setEdit(undefined);
+                        setDeleting(item.id);
+                      }}
+                    >
+                      <Icon name="trash" size={18} />
+                    </button>
                   </div>
+                  {deleting === item.id && (
+                    <DeleteConfirm
+                      message={folderDeletion(item.id, item.name)}
+                      action={t("Delete project")}
+                      disabled={disabled}
+                      cancel={() => setDeleting(undefined)}
+                      confirm={() => deleteFolder(item.id)}
+                    />
+                  )}
                 </li>
               );
             })}

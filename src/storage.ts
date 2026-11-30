@@ -568,17 +568,24 @@ export async function renameStoredFolder(
   });
 }
 
-export async function deleteEmptyStoredFolder(
-  id: string,
-): Promise<LibraryIndex> {
-  return writeIndex((current) => {
-    if (current.entries.some((entry) => entry.folderId === id))
-      throw new Error(t("Remove the books before deleting the project"));
+// A project and all its books go in one transaction: all or nothing.
+export async function deleteStoredFolder(id: string): Promise<LibraryIndex> {
+  const index = await writeIndex((current, store) => {
+    const books = current.entries.filter((entry) => entry.folderId === id);
+    if (
+      current.folders.length < 2 ||
+      books.some((entry) => entry.id === current.activeId)
+    )
+      throw new Error(t("Open a book in another project first"));
+    for (const book of books) store.delete(projectKey(book.id));
     return {
       ...current,
+      entries: current.entries.filter((entry) => entry.folderId !== id),
       folders: current.folders.filter((folder) => folder.id !== id),
     };
   });
+  scheduleAssetCleanup();
+  return index;
 }
 
 export async function renameStoredBook(

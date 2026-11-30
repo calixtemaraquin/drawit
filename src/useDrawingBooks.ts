@@ -4,7 +4,7 @@ import { loadPage } from "./documents";
 import {
   createStoredFolder,
   createStoredProject,
-  deleteEmptyStoredFolder,
+  deleteStoredFolder,
   deleteStoredProject,
   renameStoredBook,
   renameStoredFolder,
@@ -44,6 +44,7 @@ export function useDrawingBooks({
   setProjectId,
   library,
   setLibrary,
+  folders,
   setFolders,
   notify,
   sheetSize,
@@ -273,17 +274,44 @@ export function useDrawingBooks({
   );
   const deleteFolder = useCallback(
     async (id: string): Promise<boolean> => {
+      if (busy.current) return false;
+      const books = library.filter((entry) => entry.folderId === id);
+      if (books.some((entry) => entry.id === projectIdRef.current)) {
+        const other = library.find((entry) => entry.folderId !== id);
+        const folder = folders.find((entry) => entry.id !== id);
+        const moved = other
+          ? await openProject(other.id)
+          : folder
+            ? await createProject("", folder.id)
+            : false;
+        if (!moved) return false;
+      }
       try {
-        const index = await deleteEmptyStoredFolder(id);
+        const index = await deleteStoredFolder(id);
+        setLibrary(index.entries);
         setFolders(index.folders);
-        notify(t("Empty project deleted."));
+        notify(
+          books.length
+            ? t("Project deleted from this device.")
+            : t("Empty project deleted."),
+        );
         return true;
       } catch {
-        notify(t("Remove the books before deleting the project."));
+        notify(t("Could not delete the project."));
         return false;
       }
     },
-    [notify, setFolders],
+    [
+      busy,
+      createProject,
+      folders,
+      library,
+      notify,
+      openProject,
+      projectIdRef,
+      setFolders,
+      setLibrary,
+    ],
   );
   const renameBook = useCallback(
     async (id: string, value: string): Promise<boolean> => {

@@ -491,7 +491,8 @@
   flex-basis: 100%;
   font-size: 13px;
 }
-.library-home .library-danger {
+.library-home .library-danger,
+.library-home .library-delete-project {
   color: var(--library-danger);
 }
 .library-empty {

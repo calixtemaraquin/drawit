@@ -395,10 +395,6 @@ export const fr: Record<string, string> = {
   Reload: "Recharger",
   "Reloading…": "Rechargement…",
   Remove: "Retirer",
-  "Remove the books before deleting the project":
-    "Retirez les carnets avant de supprimer le projet",
-  "Remove the books before deleting the project.":
-    "Retirez les carnets avant de supprimer le projet.",
   "Remove {guideLabel}": "Retirer {guideLabel}",
   "Rename book": "Renommer le carnet",
   "Rename project": "Renommer le projet",
@@ -717,4 +713,13 @@ export const fr: Record<string, string> = {
   Editing: "Édition",
   Insertion: "Insertion",
   Annotations: "Annotations",
+  "Open a book in another project first":
+    "Ouvrez d’abord un carnet d’un autre projet",
+  "Project deleted from this device.": "Projet supprimé de cet appareil.",
+  "Could not delete the project.": "Impossible de supprimer le projet.",
+  "Delete project": "Supprimer le projet",
+  "Delete project {name}": "Supprimer le projet « {name} »",
+  "Delete the project “{name}” and {books}? This cannot be undone.":
+    "Supprimer le projet « {name} » et {books} ? C’est définitif.",
+  "Delete the empty project “{name}”?": "Supprimer le projet vide « {name} » ?",
 };

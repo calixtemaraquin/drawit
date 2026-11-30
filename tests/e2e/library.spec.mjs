@@ -128,3 +128,43 @@ test("deletes the open book including its sheets only after confirmation", async
   ).toHaveCount(1);
   await expect(button(page, "Open Disposable")).toHaveCount(0);
 });
+
+test("a whole project and its books are deleted after an are-you-sure confirmation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Organize library").click();
+  await button(page, "New project").click();
+  await page.getByRole("textbox", { name: "Project name" }).fill("Review");
+  await button(page, "Create project").click();
+  await button(page, "New book").click();
+  await page.getByRole("textbox", { name: "Book name" }).fill("Prints");
+  await button(page, "Create book").click();
+  await expect(page.locator("button.book-title")).toHaveText("Prints");
+  await button(page, "Drawit library").click();
+  const projects = page.getByRole("list", { name: "Projects" });
+  await expect(projects.getByRole("listitem")).toHaveCount(2);
+
+  const trash = button(page, "Delete project Review");
+  const confirm = page.getByRole("alertdialog", {
+    name: "Delete the project “Review” and 1 book? This cannot be undone.",
+  });
+  await trash.click();
+  await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(confirm).toHaveCount(0);
+  await expect(projects.getByRole("listitem")).toHaveCount(2);
+
+  // Prints is the open book: Drawit opens another project's book first.
+  await trash.click();
+  await confirm.getByRole("button", { name: "Delete project" }).click();
+  await expect(
+    page.getByText("Project deleted from this device."),
+  ).toBeVisible();
+  await expect(page.getByRole("list", { name: "Projects" })).toHaveCount(0);
+  await expect(button(page, "Open Prints")).toHaveCount(0);
+  await expect(button(page, "Open Untitled book")).toBeVisible();
+  await page.reload();
+  await expect(button(page, "Open Untitled book")).toBeVisible();
+  await expect(button(page, "Open Prints")).toHaveCount(0);
+});
