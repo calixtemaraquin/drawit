@@ -59,6 +59,9 @@ input[type="file"][hidden] {
   height: 100dvh;
   min-height: 360px;
   isolation: isolate;
+  /* A dotted cutting mat under the sheet. */
+  background: radial-gradient(var(--desk-dot) 1px, transparent 1.6px) 0 0 / 18px
+    18px;
 }
 .app-header {
   height: 56px;
@@ -76,9 +79,10 @@ input[type="file"][hidden] {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   padding: 0;
   background: transparent;
   text-align: left;
@@ -185,13 +189,13 @@ input.book-title {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 6px;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
   white-space: nowrap;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 650;
 }
 .primary-button {
   background: var(--button);
@@ -240,16 +244,19 @@ input.book-title {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 5px;
+  padding: 6px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-large);
+  /* A tight shadow: the white workspace next to the rail must stay white. */
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 14px -4px rgb(var(--shadow) / 0.18);
 }
 .tool-button {
   position: relative;
-  width: 39px;
-  height: 37px;
-  border-radius: 5px;
+  width: 40px;
+  height: 38px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   background: transparent;
@@ -260,25 +267,21 @@ input.book-title {
   background: var(--surface-raised);
   color: var(--ink);
 }
+/* The active tool is marked with a highlighter stroke. */
 .tool-button.selected {
-  background: var(--surface-selected);
-  color: var(--accent);
+  background: linear-gradient(
+    100deg,
+    transparent 0 3%,
+    var(--highlight) 7% 93%,
+    transparent 97%
+  );
+  color: var(--on-highlight);
 }
 .settings-toggle {
   color: var(--muted);
 }
 .settings-toggle:hover:not(:disabled) {
   color: var(--accent);
-}
-.tool-button.selected::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 11px;
-  width: 2px;
-  height: 15px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
 }
 .tool-block {
   display: flex;
@@ -297,11 +300,11 @@ input.book-title {
   top: 4px;
   background: var(--tooltip);
   color: #fff;
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 11px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgb(var(--shadow) / 0.13);
+  box-shadow: var(--shadow-float);
   z-index: 60;
   pointer-events: none;
   align-items: center;

@@ -716,4 +716,5 @@ export const fr: Record<string, string> = {
   "Your text": "Votre texte",
   Editing: "Édition",
   Insertion: "Insertion",
+  Annotations: "Annotations",
 };

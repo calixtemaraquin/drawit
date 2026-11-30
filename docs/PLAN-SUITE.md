@@ -165,6 +165,7 @@ Ces directions viennent de la bibliothèque awesome-design. Ce sont des inspirat
 1. **Le code deviendra public**, sous licence MIT, et la vitrine sera hébergée sur GitHub Pages. Pour l'instant, le dépôt reste privé. Il passera en public sur décision explicite, ce qui activera le déploiement ; d'ici là, aucune adresse en ligne.
 2. **Les étudiants du supérieur d'abord.** C'est le parcours de référence du plan actif et l'usage réel des carnets actuels. À l'étape 5, la courbe de fonction et le bloc de code passent avant les outils de géométrie.
 3. **Direction A, « Bureau d'étude »**, avec les teintes de surligneur de la direction B pour distinguer les sections.
+   _Mise à jour : l'appli elle-même adopte la direction « Trousse » (encre bleue, surligneurs, cahiers colorés), décrite dans [DESIGN.md](../DESIGN.md). La vitrine reprendra ces jetons._
 4. **On garde « Drawit » et on démarre sur l'adresse gratuite** `calixtemaraquin.github.io/drawit/`. Une recherche rapide n'a trouvé aucun homonyme direct ; le nom le plus proche est Drawboard PDF. Le domaine s'achète après vérification à l'INPI et à l'EUIPO, et **avant l'annonce publique**. Le navigateur range les carnets par domaine : changer d'adresse plus tard obligerait chacun à exporter puis réimporter ses carnets. Les testeurs en sont prévenus.
 
 ## Outils installés pour la suite

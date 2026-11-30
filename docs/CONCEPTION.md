@@ -6,9 +6,9 @@ The Library lists books directly until a second project exists. Book covers show
 
 The Library sidebar holds Search (the command palette), Library and Settings, then a tree of projects. Each project expands to its books, so any book opens in one click. The mobile header keeps Search and Settings, with a breadcrumb inside projects. In the studio, the header reads Drawit › project › book when the library has several projects.
 
-The interface is a desk around paper. Chrome uses warm neutrals (desk `#f7f7f5`, ink `#2c2b28`, graphite `#6b6963`, rules `#e6e4df`) so that sheets carry the colour. Fountain-pen blue `#2d5fd4` is the only accent, used where the user acts: primary buttons, focus, selection and the active tool. The dark theme uses neutral greys (`#191918`, `#222220`) with `#8db0f7`. Shadows appear only on floating layers. A book cover is a stack of paper: the last edited sheet lies on the desk, with a second sheet behind it when the book has several.
+The interface follows the « Trousse » direction described in [DESIGN.md](../DESIGN.md): a student's pencil case. Ink blue `#1d2bd8` marks actions (primary buttons, focus, links), highlighter yellow `#f7f03c` marks the current tool and the current place, and every book is a school notebook in one of seven cover colours, picked from its id, with its last edited sheet clipped on the cover and a second sheet peeking out when the book has several. The library heading sits on Seyès lines with a red margin; the studio is a dotted mat (`#eceef5`) where white sheets, the tool rail and the footer pills float. The dark theme, « Ardoise », uses slate (`#10121a`, `#181b27`), chalk text and `#9ba7ff` for actions. Shadows appear only on floating layers, sheets and covers.
 
-Public Sans Variable sets the interface at 400 to 700. It ships with the app, so it also works offline and in `Drawit.html`. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
+Figtree Variable sets the interface and Bricolage Grotesque Variable the headings. Both ship with the app, so they also work offline and in `Drawit.html`. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
 
 ## Equations and paper
 
@@ -40,11 +40,11 @@ PDF.js renders page backgrounds and extracts text on demand. PDF export copies e
 
 ## Interface captures
 
-The library contains two projects: one book with a PDF course and a pencil stroke, and one book with two cropped exercises.
+The library holds three books: a course PDF with a pencil stroke and a highlight, handwritten notes, and an empty book.
 
 | View    | Desktop, light                   | Desktop, dark                   | 390 px, light                   | 390 px, dark                   |
 | ------- | -------------------------------- | ------------------------------- | ------------------------------- | ------------------------------ |
 | Library | [Open](ui/home-1280-light.png)   | [Open](ui/home-1280-dark.png)   | [Open](ui/home-390-light.png)   | [Open](ui/home-390-dark.png)   |
 | Studio  | [Open](ui/studio-1280-light.png) | [Open](ui/studio-1280-dark.png) | [Open](ui/studio-390-light.png) | [Open](ui/studio-390-dark.png) |
 
-The [exercise picker in French](ui/import-exercises-fr.png) shows a worksheet with its problems and numbered exercises.
+The [exercise picker in French](ui/import-exercises-fr.png) shows a generated worksheet with three exercises, one of them on two pages.

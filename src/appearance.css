@@ -1,29 +1,48 @@
+/* « Trousse »: see DESIGN.md. Ink-blue actions, highlighter marks, school notebooks. */
 :root {
   color-scheme: light;
-  /* Desk and paper: a warm, quiet ground so sheets carry the colour. */
-  --app-ground: #f7f7f5;
-  --ink: #2c2b28;
-  --muted: #6b6963;
-  --line: #e6e4df;
-  --control-line: #8f8c85;
-  /* Fountain-pen blue, the only accent: where the user acts. */
-  --accent: #2d5fd4;
-  --accent-line: #b9cbf2;
+  /* The desk is a cool cutting mat, so white sheets and coloured covers stand out. */
+  --app-ground: #eceef5;
+  --desk-dot: #cdd1e2;
+  --ink: #151933;
+  --muted: #50546b;
+  --line: #e1e3ed;
+  --control-line: #8a8ea6;
+  /* Ballpoint ink: the one action colour. */
+  --accent: #1d2bd8;
+  --accent-line: #b7bdf8;
   --surface: #fff;
-  --surface-raised: #f1f0ed;
-  --surface-selected: #e9effc;
-  --button: #2d5fd4;
-  --button-hover: #234cb0;
+  --surface-raised: #f3f4f9;
+  --surface-selected: #e8eaff;
+  --button: #1d2bd8;
+  --button-hover: #1520a6;
   --on-button: #fff;
-  --tooltip: #2c2b28;
-  --danger: #b3261e;
+  /* Highlighter yellow marks what is active; text on it stays dark in both themes. */
+  --highlight: #f7f03c;
+  --on-highlight: #151933;
+  --seyes-line: #cbc8ef;
+  --margin-red: #ec5a6e;
+  --tooltip: #151933;
+  --danger: #c0213a;
   --veil: #fffffff2;
-  --shadow: 15 14 12;
+  --shadow: 21 25 51;
   --shadow-float:
-    0 1px 2px rgb(var(--shadow) / 0.06), 0 10px 28px rgb(var(--shadow) / 0.1);
-  --font-ui: "Public Sans Variable", system-ui, sans-serif;
-  --library-paper: #fff;
-  --library-line: var(--line);
+    0 1px 2px rgb(var(--shadow) / 0.07), 0 12px 32px rgb(var(--shadow) / 0.13);
+  --radius: 12px;
+  --radius-small: 8px;
+  --radius-large: 18px;
+  /* Notebook covers, as bright as a school bag. */
+  --cover-1: #2f55f5;
+  --cover-2: #ef4f5b;
+  --cover-3: #1faf7a;
+  --cover-4: #f2b51d;
+  --cover-5: #7c5cf2;
+  --cover-6: #f57b31;
+  --cover-7: #0f9aa8;
+  --font-ui: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-ui);
+  --library-paper: #f7f6f2;
+  --library-line: #e4e2da;
   --library-text: var(--ink);
   --library-muted: var(--muted);
   --library-accent: var(--accent);
@@ -31,40 +50,46 @@
   --library-on-green: var(--on-button);
   --library-button-hover: var(--button-hover);
   --library-surface: var(--surface);
-  --library-hover: var(--surface-raised);
-  --library-sidebar: #f7f7f5;
-  --library-selected: var(--surface-selected);
+  --library-hover: #eceae3;
+  --library-sidebar: #f0eee7;
+  --library-selected: var(--highlight);
   --library-danger: var(--danger);
 }
+/* « Ardoise »: a slate board, chalk text and the same highlighters. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app-ground: #191918;
-  --ink: #ebe9e4;
-  --muted: #a3a09a;
-  --line: #34332f;
-  --control-line: #77746d;
-  --accent: #8db0f7;
-  --accent-line: #3c5794;
-  --surface: #222220;
-  --surface-raised: #2b2a28;
-  --surface-selected: #26324a;
-  --button: #8db0f7;
-  --button-hover: #a9c4fa;
-  --on-button: #10203f;
-  --tooltip: #0f0f0e;
-  --danger: #f2a59c;
-  --veil: #222220f2;
+  --app-ground: #10121a;
+  --desk-dot: #262a3b;
+  --ink: #eef0f8;
+  --muted: #a7acc4;
+  --line: #2a2e40;
+  --control-line: #6d7392;
+  --accent: #9ba7ff;
+  --accent-line: #3b448f;
+  --surface: #181b27;
+  --surface-raised: #212536;
+  --surface-selected: #272d55;
+  --button: #9ba7ff;
+  --button-hover: #b6beff;
+  --on-button: #0c0f2c;
+  --seyes-line: #30345c;
+  --margin-red: #d9566a;
+  --tooltip: #05060b;
+  --danger: #ff9cab;
+  --veil: #181b27f2;
   --shadow: 0 0 0;
   --shadow-float:
-    0 1px 2px rgb(var(--shadow) / 0.3), 0 12px 32px rgb(var(--shadow) / 0.45);
-  --library-paper: #191918;
-  --library-sidebar: #1f1f1e;
+    0 1px 2px rgb(var(--shadow) / 0.35), 0 14px 36px rgb(var(--shadow) / 0.5);
+  --library-paper: #10121a;
+  --library-line: #2a2e40;
+  --library-hover: #1d2030;
+  --library-sidebar: #141722;
 }
 .sheet-surface {
   color-scheme: light;
-  --ink: #2c2b28;
-  --muted: #6b6963;
-  --accent: #2d5fd4;
+  --ink: #151933;
+  --muted: #50546b;
+  --accent: #1d2bd8;
 }
 input::placeholder {
   opacity: 1;
@@ -80,15 +105,21 @@ input::placeholder {
 .command-dialog {
   width: min(580px, calc(100vw - 28px));
   max-height: calc(100dvh - 30px);
-  padding: 20px;
+  padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-large);
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-float);
 }
 .command-dialog::backdrop {
-  background: rgb(15 14 12 / 0.42);
+  background: rgb(var(--shadow) / 0.42);
+  backdrop-filter: blur(3px);
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 .command-dialog .dialog-heading {
   align-items: center;

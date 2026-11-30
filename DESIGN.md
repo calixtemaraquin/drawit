@@ -1,0 +1,126 @@
+---
+version: 1
+name: Drawit « Trousse »
+description: "A student's pencil case, made digital. Ballpoint ink blue (#1d2bd8) carries every action, highlighter yellow (#f7f03c) marks what is active, and each book is a brightly coloured school notebook with its last sheet clipped on the cover. The library is a Seyès page — violet ruled lines and a red margin under the title — and the studio is a dotted cutting mat where white sheets float. Headings use Bricolage Grotesque, the interface Figtree; both ship with the app. The dark theme, « Ardoise », is a slate board with chalk text and the same highlighters."
+
+colors:
+  ink: "#151933"
+  muted: "#50546b"
+  accent: "#1d2bd8"
+  accent-hover: "#1520a6"
+  on-accent: "#ffffff"
+  highlight: "#f7f03c"
+  on-highlight: "#151933"
+  surface: "#ffffff"
+  surface-raised: "#f3f4f9"
+  surface-selected: "#e8eaff"
+  line: "#e1e3ed"
+  control-line: "#8a8ea6"
+  desk: "#eceef5"
+  desk-dot: "#cdd1e2"
+  library-paper: "#f7f6f2"
+  library-sidebar: "#f0eee7"
+  seyes-line: "#cbc8ef"
+  margin-red: "#ec5a6e"
+  danger: "#c0213a"
+  cover-1: "#2f55f5"
+  cover-2: "#ef4f5b"
+  cover-3: "#1faf7a"
+  cover-4: "#f2b51d"
+  cover-5: "#7c5cf2"
+  cover-6: "#f57b31"
+  cover-7: "#0f9aa8"
+  dark-ground: "#10121a"
+  dark-surface: "#181b27"
+  dark-ink: "#eef0f8"
+  dark-muted: "#a7acc4"
+  dark-accent: "#9ba7ff"
+  dark-on-accent: "#0c0f2c"
+
+typography:
+  display:
+    fontFamily: "Bricolage Grotesque Variable"
+    fontWeight: 800
+    letterSpacing: "-0.03em"
+    use: "Library title (34–48px), dialog titles (26px), wordmark (19–21px)"
+  ui:
+    fontFamily: "Figtree Variable"
+    fontWeight: "400–700"
+    use: "Everything else: 13–16px, buttons 13–14px at 650"
+  keycap:
+    fontFamily: "Figtree Variable"
+    fontWeight: 600
+    fontSize: "12px"
+
+rounded:
+  small: 8px
+  default: 12px
+  large: 18px
+  sheet: 14px
+  pill: 9999px
+
+elevation:
+  float: "0 1px 2px rgb(21 25 51 / 7%), 0 12px 32px rgb(21 25 51 / 13%)"
+  sheet: "0 0 0 1px rgb(21 25 51 / 7%), 0 2px 4px rgb(21 25 51 / 5%), 0 18px 40px rgb(21 25 51 / 12%)"
+  cover: "inset 12px 0 0 rgb(0 0 0 / 16%), 0 12px 26px rgb(21 25 51 / 16%)"
+---
+
+## Overview
+
+Drawit is where students solve their exercises, so its interface borrows from the objects already on their desk: a ballpoint pen, highlighters, Seyès paper and colourful notebooks. The chrome stays white and quiet so the sheet keeps the attention; colour appears where it means something — an action (ink blue), the current state (highlighter yellow) or a book's identity (its cover).
+
+The tokens live in `src/appearance.css`. Components read them; no component hard-codes a palette colour.
+
+## Colors
+
+- **Ink blue `{colors.accent}`** is the only action colour: primary buttons, links, focus rings, selected rows, section headings in help. It is never used for large backgrounds.
+- **Highlighter `{colors.highlight}`** marks what is active: the current tool in the rail, the current place in the library sidebar, the action in a notification. Text and icons on it always use `{colors.on-highlight}`, in both themes. Its edges are cut on a slant (`linear-gradient(100deg, transparent …)`) to read as a highlighter stroke.
+- **Covers `{colors.cover-1}`…`{colors.cover-7}`**: a book's colour comes from a hash of its id, so it never changes. Covers carry no text except the white « No sheets yet » label.
+- **Desk and paper**: the studio ground `{colors.desk}` is dotted every 18px with `{colors.desk-dot}`; sheets are always white, in both themes. The library ground is warm paper `{colors.library-paper}`.
+- **Ardoise (dark)**: slate `{colors.dark-ground}`, chalk `{colors.dark-ink}`, a lighter ink `{colors.dark-accent}` with dark text on buttons. Highlighter and covers do not change.
+
+## Typography
+
+- Bricolage Grotesque at 800 for headings, tight tracking. Never below 19px.
+- Figtree for all interface text, 13px minimum (keycaps 12px), 14px for lists and labels in dialogs.
+- Shortcuts are drawn as keycaps: one `<kbd>` per key, 26px tall, a 2px bottom border.
+
+## Layout
+
+- Library: a 248px sidebar, then a content column up to 1112px wide whose gutter (`--gutter`) also places the red Seyès margin 16px before the title.
+- Studio: the tool rail floats on the desk at the left; the sheet fills the workspace with 14px corners; the footer controls float as three pills (history, sheets, view).
+- Help shows shortcuts in balanced columns, one section per theme; the dialog scrolls, the columns do not.
+
+## Elevation & Depth
+
+Floating chrome (rail, menus, dialogs, footer pills) uses `{elevation.float}` over a 1px `{colors.line}` ring. Sheets use `{elevation.sheet}`. Covers use `{elevation.cover}`, whose inset band draws the spine. Dark mode deepens the same shadows rather than adding glows.
+
+## Shapes
+
+Buttons, footer groups, search fields and notifications are pills. Tool buttons have 10px corners, dialogs and the rail `{rounded.large}`, sheets `{rounded.sheet}`. Covers are notebooks: 8px at the spine, 16px at the open edge.
+
+## Components
+
+- **Primary button**: ink pill, white text, 36–38px tall. One per view.
+- **Secondary button**: white pill, 1px `{colors.line}` border.
+- **Active tool / current place**: highlighter stroke behind the icon or label.
+- **Book**: coloured cover, white last sheet on it (a second sheet peeks out when the book has several), name in Figtree 700 below. Hover lifts and tilts the cover by 0.6°; reduced motion keeps it still.
+- **Toast**: ink rounded rectangle, 13px text, its action in highlighter yellow.
+
+## Do's and Don'ts
+
+### Do
+
+- Keep sheets white and let the content carry the colour.
+- Use the highlighter for state, ink blue for action, covers for identity — one meaning per colour.
+- Check contrast at WCAG AA in both themes (`npm run test:e2e` runs axe-core in light and dark).
+- Respect `prefers-reduced-motion` for every movement.
+
+### Don't
+
+- Don't put text on a cover colour, or ink-blue text on the highlighter.
+- Don't introduce gradients other than the highlighter edges and the Seyès lines.
+- Don't use the highlighter for errors or warnings; errors use `{colors.danger}`.
+- Don't load fonts from a CDN: Drawit works offline, and the single-file version embeds them.
+
+Inspired by the playful-but-precise vocabulary of whiteboard and launcher tools in the awesome-design-md collection (sticky-note tints, pill actions, keycaps); colours, fonts and motifs are Drawit's own.

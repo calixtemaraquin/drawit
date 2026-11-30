@@ -113,10 +113,10 @@ test("library shows the last edited sheet and keeps its modification date when b
     const pick = button(page, "Open Untitled book");
     const picture = pick.getByRole("img", { name: "Preview of Sheet 2" });
     await expect(picture).toBeVisible();
-    await expect(pick.locator(".cover-sheet")).toHaveCSS(
-      "border-top-width",
-      "1px",
-    );
+    // The book is a coloured notebook: a cover colour and a spine shadow.
+    const cover = pick.locator(".cover-sheet");
+    await expect(cover).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(cover).not.toHaveCSS("box-shadow", "none");
     // The book is a stack of paper: the sheet casts the shadow and a second
     // sheet peeks out behind it when the book has several.
     await expect(picture).not.toHaveCSS("box-shadow", "none");
@@ -130,10 +130,12 @@ test("library shows the last edited sheet and keeps its modification date when b
     );
   }
 
-  await expect(page.getByRole("heading", { name: "Library" })).toHaveCSS(
-    "font-size",
-    "32px",
-  );
+  // The display heading scales between 34 and 48 px with the window.
+  const headingSize = await page
+    .getByRole("heading", { name: "Library" })
+    .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  expect(headingSize).toBeGreaterThanOrEqual(34);
+  expect(headingSize).toBeLessThanOrEqual(48);
   await checkCover();
   await page.reload();
   await checkCover();

@@ -1,7 +1,7 @@
 import { useStudioSelection } from "./studioContexts";
 import { memo } from "react";
 import type { RefObject } from "react";
-import { definitions, toolCommands } from "./commands";
+import { ANNOTATION_CONTROLS, TOOLS, definitions } from "./commands";
 import { IconButton, type Setter } from "./studioControls";
 import { t } from "./i18n";
 import { TABLE_CELL_LIMIT } from "./tableCells";
@@ -9,8 +9,9 @@ import { TABLE_CELL_LIMIT } from "./tableCells";
 const HELP_SECTIONS: [string, string[]][] = [
   [
     t("Tools"),
-    [...toolCommands.map(({ id }) => id), "smaller-eraser", "larger-eraser"],
+    [...TOOLS.map(({ id }) => id), "smaller-eraser", "larger-eraser"],
   ],
+  [t("Annotations"), ANNOTATION_CONTROLS.map(({ id }) => id)],
   [
     t("Insertion"),
     ["insert-menu", "equation", "table", "table-cell", "figure"],
@@ -60,10 +61,12 @@ function helpSections(shortcut: (id: string) => string) {
     title,
     rows: ids.map((id) => row(byId.get(id)!)),
   }));
-  sections[0].rows.push(
-    { label: t("Constrain line to 15° increments"), keys: t("Shift") },
-    ...(presetsAsDefault ? [{ label: t("Tool presets"), keys: "1 – 9" }] : []),
-  );
+  if (presetsAsDefault)
+    sections[0].rows.push({ label: t("Tool presets"), keys: "1 – 9" });
+  sections[1].rows.push({
+    label: t("Constrain line to 15° increments"),
+    keys: t("Shift"),
+  });
   sections.push({
     title: t("Other"),
     rows: definitions
