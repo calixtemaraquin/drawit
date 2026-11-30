@@ -132,7 +132,7 @@ export function useDrawingCanvas({
   notify,
   commit,
   configure,
-  fit,
+  arrive,
   syncView,
   syncSelection,
   activeTool,
@@ -216,7 +216,7 @@ export function useDrawingCanvas({
         if (disposed) return;
         c.clipPath = undefined;
         busy.current = false;
-        fit();
+        arrive();
         configure();
         commit();
         setLoading(false);
@@ -455,7 +455,7 @@ export function useDrawingCanvas({
     };
   }, [
     initial,
-    fit,
+    arrive,
     configure,
     commit,
     syncSelection,

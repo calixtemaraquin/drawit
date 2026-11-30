@@ -62,6 +62,22 @@ export function useDrawingView({
     ]);
     syncView();
   }, [activeRef, canvas, pagesRef, syncView]);
+  // A sheet opens close up, at actual size from its top; zooming out or
+  // "Reset view" (fit) then shows the whole sheet. Phones keep fitting the width.
+  const arrive = useCallback(() => {
+    const c = canvas.current;
+    const page = pagesRef.current.find((p) => p.id === activeRef.current);
+    if (!c || !page || isMobile()) return fit();
+    c.setViewportTransform([
+      1,
+      0,
+      0,
+      1,
+      Math.max(32, (c.width - page.width) / 2),
+      32,
+    ]);
+    syncView();
+  }, [activeRef, canvas, fit, pagesRef, syncView]);
   const zoom = useCallback(
     (factor: number) => {
       const c = canvas.current;
@@ -91,5 +107,5 @@ export function useDrawingView({
     },
     [canvas, syncView],
   );
-  return { view, syncView, fit, zoom, centerOn };
+  return { view, syncView, fit, arrive, zoom, centerOn };
 }

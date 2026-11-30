@@ -48,7 +48,7 @@ export function useDrawingBooks({
   setFolders,
   notify,
   sheetSize,
-  fit,
+  arrive,
   configure,
   saveTimer,
   saveNow,
@@ -86,13 +86,13 @@ export function useDrawingBooks({
       nextPageNumber.current = project.nextPageNumber;
       activeRef.current = page.id;
       setActivePage(page.id);
-      fit();
+      arrive();
     },
     [
       activeRef,
       canvas,
       deletedRef,
-      fit,
+      arrive,
       histories,
       nameRef,
       nextPageNumber,

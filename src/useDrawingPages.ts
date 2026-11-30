@@ -41,7 +41,7 @@ export function useDrawingPages({
   nextPageNumber,
   sheetSize,
   notify,
-  fit,
+  arrive,
   syncView,
   configure,
   persist,
@@ -109,7 +109,7 @@ export function useDrawingPages({
         if (previousView) {
           c.setViewportTransform(previousView);
           syncView();
-        } else fit();
+        } else arrive();
       } catch {
         notify(t("Could not open the sheet."));
       } finally {
@@ -135,7 +135,7 @@ export function useDrawingPages({
       restoredDeletion,
       configure,
       pageViews,
-      fit,
+      arrive,
       syncView,
       notify,
     ],
@@ -253,7 +253,7 @@ export function useDrawingPages({
         if (previousView) {
           c.setViewportTransform(previousView);
           syncView();
-        } else fit();
+        } else arrive();
         if (!replay) {
           setPageMotion("arriving");
           await motionDelay(180);
@@ -301,7 +301,7 @@ export function useDrawingPages({
       setPageMotion,
       setActivePage,
       pageViews,
-      fit,
+      arrive,
       configure,
       histories,
       nextPageNumber,
@@ -343,7 +343,7 @@ export function useDrawingPages({
       if (previousView) {
         c.setViewportTransform(previousView);
         syncView();
-      } else fit();
+      } else arrive();
       configure();
       restoring.current = false;
       commit(!histories.current[deleted.page.id]);
@@ -372,7 +372,7 @@ export function useDrawingPages({
     setActivePage,
     recentDeletion,
     pageViews,
-    fit,
+    arrive,
     histories,
     restoredDeletion,
     persist,

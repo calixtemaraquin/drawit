@@ -28,7 +28,7 @@ The interface follows the browser language: French when the first preferred lang
 
 ## Sheet and viewport
 
-Fabric owns the drawing objects and viewport transform. New free sheets default to 1600 × 1000 on desktop and 1000 × 1600 on mobile. The sheet panel also offers A4. The initial mobile view fits the width with a minimum zoom of 50%. Free sheets use a continuous white workspace. Grid lines, guides, search results and the presentation pointer also live outside the artwork. Replay and exports render from the sheet data.
+Fabric owns the drawing objects and viewport transform. New free sheets default to 1600 × 1000 on desktop and 1000 × 1600 on mobile. The sheet panel also offers A4. On desktop, a sheet first opens close up, at actual size from its top; zooming out or **Reset view** (0) shows the whole sheet. The initial mobile view fits the width with a minimum zoom of 50%. Each sheet then keeps its own view. Free sheets use a continuous white workspace. Grid lines, guides, search results and the presentation pointer also live outside the artwork. Replay and exports render from the sheet data.
 
 React contexts separate tools, selection, sheets, books, history, exports and the viewport. A viewport change updates the canvas and zoom readout without refreshing the tool rail. Undo stores object operations per sheet.
 

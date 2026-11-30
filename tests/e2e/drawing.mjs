@@ -11,7 +11,8 @@ export async function openAtActualSize(page) {
   const canvas = await openDrawing(page);
   await page.locator(".zoom-value").filter({ hasText: "100 %" }).waitFor();
   const { width, height } = await canvas.boundingBox();
-  const offset = { x: (width - 1600) / 2, y: (height - 1000) / 2 };
+  // A sheet opens at actual size, centred and 32 px from the top.
+  const offset = { x: (width - 1600) / 2, y: 32 };
   const mouse = { pointerType: "mouse", button: 1, buttons: 4 };
   await pointer(canvas, "pointerdown", 260 + offset.x, 220 + offset.y, mouse);
   await pointer(canvas, "pointermove", 260, 220, { ...mouse, button: -1 });
