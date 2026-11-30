@@ -1,0 +1,44 @@
+name: App
+
+# Tests and packages the desktop app on Linux, Windows and macOS. On a private
+# repository, Windows minutes count twice and macOS minutes ten times.
+on:
+  push:
+    branches: [appli-bureau]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      # No signing certificate yet: build unsigned instead of failing.
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: xvfb-run -a npm run test:desktop
+        if: runner.os == 'Linux'
+      - run: npm run test:desktop
+        if: runner.os != 'Linux'
+      - run: npx electron-builder --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Drawit-${{ runner.os }}
+          path: |
+            release/*.AppImage
+            release/*.exe
+            release/*.dmg
+          if-no-files-found: error
