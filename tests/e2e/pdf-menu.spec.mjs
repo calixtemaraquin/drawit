@@ -93,7 +93,9 @@ test("shows PDF export modes and reopens the portable original", async ({
   await exportButton.click();
   await page.getByRole("button", { name: "Previous sheet" }).click();
   await page.getByRole("button", { name: "Sheets 1 / 3" }).click();
-  await page.getByRole("button", { name: "Delete this sheet" }).click();
+  await page
+    .getByRole("button", { name: "Delete this sheet", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Sheets 1 / 2" }),
   ).toBeVisible();
@@ -149,7 +151,9 @@ test("reimports and reloads a 30-page PDF book in both portable formats", async 
   ).toBeVisible();
   await page.getByRole("button", { name: "Previous sheet" }).click();
   await page.getByRole("button", { name: "Sheets 1 / 31" }).click();
-  await page.getByRole("button", { name: "Delete this sheet" }).click();
+  await page
+    .getByRole("button", { name: "Delete this sheet", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Sheets 1 / 30" }),
   ).toBeVisible();

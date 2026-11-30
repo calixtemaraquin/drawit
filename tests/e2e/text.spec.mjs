@@ -39,8 +39,15 @@ test("a text corner changes its font size, as in Canva, instead of stretching it
   await page.mouse.click(box.x + 300, box.y + 300);
   await page.keyboard.type("Hello");
   await page.keyboard.press("Escape");
-  const frame = await selectionFrame(page.locator("canvas.lower-canvas"));
-  expect(frame.right).toBeGreaterThan(300);
+  // The frame appears on the next canvas render, which can lag under load.
+  let frame;
+  await expect
+    .poll(
+      async () =>
+        (frame = await selectionFrame(page.locator("canvas.lower-canvas")))
+          .right,
+    )
+    .toBeGreaterThan(300);
   const corner = { x: box.x + frame.right - 4, y: box.y + frame.bottom - 4 };
   await page.mouse.move(corner.x, corner.y);
   await page.mouse.down();
