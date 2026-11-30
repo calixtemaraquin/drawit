@@ -2,18 +2,42 @@
   "name": "drawit",
   "private": true,
   "version": "0.4.0",
+  "description": "A local drawing and PDF annotation studio.",
   "license": "MIT",
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && npm run build:web && vite build --mode standalone && node scripts/standalone.mjs",
     "build:web": "vite build && node scripts/pwa.mjs",
     "preview": "vite preview --host 127.0.0.1",
+    "app": "npm run build:web && electron .",
+    "app:build": "npm run build:web && electron-builder",
     "test": "node --test tests/*.test.mjs",
-    "format": "prettier --write src tests scripts vite.config.ts playwright.config.mjs",
-    "format:check": "prettier --check src tests scripts vite.config.ts playwright.config.mjs",
+    "format": "prettier --write src tests scripts electron vite.config.ts playwright.config.mjs playwright.desktop.config.mjs",
+    "format:check": "prettier --check src tests scripts electron vite.config.ts playwright.config.mjs playwright.desktop.config.mjs",
     "test:e2e": "playwright test",
-    "lint": "eslint src tests scripts vite.config.ts playwright.config.mjs --max-warnings=0"
+    "test:desktop": "npm run build:web && playwright test -c playwright.desktop.config.mjs",
+    "lint": "eslint src tests scripts electron vite.config.ts playwright.config.mjs playwright.desktop.config.mjs --max-warnings=0"
+  },
+  "build": {
+    "appId": "io.github.calixtemaraquin.drawit",
+    "productName": "Drawit",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "!dist/Drawit.html",
+      "electron/**/*",
+      "!node_modules/**/*"
+    ],
+    "npmRebuild": false,
+    "icon": "public/icon-512.png",
+    "linux": {
+      "target": "AppImage",
+      "category": "Education"
+    }
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.0",
@@ -34,6 +58,8 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
     "axe-core": "^4.14.1",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "prettier": "^3.10.1",

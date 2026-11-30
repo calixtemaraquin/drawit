@@ -13,6 +13,10 @@ npm run dev
 
 Open the local address printed by Vite. For a release build, run `npm run build`. Serve `dist/` over HTTPS or localhost to install the offline web app. To use a single file, open `dist/Drawit.html` directly.
 
+## Desktop app (preview)
+
+`npm run app` builds Drawit and opens it in its own window. `npm run app:build` packages it for the current system in `release/` (an AppImage on Linux). The desktop app keeps its own library, separate from the browser's: export an editable book to move it from one to the other. `npm run test:desktop` checks that a restart keeps the library.
+
 ## Work with a book
 
 Choose **New sheet** to draw or **Import a file** to open a PDF, an image, or a saved `.drawit.json` book. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one. Use **Sheets** in the editor to name, duplicate, or reorder them.

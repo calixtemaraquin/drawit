@@ -1,0 +1,52 @@
+import { app, BrowserWindow, net, protocol, shell } from "electron";
+import { isAbsolute, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = join(import.meta.dirname, "..", "dist");
+
+// A secure standard scheme gives Drawit a fixed origin, so the library kept in
+// IndexedDB survives restarts, and PDF.js and OCR can start their workers.
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: "drawit",
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+    },
+  },
+]);
+
+function openOutside(url) {
+  if (/^https?:/.test(url)) void shell.openExternal(url);
+}
+
+app.whenReady().then(() => {
+  protocol.handle("drawit", (request) => {
+    const name = decodeURIComponent(new URL(request.url).pathname);
+    const file = join(root, name.endsWith("/") ? `${name}index.html` : name);
+    const inside = relative(root, file);
+    if (!inside || inside.startsWith("..") || isAbsolute(inside))
+      return new Response(null, { status: 404 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+
+  const window = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    autoHideMenuBar: true,
+  });
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    openOutside(url);
+    return { action: "deny" };
+  });
+  window.webContents.on("will-navigate", (event, url) => {
+    if (url.startsWith("drawit://")) return;
+    event.preventDefault();
+    openOutside(url);
+  });
+  void window.loadURL("drawit://app/");
+});
+
+app.on("window-all-closed", () => app.quit());
