@@ -15,7 +15,17 @@ Open the local address printed by Vite. For a release build, run `npm run build`
 
 ## Desktop app (preview)
 
-`npm run app` builds Drawit and opens it in its own window. `npm run app:build` packages it for the current system in `release/` (an AppImage on Linux). The desktop app keeps its own library, separate from the browser's: export an editable book to move it from one to the other. `npm run test:desktop` checks that a restart keeps the library.
+`npm run app` builds Drawit and opens it in its own window. `npm run app:build` packages it for the current system in `release/` (an AppImage and a `.deb` on Linux). The desktop app keeps its own library, separate from the browser's: export an editable book to move it from one to the other. `npm run test:desktop` checks that a restart keeps the library.
+
+Each package gives Drawit a shortcut:
+
+- **Windows**: `Drawit Setup.exe` adds Drawit to the Start menu and the desktop.
+- **macOS**: open the `.dmg` and drag Drawit into Applications.
+- **Debian, Ubuntu**: `sudo apt install ./drawit_<version>_amd64.deb` adds Drawit to the applications menu.
+- **Other Linux**: make the AppImage executable and move it to `~/Applications`, then add a launcher in `~/.local/share/applications/drawit.desktop` with `Exec=` pointing to it, `Icon=drawit` and `StartupWMClass=drawit`. AppImageLauncher or Gear Lever do this for you.
+- **Browser**: once Drawit is served over HTTPS, Chrome and Edge offer **Install Drawit**; on a phone or tablet, use **Add to Home Screen**.
+
+The **App** workflow on GitHub builds the Linux, Windows and macOS packages on a `v*` tag or on demand.
 
 ## Work with a book
 

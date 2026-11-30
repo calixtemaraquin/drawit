@@ -39,6 +39,7 @@ jobs:
           name: Drawit-${{ runner.os }}
           path: |
             release/*.AppImage
+            release/*.deb
             release/*.exe
             release/*.dmg
           if-no-files-found: error

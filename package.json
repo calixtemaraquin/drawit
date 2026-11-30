@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "main": "electron/main.js",
+  "desktopName": "drawit.desktop",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && npm run build:web && vite build --mode standalone && node scripts/standalone.mjs",
@@ -35,8 +36,13 @@
     "npmRebuild": false,
     "icon": "public/icon-512.png",
     "linux": {
-      "target": "AppImage",
-      "category": "Education"
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "maintainer": "Calixte Maraquin <269727959+calixtemaraquin@users.noreply.github.com>",
+      "syncDesktopName": true
     }
   },
   "dependencies": {
