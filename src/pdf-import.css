@@ -165,6 +165,8 @@
 .exercise-picker {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(0, 1.25fr);
+  /* The row keeps the picker's height, so a tall exercise preview scales down. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
   height: min(46dvh, 440px);
   min-height: 240px;
