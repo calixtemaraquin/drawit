@@ -103,24 +103,19 @@
   font-weight: 500;
   pointer-events: none;
 }
-.library-home .library-toolbar nav button:hover:not(:disabled) {
+.library-home .library-toolbar nav button:hover:not(:disabled, [aria-current]) {
   background: var(--library-hover);
 }
-/* The current place is marked with a highlighter stroke. */
 .library-home .library-toolbar nav button[aria-current] {
-  background: linear-gradient(
-    100deg,
-    transparent 0 1.5%,
-    var(--library-selected) 3% 97%,
-    transparent 98.5%
-  );
-  color: var(--on-highlight);
+  background: var(--library-selected);
+  color: var(--library-text);
+  font-weight: 650;
 }
 .library-toolbar nav button svg {
   color: var(--library-muted);
 }
 .library-toolbar nav button[aria-current] svg {
-  color: var(--on-highlight);
+  color: var(--library-accent);
 }
 .library-projects {
   padding-top: 6px;

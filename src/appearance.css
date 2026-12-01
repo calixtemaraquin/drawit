@@ -52,7 +52,7 @@
   --library-surface: var(--surface);
   --library-hover: #eceae3;
   --library-sidebar: #f0eee7;
-  --library-selected: var(--highlight);
+  --library-selected: var(--surface-selected);
   --library-danger: var(--danger);
 }
 /* « Ardoise »: a slate board, chalk text and the same highlighters. */

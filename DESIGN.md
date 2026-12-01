@@ -74,7 +74,7 @@ The tokens live in `src/appearance.css`. Components read them; no component hard
 ## Colors
 
 - **Ink blue `{colors.accent}`** is the only action colour: primary buttons, links, focus rings, selected rows, section headings in help. It is never used for large backgrounds.
-- **Highlighter `{colors.highlight}`** marks what is active: the current tool in the rail, the current place in the library sidebar, the action in a notification. Text and icons on it always use `{colors.on-highlight}`, in both themes. Its edges are cut on a slant (`linear-gradient(100deg, transparent …)`) to read as a highlighter stroke.
+- **Highlighter `{colors.highlight}`** marks the current tool in the rail and the action in a notification. The current place in the library sidebar uses a quiet ink-blue tint (`{colors.surface-selected}`) instead, which stays readable on hover. Text and icons on it always use `{colors.on-highlight}`, in both themes. Its edges are cut on a slant (`linear-gradient(100deg, transparent …)`) to read as a highlighter stroke.
 - **Covers `{colors.cover-1}`…`{colors.cover-7}`**: a book's colour comes from a hash of its id, so it never changes. Covers carry no text except the white « No sheets yet » label.
 - **Desk and paper**: the studio ground `{colors.desk}` is dotted every 18px with `{colors.desk-dot}`; sheets are always white, in both themes. The library ground is warm paper `{colors.library-paper}`.
 - **Ardoise (dark)**: slate `{colors.dark-ground}`, chalk `{colors.dark-ink}`, a lighter ink `{colors.dark-accent}` with dark text on buttons. Highlighter and covers do not change.
@@ -103,7 +103,8 @@ Buttons, footer groups, search fields and notifications are pills. Tool buttons 
 
 - **Primary button**: ink pill, white text, 36–38px tall. One per view.
 - **Secondary button**: white pill, 1px `{colors.line}` border.
-- **Active tool / current place**: highlighter stroke behind the icon or label.
+- **Active tool**: highlighter stroke behind the icon.
+- **Current place in the sidebar**: ink-blue tint, ink-blue icon, label at 650.
 - **Book**: coloured cover, white last sheet on it (a second sheet peeks out when the book has several), name in Figtree 700 below. Hover lifts and tilts the cover by 0.6°; reduced motion keeps it still.
 - **Toast**: ink rounded rectangle, 13px text, its action in highlighter yellow.
 
