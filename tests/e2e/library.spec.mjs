@@ -168,3 +168,48 @@ test("a whole project and its books are deleted after an are-you-sure confirmati
   await expect(button(page, "Open Untitled book")).toBeVisible();
   await expect(button(page, "Open Prints")).toHaveCount(0);
 });
+
+test("recent books open in one step from the palette inside a book and from the library", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Add a project").click();
+  await page.getByRole("textbox", { name: "Project name" }).fill("Review");
+  await button(page, "Create project").click();
+  for (const name of ["Prints", "Proofs"]) {
+    if (name === "Proofs") await button(page, "Books").click();
+    await button(page, "New book").click();
+    await page.getByRole("textbox", { name: "Book name" }).fill(name);
+    await button(page, "Create book").click();
+    await expect(page.locator("button.book-title")).toHaveText(name);
+  }
+
+  // Inside a book, an empty palette starts with the other books, latest first.
+  const options = page.getByRole("option");
+  await page.keyboard.press("Control+k");
+  await expect(options.first()).toHaveText(/^Open book: Prints/);
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await expect(options.nth(1)).toHaveText(/^Open book: Untitled book/);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("button.book-title")).toHaveText("Prints");
+
+  // The command run last comes back right after the books.
+  await page.keyboard.press("Control+k");
+  await page
+    .getByRole("combobox", { name: "Search commands" })
+    .fill("grid display");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Control+k");
+  await expect(options.nth(2)).toHaveText(/^Toggle grid display/);
+  await page.keyboard.press("Escape");
+
+  await button(page, "Drawit library").click();
+  const recents = page.getByRole("region", { name: "Recent" });
+  await expect(recents.getByRole("listitem")).toHaveCount(3);
+  // Recent means edited last: Proofs was created after Prints.
+  await expect(recents.getByRole("button").first()).toHaveText(
+    "Proofs Review · now",
+  );
+  await recents.getByRole("button", { name: /^Proofs/ }).click();
+  await expect(page.locator("button.book-title")).toHaveText("Proofs");
+});

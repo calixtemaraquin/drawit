@@ -104,7 +104,7 @@
   pointer-events: none;
 }
 .library-home .library-toolbar nav button:hover:not(:disabled, [aria-current]) {
-  background: var(--library-hover);
+  background: var(--library-sidebar-hover);
 }
 .library-home .library-toolbar nav button[aria-current] {
   background: var(--library-selected);
@@ -121,10 +121,19 @@
   padding-top: 6px;
 }
 .library-projects-label {
-  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 0 8px;
   color: var(--library-muted);
   font-size: 12px;
   font-weight: 600;
+}
+.library-home .library-toolbar nav .tree-add {
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  justify-content: center;
 }
 .tree-row {
   display: grid;
@@ -313,6 +322,62 @@
   width: max-content;
   z-index: 1;
 }
+.library-recents h2,
+.library-section {
+  margin: 0 0 10px;
+  color: var(--library-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+/* The latest books across every project, one click away. */
+.library-recents ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+  margin: 0 0 34px;
+  padding: 0;
+  list-style: none;
+}
+.library-home .recent-book {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--radius);
+}
+.recent-cover {
+  flex: none;
+  width: 64px;
+}
+.recent-cover .cover-sheet {
+  --preview-inset: 5px;
+  padding-left: 4px;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow:
+    inset 4px 0 0 rgb(0 0 0 / 0.16),
+    0 1px 2px rgb(var(--shadow) / 0.14);
+}
+.recent-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.recent-text strong,
+.recent-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-text strong {
+  font-weight: 700;
+}
+.recent-text small {
+  color: var(--library-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
 .book-shelf {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
@@ -456,6 +521,17 @@
 .library-home .library-icon-button:hover {
   background: var(--library-hover);
   color: var(--library-text);
+}
+/* Rename and delete stay out of the way until a book is pointed at or
+   focused. Any touch screen always shows them: a finger cannot hover. */
+@media not all and (any-pointer: coarse) {
+  .book-details .library-icon-button {
+    opacity: 0;
+    transition: opacity 0.12s ease-out;
+  }
+  .book-shelf > li:is(:hover, :focus-within) .library-icon-button {
+    opacity: 1;
+  }
 }
 .library-form,
 .book-confirm {

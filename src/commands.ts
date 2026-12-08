@@ -41,6 +41,8 @@ export type Bindings = Record<string, string>;
 export type Command = Definition & {
   run: () => unknown;
   repeat?: boolean;
+  // Shown where a shortcut would be, such as when a book was last edited.
+  hint?: string;
 };
 
 const studioShortcuts: Record<string, string> = {
@@ -315,4 +317,25 @@ export function findCommands<T extends { label: string }>(
     .filter(({ score }) => Number.isFinite(score))
     .sort((a, b) => a.score - b.score)
     .map(({ command }) => command);
+}
+
+// With nothing typed, the palette opens on where you were: the latest books,
+// then the commands you ran last.
+export function paletteGroups<T extends { id: string }>(
+  commands: T[],
+  recent: string[],
+) {
+  const books = commands.filter(({ id }) => id.startsWith("book:")).slice(0, 5);
+  const used = recent.flatMap(
+    (id) => commands.find((command) => command.id === id) ?? [],
+  );
+  const first = new Set([...books, ...used]);
+  return [
+    { label: t("Recent books"), commands: books },
+    { label: t("Recent commands"), commands: used },
+    {
+      label: t("All commands"),
+      commands: commands.filter((command) => !first.has(command)),
+    },
+  ].filter((group) => group.commands.length);
 }

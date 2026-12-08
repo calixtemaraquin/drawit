@@ -4,7 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { loadSource } from "./load-source.mjs";
 
 const { fr } = await loadSource("../src/locales/fr.ts");
-const { plural, t } = await loadSource("../src/i18n.ts");
+const { plural, t, timeAgo } = await loadSource("../src/i18n.ts");
 
 // Texts passed to t() through a variable.
 const DYNAMIC = [
@@ -67,4 +67,17 @@ test("English falls back to the key and fills placeholders", () => {
   assert.equal(t("Not translated {x}"), "Not translated {x}");
   assert.equal(plural(1, "{count} sheet", "{count} sheets"), "1 sheet");
   assert.equal(plural(0, "{count} sheet", "{count} sheets"), "0 sheets");
+});
+
+test("a date reads as time ago, then as a plain date once it is a month old", () => {
+  const now = Date.UTC(2026, 11, 7, 12);
+  const minute = 60_000;
+  const ago = (minutes) => timeAgo(now - minutes * minute, now);
+  assert.equal(ago(0.3), "now");
+  assert.equal(ago(-5), "now");
+  assert.equal(ago(5), "5 minutes ago");
+  assert.equal(ago(3 * 60), "3 hours ago");
+  assert.equal(ago(26 * 60), "yesterday");
+  assert.equal(ago(6 * 24 * 60), "6 days ago");
+  assert.equal(ago(40 * 24 * 60), "Oct 28, 2026");
 });

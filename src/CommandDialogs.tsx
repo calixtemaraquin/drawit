@@ -9,13 +9,28 @@ import {
   definitions,
   eventShortcut,
   findCommands,
+  paletteGroups,
   shortcutConflict,
   shortcutLabel,
   type Command,
 } from "./commands";
 import { IconButton } from "./studioControls";
+import { localRead, localWrite } from "./useAppearance";
 import type { useBindings } from "./useCommands";
 import { t } from "./i18n";
+
+const recentKey = "drawit.recent-commands";
+
+function recentCommands() {
+  try {
+    const ids: unknown = JSON.parse(localRead(recentKey) || "[]");
+    return Array.isArray(ids)
+      ? ids.filter((id): id is string => typeof id === "string").slice(0, 5)
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 export function CommandDialog({
   id,
@@ -75,15 +90,31 @@ export function CommandPalette({
 }) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
+  const [recent] = useState(recentCommands);
   const selected = useRef<HTMLLIElement>(null);
-  const matches = findCommands(commands, query).filter(
-    ({ id }) => id !== "palette",
-  );
+  const all = commands.filter(({ id }) => id !== "palette");
+  const groups = query.trim()
+    ? [{ label: "", commands: findCommands(all, query) }]
+    : paletteGroups(all, recent);
+  const matches = groups.flatMap((group) => group.commands);
+  // A lone group needs no title.
+  const rows = groups.flatMap((group) => [
+    ...(groups.length > 1 ? [group.label] : []),
+    ...group.commands,
+  ]);
   const active = Math.min(index, matches.length - 1);
   useLayoutEffect(() => {
     selected.current?.scrollIntoView({ block: "nearest" });
   }, [query, active]);
   function run(command: Command) {
+    // Books and sheets already come first or belong to one book.
+    if (!/^(book|project|sheet):/.test(command.id))
+      localWrite(
+        recentKey,
+        JSON.stringify(
+          [command.id, ...recent.filter((id) => id !== command.id)].slice(0, 5),
+        ),
+      );
     close();
     command.run();
   }
@@ -118,7 +149,7 @@ export function CommandPalette({
         aria-activedescendant={
           active < 0 ? undefined : `command-result-${active}`
         }
-        placeholder={t("Search commands or sheets…")}
+        placeholder={t("Search commands, books or sheets…")}
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -132,25 +163,36 @@ export function CommandPalette({
         role="listbox"
         aria-label={t("Commands")}
       >
-        {matches.map((command, row) => (
-          <li
-            key={command.id}
-            ref={row === active ? selected : undefined}
-            id={`command-result-${row}`}
-            role="option"
-            aria-selected={row === active}
-            onPointerMove={(event) => {
-              if (event.pointerType === "mouse") setIndex(row);
-            }}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => run(command)}
-          >
-            <span>{command.label}</span>
-            {keys.shortcut(command.id) && (
-              <kbd>{shortcutLabel(keys.shortcut(command.id))}</kbd>
-            )}
-          </li>
-        ))}
+        {rows.map((command) => {
+          if (typeof command === "string")
+            return (
+              <li key={command} className="command-group" role="presentation">
+                {command}
+              </li>
+            );
+          const row = matches.indexOf(command);
+          return (
+            <li
+              key={command.id}
+              ref={row === active ? selected : undefined}
+              id={`command-result-${row}`}
+              role="option"
+              aria-selected={row === active}
+              onPointerMove={(event) => {
+                if (event.pointerType === "mouse") setIndex(row);
+              }}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => run(command)}
+            >
+              <span>{command.label}</span>
+              {keys.shortcut(command.id) ? (
+                <kbd>{shortcutLabel(keys.shortcut(command.id))}</kbd>
+              ) : (
+                command.hint && <small>{command.hint}</small>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {!matches.length && <p role="status">{t("No matching commands.")}</p>}
     </CommandDialog>

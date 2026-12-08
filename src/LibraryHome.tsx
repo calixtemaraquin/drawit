@@ -17,7 +17,7 @@ import { BookPreview } from "./BookPreview";
 import { SheetStart } from "./SheetStart";
 import { SheetThumbnails } from "./sheetThumbnails";
 import "./home.css";
-import { locale, plural, t } from "./i18n";
+import { plural, t, timeAgo } from "./i18n";
 
 export type LibraryAction = "project" | "book" | "rename";
 
@@ -46,7 +46,6 @@ type Props = {
   onCreateBook: (name: string, folderId: string) => Promise<boolean>;
 };
 type Edit = { kind: "project" | "book"; id?: string };
-const modifiedDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 const COUNTS = {
   book: ["{count} book", "{count} books"],
   project: ["{count} project", "{count} projects"],
@@ -115,7 +114,18 @@ const LibraryHome = memo(function LibraryHome({
   const [cache] = useState(
     () => new SheetThumbnails({ width: 400, height: 300 }),
   );
-  useEffect(() => () => cache.clear(), [cache]);
+  // A cache keeps one preview per book, and a recent book is also on its
+  // project's cover: the small covers get their own.
+  const [recentCache] = useState(
+    () => new SheetThumbnails({ width: 128, height: 96 }),
+  );
+  useEffect(
+    () => () => {
+      cache.clear();
+      recentCache.clear();
+    },
+    [cache, recentCache],
+  );
   const single = bookState.folders.length === 1;
   const folder = single
     ? bookState.folders[0]
@@ -125,6 +135,17 @@ const LibraryHome = memo(function LibraryHome({
   const books = bookState.library
     .filter((b) => b.folderId === folder?.id)
     .sort((a, b) => b.updatedAt - a.updatedAt);
+  // The library opens on the books edited last once a project holds several:
+  // until then, each project cover already opens its only book.
+  const recents =
+    folder ||
+    new Set(bookState.library.map((book) => book.folderId)).size ===
+      bookState.library.length
+      ? []
+      : [...bookState.library]
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+          .slice(0, 4);
+  const recentsTitle = useId();
   const activePage = sheets.pages.find((p) => p.id === sheets.activePage);
   const coverPage = latestEditedSheet(sheets);
   const empty =
@@ -288,7 +309,18 @@ const LibraryHome = memo(function LibraryHome({
           </button>
         </nav>
         <nav className="library-projects" aria-label={t("Projects")}>
-          <span className="library-projects-label">{t("Projects")}</span>
+          <div className="library-projects-label">
+            <span>{t("Projects")}</span>
+            <button
+              className="tree-add"
+              aria-label={t("Add a project")}
+              title={t("Add a project")}
+              disabled={disabled}
+              onClick={() => start("project")}
+            >
+              <Icon name="plus" size={18} />
+            </button>
+          </div>
           <ul>
             {bookState.folders.map((item) => {
               const open = expanded.has(item.id);
@@ -314,7 +346,11 @@ const LibraryHome = memo(function LibraryHome({
                     <button
                       className="tree-project"
                       title={item.name}
-                      aria-current={folder?.id === item.id ? "page" : undefined}
+                      aria-current={
+                        view === "project" && folder?.id === item.id
+                          ? "page"
+                          : undefined
+                      }
                       disabled={disabled}
                       onClick={() => manageProject(item.id)}
                     >
@@ -454,6 +490,47 @@ const LibraryHome = memo(function LibraryHome({
         {empty && !bookState.loading && (
           <SheetStart {...{ shortcut, newSheet, openImport: onImport }} />
         )}
+        {recents.length > 0 && (
+          <section className="library-recents" aria-labelledby={recentsTitle}>
+            <h2 id={recentsTitle}>{t("Recent")}</h2>
+            <ul>
+              {recents.map((book) => {
+                const project = bookState.folders.find(
+                  (item) => item.id === book.folderId,
+                )?.name;
+                return (
+                  <li key={book.id}>
+                    <button
+                      className="recent-book"
+                      disabled={disabled}
+                      onClick={() => onOpenBook(book.id)}
+                      style={coverOf(book.id)}
+                    >
+                      <span className="recent-cover" aria-hidden="true">
+                        <BookPreview
+                          cache={recentCache}
+                          book={book}
+                          page={
+                            book.id === bookState.projectId
+                              ? coverPage
+                              : undefined
+                          }
+                        />
+                      </span>
+                      <span className="recent-text">
+                        <strong>{book.name}</strong>{" "}
+                        <small>
+                          {project && project !== book.name && project + " · "}
+                          {timeAgo(book.updatedAt)}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         {folder ? (
           books.length ? (
             <ul className="book-shelf" aria-label={t("Books")}>
@@ -488,7 +565,7 @@ const LibraryHome = memo(function LibraryHome({
                         title={t("Last modified")}
                         dateTime={new Date(book.updatedAt).toISOString()}
                       >
-                        {modifiedDate.format(book.updatedAt)}
+                        {timeAgo(book.updatedAt)}
                       </time>
                     </small>
                     <button
@@ -553,86 +630,93 @@ const LibraryHome = memo(function LibraryHome({
             </div>
           )
         ) : (
-          <ul className="book-shelf" aria-label={t("Projects")}>
-            {bookState.folders.map((item) => {
-              const members = bookState.library.filter(
-                (book) => book.folderId === item.id,
-              );
-              const last = members.reduce<(typeof members)[number] | undefined>(
-                (latest, b) =>
-                  !latest || b.updatedAt > latest.updatedAt ? b : latest,
-                undefined,
-              );
-              return (
-                <li key={item.id}>
-                  <button
-                    className="book-pick"
-                    aria-label={t("Open {name}", { name: item.name })}
-                    onClick={() => onProject(item.id)}
-                    disabled={disabled}
-                    style={coverOf(item.id)}
-                  >
-                    {last ? (
-                      <BookPreview
-                        book={last}
-                        cache={cache}
-                        page={
-                          last.id === bookState.projectId
-                            ? coverPage
-                            : undefined
-                        }
+          <>
+            {recents.length > 0 && (
+              <h2 className="library-section">{t("Projects")}</h2>
+            )}
+            <ul className="book-shelf" aria-label={t("Projects")}>
+              {bookState.folders.map((item) => {
+                const members = bookState.library.filter(
+                  (book) => book.folderId === item.id,
+                );
+                const last = members.reduce<
+                  (typeof members)[number] | undefined
+                >(
+                  (latest, b) =>
+                    !latest || b.updatedAt > latest.updatedAt ? b : latest,
+                  undefined,
+                );
+                return (
+                  <li key={item.id}>
+                    <button
+                      className="book-pick"
+                      aria-label={t("Open {name}", { name: item.name })}
+                      onClick={() => onProject(item.id)}
+                      disabled={disabled}
+                      style={coverOf(item.id)}
+                    >
+                      {last ? (
+                        <BookPreview
+                          book={last}
+                          cache={cache}
+                          page={
+                            last.id === bookState.projectId
+                              ? coverPage
+                              : undefined
+                          }
+                        />
+                      ) : (
+                        <div className="cover-sheet">
+                          <span className="cover-label">
+                            {t("No sheets yet")}
+                          </span>
+                        </div>
+                      )}
+                      <strong>
+                        <Icon name="folder" size={18} />
+                        <span>{item.name}</span>
+                      </strong>
+                    </button>
+                    <div className="book-details">
+                      <small>{countOf(members.length, "book")}</small>
+                      <button
+                        className="library-icon-button"
+                        title={t("Manage project")}
+                        aria-label={t("Manage {name}", { name: item.name })}
+                        disabled={disabled}
+                        onClick={() => manageProject(item.id)}
+                      >
+                        <Icon name="settings" size={18} />
+                      </button>
+                      <button
+                        className="library-icon-button"
+                        title={t("Delete project")}
+                        aria-label={t("Delete project {name}", {
+                          name: item.name,
+                        })}
+                        disabled={disabled}
+                        onClick={() => {
+                          setEdit(undefined);
+                          setDeleting(item.id);
+                        }}
+                      >
+                        <Icon name="trash" size={18} />
+                      </button>
+                    </div>
+                    {deleting === item.id && (
+                      <DeleteConfirm
+                        message={folderDeletion(item.id, item.name)}
+                        action={t("Delete project")}
+                        disabled={disabled}
+                        cancel={() => setDeleting(undefined)}
+                        confirm={() => deleteFolder(item.id)}
                       />
-                    ) : (
-                      <div className="cover-sheet">
-                        <span className="cover-label">
-                          {t("No sheets yet")}
-                        </span>
-                      </div>
                     )}
-                    <strong>
-                      <Icon name="folder" size={18} />
-                      <span>{item.name}</span>
-                    </strong>
-                  </button>
-                  <div className="book-details">
-                    <small>{countOf(members.length, "book")}</small>
-                    <button
-                      className="library-icon-button"
-                      title={t("Manage project")}
-                      aria-label={t("Manage {name}", { name: item.name })}
-                      disabled={disabled}
-                      onClick={() => manageProject(item.id)}
-                    >
-                      <Icon name="settings" size={18} />
-                    </button>
-                    <button
-                      className="library-icon-button"
-                      title={t("Delete project")}
-                      aria-label={t("Delete project {name}", {
-                        name: item.name,
-                      })}
-                      disabled={disabled}
-                      onClick={() => {
-                        setEdit(undefined);
-                        setDeleting(item.id);
-                      }}
-                    >
-                      <Icon name="trash" size={18} />
-                    </button>
-                  </div>
-                  {deleting === item.id && (
-                    <DeleteConfirm
-                      message={folderDeletion(item.id, item.name)}
-                      action={t("Delete project")}
-                      disabled={disabled}
-                      cancel={() => setDeleting(undefined)}
-                      confirm={() => deleteFolder(item.id)}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </main>
     </div>

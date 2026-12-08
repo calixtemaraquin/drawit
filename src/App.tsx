@@ -31,7 +31,7 @@ import { ReplayDialog } from "./ReplayDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { usePwa } from "./usePwa";
 import { usePdfSearch } from "./usePdfSearch";
-import { saveLanguageSetting, t } from "./i18n";
+import { saveLanguageSetting, t, timeAgo } from "./i18n";
 
 export default function App() {
   const d = useDrawing();
@@ -426,18 +426,24 @@ export default function App() {
       },
     },
   );
-  if (!d.loading && screen !== "book" && commandDialog === "palette") {
+  if (!d.loading && commandDialog === "palette") {
+    const inBook = screen === "book";
     commands.push(
-      ...(d.folders.length > 1 ? d.folders : []).map((folder) => ({
+      ...(inBook || d.folders.length < 2 ? [] : d.folders).map((folder) => ({
         id: `project:${folder.id}`,
         label: t("Open project: {name}", { name: folder.name }),
         run: () => enterProject(folder.id),
       })),
-      ...d.library.map((book) => ({
-        id: `book:${book.id}`,
-        label: t("Open book: {name}", { name: book.name }),
-        run: () => openBook(book.id),
-      })),
+      // Every other book is one search away, latest first, from anywhere.
+      ...d.library
+        .filter((book) => !inBook || book.id !== d.projectId)
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .map((book) => ({
+          id: `book:${book.id}`,
+          label: t("Open book: {name}", { name: book.name }),
+          hint: timeAgo(book.updatedAt),
+          run: () => openBook(book.id),
+        })),
     );
   }
   useCommandKeys(d, commands, keys, screen === "book", uiHidden, () => {

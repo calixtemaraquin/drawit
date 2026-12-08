@@ -5,6 +5,7 @@ import { loadSource } from "./load-source.mjs";
 const {
   eventShortcut,
   findCommands,
+  paletteGroups,
   readBindings,
   shortcutConflict,
   shortcutFor,
@@ -77,4 +78,23 @@ test("finds fuzzy command and sheet names in relevance order", () => {
   assert.deepEqual(findCommands(commands, "field"), [commands[2], commands[1]]);
   assert.deepEqual(findCommands(commands, "expdf"), [commands[0]]);
   assert.deepEqual(findCommands(commands, "missing"), []);
+});
+
+test("an empty palette opens on recent books, then on the commands run last", () => {
+  const commands = ["pencil", "grid", "book:a", "book:b", "sheet:1"].map(
+    (id) => ({ id }),
+  );
+  const groups = (list, recent) =>
+    paletteGroups(list, recent).map(({ label, commands }) => [
+      label,
+      commands.map(({ id }) => id),
+    ]);
+  assert.deepEqual(groups(commands, ["grid", "gone"]), [
+    ["Recent books", ["book:a", "book:b"]],
+    ["Recent commands", ["grid"]],
+    ["All commands", ["pencil", "sheet:1"]],
+  ]);
+  assert.deepEqual(groups(commands.slice(0, 2), []), [
+    ["All commands", ["pencil", "grid"]],
+  ]);
 });

@@ -100,6 +100,8 @@ Every control reads in four steps: rest, hover, selected, selected under the poi
 - **Chosen option** (a preset, a stroke size, an annotation tool in its menu, a toggle that is on such as the grid): the ink tint `{colors.surface-selected}` with ink-blue icon or border, kept under the pointer.
 - **Open menu**: the ink tint on the button that opened it. The highlighter stays on the current tool only.
 - **Selected swatch**: a 2px ink-blue ring; every swatch has a faint ring so white and near-black stay visible in both themes.
+- **Library rows and buttons**: hover is a veil of 8% ink over the surface it sits on (`--library-hover`, `--library-sidebar-hover`), so it shows on the sidebar as well as on paper and never looks like a selection. The current place keeps its ink tint under the pointer.
+- **Tabs** (PDF import): the current tab has an ink-blue underline; hover darkens the label and draws a grey underline.
 
 ## Elevation & Depth
 
@@ -118,6 +120,11 @@ Buttons, footer groups, search fields and notifications are pills. Tool buttons 
 - **Tool settings**: a white card beside the rail (`{rounded.large}`, the rail's ring and shadow). The stroke preview sits on white paper in both themes, since sheets are white.
 - **Pen presets**: one row per preset — the pen tip (a dot as wide as the stroke, a slanted chisel for highlighters), its name and its number key. One tap applies it; on a phone the row shrinks to 40px pen tips.
 - **Current place in the sidebar**: ink-blue tint, ink-blue icon, label at 650.
+- **Sidebar section title**: 12px muted label; its `+` adds an item to the section (a project).
+- **Recents**: once a project holds several books, the library opens on the four books edited last, across projects: small cover, name, project and time ago. One click resumes the book.
+- **Command palette**: with nothing typed it opens on where you were — the other books, latest first with their time ago, then the five commands run last, then every command, each group under a 12px title. Typing searches commands, books and sheets together and drops the titles.
+- **Quiet actions**: rename and delete on a cover appear when the cover is pointed at or focused; a device with a touch screen always shows them.
+- **Dates**: time ago ("3 hours ago", "yesterday") for a month, then a plain date.
 - **Book**: coloured cover, white last sheet on it (a second sheet peeks out when the book has several), name in Figtree 700 below. Hover lifts and tilts the cover by 0.6°; reduced motion keeps it still.
 - **Toast**: ink rounded rectangle, 13px text, its action in highlighter yellow. Hovering the action runs the highlighter over it: ink text on yellow.
 

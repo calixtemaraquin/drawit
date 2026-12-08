@@ -55,8 +55,15 @@
   --library-on-green: var(--on-button);
   --library-button-hover: var(--button-hover);
   --library-surface: var(--surface);
-  --library-hover: #eceae3;
   --library-sidebar: #f0eee7;
+  /* Hover is a veil of ink over the surface it sits on: neutral in both
+     themes, and never a colour that could pass for a selection. */
+  --library-hover: color-mix(in srgb, var(--ink) 8%, var(--library-paper));
+  --library-sidebar-hover: color-mix(
+    in srgb,
+    var(--ink) 8%,
+    var(--library-sidebar)
+  );
   --library-selected: var(--surface-selected);
   --library-danger: var(--danger);
 }
@@ -87,7 +94,6 @@
     0 1px 2px rgb(var(--shadow) / 0.35), 0 14px 36px rgb(var(--shadow) / 0.5);
   --library-paper: #10121a;
   --library-line: #2a2e40;
-  --library-hover: #1d2030;
   --library-sidebar: #141722;
 }
 .sheet-surface {
@@ -174,7 +180,19 @@ h2 {
 .command-results li[aria-selected="true"] {
   background: var(--surface-selected);
 }
+.command-results .command-group {
+  min-height: 0;
+  padding: 12px 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: default;
+}
+.command-results .command-group:first-child {
+  padding-top: 4px;
+}
 .command-results kbd,
+.command-results small,
 .shortcut-row kbd {
   color: var(--muted);
   font-size: 12px;

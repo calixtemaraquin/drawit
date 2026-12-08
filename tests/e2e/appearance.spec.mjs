@@ -94,8 +94,10 @@ for (const colorScheme of ["light", "dark"]) {
     await page.getByRole("button", { name: "Export", exact: true }).click();
     await audit(page);
     await page.keyboard.press("Escape");
+    // A command run once gives the empty palette its group titles.
+    await choose(page, "Reset view");
     await page.keyboard.press("Control+k");
-    await expect(search(page)).toBeVisible();
+    await expect(page.getByText("Recent commands")).toBeVisible();
     await audit(page);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Settings", exact: true }).click();

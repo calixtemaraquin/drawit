@@ -57,3 +57,17 @@ export function plural(
   const singular = language === "fr" ? Math.abs(count) < 2 : count === 1;
   return t(singular ? one : other, { count, ...values });
 }
+
+const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+const plainDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+
+// "2 hours ago", "yesterday", then a plain date once it is a month old.
+export function timeAgo(then: number, now = Date.now()) {
+  const minutes = Math.round((then - now) / 60_000);
+  if (minutes > -1) return relative.format(0, "second");
+  if (minutes > -60) return relative.format(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours > -24) return relative.format(hours, "hour");
+  const days = Math.round(hours / 24);
+  return days > -30 ? relative.format(days, "day") : plainDate.format(then);
+}
