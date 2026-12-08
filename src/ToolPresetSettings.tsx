@@ -1,5 +1,5 @@
 import { useStudioPresets, useStudioTools } from "./studioContexts";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { MAX_PRESETS } from "./toolPreferences";
 import { t } from "./i18n";
 
@@ -15,30 +15,38 @@ export function ToolPresetSettings({
   const [draft, setDraft] = useState<{ name: string; id?: string }>();
 
   return (
-    <section className="tool-presets" aria-label={t("Tool presets")}>
-      <label>
-        {t("Tool preset")}
-        <select
-          value={selected?.id ?? ""}
-          onChange={(event) => {
-            tools.choosePreset(
-              presets.findIndex((item) => item.id === event.target.value),
-            );
-            setDraft(undefined);
-          }}
-        >
-          <option value="" disabled>
-            {t("Choose a preset")}
-          </option>
-          {presets.map((item, index) => (
-            <option key={item.id} value={item.id}>
-              {shortcut(`preset-${index + 1}`) &&
-                `${shortcut(`preset-${index + 1}`)} · `}
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
+    <div className="tool-presets">
+      {/* One tap per pen, like a pencil case: no menu to open first. */}
+      <ul className="preset-list" aria-label={t("Tool presets")}>
+        {presets.map((item, index) => {
+          const key = shortcut(`preset-${index + 1}`);
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                aria-pressed={item.id === selected?.id}
+                onClick={() => {
+                  tools.choosePreset(index);
+                  setDraft(undefined);
+                }}
+              >
+                <span
+                  className="preset-tip"
+                  data-tool={item.tool}
+                  style={
+                    {
+                      background: item.color,
+                      "--size": `${Math.min(4 + item.width, 14)}px`,
+                    } as CSSProperties
+                  }
+                />
+                <span className="preset-name">{item.name}</span>
+                {key && <kbd>{key}</kbd>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
       {draft ? (
         <form
           onSubmit={(event) => {
@@ -108,7 +116,7 @@ export function ToolPresetSettings({
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

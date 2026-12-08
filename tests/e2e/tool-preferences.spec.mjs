@@ -5,7 +5,8 @@ import { openDrawing } from "./drawing.mjs";
 test.use({ deviceScaleFactor: 2 });
 
 const panel = (page) => page.getByRole("region", { name: "Tool settings" });
-const options = (page) => panel(page).getByLabel("Tool preset");
+const presets = (page) =>
+  panel(page).getByRole("list", { name: "Tool presets" }).getByRole("button");
 const color = (page) => panel(page).getByLabel("Custom color");
 const width = (page) =>
   panel(page).getByRole("slider", { name: "Stroke width" });
@@ -123,8 +124,12 @@ test("creates, edits, applies and deletes presets by name and number across relo
 }) => {
   const canvas = await openDrawing(page);
   await page.getByRole("button", { name: "Show tool settings" }).click();
-  await expect(options(page).getByRole("option")).toHaveCount(4);
+  await expect(presets(page)).toHaveCount(3);
+  await presets(page).nth(1).click();
+  await expect(presets(page).nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(width(page)).toHaveValue("8");
   await key(canvas, "1");
+  await expect(presets(page).first()).toHaveAttribute("aria-pressed", "true");
   await expect(width(page)).toHaveValue("2");
   await expect(smoothing(page)).toHaveValue("0.45");
   await color(page).fill("#1337ab");
@@ -134,7 +139,7 @@ test("creates, edits, applies and deletes presets by name and number across relo
   await panel(page).getByLabel("Preset name").fill("Fine blue");
   await panel(page).getByRole("button", { name: "Save preset" }).click();
   await expect(
-    options(page).getByRole("option", { name: "1 · Fine blue" }),
+    panel(page).getByRole("button", { name: "Fine blue 1" }),
   ).toHaveCount(1);
 
   await key(canvas, "3");
@@ -148,13 +153,11 @@ test("creates, edits, applies and deletes presets by name and number across relo
   await panel(page).getByLabel("Preset name").fill("Wide marker");
   await panel(page).getByRole("button", { name: "Save preset" }).click();
   await expect(
-    options(page).getByRole("option", { name: "4 · Wide marker" }),
+    panel(page).getByRole("button", { name: "Wide marker 4" }),
   ).toHaveCount(1);
   await key(canvas, "2");
   await panel(page).getByRole("button", { name: "Delete preset" }).click();
-  await expect(
-    options(page).getByRole("option", { name: /Felt-tip/ }),
-  ).toHaveCount(0);
+  await expect(presets(page).filter({ hasText: "Felt-tip" })).toHaveCount(0);
 
   await savedPreferences(page, {
     presets: [

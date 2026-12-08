@@ -19,6 +19,8 @@
   --on-button: #fff;
   /* Highlighter yellow marks what is active; text on it stays dark in both themes. */
   --highlight: #f7f03c;
+  /* A second pass of the same highlighter (multiplied over itself). */
+  --highlight-hover: #efe20e;
   --on-highlight: #151933;
   --seyes-line: #cbc8ef;
   --margin-red: #ec5a6e;
@@ -28,6 +30,9 @@
   --shadow: 21 25 51;
   --shadow-float:
     0 1px 2px rgb(var(--shadow) / 0.07), 0 12px 32px rgb(var(--shadow) / 0.13);
+  /* Tooltips and toasts are dark in both themes: a faint edge keeps them
+     apart from the slate. */
+  --shadow-tooltip: 0 0 0 1px rgb(255 255 255 / 0.1), var(--shadow-float);
   --radius: 12px;
   --radius-small: 8px;
   --radius-large: 18px;
@@ -172,7 +177,7 @@ h2 {
 .command-results kbd,
 .shortcut-row kbd {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .theme-choice {

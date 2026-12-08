@@ -2,14 +2,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 26px 0 15px;
-  font-size: 11px;
+  margin: 22px 0 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .color-code {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .color-palette {
   display: grid;
@@ -17,29 +18,38 @@
   justify-items: center;
   gap: 12px 8px;
 }
+/* A faint ring keeps white and near-black swatches visible in both themes. */
 .swatch {
-  border: 1px solid rgb(var(--shadow) / 0.05);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   border-radius: 50%;
-  width: 23px;
-  height: 23px;
+  width: min(24px, 100%);
+  aspect-ratio: 1;
   padding: 0;
   display: grid;
   place-items: center;
 }
+.swatch:hover:not(.selected) {
+  outline: 2px solid var(--line);
+  outline-offset: 2px;
+}
 .swatch.selected {
-  outline: 1.5px solid var(--accent-line);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .custom-color {
   display: flex;
   position: relative;
   gap: 7px;
   align-items: center;
-  margin: 17px 0 0;
+  margin: 14px 0 0;
   padding: 7px 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.3;
   cursor: pointer;
+}
+.custom-color:hover {
+  color: var(--ink);
 }
 .custom-color input {
   position: absolute;
@@ -60,16 +70,16 @@
 .range-extremes {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: -7px;
 }
 .assist-card {
-  margin-top: 24px;
-  padding: 13px 11px;
+  margin-top: 22px;
+  padding: 12px 11px;
   border: 1px solid var(--line);
   background: var(--surface-raised);
-  border-radius: 9px;
+  border-radius: 10px;
 }
 .assist-card.enabled {
   background: var(--surface-selected);
@@ -79,7 +89,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 .assist-title > svg {
@@ -87,16 +97,9 @@
 }
 .assist-card p {
   color: var(--muted);
-  line-height: 1.65;
-  font-size: 10px;
-  margin-top: 9px;
-}
-.assist-caption {
-  display: block;
-  font-size: 8px;
-  color: var(--muted);
-  margin-top: 8px;
   line-height: 1.5;
+  font-size: 12px;
+  margin-top: 8px;
 }
 .switch {
   position: relative;
@@ -143,8 +146,8 @@
   outline-offset: 3px;
 }
 .settings-note {
-  font-size: 11px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--muted);
   margin-top: 23px;
 }
@@ -154,12 +157,13 @@
   align-items: center;
   margin-top: 17px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .shortcut-tip kbd {
-  padding: 3px 6px;
+  padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-bottom-width: 2px;
+  border-radius: 5px;
   background: var(--surface);
 }
 .shortcut-tip span {
@@ -170,20 +174,29 @@
   gap: 3px;
   background: var(--surface-raised);
   padding: 3px;
-  border-radius: 6px;
-  margin-top: 20px;
+  border-radius: 8px;
+  margin-top: 18px;
 }
 .segmented-control button {
   flex: 1;
-  padding: 7px 0;
-  border-radius: 4px;
+  min-height: 30px;
+  padding: 4px 2px;
+  border-radius: 6px;
   background: transparent;
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.2;
   color: var(--muted);
+}
+.segmented-control button:hover:not(.active) {
+  color: var(--ink);
 }
 .segmented-control button.active {
   background: var(--surface);
   color: var(--ink);
+  font-weight: 650;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgb(var(--shadow) / 0.12);
 }
 .selection-settings {
   margin-top: 20px;
@@ -200,12 +213,12 @@
   border-radius: 8px;
   background: var(--surface-selected);
   color: var(--accent);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 .table-edit-button:hover {
-  background: var(--surface-raised);
+  background: color-mix(in srgb, var(--surface-selected), var(--accent) 10%);
 }
 .selection-actions {
   display: flex;
@@ -481,7 +494,7 @@
 .pdf-search-bar output {
   padding: 0 3px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 .pdf-search-bar .icon-button {
@@ -502,39 +515,108 @@
 
 .tool-presets {
   display: grid;
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin: 12px 0 4px;
 }
-.tool-presets label {
+.preset-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.preset-list button {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+}
+.preset-list button:hover:not([aria-pressed="true"]) {
+  background: var(--surface-raised);
+}
+.preset-list button[aria-pressed="true"] {
+  background: var(--surface-selected);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  font-weight: 650;
+}
+/* The pen tip: a dot as wide as the stroke, a chisel for highlighters. */
+.preset-tip {
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  margin-inline: calc((14px - var(--size)) / 2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.preset-tip[data-tool="marker"] {
+  width: 14px;
+  height: 9px;
+  margin-inline: 0;
+  border-radius: 2px;
+  transform: skewX(-12deg);
+}
+.preset-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.preset-list kbd {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.tool-presets form label {
   display: grid;
   gap: 4px;
-  font-size: 11px;
+  font-size: 13px;
 }
-.tool-presets select,
 .tool-presets input {
   width: 100%;
   min-width: 0;
   margin-bottom: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
 }
 .preset-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 .preset-actions button {
-  background: var(--surface-raised);
+  min-height: 28px;
+  background: transparent;
   color: var(--accent);
-  border-radius: 5px;
-  padding: 5px 7px;
-  font-size: 10px;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.preset-actions button:hover:not(:disabled) {
+  background: var(--surface-selected);
 }
 .recent-colors .color-palette {
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+  gap: 8px 4px;
   margin-bottom: 7px;
 }
 .recent-colors .swatch {
-  width: 100%;
-  min-width: 0;
-  height: 19px;
+  width: min(20px, 100%);
 }

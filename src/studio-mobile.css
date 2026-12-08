@@ -115,13 +115,8 @@
     width: 100%;
     height: 36px;
   }
-  .tool-button.selected::before {
-    inset: auto 25% 1px;
-    width: auto;
-    height: 2px;
-    border-radius: 2px;
-  }
-  .tool-rail .tool-button:hover .tool-tooltip {
+  /* No hover on a phone: the hidden tooltips must not widen the page. */
+  .tool-rail .tool-tooltip {
     display: none;
   }
   .tool-settings {
@@ -139,8 +134,6 @@
     gap: 8px;
     padding: 8px;
     border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--surface);
     overflow-y: auto;
   }
   .settings-title {
@@ -150,14 +143,12 @@
     font-size: 11px;
   }
   .settings-title kbd,
-  .tool-description,
   .brush-preview,
   .size-presets,
   .settings-heading,
   .custom-color,
   .smoothing-settings,
   .assist-card p,
-  .assist-caption,
   .settings-note,
   .shortcut-tip,
   .selection-settings {
@@ -234,6 +225,27 @@
   .segmented-control {
     margin: 0;
     min-width: 100px;
+  }
+  /* On a phone the presets are a row of pen tips; names stay in the labels. */
+  .tool-presets {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .preset-list {
+    display: flex;
+    gap: 4px;
+  }
+  .preset-list button {
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+    padding: 4px;
+  }
+  .preset-name,
+  .preset-list kbd {
+    display: none;
   }
   .workspace {
     left: 9px;

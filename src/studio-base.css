@@ -156,7 +156,7 @@ input.book-title {
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .save-status > span:first-child {
   flex: none;
@@ -267,15 +267,33 @@ input.book-title {
   background: var(--surface-raised);
   color: var(--ink);
 }
-/* The active tool is marked with a highlighter stroke. */
-.tool-button.selected {
+/* The active tool is marked with a highlighter stroke, swiped in from the
+   left. Hovering it adds a second pass of ink instead of erasing the stroke. */
+.tool-button.selected,
+.tool-button.selected:hover:not(:disabled) {
+  --stroke: var(--highlight);
   background: linear-gradient(
-    100deg,
-    transparent 0 3%,
-    var(--highlight) 7% 93%,
-    transparent 97%
-  );
+      100deg,
+      transparent 0 3%,
+      var(--stroke) 7% 93%,
+      transparent 97%
+    )
+    left / 100% 100% no-repeat;
   color: var(--on-highlight);
+  animation: highlighter-swipe 0.2s ease-out;
+}
+.tool-button.selected:hover:not(:disabled) {
+  --stroke: var(--highlight-hover);
+}
+@keyframes highlighter-swipe {
+  from {
+    background-size: 0% 100%;
+  }
+}
+/* An open menu is a place, not a tool: it takes the ink tint. */
+.tool-button[aria-expanded="true"]:not(.selected, .settings-toggle) {
+  background: var(--surface-selected);
+  color: var(--accent);
 }
 .settings-toggle {
   color: var(--muted);
@@ -293,40 +311,62 @@ input.book-title {
   border-top: 1px solid var(--line);
   padding-top: 4px;
 }
+/* The only tooltip of a rail button (no native title): it waits for the
+   pointer to settle, and shows at once for the keyboard. */
 .tool-tooltip {
-  display: none;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
   position: absolute;
   left: 49px;
   top: 4px;
   background: var(--tooltip);
   color: #fff;
   border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 12px;
+  padding: 7px 12px;
+  font-size: 13px;
   white-space: nowrap;
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--shadow-tooltip);
   z-index: 60;
   pointer-events: none;
   align-items: center;
   gap: 18px;
+  transition:
+    opacity 0.1s,
+    visibility 0s 0.1s;
 }
 .tool-button:hover .tool-tooltip,
 .tool-button:focus-visible .tool-tooltip {
-  display: flex;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0.35s;
+}
+.tool-button:focus-visible .tool-tooltip {
+  transition-delay: 0s;
+}
+/* An open menu already names its tools. */
+.tool-button[aria-expanded="true"]:not(.settings-toggle) .tool-tooltip {
+  display: none;
 }
 kbd {
   font-family: inherit;
 }
 .tool-tooltip kbd {
   color: #d2ddf1;
-  font-size: 10px;
+  font-size: 12px;
 }
+/* The settings float beside the rail as a card of their own. */
 .tool-settings {
-  width: 174px;
+  width: 182px;
   max-height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
-  padding: 3px 2px 12px;
+  padding: 12px 12px 14px;
+  background: var(--surface);
+  border-radius: var(--radius-large);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 14px -4px rgb(var(--shadow) / 0.18);
 }
 .tool-settings[hidden] {
   display: none;
@@ -350,43 +390,34 @@ kbd {
 .settings-title kbd {
   color: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 4px;
-  font-size: 10px;
-  padding: 3px 5px;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 2px 6px;
 }
-.tool-description {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.55;
-  margin-top: 7px;
-  max-width: 145px;
-  min-height: 35px;
-}
+/* The stroke is previewed on paper: sheets stay white in both themes. */
 .brush-preview {
-  height: 88px;
+  height: 80px;
   display: grid;
   place-items: center;
-  background: var(--surface-raised);
-  border-radius: 9px;
-  margin: 19px 0 21px;
+  background: #fff;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 10px;
+  margin: 16px 0 18px;
   overflow: hidden;
-}
-.eraser-preview {
-  background: linear-gradient(145deg, #edf4ff, #fff0f5);
-}
-.eraser-preview svg {
-  filter: drop-shadow(0 7px 6px #45557925);
 }
 .range-label {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 .range-label > span {
   float: right;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 input[type="range"] {
   appearance: none;
@@ -423,24 +454,25 @@ input[type="range"]::-moz-range-thumb {
   flex: 1;
   display: grid;
   place-items: center;
-  height: 29px;
+  height: 30px;
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  font-size: 10px;
+  border-radius: 8px;
+  font-size: 12px;
   color: var(--muted);
 }
+.size-presets button:hover:not(.active) {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
 .size-presets button.active {
-  background: var(--surface);
-  border-color: var(--control-line);
+  background: var(--surface-selected);
+  border-color: var(--accent);
   color: var(--accent);
 }
 .size-presets button > span {
-  background: #71809c;
+  background: currentColor;
   border-radius: 50%;
   min-width: 2px;
   min-height: 2px;
-}
-.size-presets button.active > span {
-  background: var(--accent);
 }

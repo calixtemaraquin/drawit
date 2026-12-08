@@ -40,6 +40,14 @@ export const DEFAULT_TOOL_PREFERENCES: ToolPreferences = {
   ],
 };
 
+// Default presets keep the English name they were saved with; show it in the
+// interface language instead.
+const DEFAULT_NAMES: Record<string, string> = {
+  "fine-pen": "Fine pen",
+  "felt-tip": "Felt-tip",
+  highlighter: "Highlighter",
+};
+
 function isColor(value: unknown): value is string {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 }
@@ -69,12 +77,14 @@ export function normalizeToolPreferences(value: unknown): ToolPreferences {
   const unique = new Map<string, BrushPreset>();
   if (Array.isArray(presets)) {
     for (const preset of presets)
-      if (isPreset(preset) && !unique.has(preset.id))
+      if (isPreset(preset) && !unique.has(preset.id)) {
+        const name = preset.name.trim().slice(0, 36);
         unique.set(preset.id, {
           ...preset,
-          name: preset.name.trim().slice(0, 36),
+          name: name === DEFAULT_NAMES[preset.id] ? t(name) : name,
           color: preset.color.toLowerCase(),
         });
+      }
   }
   return {
     recent: Array.isArray(recent)

@@ -116,7 +116,7 @@ export function StudioToolSettings({
         <AnnotationSettings />
       ) : erasing ? (
         <>
-          <div className="brush-preview eraser-preview">
+          <div className="brush-preview">
             <Icon name="eraser" size={20} />
           </div>
           <label className="range-label">
@@ -137,6 +137,7 @@ export function StudioToolSettings({
               <button
                 key={size}
                 className={tools.eraserSize === size ? "active" : ""}
+                aria-pressed={tools.eraserSize === size}
                 onClick={() => tools.setEraserSize(size)}
                 aria-label={t("{size} px eraser", { size: size })}
               >
@@ -211,6 +212,7 @@ export function StudioToolSettings({
               <button
                 key={size}
                 className={tools.strokeWidth === size ? "active" : ""}
+                aria-pressed={tools.strokeWidth === size}
                 onClick={() => tools.changeWidth(size)}
                 aria-label={t("{size} px stroke", { size: size })}
               >

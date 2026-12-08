@@ -12,7 +12,7 @@
 }
 .dialog-eyebrow {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .cell-editor-grid textarea {
   width: 100%;
@@ -39,7 +39,7 @@
 .cell-editor-grid label {
   min-width: 120px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .dialog-actions {
   display: flex;
@@ -220,7 +220,7 @@
     max-width: 100%;
   }
   .assist-title {
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
   .assist-card {

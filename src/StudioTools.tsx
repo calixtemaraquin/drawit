@@ -75,7 +75,6 @@ export const StudioTools = memo(function StudioTools({
         key={item.id}
         className={`tool-button ${tools.tool === item.id ? "selected" : ""}`}
         aria-label={label}
-        title={label}
         aria-pressed={tools.tool === item.id}
         disabled={bookState.loading}
         onClick={() => choose(item)}
@@ -100,13 +99,15 @@ export const StudioTools = memo(function StudioTools({
         <button
           className={`tool-button ${active ? "selected" : ""}`}
           aria-label={label}
-          title={hint}
+          aria-describedby={`${id}-hint`}
           aria-expanded={menu === id}
           onClick={() => toggleMenu(id)}
           disabled={bookState.loading}
         >
           <Icon name={active?.icon ?? icon} />
-          <span className="tool-tooltip">{hint}</span>
+          <span className="tool-tooltip" id={`${id}-hint`}>
+            {hint}
+          </span>
         </button>
         {menu === id && (
           <section
@@ -187,9 +188,8 @@ export const StudioTools = memo(function StudioTools({
             {!mobile && (
               <button
                 type="button"
-                className={`tool-button ${menu === "table" ? "selected" : ""}`}
+                className="tool-button"
                 aria-label={t("Insert table")}
-                title={title("Insert table", "table")}
                 aria-expanded={menu === "table"}
                 onClick={() => toggleMenu("table")}
                 disabled={bookState.loading}
@@ -274,12 +274,6 @@ export const StudioTools = memo(function StudioTools({
           }
           aria-expanded={!settingsCollapsed}
           aria-controls="tool-settings"
-          title={title(
-            settingsCollapsed
-              ? t("Show tool settings")
-              : t("Hide tool settings"),
-            "tool-settings",
-          )}
         >
           <Icon
             name={settingsCollapsed ? "panelOpen" : "panelClose"}

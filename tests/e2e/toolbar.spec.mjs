@@ -47,11 +47,11 @@ test("groups tools on desktop and exposes every tool in a compact mobile rail", 
   await rail.getByRole("button", { name: /Rectangle/ }).click();
   await expect(
     rail.getByRole("button", { name: "Shapes and text" }),
-  ).toHaveAttribute("title", "Rectangle (R)");
+  ).toHaveAccessibleDescription("Rectangle (R)");
   const annotation = rail.getByRole("button", { name: "Annotation tools" });
   await annotation.click();
   await rail.getByRole("button", { name: /^Arrow/ }).click();
-  await expect(annotation).toHaveAttribute("title", "Arrow (A)");
+  await expect(annotation).toHaveAccessibleDescription("Arrow (A)");
   await rail.getByRole("button", { name: "Reading and tables" }).click();
   await rail.getByRole("button", { name: "Insert table" }).click();
   await expect(

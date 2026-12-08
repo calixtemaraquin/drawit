@@ -49,7 +49,6 @@ export const fr: Record<string, string> = {
   "Choose a PDF under 50 MB.": "Choisissez un PDF de moins de 50 Mo.",
   "Choose a PDF, an image, or a .drawit.json file.":
     "Choisissez un PDF, une image ou un fichier .drawit.json.",
-  "Choose a preset": "Choisir un préréglage",
   "Choose a sheet": "Choisir une feuille",
   "Choose an action, then press a key combination. Ctrl also works as ⌘ on Mac.":
     "Choisissez une action, puis appuyez sur une combinaison de touches. Sur Mac, Ctrl fonctionne aussi avec ⌘.",
@@ -540,7 +539,6 @@ export const fr: Record<string, string> = {
   "Toggle studio controls": "Afficher ou masquer les commandes de l’atelier",
   "Toggle tool settings": "Afficher ou masquer les réglages de l’outil",
   Tool: "Outil",
-  "Tool preset": "Préréglage d’outil",
   "Tool preset {value}": "Préréglage d’outil {value}",
   "Tool presets": "Préréglages d’outils",
   "Tool settings": "Réglages de l’outil",

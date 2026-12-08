@@ -99,7 +99,7 @@
   transform: translateY(-50%);
   color: var(--library-muted);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   pointer-events: none;
 }

@@ -10,9 +10,15 @@
   color: var(--ink);
 }
 .annotation-popover button:hover,
-.annotation-popover button[aria-pressed="true"],
 .sheet-notes-list button:hover {
   background: var(--surface-raised);
+}
+.annotation-popover button[aria-pressed="true"] {
+  background: var(--surface-selected);
+  font-weight: 650;
+}
+.annotation-popover button[aria-pressed="true"] svg {
+  color: var(--accent);
 }
 .annotation-popover kbd {
   margin-left: auto;

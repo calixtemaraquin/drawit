@@ -10,6 +10,7 @@ colors:
   accent-hover: "#1520a6"
   on-accent: "#ffffff"
   highlight: "#f7f03c"
+  highlight-hover: "#efe20e"
   on-highlight: "#151933"
   surface: "#ffffff"
   surface-raised: "#f3f4f9"
@@ -74,7 +75,7 @@ The tokens live in `src/appearance.css`. Components read them; no component hard
 ## Colors
 
 - **Ink blue `{colors.accent}`** is the only action colour: primary buttons, links, focus rings, selected rows, section headings in help. It is never used for large backgrounds.
-- **Highlighter `{colors.highlight}`** marks the current tool in the rail and the action in a notification. The current place in the library sidebar uses a quiet ink-blue tint (`{colors.surface-selected}`) instead, which stays readable on hover. Text and icons on it always use `{colors.on-highlight}`, in both themes. Its edges are cut on a slant (`linear-gradient(100deg, transparent …)`) to read as a highlighter stroke.
+- **Highlighter `{colors.highlight}`** marks the current tool in the rail and the action in a notification. The current place in the library sidebar uses a quiet ink-blue tint (`{colors.surface-selected}`) instead, which stays readable on hover. Text and icons on it always use `{colors.on-highlight}`, in both themes. Its edges are cut on a slant (`linear-gradient(100deg, transparent …)`) to read as a highlighter stroke, and it swipes in from the left when a tool is picked. Hovering a highlighted control adds a second pass of ink (`{colors.highlight-hover}`, the highlighter multiplied over itself): the stroke never disappears under the pointer.
 - **Covers `{colors.cover-1}`…`{colors.cover-7}`**: a book's colour comes from a hash of its id, so it never changes. Covers carry no text except the white « No sheets yet » label.
 - **Desk and paper**: the studio ground `{colors.desk}` is dotted every 18px with `{colors.desk-dot}`; sheets are always white, in both themes. The library ground is warm paper `{colors.library-paper}`.
 - **Ardoise (dark)**: slate `{colors.dark-ground}`, chalk `{colors.dark-ink}`, a lighter ink `{colors.dark-accent}` with dark text on buttons. Highlighter and covers do not change.
@@ -82,14 +83,23 @@ The tokens live in `src/appearance.css`. Components read them; no component hard
 ## Typography
 
 - Bricolage Grotesque at 800 for headings, tight tracking. Never below 19px.
-- Figtree for all interface text, 13px minimum (keycaps 12px), 14px for lists and labels in dialogs.
+- Figtree for all interface text: 13px for labels and sentences, 12px only for keycaps and secondary values (counts, units, colour codes), 14px for lists and labels in dialogs. Numbers that change in place use tabular figures.
 - Shortcuts are drawn as keycaps: one `<kbd>` per key, 26px tall, a 2px bottom border.
 
 ## Layout
 
 - Library: a 248px sidebar, then a content column up to 1112px wide whose gutter (`--gutter`) also places the red Seyès margin 16px before the title.
-- Studio: the tool rail floats on the desk at the left; the sheet fills the workspace with 14px corners; the footer controls float as three pills (history, sheets, view).
+- Studio: the tool rail floats on the desk at the left, and the tool settings float beside it as a second card; the sheet fills the workspace with 14px corners; the footer controls float as three pills (history, sheets, view).
 - Help shows shortcuts in balanced columns, one section per theme; the dialog scrolls, the columns do not.
+
+## States
+
+Every control reads in four steps: rest, hover, selected, selected under the pointer. Hover is the quietest (`{colors.surface-raised}`), and it never replaces a selected cue.
+
+- **Current tool**: the highlighter stroke; on hover, its second pass.
+- **Chosen option** (a preset, a stroke size, an annotation tool in its menu, a toggle that is on such as the grid): the ink tint `{colors.surface-selected}` with ink-blue icon or border, kept under the pointer.
+- **Open menu**: the ink tint on the button that opened it. The highlighter stays on the current tool only.
+- **Selected swatch**: a 2px ink-blue ring; every swatch has a faint ring so white and near-black stay visible in both themes.
 
 ## Elevation & Depth
 
@@ -104,9 +114,12 @@ Buttons, footer groups, search fields and notifications are pills. Tool buttons 
 - **Primary button**: ink pill, white text, 36–38px tall. One per view.
 - **Secondary button**: white pill, 1px `{colors.line}` border.
 - **Active tool**: highlighter stroke behind the icon.
+- **Rail tooltip**: the only tooltip of a rail button (no native `title`). It appears after 350 ms under the pointer and at once on keyboard focus, with the shortcut as a keycap.
+- **Tool settings**: a white card beside the rail (`{rounded.large}`, the rail's ring and shadow). The stroke preview sits on white paper in both themes, since sheets are white.
+- **Pen presets**: one row per preset — the pen tip (a dot as wide as the stroke, a slanted chisel for highlighters), its name and its number key. One tap applies it; on a phone the row shrinks to 40px pen tips.
 - **Current place in the sidebar**: ink-blue tint, ink-blue icon, label at 650.
 - **Book**: coloured cover, white last sheet on it (a second sheet peeks out when the book has several), name in Figtree 700 below. Hover lifts and tilts the cover by 0.6°; reduced motion keeps it still.
-- **Toast**: ink rounded rectangle, 13px text, its action in highlighter yellow.
+- **Toast**: ink rounded rectangle, 13px text, its action in highlighter yellow. Hovering the action runs the highlighter over it: ink text on yellow.
 
 ## Do's and Don'ts
 
