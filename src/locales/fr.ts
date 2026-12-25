@@ -661,6 +661,7 @@ export const fr: Record<string, string> = {
   "Seyès paper": "Papier Seyès",
   "Dotted paper": "Papier pointé",
   "Insert menu": "Menu d’insertion",
+  "Insert menu ({shortcut})": "Menu d’insertion ({shortcut})",
   Insert: "Insérer",
   "Search what to insert": "Rechercher quoi insérer",
   "Insert…": "Insérer…",

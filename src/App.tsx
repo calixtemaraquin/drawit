@@ -74,9 +74,11 @@ export default function App() {
     target?: EquationTarget;
     point?: { x: number; y: number };
   } | null>(null);
-  const [insertAt, setInsertAt] = useState<{ x: number; y: number } | null>(
-    null,
-  );
+  const [insertAt, setInsertAt] = useState<{
+    x: number;
+    y: number;
+    typing: boolean;
+  } | null>(null);
   const pointer = useRef<{ x: number; y: number }>(undefined);
   useEffect(() => {
     const stage = d.stageEl.current;
@@ -341,6 +343,19 @@ export default function App() {
     },
   );
 
+  const openInsert = useStudioAction((typing: boolean) => {
+    if (!d.canReload()) return;
+    const rect = d.stageEl.current?.getBoundingClientRect();
+    if (!rect) return;
+    setMenu(null);
+    setInsertAt({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 3,
+      ...pointer.current,
+      typing,
+    });
+  });
+
   const commands = studioCommands(
     d,
     currentPage,
@@ -423,18 +438,7 @@ export default function App() {
           !!currentPage && !currentPage.document && (() => d.setPaper(paper)),
         ]),
       ),
-      "insert-menu": () => {
-        if (!d.canReload()) return;
-        const rect = d.stageEl.current?.getBoundingClientRect();
-        if (!rect) return;
-        setMenu(null);
-        setInsertAt(
-          pointer.current ?? {
-            x: rect.left + rect.width / 2,
-            y: rect.top + rect.height / 3,
-          },
-        );
-      },
+      "insert-menu": () => openInsert(true),
       equation: () => {
         if (!d.canReload()) return;
         setMenu(null);
@@ -706,6 +710,7 @@ export default function App() {
               shortcut,
               bindings: keys.bindings,
               openAlignment,
+              openInsert,
             }}
           />
         )}
@@ -823,6 +828,7 @@ export default function App() {
         {insertAt && (
           <InsertMenu
             at={insertAt}
+            typing={insertAt.typing}
             close={() => setInsertAt(null)}
             items={insertItems(insertAt)}
           />

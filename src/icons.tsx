@@ -64,6 +64,7 @@ import {
   FileText,
   Box,
   ChartSpline,
+  SquarePlus,
 } from "lucide-react";
 
 const icons = {
@@ -131,6 +132,7 @@ const icons = {
   exercise: FileText,
   solid: Box,
   curve: ChartSpline,
+  insert: SquarePlus,
 };
 export type IconName = keyof typeof icons;
 export function Icon({

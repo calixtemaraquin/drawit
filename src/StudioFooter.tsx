@@ -34,6 +34,7 @@ export const StudioFooter = memo(function StudioFooter({
   shortcut,
   bindings,
   openAlignment,
+  openInsert,
 }: {
   screen: StudioScreen;
   menu: StudioMenu;
@@ -49,6 +50,7 @@ export const StudioFooter = memo(function StudioFooter({
   shortcut: (id: string) => string;
   bindings: Bindings;
   openAlignment: () => void;
+  openInsert: (typing: boolean) => void;
 }) {
   const bookState = useStudioBooks();
   const history = useStudioHistory();
@@ -70,6 +72,19 @@ export const StudioFooter = memo(function StudioFooter({
           label={t("Redo (Ctrl+Shift+Z)")}
           onClick={history.redo}
           disabled={!history.historyState.redo || bookState.loading}
+        />
+        <IconButton
+          icon="insert"
+          label={
+            shortcut("insert-menu")
+              ? t("Insert menu ({shortcut})", {
+                  shortcut: shortcut("insert-menu"),
+                })
+              : t("Insert menu")
+          }
+          // The on-screen keyboard would cover the choices.
+          onClick={() => openInsert(!matchMedia("(pointer: coarse)").matches)}
+          disabled={bookState.loading}
         />
         <span className="status-divider" />
         <IconButton

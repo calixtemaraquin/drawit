@@ -58,3 +58,39 @@ test("groups tools on desktop and exposes every tool in a compact mobile rail", 
     rail.getByRole("region", { name: "Insert table" }),
   ).toBeVisible();
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("a button opens the insert menu without a keyboard", async ({
+    page,
+  }) => {
+    await openDrawing(page);
+    await page.getByRole("button", { name: "Insert menu (/)" }).tap();
+    const menu = page.getByRole("dialog", { name: "Insert" });
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    // A focused field would bring up the on-screen keyboard over the list.
+    const coarse = await page.evaluate(
+      () => matchMedia("(pointer: coarse)").matches,
+    );
+    const search = menu.getByRole("combobox");
+    if (coarse) await expect(search).not.toBeFocused();
+    await menu.press("ArrowDown");
+    await expect(menu.getByRole("option").nth(1)).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Insert menu (/)" }).tap();
+    await menu.getByRole("option", { name: "Function curve" }).tap();
+    await expect(
+      page.getByRole("dialog", { name: "Function curve" }),
+    ).toBeVisible();
+    const widest = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(widest).toBeLessThanOrEqual(390);
+  });
+});

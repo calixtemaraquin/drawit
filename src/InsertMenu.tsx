@@ -18,10 +18,13 @@ const normalize = (text: string) =>
 // A small menu opened with "/" at the pointer, like a slash command.
 export function InsertMenu({
   at,
+  typing,
   items,
   close,
 }: {
   at: { x: number; y: number };
+  // Puts the cursor in the search field, ready to filter.
+  typing: boolean;
   items: InsertItem[];
   close: () => void;
 }) {
@@ -52,6 +55,10 @@ export function InsertMenu({
     });
   }, [at]);
 
+  useLayoutEffect(() => {
+    if (!typing) panel.current?.focus();
+  }, [typing]);
+
   function run(item: InsertItem | undefined) {
     if (!item) return;
     close();
@@ -71,11 +78,28 @@ export function InsertMenu({
         ref={panel}
         className="insert-menu"
         role="dialog"
+        tabIndex={-1}
         aria-label={t("Insert")}
         style={{ left: position.x, top: position.y }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const step = event.key === "ArrowDown" ? 1 : -1;
+            setActive(
+              (current + step + matches.length) % Math.max(1, matches.length),
+            );
+          } else if (event.key === "Enter") {
+            event.preventDefault();
+            run(matches[current]);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+          } else if (event.key === "Backspace" && !query) close();
+        }}
       >
         <input
-          autoFocus
+          autoFocus={typing}
           role="combobox"
           aria-expanded="true"
           aria-controls={`${id}-list`}
@@ -88,22 +112,6 @@ export function InsertMenu({
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-              event.preventDefault();
-              const step = event.key === "ArrowDown" ? 1 : -1;
-              setActive(
-                (current + step + matches.length) % Math.max(1, matches.length),
-              );
-            } else if (event.key === "Enter") {
-              event.preventDefault();
-              run(matches[current]);
-            } else if (event.key === "Escape") {
-              event.preventDefault();
-              event.stopPropagation();
-              close();
-            } else if (event.key === "Backspace" && !query) close();
           }}
         />
         <ul id={`${id}-list`} role="listbox" aria-label={t("Insert")}>

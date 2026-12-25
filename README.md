@@ -33,7 +33,7 @@ Choose **New sheet** to draw or **Import a file** to open a PDF, an image, or a 
 
 ## Write maths and choose paper
 
-Press **/** on a sheet to open the insert menu at the pointer: equation, text, table, an exercise or clip from a PDF, an image, a note, a checkbox, paper, or a new sheet. Type to filter, then press Enter.
+Press **/** on a sheet to open the insert menu at the pointer: equation, text, table, an exercise or clip from a PDF, an image, a note, a checkbox, paper, or a new sheet. Type to filter, then press Enter. On a phone or tablet, tap the **+** in a square at the bottom left.
 
 **Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.
 
