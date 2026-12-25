@@ -161,6 +161,7 @@ const commandDefinitions: Definition[] = [
   { id: "paper-dots", label: t("Dotted paper") },
   { id: "edit-equation", label: t("Edit equation") },
   { id: "figure", label: t("Insert a solid or surface") },
+  { id: "curve", label: t("Insert a function curve") },
   { id: "edit-figure", label: t("Edit figure") },
   { id: "table-cell", label: t("Type in a table cell") },
   { id: "table-cells", label: t("Edit table cells") },

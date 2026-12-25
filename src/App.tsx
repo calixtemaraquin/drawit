@@ -103,6 +103,7 @@ export default function App() {
   };
   const [figure, setFigure] = useState<{
     target?: FigureTarget;
+    curve?: boolean;
     point?: { x: number; y: number };
   } | null>(null);
   const { watchEquationEdits, watchFigureEdits, watchTableEdits } = d;
@@ -444,6 +445,11 @@ export default function App() {
         setMenu(null);
         setFigure({});
       },
+      curve: () => {
+        if (!d.canReload()) return;
+        setMenu(null);
+        setFigure({ curve: true });
+      },
       "edit-figure":
         !!d.selectedFigure() &&
         (() => {
@@ -508,6 +514,14 @@ export default function App() {
       keywords:
         "3d solide volume cube pavé pyramide prisme tétraèdre cylindre cône sphère surface cavalière box cylinder cone sphere",
       run: () => setFigure({ point: sheetPoint(at) }),
+    },
+    {
+      id: "curve",
+      label: t("Function curve"),
+      icon: "curve",
+      keywords:
+        "courbe fonction graphe graphique tracer repère axes graph plot y = f(x)",
+      run: () => setFigure({ curve: true, point: sheetPoint(at) }),
     },
     {
       id: "text",
@@ -816,6 +830,7 @@ export default function App() {
         {figure && (
           <FigureDialog
             initial={figure.target?.settings}
+            curve={figure.curve}
             submit={(settings) =>
               d.placeFigure(settings, figure.point, figure.target?.object)
             }

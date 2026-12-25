@@ -41,6 +41,8 @@ Press **/** on a sheet to open the insert menu at the pointer: equation, text, t
 
 **Solid or surface** (in the **/** menu or the command palette) draws a cube, rectangular box, square pyramid, triangular prism, tetrahedron, cylinder, cone or sphere with its hidden edges dashed, in cavalier perspective or in a free view you turn by dragging. Polyhedra can name their vertices (ABCDEFGH for a cube). It also draws surfaces such as `z = sin(x) * cos(y)`. Double-click a figure to change it; figures stay vector paths in PDF exports.
 
+**Function curve** (same menus) draws `y = f(x)` with graduated axes, for example `x^2`, `1/x` or `sin(x)`. Choose the bounds of both axes; the line breaks at asymptotes and where the function is undefined.
+
 Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it under **Sheets → Paper**, in the command palette, or from the **/** menu. Paper appears in previews and every export.
 
 ## Import one exercise

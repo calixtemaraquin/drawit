@@ -1,4 +1,6 @@
 import { Group, Path, Text, type FabricObject } from "fabric";
+import { curveDrawing, validWindow, type CurveWindow } from "./curve";
+import { t } from "./i18n";
 import { compileExpression } from "./mathExpression";
 import {
   CAVALIER,
@@ -9,7 +11,7 @@ import {
   type View,
 } from "./solids";
 
-export type FigureShape = SolidKind | "surface";
+export type FigureShape = SolidKind | "surface" | "curve";
 
 // Everything needed to draw a figure again, stored on the inserted object.
 export type FigureSettings = {
@@ -21,6 +23,8 @@ export type FigureSettings = {
   labelled: boolean;
   formula: string;
   range: number;
+  // Only curves use it; figures saved before curves existed have none.
+  window?: CurveWindow;
 };
 
 export const DEFAULT_FIGURE: FigureSettings = {
@@ -36,15 +40,22 @@ export const DEFAULT_FIGURE: FigureSettings = {
 
 // One unit of a figure (a centimetre in an exercise) in sheet units.
 const UNIT = 40;
+export const DEFAULT_CURVE: FigureSettings = {
+  ...DEFAULT_FIGURE,
+  shape: "curve",
+  formula: "x^2",
+  window: { xMin: -5, xMax: 5, yMin: -5, yMax: 5 },
+};
 
 export type FigurePath = {
   d: string;
-  kind: "visible" | "hidden" | "face";
+  kind: "visible" | "hidden" | "face" | "axis";
   light?: number;
 };
 export type FigureShapes = {
   paths: FigurePath[];
   labels: { name: string; x: number; y: number }[];
+  labelSize: number;
   scale: number;
 };
 
@@ -57,9 +68,37 @@ const line = (points: Point[], closed = false) =>
     )
     .join(" ") + (closed ? " Z" : "");
 
-// The figure in sheet units, with y pointing down. Throws when a surface
-// formula cannot be read.
+// The figure in sheet units, with y pointing down. Throws when a formula
+// cannot be read or shows nothing.
 export function figureShapes(settings: FigureSettings): FigureShapes {
+  if (settings.shape === "curve") {
+    const view = settings.window ?? DEFAULT_CURVE.window!;
+    if (!validWindow(view))
+      throw new Error(t("Each axis must start before it ends."));
+    const value = compileExpression(settings.formula, ["x"]);
+    const { axes, curve, labels } = curveDrawing((x) => value({ x }), view);
+    if (!curve.length)
+      throw new Error(t("The curve is outside these axes. Change the bounds."));
+    return {
+      paths: [
+        ...axes.map((points): FigurePath => ({
+          d: line(points),
+          kind: "axis",
+        })),
+        ...curve.map((points): FigurePath => ({
+          d: line(points),
+          kind: "visible",
+        })),
+      ],
+      labels: labels.map(({ name, x, y }) => ({
+        name,
+        x: x * UNIT,
+        y: -y * UNIT,
+      })),
+      labelSize: 14,
+      scale: 1,
+    };
+  }
   if (settings.shape === "surface") {
     const height = compileExpression(settings.formula, ["x", "y"]);
     const view =
@@ -78,6 +117,7 @@ export function figureShapes(settings: FigureSettings): FigureShapes {
         light: face.light,
       })),
       labels: [],
+      labelSize: 22,
       scale,
     };
   }
@@ -107,6 +147,7 @@ export function figureShapes(settings: FigureSettings): FigureShapes {
       x: label.x * UNIT,
       y: -label.y * UNIT,
     })),
+    labelSize: 22,
     scale: 1,
   };
 }
@@ -120,7 +161,7 @@ export function faceFill(light = 0.5) {
 }
 
 export function figureGroup(settings: FigureSettings, color: string): Group {
-  const { paths, labels } = figureShapes(settings);
+  const { paths, labels, labelSize } = figureShapes(settings);
   const objects: FabricObject[] = [];
   const merge = (kind: FigurePath["kind"]) =>
     paths
@@ -151,6 +192,17 @@ export function figureGroup(settings: FigureSettings, color: string): Group {
           strokeLineJoin: "round",
         }),
       );
+    const axes = merge("axis");
+    if (axes)
+      objects.push(
+        new Path(axes, {
+          fill: "",
+          stroke: color,
+          strokeWidth: 1.2,
+          strokeLineCap: "round",
+          strokeLineJoin: "round",
+        }),
+      );
     const visible = merge("visible");
     if (visible)
       objects.push(
@@ -164,7 +216,7 @@ export function figureGroup(settings: FigureSettings, color: string): Group {
       );
     for (const label of labels) {
       const text = new Text(label.name, {
-        fontSize: 22,
+        fontSize: labelSize,
         fontFamily: "system-ui",
         fill: color,
       });
@@ -182,7 +234,7 @@ export function figureGroup(settings: FigureSettings, color: string): Group {
 }
 
 export function figureName(settings: FigureSettings) {
-  return settings.shape === "surface"
-    ? `z = ${settings.formula}`
-    : settings.shape;
+  if (settings.shape === "surface") return `z = ${settings.formula}`;
+  if (settings.shape === "curve") return `y = ${settings.formula}`;
+  return settings.shape;
 }

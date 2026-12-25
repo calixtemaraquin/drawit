@@ -63,6 +63,7 @@ import {
   Scissors,
   FileText,
   Box,
+  ChartSpline,
 } from "lucide-react";
 
 const icons = {
@@ -129,6 +130,7 @@ const icons = {
   clip: Scissors,
   exercise: FileText,
   solid: Box,
+  curve: ChartSpline,
 };
 export type IconName = keyof typeof icons;
 export function Icon({

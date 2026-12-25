@@ -109,3 +109,64 @@ test("the slash menu opens the figure dialog", async ({ page }) => {
     page.getByRole("dialog", { name: "Solid or surface" }),
   ).toBeVisible();
 });
+
+test("plots a function with its asymptote, keeps it editable and exports vectors", async ({
+  page,
+}) => {
+  const canvas = await openDrawing(page);
+  await page.keyboard.press("/");
+  const menu = page.getByRole("dialog", { name: "Insert" });
+  await menu.getByRole("combobox").fill("courbe");
+  await menu.getByRole("combobox").press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Function curve" });
+  const preview = dialog.getByRole("img", { name: "Preview of the figure" });
+  const lines = preview.locator('path[stroke-width="2.5"]');
+  await expect(lines).toHaveCount(1);
+  const formula = dialog.getByRole("textbox", { name: "y =" });
+  await formula.fill("x + y");
+  await expect(dialog.getByRole("status")).toHaveText("Unknown name “y”");
+  await expect(button(dialog, "Insert figure")).toBeDisabled();
+  await formula.fill("1/x");
+  await expect(lines).toHaveCount(2);
+
+  // A negative bound is typed one key at a time.
+  const start = dialog.getByLabel("x from");
+  await start.click();
+  await start.press("Control+a");
+  await start.pressSequentially("-2");
+  await expect(start).toHaveValue("-2");
+  await dialog.getByLabel("x to").fill("-3");
+  await expect(dialog.getByRole("status")).toHaveText(
+    "Each axis must start before it ends.",
+  );
+  await dialog.getByLabel("x to").fill("8");
+  await button(dialog, "Insert figure").click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByText("Saved on this device").waitFor();
+  await page.reload();
+  await button(page, "Resume drawing").click();
+  const [curve] = (await savedBook(page)).pages[0].json.objects;
+  expect(curve.solid).toMatchObject({
+    shape: "curve",
+    formula: "1/x",
+    window: { xMin: -2, xMax: 8, yMin: -5, yMax: 5 },
+  });
+
+  await page.keyboard.press("v");
+  const box = await canvas.boundingBox();
+  await canvas.dblclick({ position: { x: box.width / 2, y: box.height / 2 } });
+  const edit = page.getByRole("dialog", { name: "Edit figure" });
+  await expect(edit.getByRole("textbox", { name: "y =" })).toHaveValue("1/x");
+  await expect(edit.getByLabel("x from")).toHaveValue("-2");
+  await button(edit, "Cancel").click();
+
+  const pdf = await PDFDocument.load(
+    await downloadDrawing(page, /^Book as PDF/),
+  );
+  const xObjects = pdf
+    .getPage(0)
+    .node.Resources()
+    ?.lookup(PDFName.of("XObject"));
+  expect(xObjects?.keys().length ?? 0).toBe(0);
+});

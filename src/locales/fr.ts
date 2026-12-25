@@ -699,6 +699,19 @@ export const fr: Record<string, string> = {
     "Glissez sur l’aperçu pour faire tourner la figure.",
   "Hidden edges are dashed, as in textbooks.":
     "Les arêtes cachées sont en pointillés, comme dans les manuels.",
+  "Function curve": "Courbe de fonction",
+  "Insert a function curve": "Insérer une courbe de fonction",
+  "Curve y = f(x)": "Courbe y = f(x)",
+  "x from": "x de",
+  "x to": "x à",
+  "y from": "y de",
+  "y to": "y à",
+  "Each axis must start before it ends.":
+    "Le début de chaque axe doit être plus petit que sa fin.",
+  "The curve is outside these axes. Change the bounds.":
+    "La courbe est hors de ces axes. Changez les bornes.",
+  "Use x as the variable, as in x^2, 1/x or sin(x).":
+    "Utilisez x comme variable, par exemple x^2, 1/x ou sin(x).",
   "Edit figure": "Modifier la figure",
   "Solid or surface": "Solide ou surface",
   "Update figure": "Mettre à jour la figure",

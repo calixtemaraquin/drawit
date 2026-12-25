@@ -1,12 +1,14 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { CommandDialog } from "./CommandDialogs";
 import {
+  DEFAULT_CURVE,
   DEFAULT_FIGURE,
   faceFill,
   figureShapes,
   type FigureSettings,
   type FigureShape,
 } from "./solidObjects";
+import type { CurveWindow } from "./curve";
 import { CAVALIER } from "./solids";
 import { t } from "./i18n";
 import "./figure.css";
@@ -21,11 +23,13 @@ const SHAPES: [FigureShape, string][] = [
   ["cone", t("Cone")],
   ["sphere", t("Sphere")],
   ["surface", t("Surface z = f(x, y)")],
+  ["curve", t("Curve y = f(x)")],
 ];
 
 type Field = "width" | "depth" | "height";
 const FIELDS: Record<FigureShape, [Field, string][]> = {
   surface: [],
+  curve: [],
   cube: [["width", t("Edge")]],
   box: [
     ["width", t("Length")],
@@ -64,6 +68,12 @@ const POLYHEDRA: FigureShape[] = [
   "prism",
   "tetrahedron",
 ];
+const BOUNDS: [keyof CurveWindow, string][] = [
+  ["xMin", t("x from")],
+  ["xMax", t("x to")],
+  ["yMin", t("y from")],
+  ["yMax", t("y to")],
+];
 const PREVIEW_INK = "#2c2b28";
 // Surfaces have no cavalier drawing; they start from this angle.
 const SURFACE_VIEW = { kind: "free" as const, yaw: 35, pitch: 25 };
@@ -89,18 +99,23 @@ function bounds(shapes: ReturnType<typeof figureShapes>) {
 
 export function FigureDialog({
   initial,
+  curve,
   submit,
   close,
 }: {
   initial?: FigureSettings;
+  // Starts on a function curve instead of a solid.
+  curve?: boolean;
   submit: (settings: FigureSettings) => boolean;
   close: () => void;
 }) {
   const [settings, setSettings] = useState<FigureSettings>(
-    initial ?? DEFAULT_FIGURE,
+    initial ?? (curve ? DEFAULT_CURVE : DEFAULT_FIGURE),
   );
   const drag = useRef<{ id: number; x: number; y: number }>(undefined);
   const surface = settings.shape === "surface";
+  const flat = settings.shape === "curve";
+  const axes = settings.window ?? DEFAULT_CURVE.window!;
   const view =
     surface && settings.view.kind === "cavalier" ? SURFACE_VIEW : settings.view;
   const result = useMemo(() => {
@@ -140,7 +155,13 @@ export function FigureDialog({
   return (
     <CommandDialog
       id="figure-title"
-      title={initial ? t("Edit figure") : t("Solid or surface")}
+      title={
+        initial
+          ? t("Edit figure")
+          : curve
+            ? t("Function curve")
+            : t("Solid or surface")
+      }
       close={close}
       className="figure-dialog"
     >
@@ -152,7 +173,11 @@ export function FigureDialog({
               <select
                 value={settings.shape}
                 onChange={(event) =>
-                  update({ shape: event.target.value as FigureShape })
+                  update(
+                    event.target.value === "curve"
+                      ? { shape: "curve", formula: DEFAULT_CURVE.formula }
+                      : { shape: event.target.value as FigureShape },
+                  )
                 }
               >
                 {SHAPES.map(([id, label]) => (
@@ -162,10 +187,10 @@ export function FigureDialog({
                 ))}
               </select>
             </label>
-            {surface ? (
+            {surface || flat ? (
               <>
                 <label>
-                  z =
+                  {flat ? "y =" : "z ="}
                   <input
                     value={settings.formula}
                     spellCheck={false}
@@ -176,19 +201,43 @@ export function FigureDialog({
                     }
                   />
                 </label>
-                <label>
-                  {t("x and y from −a to a, with a =")}
-                  <input
-                    type="number"
-                    min="0.5"
-                    max="20"
-                    step="0.5"
-                    value={settings.range}
-                    onChange={(event) =>
-                      update({ range: event.target.valueAsNumber })
-                    }
-                  />
-                </label>
+                {flat ? (
+                  <div className="figure-sizes">
+                    {BOUNDS.map(([bound, label]) => (
+                      <label key={bound}>
+                        {label}
+                        {/* Uncontrolled, so that a lone "-" can be typed. */}
+                        <input
+                          type="number"
+                          step="any"
+                          defaultValue={axes[bound]}
+                          onChange={(event) =>
+                            update({
+                              window: {
+                                ...axes,
+                                [bound]: event.target.valueAsNumber,
+                              },
+                            })
+                          }
+                        />
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <label>
+                    {t("x and y from −a to a, with a =")}
+                    <input
+                      type="number"
+                      min="0.5"
+                      max="20"
+                      step="0.5"
+                      value={settings.range}
+                      onChange={(event) =>
+                        update({ range: event.target.valueAsNumber })
+                      }
+                    />
+                  </label>
+                )}
               </>
             ) : (
               <div className="figure-sizes">
@@ -209,7 +258,7 @@ export function FigureDialog({
                 ))}
               </div>
             )}
-            {!surface && (
+            {!surface && !flat && (
               <fieldset className="figure-views">
                 <legend>{t("Drawing")}</legend>
                 <label>
@@ -232,7 +281,7 @@ export function FigureDialog({
                 </label>
               </fieldset>
             )}
-            {view.kind === "free" && (
+            {view.kind === "free" && !flat && (
               <div className="figure-angles">
                 <label>
                   {t("Turn")}
@@ -277,8 +326,10 @@ export function FigureDialog({
             className="figure-preview"
             role="img"
             aria-label={t("Preview of the figure")}
-            title={t("Drag to turn the figure")}
+            title={flat ? undefined : t("Drag to turn the figure")}
+            style={flat ? { cursor: "default" } : undefined}
             onPointerDown={(event) => {
+              if (flat) return;
               event.currentTarget.setPointerCapture(event.pointerId);
               drag.current = {
                 id: event.pointerId,
@@ -307,25 +358,23 @@ export function FigureDialog({
                     fill={path.kind === "face" ? faceFill(path.light) : "none"}
                     stroke={PREVIEW_INK}
                     strokeWidth={
-                      path.kind === "face"
-                        ? 0.8
-                        : path.kind === "hidden"
-                          ? 2
-                          : 2.5
+                      { face: 0.8, axis: 1.2, hidden: 2, visible: 2.5 }[
+                        path.kind
+                      ]
                     }
                     strokeDasharray={path.kind === "hidden" ? "8 6" : undefined}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 ))}
-                {result.shapes.labels.map((label) => (
+                {result.shapes.labels.map((label, index) => (
                   <text
-                    key={label.name}
+                    key={index}
                     x={label.x}
                     y={label.y}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize="22"
+                    fontSize={result.shapes.labelSize}
                     fill={PREVIEW_INK}
                   >
                     {label.name}
@@ -345,9 +394,11 @@ export function FigureDialog({
               ? t("Heights are scaled by {scale} to fit.", {
                   scale: Math.round(result.shapes.scale * 1000) / 1000,
                 })
-              : view.kind === "free"
-                ? t("Drag the preview to turn the figure.")
-                : t("Hidden edges are dashed, as in textbooks."))}
+              : flat
+                ? t("Use x as the variable, as in x^2, 1/x or sin(x).")
+                : view.kind === "free"
+                  ? t("Drag the preview to turn the figure.")
+                  : t("Hidden edges are dashed, as in textbooks."))}
         </p>
         <div className="clip-actions">
           <button type="button" className="secondary-button" onClick={close}>
