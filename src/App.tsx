@@ -212,29 +212,69 @@ export default function App() {
   const openImport = useStudioAction(() => {
     if (!d.loading) importInput.current?.click();
   });
+  const importing = useRef(false);
+  const pdfChoice = useRef<(added: boolean) => void>(undefined);
+  // Resolves once the page picker, when there is one, has been answered.
   async function importPdf(file: File) {
-    if (pendingPdf) return;
     const pdf = await d.openPdfFile(file);
-    if (!pdf) return;
+    if (!pdf) return false;
     if (pdf.pageCount === 1 && !pdf.exercises?.length)
-      await d.importPdfPages(pdf, [1]);
-    else setPendingPdf(pdf);
+      return d.importPdfPages(pdf, [1]);
+    setPendingPdf(pdf);
+    return new Promise<boolean>((resolve) => (pdfChoice.current = resolve));
   }
-  async function importFile(file: File) {
-    const read =
-      /\.pdf$/i.test(file.name) || file.type === "application/pdf"
-        ? importPdf
-        : /\.json$/i.test(file.name)
-          ? d.importProject
-          : file.type.startsWith("image/")
-            ? d.importImage
-            : undefined;
-    if (!read) {
+  async function importFiles(files: File[]) {
+    if (importing.current || !files.length) return;
+    const isPdf = (file: File) =>
+      /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+    const isBook = (file: File) => /\.json$/i.test(file.name);
+    const isImage = (file: File) =>
+      !isPdf(file) && !isBook(file) && file.type.startsWith("image/");
+    const folderId = d.library.find(
+      (book) => book.id === d.projectId,
+    )?.folderId;
+    // PDFs and books change the open sheet, so images go first, books last.
+    const queue = [
+      // Images dropped together are shifted so that none hides another.
+      ...files
+        .filter(isImage)
+        .map(
+          (file, index) =>
+            [
+              file,
+              () => d.importImage(file, undefined, undefined, index * 24),
+            ] as const,
+        ),
+      ...files.filter(isPdf).map((file) => [file, importPdf] as const),
+      ...files
+        .filter((file) => isBook(file) && !isPdf(file))
+        .map((file) => [file, () => d.importProject(file, folderId)] as const),
+    ];
+    const failed = files
+      .filter((file) => !queue.some(([known]) => known === file))
+      .map((file) => file.name);
+    if (!queue.length) {
       d.notify(t("Choose a PDF, an image, or a .drawit.json file."));
       return;
     }
+    importing.current = true;
     if (screen !== "book") setScreen("book");
-    await read(file);
+    try {
+      for (const [file, read] of queue)
+        if (!(await read(file))) failed.push(file.name);
+    } finally {
+      importing.current = false;
+    }
+    if (files.length > 1)
+      d.notify(
+        failed.length
+          ? t("Added {added} of {total} files. Not added: {names}", {
+              added: files.length - failed.length,
+              total: files.length,
+              names: failed.join(", "),
+            })
+          : t("Added {total} files.", { total: files.length }),
+      );
   }
   const toggleFullscreen = useStudioAction(async () => {
     try {
@@ -570,26 +610,19 @@ export default function App() {
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);
-          const file = event.dataTransfer.files[0];
-          if (
-            file &&
-            !replay &&
-            !presenting &&
-            !pendingPdf &&
-            commandDialog !== "clip"
-          )
-            void importFile(file);
+          if (!replay && !presenting && commandDialog !== "clip")
+            void importFiles([...event.dataTransfer.files]);
         }}
       >
         <input
           ref={importInput}
           data-testid="import-file"
           type="file"
+          multiple
           accept="application/pdf,image/png,image/jpeg,image/webp,image/svg+xml,.json"
           hidden
           onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            if (file) void importFile(file);
+            void importFiles([...(event.currentTarget.files ?? [])]);
             event.currentTarget.value = "";
           }}
         />
@@ -710,8 +743,8 @@ export default function App() {
         {dragging && (
           <div className="drop-overlay">
             <Icon name="import" size={20} />
-            <h2>{t("Drop a file here")}</h2>
-            <p>{t("PDF, image, or Drawit file")}</p>
+            <h2>{t("Drop your files here")}</h2>
+            <p>{t("Images and PDFs go into “{name}”.", { name: d.name })}</p>
           </div>
         )}
         <StudioDialogs
@@ -756,15 +789,20 @@ export default function App() {
             pdf={pendingPdf}
             importPages={(pageNumbers) => {
               setPendingPdf(null);
-              void d.importPdfPages(pendingPdf, pageNumbers);
+              void d
+                .importPdfPages(pendingPdf, pageNumbers)
+                .then(pdfChoice.current);
             }}
             importExercises={(exercises, layout) => {
               setPendingPdf(null);
-              void d.importPdfExercises(pendingPdf, exercises, layout);
+              void d
+                .importPdfExercises(pendingPdf, exercises, layout)
+                .then(pdfChoice.current);
             }}
             close={() => {
               setPendingPdf(null);
               void pendingPdf.destroy();
+              pdfChoice.current?.(false);
             }}
           />
         )}

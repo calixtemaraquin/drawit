@@ -29,7 +29,7 @@ The **App** workflow on GitHub builds the Linux, Windows and macOS packages on a
 
 ## Work with a book
 
-Choose **New sheet** to draw or **Import a file** to open a PDF, an image, or a saved `.drawit.json` book. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one. Use **Sheets** in the editor to name, duplicate, or reorder them.
+Choose **New sheet** to draw or **Import a file** to open a PDF, an image, or a saved `.drawit.json` book. You can choose or drop several files at once: images join the open sheet, each PDF adds sheets, and Drawit names any file it could not add. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one. Use **Sheets** in the editor to name, duplicate, or reorder them.
 
 ## Write maths and choose paper
 

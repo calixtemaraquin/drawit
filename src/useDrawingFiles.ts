@@ -394,9 +394,13 @@ export function useDrawingFiles({
     notify(t("Drawit file downloaded. You can reopen it here."));
   }, [busy, commit, nameRef, notify, projectData]);
   const importProject = useCallback(
-    async (file: File) => {
+    async (
+      file: File,
+      folderId = library.find((entry) => entry.id === projectIdRef.current)
+        ?.folderId,
+    ) => {
       const c = canvas.current;
-      if (!c || busy.current) return;
+      if (!c || busy.current) return false;
       try {
         if (file.size > 100 * 1024 * 1024) throw new Error("size");
         const project = normalizeProject(JSON.parse(await file.text()));
@@ -406,9 +410,6 @@ export function useDrawingFiles({
         commit(false);
         clearTimeout(saveTimer.current);
         if (!(await saveNow())) throw new Error("storage");
-        const folderId = library.find(
-          (entry) => entry.id === projectIdRef.current,
-        )?.folderId;
         if (!folderId) throw new Error(t("Project not found"));
         const stored = await createStoredProject(project, folderId);
         restoring.current = true;
@@ -418,12 +419,14 @@ export function useDrawingFiles({
         configure();
         commit();
         notify(t("Book added to this project."));
+        return true;
       } catch {
         notify(
           t(
             "Could not import the book. Check the .drawit.json file and browser storage.",
           ),
         );
+        return false;
       } finally {
         busy.current = false;
         restoring.current = false;
@@ -451,6 +454,7 @@ export function useDrawingFiles({
       file: File,
       pdfClip?: PdfClipSource,
       size?: { width: number; height: number },
+      shift = 0,
     ) => {
       if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
         notify(t("Choose an image under 15 MB."));
@@ -479,8 +483,8 @@ export function useDrawingFiles({
         );
         const center = c.getVpCenter();
         image.set({
-          left: center.x - image.getScaledWidth() / 2,
-          top: center.y - image.getScaledHeight() / 2,
+          left: center.x - image.getScaledWidth() / 2 + shift,
+          top: center.y - image.getScaledHeight() / 2 + shift,
           label: file.name,
           ...(pdfClip ? { pdfClip } : {}),
         });

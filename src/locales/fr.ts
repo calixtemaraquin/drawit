@@ -191,7 +191,7 @@ export const fr: Record<string, string> = {
   "Add a note here": "Ajoutez une note ici",
   "Show tools": "Afficher les outils",
   "Drawit update": "Mise à jour de Drawit",
-  "Drop a file here": "Déposez un fichier ici",
+  "Drop your files here": "Déposez vos fichiers ici",
   "Duplicate selection": "Dupliquer la sélection",
   "Duplicate sheet": "Dupliquer la feuille",
   "Duplicate sheet IDs": "Identifiants de feuille en double",
@@ -359,7 +359,11 @@ export const fr: Record<string, string> = {
   "PDF downloaded.": "PDF téléchargé.",
   "PDF preview of {name}": "Aperçu PDF de « {name} »",
   "PDF text": "Texte du PDF",
-  "PDF, image, or Drawit file": "PDF, image ou fichier Drawit",
+  "Images and PDFs go into “{name}”.":
+    "Les images et les PDF vont dans « {name} ».",
+  "Added {added} of {total} files. Not added: {names}":
+    "Fichiers ajoutés : {added} sur {total}. Non ajoutés : {names}",
+  "Added {total} files.": "{total} fichiers ajoutés.",
   Pencil: "Crayon",
   "Pencil stroke": "Trait de crayon",
   Persistent: "Persistant",
