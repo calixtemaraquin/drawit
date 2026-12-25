@@ -14,6 +14,14 @@ Les 25 fichiers de tests unitaires passent. Les 10 scénarios ciblés passent so
 
 **Prochain ticket du lot 2.** Afficher le nom du carnet destinataire et la liste des fichiers lors d’un dépôt multiple, puis permettre de reprendre un import partiellement réussi.
 
+### Avancement au 25 décembre 2026
+
+**Lot 2, partie code réalisée.** Une équation agrandie garde sa taille quand on modifie sa formule. Le menu `/` suit le choix actif au clavier et s'ouvre aussi d'un bouton, au doigt comme à la souris. Un dépôt de plusieurs fichiers les ajoute tous, annonce le carnet destinataire et nomme les fichiers refusés. La feuille d'exemple et trois infobulles sont traduites.
+
+**Lot 4 réalisé.** « Courbe de fonction » trace `y = f(x)` avec des bornes choisies et s'interrompt aux asymptotes (`src/curve.ts`).
+
+Les 107 tests unitaires passent. Les 106 scénarios de bout en bout passent sous Chromium, et 105 sous Firefox, où l'OCR n'est volontairement pas lancé. Restent à faire : les essais avec cinq personnes, sur tablette physique et sous WebKit. Le script principal pèse 847 Ko pour un budget de 850 Ko : la prochaine nouveauté devra se charger à la demande.
+
 ### Ce que révèle la revue du code
 
 Revue ciblée de `main` au commit `d43912c`, avec les modifications locales des raccourcis et des tableaux. Les 25 fichiers de tests unitaires passent, ainsi que le typage et ESLint. Un essai supplémentaire dans Chrome a utilisé deux onglets d’un profil de test et les fonctions de stockage de l’application. Les autres constats ci-dessous proviennent de la lecture du code. Les objectifs de temps et d’utilisabilité plus bas restent à mesurer sur le terrain.
