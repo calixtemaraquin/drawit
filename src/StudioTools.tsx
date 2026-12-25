@@ -128,7 +128,7 @@ export const StudioTools = memo(function StudioTools({
             ))}
             {id === "reading" && (
               <button
-                title={title("Insert table", "table")}
+                title={title(t("Insert table"), "table")}
                 onClick={() => setMenu("table")}
               >
                 <Icon name="table" size={18} />
@@ -196,7 +196,7 @@ export const StudioTools = memo(function StudioTools({
               >
                 <Icon name="table" size={20} />
                 <span className="tool-tooltip">
-                  {title("Insert table", "table")}
+                  {title(t("Insert table"), "table")}
                 </span>
               </button>
             )}

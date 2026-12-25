@@ -49,10 +49,10 @@ export function useDrawingExample({
         fill,
         fontFamily: font,
       });
-    c.add(text("Notes for a field sketch", 75, 65, 37, "#26324b"));
+    c.add(text(t("Notes for a field sketch"), 75, 65, 37, "#26324b"));
     c.add(
       text(
-        "A sample of pencil, text, shapes, and tables.",
+        t("A sample of pencil, text, shapes, and tables."),
         77,
         120,
         17,
@@ -117,17 +117,19 @@ export function useDrawingExample({
         angle: -1,
       }),
     );
-    c.add(text("Try the tools", 105, 525, 28, "#4264e8"));
+    c.add(text(t("Try the tools"), 105, 525, 28, "#4264e8"));
     c.add(
       text(
-        "Erase part of a stroke, move a shape,\nor add a note in the margin.",
+        t(
+          "Erase part of a stroke, move a shape,\nor add a note in the margin.",
+        ),
         108,
         569,
         17,
         "#778299",
       ),
     );
-    const note = text("Add a note here", 665, 539, 25, "#b67540");
+    const note = text(t("Add a note here"), 665, 539, 25, "#b67540");
     note.angle = -5;
     c.add(note);
     c.add(

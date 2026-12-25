@@ -45,6 +45,23 @@ async function sourceKeys() {
   return keys;
 }
 
+test("helpers that build a label or a sample text receive translated text", async () => {
+  const directory = new URL("../src/", import.meta.url);
+  const untranslated = [];
+  for (const name of await readdir(directory)) {
+    if (!/\.tsx?$/.test(name)) continue;
+    const source = await readFile(new URL(name, directory), "utf8");
+    for (const [, text] of source.matchAll(
+      new RegExp(
+        String.raw`\b(?:title|withShortcut|(?<=add\(\s*|= )text)\(\s*(${STRING})`,
+        "g",
+      ),
+    ))
+      untranslated.push(`${name}: ${text}`);
+  }
+  assert.deepEqual(untranslated, []);
+});
+
 const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
 
 test("every interface text has a French translation", async () => {

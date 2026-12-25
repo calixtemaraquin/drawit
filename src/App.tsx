@@ -640,7 +640,7 @@ export default function App() {
             search,
             shortcut,
           }}
-          findLabel={withShortcut("Find in PDF book", "find")}
+          findLabel={withShortcut(t("Find in PDF book"), "find")}
         />
         {!uiHidden && (
           <StudioFooter
@@ -666,7 +666,7 @@ export default function App() {
           <button
             className="reveal-tools"
             onClick={() => setUiHidden(false)}
-            aria-label={withShortcut("Show tools", "controls")}
+            aria-label={withShortcut(t("Show tools"), "controls")}
           >
             <Icon name="more" size={20} />
           </button>

@@ -182,6 +182,14 @@ export const fr: Record<string, string> = {
     "Fichier Drawit téléchargé. Vous pourrez le rouvrir ici.",
   "Drawit library": "Bibliothèque Drawit",
   "Drawit sample sheet": "Feuille d’exemple Drawit",
+  "Notes for a field sketch": "Notes pour un croquis de terrain",
+  "A sample of pencil, text, shapes, and tables.":
+    "Un exemple de crayon, de texte, de formes et de tableau.",
+  "Try the tools": "Essayez les outils",
+  "Erase part of a stroke, move a shape,\nor add a note in the margin.":
+    "Effacez un bout de trait, déplacez une forme\nou ajoutez une note dans la marge.",
+  "Add a note here": "Ajoutez une note ici",
+  "Show tools": "Afficher les outils",
   "Drawit update": "Mise à jour de Drawit",
   "Drop a file here": "Déposez un fichier ici",
   "Duplicate selection": "Dupliquer la sélection",
