@@ -36,6 +36,10 @@ export function InsertMenu({
     return words.every((word) => text.includes(word));
   });
   const current = Math.min(active, matches.length - 1);
+  const selected = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    selected.current?.scrollIntoView({ block: "nearest" });
+  }, [query, current]);
 
   // Keep the menu on screen: flip above or left of the pointer when needed.
   useLayoutEffect(() => {
@@ -106,6 +110,7 @@ export function InsertMenu({
           {matches.map((item, index) => (
             <li
               key={item.id}
+              ref={index === current ? selected : undefined}
               id={`${id}-${item.id}`}
               role="option"
               aria-selected={index === current}

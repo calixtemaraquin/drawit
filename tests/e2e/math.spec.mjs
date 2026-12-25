@@ -180,3 +180,16 @@ test("editing a resized equation keeps its size", async ({ page }) => {
   // Saved scales are rounded to four decimals.
   expect(large.scaleX / edited.scaleX).toBeCloseTo(56 / 40, 2);
 });
+
+test("arrow keys keep the active choice of the slash menu in view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDrawing(page);
+  await page.keyboard.press("/");
+  const menu = page.getByRole("dialog", { name: "Insert" });
+  await menu.getByRole("combobox").press("ArrowUp");
+  const last = menu.getByRole("option").last();
+  await expect(last).toHaveAttribute("aria-selected", "true");
+  await expect(last).toBeInViewport({ ratio: 1 });
+});
