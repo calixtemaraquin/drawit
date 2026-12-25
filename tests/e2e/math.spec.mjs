@@ -124,3 +124,59 @@ test("the slash menu inserts at the pointer and changes the sheet paper", async 
   await page.getByRole("button", { name: "Resume drawing" }).click();
   expect((await savedBook(page)).pages[0].paper).toBe("graph");
 });
+
+test("editing a resized equation keeps its size", async ({ page }) => {
+  const canvas = await openDrawing(page);
+  await page.keyboard.press("Control+m");
+  const dialog = await typeEquation(page, "x^2 + 1");
+  await dialog.getByLabel("LaTeX").press("Enter");
+  await expect(dialog).toHaveCount(0);
+
+  // Drag the bottom-right corner of the selection.
+  const box = await canvas.boundingBox();
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const [before] = (await savedBook(page)).pages[0].json.objects;
+  const zoom =
+    parseFloat(await page.locator(".zoom-value").first().innerText()) / 100;
+  const half = {
+    x: (before.width * before.scaleX * zoom) / 2,
+    y: (before.height * before.scaleY * zoom) / 2,
+  };
+  await page.mouse.move(middle.x + half.x, middle.y + half.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x + half.x * 3, middle.y + half.y * 3, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  const [resized] = (await savedBook(page)).pages[0].json.objects;
+  expect(resized.scaleX).toBeGreaterThan(before.scaleX * 1.5);
+
+  await page.keyboard.press("Control+k");
+  await page
+    .getByRole("combobox", { name: "Search commands" })
+    .fill("Edit equation");
+  await page.keyboard.press("Enter");
+  const edit = page.getByRole("dialog", { name: "Edit equation" });
+  await edit.getByLabel("LaTeX").fill("x^2 + 2");
+  await expect(edit.locator(".equation-preview img")).toBeVisible();
+  await button(edit, "Update equation").click();
+  await expect(edit).toHaveCount(0);
+  const [edited] = (await savedBook(page)).pages[0].json.objects;
+  expect(edited.latex).toBe("x^2 + 2");
+  expect(edited.scaleX).toBeCloseTo(resized.scaleX, 5);
+  expect(edited.scaleY).toBeCloseTo(resized.scaleY, 5);
+
+  // Choosing another size still changes it, in proportion.
+  await page.keyboard.press("Control+k");
+  await page
+    .getByRole("combobox", { name: "Search commands" })
+    .fill("Edit equation");
+  await page.keyboard.press("Enter");
+  await edit.getByLabel("Large").check();
+  await expect(edit.locator(".equation-preview img")).toBeVisible();
+  await button(edit, "Update equation").click();
+  await expect(edit).toHaveCount(0);
+  const [large] = (await savedBook(page)).pages[0].json.objects;
+  // Saved scales are rounded to four decimals.
+  expect(large.scaleX / edited.scaleX).toBeCloseTo(56 / 40, 2);
+});

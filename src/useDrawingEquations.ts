@@ -38,10 +38,16 @@ export function useDrawingEquations({
       const equation = await equationObject(tex, color, size);
       if (canvas.current !== c) return false;
       if (target && c.getObjects().includes(target)) {
+        // Keep how the equation was stretched, on top of the chosen size.
+        const resize = size / (target.equationSize ?? size);
         equation.set({
           left: target.left,
           top: target.top,
           angle: target.angle,
+          scaleX: target.scaleX * resize,
+          scaleY: target.scaleY * resize,
+          flipX: target.flipX,
+          flipY: target.flipY,
           id: target.id,
         });
         c.remove(target);
