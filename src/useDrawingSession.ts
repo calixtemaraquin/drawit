@@ -17,6 +17,7 @@ type Toast = {
   deletedSheetId?: string;
   returnSheetId?: string;
   deletedBookId?: string;
+  share?: () => void;
 };
 export type Commit = (addHistory?: boolean, replay?: -1 | 1) => void;
 export type DrawingSession = ReturnType<typeof useDrawingSession>;
@@ -66,14 +67,27 @@ export function useDrawingSession() {
       deletedSheetId?: string,
       returnSheetId?: string,
       deletedBookId?: string,
-    ) => setToast({ message, deletedSheetId, returnSheetId, deletedBookId }),
+      share?: () => void,
+    ) =>
+      setToast({
+        message,
+        deletedSheetId,
+        returnSheetId,
+        deletedBookId,
+        share,
+      }),
     [],
   );
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(
       () => setToast(null),
-      toast.returnSheetId || toast.deletedBookId ? 6000 : 3500,
+      // The file is lost with the notice: leave time to come back to it.
+      toast.share
+        ? 30_000
+        : toast.returnSheetId || toast.deletedBookId
+          ? 6000
+          : 3500,
     );
     return () => clearTimeout(timer);
   }, [toast]);

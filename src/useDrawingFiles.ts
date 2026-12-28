@@ -22,6 +22,7 @@ import {
   type ExerciseLayout,
 } from "./exerciseLayout";
 import { findExercises, renderExercise } from "./pdfExercises";
+import { fileTitle } from "./backup";
 import { createStoredProject } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -39,6 +40,11 @@ export function download(blob: Blob, filename: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export const canShareFiles = () =>
+  !!navigator.canShare?.({
+    files: [new File([], "a.pdf", { type: "application/pdf" })],
+  });
 
 export function useDrawingFiles({
   canvas,
@@ -76,8 +82,32 @@ export function useDrawingFiles({
     transparent: false,
     margin: 8,
   });
+  const deliver = useCallback(
+    (blob: Blob, filename: string, message: string, share: boolean) => {
+      const save = (message: string) => {
+        download(blob, filename);
+        notify(message);
+      };
+      if (!share) return save(message);
+      const file = new File([blob], fileTitle(filename), { type: blob.type });
+      const send = () =>
+        void navigator.share({ files: [file] }).catch((error: unknown) => {
+          // They closed the share window.
+          if (error instanceof DOMException && error.name === "AbortError")
+            return;
+          save(
+            t("This device cannot share this file. It was downloaded instead."),
+          );
+        });
+      // Sharing needs a recent tap, and a long export outlives the one it had.
+      if (navigator.userActivation?.isActive === false)
+        notify(t("Ready to share."), undefined, undefined, undefined, send);
+      else send();
+    },
+    [notify],
+  );
   const exportImage = useCallback(
-    async (format: ImageFormat, selection = false) => {
+    async (format: ImageFormat, selection = false, share = false) => {
       const c = canvas.current;
       if (busy.current || !c) return;
       commit(false);
@@ -93,9 +123,11 @@ export function useDrawingFiles({
           imageOptions,
           selection,
         );
-        download(blob, `${name}${selection ? "-selection" : ""}.${format}`);
-        notify(
+        deliver(
+          blob,
+          `${name}${selection ? "-selection" : ""}.${format}`,
           t("{toUpperCase} downloaded.", { toUpperCase: format.toUpperCase() }),
+          share,
         );
       } catch (error) {
         notify(
@@ -109,39 +141,54 @@ export function useDrawingFiles({
         pendingImageExports.current--;
       }
     },
-    [canvas, busy, commit, pagesRef, nameRef, activeRef, imageOptions, notify],
+    [
+      canvas,
+      busy,
+      commit,
+      deliver,
+      pagesRef,
+      nameRef,
+      activeRef,
+      imageOptions,
+      notify,
+    ],
   );
-  const exportPdf = useCallback(async () => {
-    if (busy.current) return;
-    commit(false);
-    busy.current = true;
-    setLoading(true);
-    configure();
-    try {
-      const bytes = await createPdf(pagesRef.current, setOperation);
-      download(
-        new Blob([bytes as BlobPart], { type: "application/pdf" }),
-        `${nameRef.current || UNTITLED_BOOK}.pdf`,
-      );
-      notify(t("PDF downloaded."));
-    } catch {
-      notify(t("Could not export the PDF. Try a smaller book."));
-    } finally {
-      busy.current = false;
-      setLoading(false);
-      setOperation("");
+  const exportPdf = useCallback(
+    async (share = false) => {
+      if (busy.current) return;
+      commit(false);
+      busy.current = true;
+      setLoading(true);
       configure();
-    }
-  }, [
-    busy,
-    commit,
-    configure,
-    nameRef,
-    notify,
-    pagesRef,
-    setLoading,
-    setOperation,
-  ]);
+      try {
+        const bytes = await createPdf(pagesRef.current, setOperation);
+        deliver(
+          new Blob([bytes as BlobPart], { type: "application/pdf" }),
+          `${nameRef.current || UNTITLED_BOOK}.pdf`,
+          t("PDF downloaded."),
+          share,
+        );
+      } catch {
+        notify(t("Could not export the PDF. Try a smaller book."));
+      } finally {
+        busy.current = false;
+        setLoading(false);
+        setOperation("");
+        configure();
+      }
+    },
+    [
+      busy,
+      commit,
+      configure,
+      deliver,
+      nameRef,
+      notify,
+      pagesRef,
+      setLoading,
+      setOperation,
+    ],
+  );
   const openPdfFile = useCallback(
     async (file: File): Promise<OpenedPdf | null> => {
       if (busy.current) return null;
@@ -385,17 +432,21 @@ export function useDrawingFiles({
       switchPage,
     ],
   );
-  const exportProject = useCallback(() => {
-    if (busy.current) return;
-    commit(false);
-    download(
-      new Blob([JSON.stringify(portableProject(projectData()), null, 2)], {
-        type: "application/json",
-      }),
-      `${nameRef.current || t("My drawing")}.drawit.json`,
-    );
-    notify(t("Drawit file downloaded. You can reopen it here."));
-  }, [busy, commit, nameRef, notify, projectData]);
+  const exportProject = useCallback(
+    (share = false) => {
+      if (busy.current) return;
+      commit(false);
+      deliver(
+        new Blob([JSON.stringify(portableProject(projectData()), null, 2)], {
+          type: "application/json",
+        }),
+        `${nameRef.current || t("My drawing")}.drawit.json`,
+        t("Drawit file downloaded. You can reopen it here."),
+        share,
+      );
+    },
+    [busy, commit, deliver, nameRef, projectData],
+  );
   const importProject = useCallback(
     async (
       file: File,

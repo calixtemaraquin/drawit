@@ -934,6 +934,9 @@ export default function App() {
                 {t("Restore")}
               </button>
             )}
+            {d.toast.share && (
+              <button onClick={d.toast.share}>{t("Share")}</button>
+            )}
             {returnSheet && (
               <button
                 onClick={() => void d.switchPage(returnSheet.id)}

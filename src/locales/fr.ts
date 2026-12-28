@@ -53,6 +53,8 @@ export const fr: Record<string, string> = {
   "Deleted books": "Carnets supprimés",
   "Deleted books stay here for 30 days.":
     "Les carnets supprimés restent ici pendant 30 jours.",
+  Destination: "Destination",
+  Download: "Télécharger",
   "Drag over an answer to hide it. A tap shows it.":
     "Glissez sur une réponse pour la cacher. Un appui la montre.",
   "Drawit can copy every book to a folder you choose, a few seconds after each change.":
@@ -99,6 +101,7 @@ export const fr: Record<string, string> = {
   Project: "Projet",
   "Project deleted. Its books are in the trash.":
     "Projet supprimé. Ses carnets sont dans la corbeille.",
+  "Ready to share.": "Prêt à partager.",
   "Recovered copy": "Copie récupérée",
   "Concurrent changes saved in a recovered copy.":
     "Vos modifications ont été enregistrées dans une copie récupérée du carnet.",
@@ -268,6 +271,7 @@ export const fr: Record<string, string> = {
   "Searching your books…": "Recherche dans vos carnets…",
   Selection: "Sélection",
   Shapes: "Formes",
+  Share: "Partager",
   "Show all answers": "Montrer toutes les réponses",
   "Show sidebar": "Afficher la barre latérale",
   "Similar names": "Noms proches",
@@ -283,6 +287,8 @@ export const fr: Record<string, string> = {
   "The trash is empty.": "La corbeille est vide.",
   "This browser cannot write to a folder. Use Chrome, Edge or the desktop app, or export each book.":
     "Ce navigateur ne peut pas écrire dans un dossier. Utilisez Chrome, Edge ou l’appli de bureau, ou exportez chaque carnet.",
+  "This device cannot share this file. It was downloaded instead.":
+    "Cet appareil ne peut pas partager ce fichier. Il a été téléchargé à la place.",
   "This sheet or book is not there anymore.":
     "Cette feuille ou ce carnet n’existe plus.",
   "Title of the course": "Titre du cours",

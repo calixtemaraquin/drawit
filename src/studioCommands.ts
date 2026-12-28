@@ -62,12 +62,12 @@ export function studioCommands(
     const covers = sheetMasks(d.objects).map((mask) => tapPart(mask)?.visible);
     Object.assign(actions, {
       ...studio,
-      pdf: d.exportPdf,
+      pdf: () => d.exportPdf(),
       png: () => d.exportImage("png"),
       svg: () => d.exportImage("svg"),
       "selection-png": selection && (() => d.exportImage("png", true)),
       "selection-svg": selection && (() => d.exportImage("svg", true)),
-      book: d.exportProject,
+      book: () => d.exportProject(),
       "new-sheet": d.addPage,
       "previous-sheet": index > 0 && (() => d.adjacentPage(-1)),
       "next-sheet": index < d.pages.length - 1 && (() => d.adjacentPage(1)),

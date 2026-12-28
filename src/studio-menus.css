@@ -27,6 +27,9 @@
   max-height: calc(100dvh - 80px);
   overflow: auto;
 }
+.export-popover .segmented-control {
+  margin: 0 2px 8px;
+}
 .shapes-popover {
   bottom: calc(100% + 14px);
   left: 50%;

@@ -181,7 +181,7 @@ export const StudioHeader = memo(function StudioHeader({
           />
         )}
         {saveState === t("Storage unavailable. Download a copy.") && (
-          <button className="secondary-button" onClick={exportProject}>
+          <button className="secondary-button" onClick={() => exportProject()}>
             {t("Download a copy")}
           </button>
         )}

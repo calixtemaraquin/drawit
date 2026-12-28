@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { canShareFiles } from "./useDrawingFiles";
+import { localRead, localWrite } from "./useAppearance";
 import {
   useStudioExports,
   useStudioSheets,
@@ -12,6 +15,8 @@ import {
 import { hasVectorAnnotations } from "./pdfMode";
 import { t } from "./i18n";
 
+const shareKey = "drawit.share";
+
 export function StudioExportMenu({
   openReplay,
   shortcut,
@@ -22,6 +27,9 @@ export function StudioExportMenu({
   close: () => void;
 }) {
   const exports = useStudioExports();
+  const [canShare] = useState(canShareFiles);
+  const [sharing, setSharing] = useState(() => localRead(shareKey) === "1");
+  const share = canShare && sharing;
   const sheets = useStudioSheets();
   const selection = useStudioSelection();
   const imageOptions = exports.imageOptions;
@@ -54,7 +62,32 @@ export function StudioExportMenu({
   return (
     <section className="popover export-popover" aria-label={t("Export book")}>
       <h2>{t("Export")}</h2>
-      <button className="menu-item" onClick={run(exports.exportPdf)}>
+      {canShare && (
+        <div
+          className="segmented-control"
+          role="group"
+          aria-label={t("Destination")}
+        >
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              type="button"
+              className={share === value ? "active" : ""}
+              aria-pressed={share === value}
+              onClick={() => {
+                setSharing(value);
+                localWrite(shareKey, value ? "1" : "");
+              }}
+            >
+              {value ? t("Share") : t("Download")}
+            </button>
+          ))}
+        </div>
+      )}
+      <button
+        className="menu-item"
+        onClick={run(() => exports.exportPdf(share))}
+      >
         <Icon name="page" />
         <span>
           {t("Book as PDF")}
@@ -63,14 +96,14 @@ export function StudioExportMenu({
       </button>
       <button
         className="menu-item"
-        onClick={run(() => exports.exportImage("png"))}
+        onClick={run(() => exports.exportImage("png", false, share))}
       >
         <Icon name="image" />
         <span>{t("Current sheet as PNG")}</span>
       </button>
       <button
         className="menu-item"
-        onClick={run(() => exports.exportImage("svg"))}
+        onClick={run(() => exports.exportImage("svg", false, share))}
       >
         <Icon name="rectangle" />
         <span>{t("Current sheet as SVG")}</span>
@@ -79,7 +112,7 @@ export function StudioExportMenu({
       <button
         className="menu-item"
         disabled={!selected}
-        onClick={run(() => exports.exportImage("png", true))}
+        onClick={run(() => exports.exportImage("png", true, share))}
       >
         <Icon name="image" />
         <span>{t("Selection as PNG")}</span>
@@ -87,7 +120,7 @@ export function StudioExportMenu({
       <button
         className="menu-item"
         disabled={!selected}
-        onClick={run(() => exports.exportImage("svg", true))}
+        onClick={run(() => exports.exportImage("svg", true, share))}
       >
         <Icon name="rectangle" />
         <span>{t("Selection as SVG")}</span>
@@ -146,7 +179,10 @@ export function StudioExportMenu({
         </label>
       </details>
       <div className="menu-separator" />
-      <button className="menu-item" onClick={run(exports.exportProject)}>
+      <button
+        className="menu-item"
+        onClick={run(() => exports.exportProject(share))}
+      >
         <Icon name="folder" />
         <span>
           {t("Editable Drawit book")}
