@@ -111,5 +111,16 @@ export function useDrawingView({
     },
     [canvas, syncView],
   );
-  return { view, syncView, fit, arrive, zoom, centerOn };
+  // Brings a line of the sheet to the top of the screen.
+  const startAt = useCallback(
+    (y: number) => {
+      const c = canvas.current;
+      if (!c) return;
+      const [a, b, skew, d, x] = c.viewportTransform;
+      c.setViewportTransform([a, b, skew, d, x, 32 - y * d]);
+      syncView();
+    },
+    [canvas, syncView],
+  );
+  return { view, syncView, fit, arrive, zoom, centerOn, startAt };
 }

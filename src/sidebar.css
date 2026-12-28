@@ -125,6 +125,56 @@
   color: var(--muted);
   font-size: 13px;
 }
+.side-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 2px 0 4px 10px;
+}
+.side-tabs button {
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+.side-tabs button:hover {
+  background: var(--hover);
+}
+.side-tabs button[aria-selected="true"] {
+  background: var(--surface-selected);
+  color: var(--ink);
+  font-weight: 650;
+}
+.sidebar .outline {
+  max-height: 46dvh;
+  overflow: hidden auto;
+  margin: 0;
+  padding: 2px 0 6px 10px;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.outline .side-row {
+  font-size: 13px;
+}
+.outline .side-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.outline small {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.outline-empty {
+  margin: 0;
+  padding: 8px 8px 8px 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
 .sidebar-end {
   flex: none;
   margin-top: auto;
@@ -267,7 +317,8 @@
       max(12px, env(safe-area-inset-bottom));
     background: var(--surface);
   }
-  .side-row {
+  .side-row,
+  .side-tabs button {
     min-height: 44px;
   }
 }

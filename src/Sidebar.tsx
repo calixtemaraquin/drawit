@@ -1,10 +1,10 @@
 import { memo, useEffect, useState } from "react";
+import { BookPanel } from "./BookPanel";
 import { BookIcon } from "./EmojiPicker";
 import { splitBookName } from "./bookEmoji";
 import { Brand } from "./Brand";
 import type { Bindings } from "./commands";
 import { Icon } from "./icons";
-import { SheetPanel } from "./SheetPanel";
 import { SheetThumbnails } from "./sheetThumbnails";
 import type { LibraryEntry } from "./storage";
 import { useStudioBooks } from "./studioContexts";
@@ -82,7 +82,7 @@ export const Sidebar = memo(function Sidebar({
                 </span>
               </button>
               {open && (
-                <SheetPanel
+                <BookPanel
                   cache={thumbnails}
                   bindings={bindings}
                   picked={onSheet}

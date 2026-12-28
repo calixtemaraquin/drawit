@@ -20,9 +20,11 @@ export const fr: Record<string, string> = {
   "Add this book to favorites": "Ajouter ce carnet aux favoris",
   "Add to favorites": "Ajouter aux favoris",
   "Add {name} to favorites": "Ajouter « {name} » aux favoris",
+  Book: "Carnet",
   "Book moved to the trash.": "Carnet mis à la corbeille.",
   "Book restored.": "Carnet restauré.",
   "Commands, books and sheets": "Commandes, carnets et feuilles",
+  Contents: "Sommaire",
   "Could not change the favorites.": "Impossible de modifier les favoris.",
   "Could not restore the book.": "Impossible de restaurer le carnet.",
   "Delete for good": "Supprimer définitivement",
@@ -51,6 +53,7 @@ export const fr: Record<string, string> = {
   "Mixed PDF · Original pages stay vector":
     "PDF mixte · Les pages d’origine restent vectorielles",
   "More options": "Plus d’options",
+  "No exercise in this book.": "Aucun exercice dans ce carnet.",
   "PDF, exercise or image": "PDF, exercice ou image",
   Project: "Projet",
   "Project deleted. Its books are in the trash.":

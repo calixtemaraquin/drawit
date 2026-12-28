@@ -169,6 +169,15 @@ function joinMarkers(lines: ExerciseLine[], pageWidth: number) {
   return joined;
 }
 
+// How wide a block the heading opens, the widest first.
+export function headingRank(text: string) {
+  const keyword = text.match(KEYWORD)?.[1].toLowerCase();
+  return (
+    (keyword ? KEYWORD_RANKS[keyword] : undefined) ??
+    (NUMBERED.test(text) ? NUMBERED_RANK : undefined)
+  );
+}
+
 export function detectExercises(pages: ExercisePage[]): Exercise[] {
   const isFurniture = furniture(pages);
   const content = pages.map((page) =>
