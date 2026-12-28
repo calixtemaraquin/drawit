@@ -364,7 +364,7 @@ export function useDrawingTools({
       if (!c || busy.current) return;
       object.selectable = toolRef.current === "select";
       c.add(object);
-      rememberColor(colorRef.current);
+      rememberColor(object.stroke as string);
       commit();
     },
     [busy, canvas, commit, rememberColor],

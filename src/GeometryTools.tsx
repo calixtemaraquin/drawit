@@ -3,7 +3,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -259,12 +258,9 @@ export function GeometryTools({
       <div className="geometry" ref={layer}>
         <div
           className="geometry-body"
-          style={
-            {
-              transform: `translate(${instrument.x * view.zoom + view.x}px, ${instrument.y * view.zoom + view.y}px) rotate(${-instrument.angle}deg)`,
-              "--cm": `${scale}px`,
-            } as CSSProperties
-          }
+          style={{
+            transform: `translate(${instrument.x * view.zoom + view.x}px, ${instrument.y * view.zoom + view.y}px) rotate(${-instrument.angle}deg)`,
+          }}
         >
           <svg className="geometry-drawing" aria-hidden="true">
             <g transform={`scale(${scale})`}>
