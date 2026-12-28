@@ -206,6 +206,9 @@ const commandDefinitions: Definition[] = [
   { id: "edit-code", label: t("Edit code") },
   { id: "table-cell", label: t("Type in a table cell") },
   { id: "table-cells", label: t("Edit table cells") },
+  { id: "ruler", label: t("Ruler") },
+  { id: "set-square", label: t("Set square") },
+  { id: "compass", label: t("Compass") },
   { id: "read-aloud", label: t("Read aloud or stop") },
   { id: "sample", label: t("Open sample sheet") },
   ...Array.from({ length: 9 }, (_, index) => ({

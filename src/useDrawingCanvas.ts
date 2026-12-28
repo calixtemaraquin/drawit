@@ -159,6 +159,7 @@ export function useDrawingCanvas({
   pickColor,
   rememberColor,
   snapToTextRef,
+  edgeRef,
   pdfTextRef,
   annotationRef,
   selectionModeRef,
@@ -194,6 +195,7 @@ export function useDrawingCanvas({
       if (snapToTextRef.current && active?.sheet === activeRef.current)
         return pdfHighlights(active.text, points, width, color);
     };
+    brush.edge = (start) => edgeRef.current?.(start);
     brush.onComplete = () => {
       if (!brush.erasing) rememberColor(brush.color);
       commit();
@@ -507,6 +509,7 @@ export function useDrawingCanvas({
     gestureActive,
     pdfTextRef,
     snapToTextRef,
+    edgeRef,
     activeRef,
     pagesRef,
     setPages,

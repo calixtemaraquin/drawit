@@ -6,6 +6,7 @@ import type { OpenedPdf } from "./documents";
 import { StudioProvider } from "./studioContexts";
 import { searchBooks } from "./bookSearch";
 import type { ContentHit } from "./contentSearch";
+import type { GeometryTool } from "./geometry";
 import { useStudioAction } from "./useStudioAction";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
@@ -168,6 +169,22 @@ export default function App() {
     start?: "curve" | "code";
     point?: { x: number; y: number };
   } | null>(null);
+  const [geometry, setGeometry] = useState<{
+    tool: GeometryTool;
+    at: { x: number; y: number };
+  } | null>(null);
+  const closeGeometry = useCallback(() => setGeometry(null), []);
+  const openGeometry = (tool: GeometryTool) => () => {
+    const stage = d.stageEl.current?.getBoundingClientRect();
+    if (!stage || !d.canReload()) return;
+    setMenu(null);
+    if (d.tool !== "marker") d.setTool("pencil");
+    const at = sheetPoint({
+      x: stage.left + stage.width / 2,
+      y: stage.top + stage.height / 2,
+    })!;
+    setGeometry({ tool, at });
+  };
   const [linking, setLinking] = useState<{
     x: number;
     y: number;
@@ -595,6 +612,9 @@ export default function App() {
         }),
       "table-cells": !!d.selectedTable && openTableEditor,
       "table-cell": () => typeInTableCell(),
+      ruler: openGeometry("ruler"),
+      "set-square": openGeometry("square"),
+      compass: openGeometry("compass"),
       "read-aloud": canSpeak() && speech.toggle,
       signature: () => {
         d.setTool("signature");
@@ -782,6 +802,30 @@ export default function App() {
         tool("hand", "déplacer main move"),
         tool("text-select", "copier lire read copy pdf"),
         tool("eyedropper", "pipette couleur color"),
+        ...(
+          [
+            ["ruler", "ruler", "ruler", "règle géométrie mesurer geometry"],
+            [
+              "square",
+              "set-square",
+              "setSquare",
+              "équerre géométrie angle droit",
+            ],
+            [
+              "compass",
+              "compass",
+              "compass",
+              "compas géométrie cercle arc circle",
+            ],
+          ] as const
+        ).map(([tool, id, icon, keywords]) => ({
+          id,
+          icon,
+          label: definitions.find((item) => item.id === id)!.label,
+          hint: shortcut(id),
+          keywords,
+          run: openGeometry(tool),
+        })),
         ...(canSpeak()
           ? [
               {
@@ -912,6 +956,8 @@ export default function App() {
               search,
               shortcut,
               openLink,
+              geometry,
+              closeGeometry,
             }}
           />
           {!uiHidden && (

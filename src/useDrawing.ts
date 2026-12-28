@@ -171,6 +171,8 @@ export function useDrawing() {
     setEraserSize: tools.setEraserSize,
     eraserMode: tools.eraserMode,
     setEraserMode: tools.setEraserMode,
+    guideStrokes: tools.guideStrokes,
+    addShape: tools.addShape,
     snapToText: tools.snapToText,
     setSnapToText: tools.setSnapToText,
     smoothing: tools.smoothing,

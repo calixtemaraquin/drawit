@@ -76,6 +76,11 @@ import {
   AlignEndHorizontal,
   Volume2,
   CodeXml,
+  DraftingCompass,
+  Move,
+  MoveHorizontal,
+  RotateCw,
+  TriangleRight,
 } from "lucide-react";
 
 const icons = {
@@ -155,6 +160,11 @@ const icons = {
   alignBottom: AlignEndHorizontal,
   speak: Volume2,
   code: CodeXml,
+  setSquare: TriangleRight,
+  compass: DraftingCompass,
+  move: Move,
+  turn: RotateCw,
+  open: MoveHorizontal,
 };
 export type IconName = keyof typeof icons;
 export function Icon({
