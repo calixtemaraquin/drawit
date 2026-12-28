@@ -16,6 +16,8 @@ const choose = async (page, name, key = "Control+k") => {
 };
 
 async function audit(page) {
+  // A tooltip caught while it fades in has no contrast yet.
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
   await page.addScriptTag({ content: axe.source });
   const accessibility = await page.evaluate(async () => {
     const result = await window.axe.run({
