@@ -257,6 +257,10 @@
 /* Rename and delete stay out of the way until a book is pointed at or
    focused. Any touch screen always shows them: a finger cannot hover. */
 @media not all and (any-pointer: coarse) {
+  /* Three buttons leave the sheets and the date on one line. */
+  .book-details .library-icon-button {
+    width: 28px;
+  }
   .book-shelf
     > li:not(:hover, :focus-within)
     .library-icon-button:not([data-on]) {
