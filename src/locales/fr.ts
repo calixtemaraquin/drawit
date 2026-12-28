@@ -91,6 +91,7 @@ export const fr: Record<string, string> = {
     "Dans Chrome, Edge et l’appli de bureau, les Réglages peuvent copier tous vos carnets dans un dossier.",
   "In your books": "Dans vos carnets",
   "Key points": "Points clés",
+  "Left-handed mode": "Mode gaucher",
   "Link to a sheet or a book": "Lien vers une feuille ou un carnet",
   Lock: "Verrouiller",
   "Lock or unlock the selection": "Verrouiller ou déverrouiller la sélection",

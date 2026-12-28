@@ -306,3 +306,43 @@ test("custom shortcuts reject conflicts and reserved keys, persist and appear in
   await page.getByRole("button", { name: "Reset all shortcuts" }).click();
   await expect(pencil).toHaveText("B");
 });
+
+test("the left-handed mode swaps the sidebar and the tool settings, and is remembered", async ({
+  page,
+}) => {
+  await openDrawing(page);
+  await page.getByRole("button", { name: "Show tool settings" }).click();
+  const sidebar = page.locator(".sidebar");
+  const card = page.getByRole("region", { name: "Tool settings" });
+  const sheet = page.locator(".sheet-surface");
+  const middle = async (locator) => {
+    const box = await locator.boundingBox();
+    return box.x + box.width / 2;
+  };
+  expect(await middle(sidebar)).toBeLessThan(await middle(sheet));
+  expect(await middle(card)).toBeGreaterThan(await middle(sheet));
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Left-handed mode" }).check();
+  await page.keyboard.press("Escape");
+  const swapped = async () => {
+    const [bar, tools, paper] = await Promise.all(
+      [sidebar, card, sheet].map((locator) => locator.boundingBox()),
+    );
+    expect(tools.x + tools.width).toBeLessThanOrEqual(paper.x);
+    expect(paper.x + paper.width).toBeLessThanOrEqual(bar.x);
+    expect(bar.x + bar.width).toBe(page.viewportSize().width);
+  };
+  await swapped();
+
+  await page.reload();
+  await resume(page);
+  await page.getByRole("button", { name: "Show tool settings" }).click();
+  await swapped();
+
+  // On a narrow window the sidebar is a drawer: it comes from the same side.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole("button", { name: "Show sidebar" }).click();
+  const drawer = await sidebar.boundingBox();
+  expect(drawer.x + drawer.width).toBe(390);
+});

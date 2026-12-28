@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 
 export type Theme = "light" | "dark" | "system";
 export const themeKey = "drawit.theme";
+const handKey = "drawit.hand";
 
 export function localRead(key: string) {
   try {
@@ -35,5 +36,14 @@ export function useAppearance() {
   }, [theme]);
   useEffect(() => localWrite(themeKey, theme), [theme]);
 
-  return { theme, setTheme };
+  const [leftHanded, setLeftHanded] = useState(
+    () => localRead(handKey) === "left",
+  );
+  useLayoutEffect(() => {
+    const hand = leftHanded ? "left" : "right";
+    document.documentElement.dataset.hand = hand;
+    localWrite(handKey, hand);
+  }, [leftHanded]);
+
+  return { theme, setTheme, leftHanded, setLeftHanded };
 }

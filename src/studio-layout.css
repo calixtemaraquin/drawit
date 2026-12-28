@@ -181,3 +181,32 @@
     transform: rotate(360deg);
   }
 }
+/* Left-handed mode turns the desk around: the settings of the tool sit on the
+   side of the pen, the books on the other. */
+[data-hand="left"] .app {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+[data-hand="left"] .app-main {
+  grid-area: 1 / 1;
+}
+[data-hand="left"] .sidebar {
+  grid-area: 1 / 2;
+  border-right: 0;
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  [data-hand="left"] .sidebar {
+    left: auto;
+    right: 0;
+  }
+}
+@media (min-width: 701px) {
+  [data-hand="left"] .tool-settings {
+    left: 16px;
+    right: auto;
+  }
+  [data-hand="left"] .app:not(.settings-collapsed) .workspace {
+    left: 264px;
+    right: 16px;
+  }
+}
