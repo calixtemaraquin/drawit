@@ -43,7 +43,13 @@ test("imports a PDF and keeps the library after a restart", async () => {
 
 test("a second launch leaves the library to the first window", async () => {
   const profile = await mkdtemp(join(tmpdir(), "drawit-desktop-"));
-  const args = [".", "--lang=en-US", `--user-data-dir=${profile}`];
+  // Playwright adds --no-sandbox by itself, but not to the second launch.
+  const args = [
+    ".",
+    "--no-sandbox",
+    "--lang=en-US",
+    `--user-data-dir=${profile}`,
+  ];
   let app;
   let second;
   try {
@@ -51,9 +57,9 @@ test("a second launch leaves the library to the first window", async () => {
     const page = await app.firstWindow();
     await expect(page.getByRole("list", { name: "Books" })).toBeVisible();
     second = spawn(createRequire(import.meta.url)("electron"), args);
-    const exited = once(second, "exit").then(() => "exited");
+    const exited = once(second, "exit").then(([code]) => `exited with ${code}`);
     const waited = setTimeout(8000, "still running", { ref: false });
-    expect(await Promise.race([exited, waited])).toBe("exited");
+    expect(await Promise.race([exited, waited])).toBe("exited with 0");
     await expect(page.getByRole("list", { name: "Books" })).toBeVisible();
   } finally {
     second?.kill();

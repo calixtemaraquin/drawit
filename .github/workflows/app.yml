@@ -4,7 +4,6 @@ name: App
 # repository, Windows minutes count twice and macOS minutes ten times.
 on:
   push:
-    branches: [appli-bureau]
     tags: ["v*"]
   workflow_dispatch:
 

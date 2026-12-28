@@ -30,6 +30,10 @@ jobs:
       - run: npm run build
       - run: node scripts/check-bundle.mjs
       - run: npx playwright install --with-deps chromium firefox
+      # "npm ci" leaves out the Electron program. The test then uses the build
+      # above: "npm run test:desktop" would build again and remove Drawit.html.
+      - run: npx install-electron --no
+      - run: xvfb-run -a npx playwright test -c playwright.desktop.config.mjs
       - run: npm run test:e2e -- --project=chromium --project=firefox
       - uses: actions/upload-artifact@v7
         if: failure()
