@@ -19,6 +19,20 @@
   margin-block: 12px 20px;
   font-size: 13px;
 }
+.settings-section {
+  margin-bottom: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.settings-section h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .update-banner {
   position: fixed;
   z-index: 125;

@@ -1,13 +1,17 @@
 import {
   latestEditedSheet,
   normalizeProject,
+  portableProject,
   UNTITLED_BOOK,
   type DrawingPage,
   type Project,
 } from "./project";
+import type { Backup } from "./backup";
 import type { ToolPreferences } from "./toolPreferences";
 import {
+  assetBytes,
   assetReferences,
+  embeddedPieces,
   embedImages,
   externalizeImages,
   referenceKnownImages,
@@ -53,6 +57,7 @@ function bookVersion(index: LibraryIndex, value: unknown): BookVersion {
 const TOOL_PREFERENCES_KEY = "tool-preferences";
 const SIGNATURE_KEY = "signature";
 const LIBRARY_KEY = "library";
+const BACKUP_KEY = "backup";
 const projectKey = (id: string) => `project:${id}`;
 const TRASH_KEY = "trash";
 const TRASH_DAYS = 30;
@@ -173,6 +178,11 @@ export function writeToolPreferences(preferences: ToolPreferences) {
   return putLocalValue(TOOL_PREFERENCES_KEY, preferences);
 }
 
+export const loadBackup = () => getValue<Backup | undefined>(BACKUP_KEY);
+
+export const writeBackup = (backup: Backup | undefined) =>
+  putLocalValue(BACKUP_KEY, backup);
+
 async function putLocalValue(key: string, value: unknown, store = "projects") {
   const db = await openDatabase();
   await new Promise<void>((resolve, reject) => {
@@ -189,9 +199,7 @@ export const readSavedBook = (id: string) =>
 
 export async function readAsset(id: string) {
   const asset = await getValue<StoredAsset | undefined>(id, "images");
-  return asset instanceof Blob
-    ? new Uint8Array(await asset.arrayBuffer())
-    : asset?.bytes;
+  return asset && assetBytes(asset);
 }
 
 // The text lines of a PDF, by page. They leave with their file.
@@ -227,6 +235,21 @@ async function readBook(value: unknown) {
     await embedImages(value, (id) =>
       getValue<StoredAsset | undefined>(id, "images"),
     ),
+  );
+}
+
+export async function readLibraryEntries() {
+  return normalizeIndex(await getValue(LIBRARY_KEY))?.entries ?? [];
+}
+
+// The file of a saved book, the one an export makes, in pieces.
+export async function* readBookFile(id: string) {
+  const book = await readSavedBook(id);
+  if (!book) throw new Error(t("Book not found"));
+  yield* embeddedPieces(
+    portableProject({ ...book, deletedPages: book.deletedPages ?? [] }),
+    assetReferences(book),
+    (asset) => getValue<StoredAsset | undefined>(asset, "images"),
   );
 }
 

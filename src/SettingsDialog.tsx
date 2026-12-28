@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { version } from "../package.json";
+import { BackupSettings } from "./BackupSettings";
 import { CommandDialog } from "./CommandDialogs";
 import {
   requestPersistentStorage,
@@ -7,11 +8,13 @@ import {
   storageStatus,
 } from "./storageStatus";
 import type { Theme, useAppearance } from "./useAppearance";
+import type { BackupControls } from "./useBackup";
 import { languageSetting, t, type LanguageSetting } from "./i18n";
 
 export function SettingsDialog({
   timing,
   appearance,
+  backup,
   close,
   shortcuts,
   changeLanguage,
@@ -21,6 +24,7 @@ export function SettingsDialog({
     "enabled" | "change"
   >;
   appearance: ReturnType<typeof useAppearance>;
+  backup: BackupControls;
   close: () => void;
   shortcuts: () => void;
   changeLanguage: (setting: LanguageSetting) => void;
@@ -140,6 +144,7 @@ export function SettingsDialog({
         </section>
       )}
       {storageMessage && <p role="status">{storageMessage}</p>}
+      <BackupSettings backup={backup} />
       <button type="button" className="secondary-button" onClick={shortcuts}>
         {t("Keyboard shortcuts")}
       </button>

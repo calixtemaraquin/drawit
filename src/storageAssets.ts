@@ -108,15 +108,22 @@ export function referenceKnownImages<T>(value: T) {
   });
 }
 
-export async function dataUrl(asset: StoredAsset) {
-  const bytes =
-    asset instanceof Blob
-      ? new Uint8Array(await asset.arrayBuffer())
-      : asset.bytes;
+function toBase64(bytes: Uint8Array & { toBase64?: () => string }) {
+  // Fifty times faster on a large PDF.
+  if (bytes.toBase64) return bytes.toBase64();
   const chunks = [];
   for (let i = 0; i < bytes.length; i += 8192)
     chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)));
-  return `data:${asset.type};base64,${btoa(chunks.join(""))}`;
+  return btoa(chunks.join(""));
+}
+
+export const assetBytes = async (asset: StoredAsset) =>
+  asset instanceof Blob
+    ? new Uint8Array(await asset.arrayBuffer())
+    : asset.bytes;
+
+export async function dataUrl(asset: StoredAsset) {
+  return `data:${asset.type};base64,${toBase64(await assetBytes(asset))}`;
 }
 
 export async function embedImages<T>(
@@ -140,6 +147,32 @@ export async function embedImages<T>(
     }),
   );
   return mapSources(value, (source) => references.get(source) ?? source);
+}
+
+// A multiple of 3, so that the pieces of a file join into one base64 text.
+const PIECE = 3 * 2 ** 18;
+
+// The JSON of a value with its images and PDFs, in pieces: making the text of
+// a book with large PDFs in one go would hold up the pen.
+export async function* embeddedPieces(
+  value: unknown,
+  references: Set<string>,
+  getAsset: (id: string) => Promise<StoredAsset | undefined>,
+) {
+  const parts = JSON.stringify(value).split(/"drawit-asset:([^"]+)"/);
+  for (const [index, part] of parts.entries()) {
+    if (index % 2 === 0) yield part;
+    else if (!references.has(part)) yield `"${PREFIX}${part}"`;
+    else {
+      const asset = await getAsset(part);
+      if (!asset) throw new Error(t("Stored image not found"));
+      const bytes = await assetBytes(asset);
+      yield `"data:${asset.type};base64,`;
+      for (let i = 0; i < bytes.length; i += PIECE)
+        yield toBase64(bytes.subarray(i, i + PIECE));
+      yield '"';
+    }
+  }
 }
 
 export function assetReferences(value: unknown, into = new Set<string>()) {

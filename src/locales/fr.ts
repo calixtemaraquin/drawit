@@ -25,13 +25,17 @@ export const fr: Record<string, string> = {
   "Align left": "Aligner à gauche",
   "Align right": "Aligner à droite",
   "Align top": "Aligner en haut",
+  "Backup folder": "Dossier de sauvegarde",
   Book: "Carnet",
   "Book moved to the trash.": "Carnet mis à la corbeille.",
   "Book restored.": "Carnet restauré.",
   "Center horizontally": "Centrer dans la largeur",
   "Center vertically": "Centrer dans la hauteur",
+  "Change folder": "Changer de dossier",
+  "Choose a folder": "Choisir un dossier",
   "Commands, books and sheets": "Commandes, carnets et feuilles",
   Contents: "Sommaire",
+  "Copying…": "Copie en cours…",
   "Could not change the favorites.": "Impossible de modifier les favoris.",
   "Could not restore the book.": "Impossible de restaurer le carnet.",
   "Course notes": "Notes de cours",
@@ -51,8 +55,16 @@ export const fr: Record<string, string> = {
     "Les carnets supprimés restent ici pendant 30 jours.",
   "Drag over an answer to hide it. A tap shows it.":
     "Glissez sur une réponse pour la cacher. Un appui la montre.",
+  "Drawit can copy every book to a folder you choose, a few seconds after each change.":
+    "Drawit peut copier tous vos carnets dans un dossier de votre choix, quelques secondes après chaque changement.",
+  "Drawit cannot find the backup folder “{folder}”.":
+    "Drawit ne trouve plus le dossier de sauvegarde « {folder} ».",
+  "Drawit cannot use this folder. Choose another one.":
+    "Drawit ne peut pas utiliser ce dossier. Choisissez-en un autre.",
   Emoji: "Emoji",
   "Empty the trash": "Vider la corbeille",
+  "Every book is in “{folder}”. Last copy: {time}":
+    "Tous vos carnets sont dans « {folder} ». Dernière copie : {time}",
   Examples: "Exemples",
   "Exercise sheet": "Feuille de TD",
   "Exercise {number}": "Exercice {number}",
@@ -63,6 +75,7 @@ export const fr: Record<string, string> = {
   "Hide an answer": "Cacher une réponse",
   "Hide sidebar": "Masquer la barre latérale",
   Home: "Accueil",
+  Ignore: "Ignorer",
   "Image PDF · All sheets are flattened":
     "PDF image · Toutes les feuilles sont aplaties",
   "In your books": "Dans vos carnets",
@@ -98,6 +111,7 @@ export const fr: Record<string, string> = {
   "Remove this book from favorites": "Retirer ce carnet des favoris",
   "Remove {name} from favorites": "Retirer « {name} » des favoris",
   "Restore {name}": "Restaurer « {name} »",
+  Resume: "Reprendre",
   "Resume drawing": "Reprendre le dessin",
   Retry: "Réessayer",
   Apply: "Appliquer",
@@ -257,15 +271,24 @@ export const fr: Record<string, string> = {
   "Show all answers": "Montrer toutes les réponses",
   "Show sidebar": "Afficher la barre latérale",
   "Similar names": "Noms proches",
+  "Some books could not be copied to “{folder}”.":
+    "Certains carnets n’ont pas pu être copiés dans « {folder} ».",
+  "Stop the backup": "Arrêter la sauvegarde",
   "Study sheet": "Fiche de révision",
   Summary: "Résumé",
   "The + button adds a PDF, a photo, a table, an equation…":
     "Le bouton + ajoute un PDF, une photo, un tableau, une équation…",
+  "The backup to “{folder}” is paused.":
+    "La sauvegarde dans « {folder} » est en pause.",
   "The trash is empty.": "La corbeille est vide.",
+  "This browser cannot write to a folder. Use Chrome, Edge or the desktop app, or export each book.":
+    "Ce navigateur ne peut pas écrire dans un dossier. Utilisez Chrome, Edge ou l’appli de bureau, ou exportez chaque carnet.",
   "This sheet or book is not there anymore.":
     "Cette feuille ou ce carnet n’existe plus.",
   "Title of the course": "Titre du cours",
   "To do": "À faire",
+  "To get your books back, import these files. The copy of a deleted book stays in the folder.":
+    "Pour retrouver vos carnets, importez ces fichiers. La copie d’un carnet supprimé reste dans le dossier.",
   Trash: "Corbeille",
   "Try the tools": "Essayez les outils",
   "Erase part of a stroke, move a shape,\nor add a note in the margin.":

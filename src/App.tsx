@@ -14,7 +14,11 @@ import LibraryHome, { type LibraryAction } from "./LibraryHome";
 import { TrashPage } from "./TrashPage";
 import { useDrawing, type Tool } from "./useDrawing";
 
-import type { StudioMenu, StudioScreen } from "./studioControls";
+import {
+  IconButton,
+  type StudioMenu,
+  type StudioScreen,
+} from "./studioControls";
 import { StudioHeader } from "./StudioHeader";
 import { StudioTools } from "./StudioTools";
 import { StudioCanvas } from "./StudioCanvas";
@@ -30,6 +34,7 @@ import {
 } from "./commands";
 import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
+import { backupProblem, useBackup } from "./useBackup";
 import type { LinkTarget } from "./textLinks";
 import { useBindings, useCommandKeys } from "./useCommands";
 import { usePwa } from "./usePwa";
@@ -83,6 +88,9 @@ export default function App() {
     lock: d.lockForUpdate,
     notify: d.notify,
   });
+  const backup = useBackup(d.library, d.notify);
+  const [ignored, setIgnored] = useState<string>();
+  const problem = backup.status?.problem;
   const keys = useBindings();
   const [commandDialog, setCommandDialog] = useState<
     "palette" | "shortcuts" | "alignment" | "settings" | "clip"
@@ -1007,6 +1015,34 @@ export default function App() {
             </button>
           </aside>
         )}
+        {problem && problem !== ignored && !update.available && (
+          <aside className="update-banner" aria-label={t("Backup folder")}>
+            <span role="status">{backupProblem(backup.status!)}</span>
+            {problem === "paused" ? (
+              <button
+                type="button"
+                className="primary-button"
+                disabled={backup.copying}
+                onClick={() => void backup.resume()}
+              >
+                {t("Resume")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={openSettings}
+              >
+                {t("Settings")}
+              </button>
+            )}
+            <IconButton
+              icon="close"
+              label={t("Ignore")}
+              onClick={() => setIgnored(problem)}
+            />
+          </aside>
+        )}
         <Suspense fallback={null}>
           {pendingPdf && (
             <PdfImportDialog
@@ -1108,6 +1144,7 @@ export default function App() {
             <SettingsDialog
               timing={d.timing}
               appearance={appearance}
+              backup={backup}
               changeLanguage={(setting) => {
                 void d.flushProject().then((saved) => {
                   if (!saved) return;

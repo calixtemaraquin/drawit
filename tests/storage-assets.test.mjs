@@ -2,8 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSource } from "./load-source.mjs";
 
-const { assetReferences, externalizeImages, embedImages, writeImages } =
-  await loadSource("../src/storageAssets.ts");
+const {
+  assetReferences,
+  embeddedPieces,
+  embedImages,
+  externalizeImages,
+  writeImages,
+} = await loadSource("../src/storageAssets.ts");
 
 const png = "data:image/png;base64,AAEC";
 const legacy = {
@@ -138,4 +143,39 @@ test("repeated saves reuse identifiers without hashing unchanged files again", a
   } finally {
     subtle.digest = digest;
   }
+});
+
+test("the pieces of a book make the same text as the book in one go", async () => {
+  const bytes = new Uint8Array(2_000_001).map((_, index) => index * 7);
+  const pdf = `data:application/pdf;base64,${Buffer.from(bytes).toString("base64")}`;
+  const book = {
+    pdfSources: [pdf],
+    pages: [{ document: { src: png }, json: { text: 'Écrit "été" 🏴' } }],
+  };
+  const { value, assets } = await externalizeImages({
+    ...book,
+    pdfSources: [{ src: pdf }],
+  });
+  const packed = { ...value, pdfSources: [value.pdfSources[0].src] };
+  // A text that only looks like a reference stays a text.
+  for (const item of [book, packed])
+    item.pages[0].json.label = 'drawit-asset:a"b';
+  const pieces = [];
+  const read = async (id) => assets.get(id);
+  for await (const piece of embeddedPieces(
+    packed,
+    assetReferences(value),
+    read,
+  ))
+    pieces.push(piece);
+  assert.ok(pieces.join("") === JSON.stringify(book));
+  assert.ok(Math.max(...pieces.map((piece) => piece.length)) < 1_100_000);
+  await assert.rejects(async () => {
+    for await (const piece of embeddedPieces(
+      packed,
+      assetReferences(value),
+      async () => undefined,
+    ))
+      assert.ok(piece);
+  });
 });
