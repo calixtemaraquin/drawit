@@ -37,6 +37,7 @@ export function studioCommands(
     | "setEraserSize"
     | "setTool"
     | "switchPage"
+    | "toggleLock"
     | "undo"
     | "zoom"
   >,
@@ -51,6 +52,7 @@ export function studioCommands(
   if (inBook) {
     const index = d.pages.findIndex(({ id }) => id === page?.id);
     const selection = !!d.selected;
+    const editable = selection && !d.selected?.locked;
     const eraserSize = (delta: number) => () =>
       d.setEraserSize((size) => Math.max(4, Math.min(120, size + delta)));
     Object.assign(actions, {
@@ -72,12 +74,13 @@ export function studioCommands(
       undo: !!d.historyState.undo && d.undo,
       redo: !!d.historyState.redo && d.redo,
       copy: selection && (() => d.copyObjects()),
-      cut: selection && (() => d.copyObjects(true)),
+      cut: editable && (() => d.copyObjects(true)),
       paste: d.hasClipboard && d.pasteObjects,
-      group: selection && (() => d.changeGroup(false)),
-      ungroup: selection && (() => d.changeGroup(true)),
-      delete: selection && d.remove,
+      group: editable && (() => d.changeGroup(false)),
+      ungroup: editable && (() => d.changeGroup(true)),
+      delete: editable && d.remove,
       duplicate: selection && d.duplicate,
+      lock: selection && d.toggleLock,
       deselect: d.clearSelection,
       "smaller-eraser": eraserSize(-4),
       "larger-eraser": eraserSize(4),

@@ -5,6 +5,7 @@ import { useToolPreferences } from "./useToolPreferences";
 import { useDrawingView } from "./useDrawingView";
 import { useDrawingTiming } from "./drawingTiming";
 import { useDrawingTools } from "./useDrawingTools";
+import { useDrawingArrange } from "./useDrawingArrange";
 import { useDrawingClipboard } from "./useDrawingClipboard";
 import { useDrawingGroups } from "./useDrawingGroups";
 import { useDrawingHistory } from "./useDrawingHistory";
@@ -63,6 +64,7 @@ export function useDrawing() {
   const drawing = { ...configured, ...history };
   const groups = useDrawingGroups(drawing);
   const clipboard = useDrawingClipboard(drawing);
+  const arrange = useDrawingArrange(drawing);
   const pages = useDrawingPages(drawing);
   const books = useDrawingBooks(drawing);
   const files = useDrawingFiles({ ...drawing, ...pages, ...books });
@@ -122,6 +124,7 @@ export function useDrawing() {
     annotations,
     ...groups,
     ...clipboard,
+    ...arrange,
     ...tables,
     ...equations,
     ...figures,
@@ -182,11 +185,11 @@ export function useDrawing() {
     opacity: tools.opacity,
     changeOpacity: tools.changeOpacity,
     selected: tools.selected,
+    selectionBox: tools.selectionBox,
     selectionMode: tools.selectionMode,
     changeSelectionMode: tools.changeSelectionMode,
     objects: tools.objects,
     remove: tools.remove,
-    duplicate: tools.duplicate,
     selectObject: tools.selectObject,
     // Selects an object found by its id and brings it to the middle.
     showObject: (id: string) => {

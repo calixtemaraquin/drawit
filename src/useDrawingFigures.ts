@@ -9,7 +9,9 @@ import type { DrawingHistory } from "./useDrawingHistory";
 export type FigureTarget = { settings: FigureSettings; object: Group };
 
 function figureOf(object: FabricObject | null | undefined) {
-  return object instanceof Group && object.solid ? object : undefined;
+  return object instanceof Group && object.solid && !object.locked
+    ? object
+    : undefined;
 }
 
 // Solids and surfaces: inserted, replaced in place, and reopened on

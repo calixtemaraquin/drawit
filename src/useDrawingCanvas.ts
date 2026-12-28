@@ -70,6 +70,7 @@ BaseFabricObject.customProperties = [
   "annotationKind",
   "noteText",
   "userGroup",
+  "locked",
   "timing",
 ];
 Object.assign(BaseFabricObject.ownDefaults, {
@@ -140,6 +141,7 @@ export function useDrawingCanvas({
   arrive,
   syncView,
   syncSelection,
+  setSelectionBox,
   activeTool,
   setTemporaryEraser,
   toolRef,
@@ -245,7 +247,9 @@ export function useDrawingCanvas({
       settleTextScale(target);
       commit();
     });
+    c.on("text:editing:entered", () => setSelectionBox(null));
     c.on("text:editing:exited", () => commit());
+    c.on("before:transform", () => setSelectionBox(null));
 
     const alignmentEvents = attachAlignment(c, {
       liveOptions,
@@ -269,6 +273,20 @@ export function useDrawingCanvas({
       () => commit(),
       gridPoint,
     );
+    let pressed: Point | undefined;
+    c.on({
+      "mouse:down": ({ e }) => {
+        pressed = c.getViewportPoint(e);
+      },
+      // Runs last: whatever the press did, the bar comes back.
+      "mouse:up": ({ e, target }) => {
+        if (busy.current || activeTool() !== "select") return;
+        const still =
+          pressed && c.getViewportPoint(e).distanceFrom(pressed) < 5;
+        if (target?.locked && still) c.setActiveObject(target);
+        if (c.getActiveObject()) syncSelection();
+      },
+    });
     const lasso = attachLasso(
       c,
       () =>
@@ -464,6 +482,7 @@ export function useDrawingCanvas({
     configure,
     commit,
     syncSelection,
+    setSelectionBox,
     syncView,
     notify,
     activeTool,

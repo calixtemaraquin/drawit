@@ -7,7 +7,7 @@ export const TABLE_ROW_HEIGHT = 52;
 export type TableInfo = { rows: number; columns: number; cells: string[] };
 
 export function tableInfo(object: FabricObject | null | undefined) {
-  if (!(object instanceof Group)) return null;
+  if (!(object instanceof Group) || object.locked) return null;
   const match = object.label?.match(/^(?:Table|Tableau) (\d+) × (\d+)$/);
   const rows = object.tableRows || Number(match?.[1]);
   const columns = object.tableColumns || Number(match?.[2]);

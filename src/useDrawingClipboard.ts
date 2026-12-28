@@ -32,12 +32,15 @@ export function useDrawingClipboard({
     (cut = false) => {
       const c = canvas.current;
       if (!c || busy.current || toolRef.current !== "select") return false;
-      const selection = c.getActiveObjects();
+      const selection = c
+        .getActiveObjects()
+        .filter((object) => !cut || !object.locked);
       if (!selection.length) return false;
       const ids = new Set(selection.map((object) => object.id));
-      const objects = (c.toObject().objects as SerializedObject[]).filter(
-        (object) => ids.has(object.id),
-      );
+      // A copy is free to move.
+      const objects = (c.toObject().objects as SerializedObject[])
+        .filter((object) => ids.has(object.id))
+        .map((object) => ({ ...object, locked: undefined }));
       if (!objects.length) return false;
       buffer.current = {
         objects: structuredClone(objects),
@@ -118,5 +121,14 @@ export function useDrawingClipboard({
     toolRef,
   ]);
 
-  return { hasClipboard, copyObjects, pasteObjects };
+  // A copy and a paste that leave the clipboard as it was.
+  const duplicate = useCallback(() => {
+    const kept = buffer.current;
+    if (!copyObjects()) return;
+    pasteObjects();
+    buffer.current = kept;
+    setHasClipboard(!!kept);
+  }, [copyObjects, pasteObjects]);
+
+  return { hasClipboard, copyObjects, pasteObjects, duplicate };
 }

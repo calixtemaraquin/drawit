@@ -125,6 +125,11 @@ const commandDefinitions: Definition[] = [
     alternate: "Backspace",
   },
   { id: "duplicate", label: t("Duplicate selection"), key: "Ctrl+D" },
+  {
+    id: "lock",
+    label: t("Lock or unlock the selection"),
+    key: "Ctrl+Shift+L",
+  },
   { id: "deselect", label: t("Clear selection"), key: "Escape" },
   { id: "smaller-eraser", label: t("Decrease eraser size"), alternate: "[" },
   { id: "larger-eraser", label: t("Increase eraser size"), alternate: "]" },

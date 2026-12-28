@@ -115,7 +115,7 @@ for (const colorScheme of ["light", "dark"]) {
 }
 
 for (const colorScheme of ["light", "dark"]) {
-  test(`contents, found sheets and trash meet automated WCAG AA checks in ${colorScheme}`, async ({
+  test(`selection bar, contents, found sheets and trash meet automated WCAG AA checks in ${colorScheme}`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme });
@@ -127,6 +127,17 @@ for (const colorScheme of ["light", "dark"]) {
     });
     await page.getByRole("tab", { name: "Pages 2" }).click();
     await confirmPdfPages(page);
+    await expect(page.getByText(/^Added 2 PDF sheets/)).toBeVisible();
+    await page.keyboard.press("r");
+    await page.mouse.move(500, 300);
+    await page.mouse.down();
+    await page.mouse.move(600, 360, { steps: 4 });
+    await page.mouse.up();
+    const bar = page.getByRole("toolbar", { name: "Selection" });
+    await bar.getByRole("button", { name: "Align", exact: true }).click();
+    await audit(page);
+    await bar.getByRole("button", { name: "Lock" }).click();
+    await audit(page);
     await page.getByRole("tab", { name: "Contents" }).click();
     await expect(page.locator(".outline button")).toHaveCount(3);
     await audit(page);

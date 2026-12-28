@@ -2,23 +2,12 @@ import { useStudioTools, useStudioSelection } from "./studioContexts";
 import { ActiveSelection } from "fabric";
 import { RecentColors, ToolPresetSettings } from "./ToolPresetSettings";
 import { AnnotationSettings } from "./AnnotationSettings";
+import { COLORS, ColorSwatches } from "./ColorSwatches";
 import { Icon } from "./icons";
 import { DEFAULT_HIGHLIGHTER_COLOR } from "./useDrawing";
-import { ANNOTATION_CONTROLS, IconButton, TOOLS } from "./studioControls";
+import { ANNOTATION_CONTROLS, TOOLS } from "./studioControls";
 import { t } from "./i18n";
 
-const COLORS = [
-  "#26324b",
-  "#4264e8",
-  "#8b62c2",
-  "#d96572",
-  "#df9357",
-  "#e9bd45",
-  "#4f9978",
-  "#4b9eb0",
-  "#8f9aaf",
-  "#ffffff",
-];
 const HIGHLIGHTER_COLORS = COLORS.map((color) =>
   color === "#e9bd45" ? DEFAULT_HIGHLIGHTER_COLOR : color,
 );
@@ -229,33 +218,11 @@ export function StudioToolSettings({
             {t("Color")}
             <span className="color-code">{tools.color.toUpperCase()}</span>
           </div>
-          <div className="color-palette">
-            {(highlighting ? HIGHLIGHTER_COLORS : COLORS).map((color) => (
-              <button
-                key={color}
-                className={`swatch ${tools.color === color ? "selected" : ""}`}
-                style={{ background: color }}
-                onClick={() => tools.changeColor(color)}
-                aria-label={t("Color {color}", { color: color })}
-                aria-pressed={tools.color === color}
-              >
-                {tools.color === color && (
-                  <Icon
-                    name="check"
-                    size={18}
-                    style={{
-                      color:
-                        color === "#ffffff" ||
-                        color === "#e9bd45" ||
-                        color === DEFAULT_HIGHLIGHTER_COLOR
-                          ? "#26324b"
-                          : "#ffffff",
-                    }}
-                  />
-                )}
-              </button>
-            ))}
-          </div>
+          <ColorSwatches
+            colors={highlighting ? HIGHLIGHTER_COLORS : COLORS}
+            selected={tools.color}
+            choose={tools.changeColor}
+          />
           <RecentColors />
           <label className="custom-color">
             <Icon name="plus" size={18} />
@@ -321,7 +288,7 @@ export function StudioToolSettings({
           )}
         </>
       )}
-      {selection.selected && (
+      {selection.selected && !selection.selected.locked && (
         <section className="selection-settings">
           <label className="range-label">
             {t("Opacity")}
@@ -356,28 +323,6 @@ export function StudioToolSettings({
             <button type="button" onClick={() => selection.copyObjects(true)}>
               {t("Cut")}
             </button>
-          </div>
-          <div className="selection-actions">
-            <IconButton
-              icon="copy"
-              label={t("Duplicate selection")}
-              onClick={() => void selection.duplicate()}
-            />
-            <IconButton
-              icon="arrowUp"
-              label={t("Bring selection forward")}
-              onClick={() => selection.reorder(true)}
-            />
-            <IconButton
-              icon="arrowDown"
-              label={t("Send selection backward")}
-              onClick={() => selection.reorder(false)}
-            />
-            <IconButton
-              icon="trash"
-              label={t("Delete selection")}
-              onClick={selection.remove}
-            />
           </div>
         </section>
       )}

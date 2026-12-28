@@ -9,7 +9,9 @@ import type { DrawingHistory } from "./useDrawingHistory";
 export type EquationTarget = { tex: string; size: number; object: Group };
 
 function equationOf(object: FabricObject | null | undefined) {
-  return object instanceof Group && typeof object.latex === "string"
+  return object instanceof Group &&
+    typeof object.latex === "string" &&
+    !object.locked
     ? object
     : undefined;
 }

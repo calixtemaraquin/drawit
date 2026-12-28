@@ -95,7 +95,7 @@ function maskObject(object: FabricObject, path: Path) {
 
 function erasableObjects(objects: FabricObject[]): FabricObject[] {
   return objects.flatMap((object) =>
-    !object.visible
+    !object.visible || object.locked
       ? []
       : object instanceof Group && object.userGroup
         ? erasableObjects(object.getObjects())
@@ -109,7 +109,7 @@ export function eraseGesture(canvas: Canvas, data: string, mode: EraserMode) {
   const objects =
     mode === "partial"
       ? erasableObjects(canvas.getObjects())
-      : canvas.getObjects();
+      : canvas.getObjects().filter((object) => !object.locked);
   const candidates = objects.flatMap((object) => {
     if (!object.visible) return [];
     const region = overlap(bounds, object.getBoundingRect());

@@ -20,9 +20,16 @@ export const fr: Record<string, string> = {
   "Add this book to favorites": "Ajouter ce carnet aux favoris",
   "Add to favorites": "Ajouter aux favoris",
   "Add {name} to favorites": "Ajouter « {name} » aux favoris",
+  Align: "Aligner",
+  "Align bottom": "Aligner en bas",
+  "Align left": "Aligner à gauche",
+  "Align right": "Aligner à droite",
+  "Align top": "Aligner en haut",
   Book: "Carnet",
   "Book moved to the trash.": "Carnet mis à la corbeille.",
   "Book restored.": "Carnet restauré.",
+  "Center horizontally": "Centrer dans la largeur",
+  "Center vertically": "Centrer dans la hauteur",
   "Commands, books and sheets": "Commandes, carnets et feuilles",
   Contents: "Sommaire",
   "Could not change the favorites.": "Impossible de modifier les favoris.",
@@ -48,6 +55,8 @@ export const fr: Record<string, string> = {
   "Image PDF · All sheets are flattened":
     "PDF image · Toutes les feuilles sont aplaties",
   "In your books": "Dans vos carnets",
+  Lock: "Verrouiller",
+  "Lock or unlock the selection": "Verrouiller ou déverrouiller la sélection",
   "Mixed PDF · Annotated sheets stay vector":
     "PDF mixte · Les feuilles annotées restent vectorielles",
   "Mixed PDF · Original pages stay vector":
@@ -223,6 +232,7 @@ export const fr: Record<string, string> = {
   "Search a word, a book or a command…":
     "Chercher un mot, un carnet ou une commande…",
   "Searching your books…": "Recherche dans vos carnets…",
+  Selection: "Sélection",
   Shapes: "Formes",
   "Show sidebar": "Afficher la barre latérale",
   "Similar names": "Noms proches",
@@ -488,8 +498,6 @@ export const fr: Record<string, string> = {
   "Select at least one visible object to export.":
     "Sélectionnez au moins un objet visible à exporter.",
   "Select entire page": "Sélectionner toute la page",
-  "Select one object at a time to duplicate it.":
-    "Sélectionnez un seul objet à la fois pour le dupliquer.",
   "Selected table": "Tableau sélectionné",
   "Selection as PNG": "Sélection en PNG",
   "Selection as SVG": "Sélection en SVG",
@@ -591,6 +599,7 @@ export const fr: Record<string, string> = {
   Undo: "Annuler",
   "Undo (Ctrl+Z)": "Annuler (Ctrl+Z)",
   "Ungroup selection": "Dissocier la sélection",
+  Unlock: "Déverrouiller",
   "Unsupported by the PDF font ·": "Non pris en charge par la police PDF ·",
   "Untitled book": "Carnet sans titre",
   "Untitled project": "Projet sans titre",

@@ -10,6 +10,7 @@ import { memo } from "react";
 import type { CSSProperties } from "react";
 import { NoteEditor } from "./SheetNotes";
 import { SignatureDialog } from "./SignatureDialog";
+import { SelectionBar } from "./SelectionBar";
 import { PdfSearchBar } from "./PdfSearchBar";
 import type { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
@@ -133,6 +134,7 @@ export const StudioCanvas = memo(function StudioCanvas({
           </div>
         )}
       </div>
+      {screen === "book" && !bookState.loading && !uiHidden && <SelectionBar />}
       {screen === "book" && annotations.note && !bookState.loading && (
         <NoteEditor
           key={

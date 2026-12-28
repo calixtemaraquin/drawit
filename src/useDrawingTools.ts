@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ellipse, Group, IText, Rect, type FabricObject } from "fabric";
 import type { AnnotationKind } from "./annotations";
+import type { Box } from "./alignObjects";
 import type { SelectionMode } from "./selectionGesture";
 import type { BrushSettings } from "./toolPreferences";
 import type { InkBrush } from "./brushes";
@@ -57,7 +58,6 @@ export type DrawingTools = ReturnType<typeof useDrawingTools>;
 export function useDrawingTools({
   canvas,
   busy,
-  notify,
   commit,
   rememberColor,
 }: DrawingSession & {
@@ -101,6 +101,8 @@ export function useDrawingTools({
   const [opacity, setOpacity] = useState(100);
   const [selected, setSelected] = useState<FabricObject | null>(null);
   const [objects, setObjects] = useState<FabricObject[]>([]);
+  // Where the bar of the selection goes; nowhere while the selection changes.
+  const [selectionBox, setSelectionBox] = useState<Box | null>(null);
   const space = useRef(false);
   const temporaryEraser = useRef(false);
   const activeTool = useCallback(
@@ -149,7 +151,14 @@ export function useDrawingTools({
           ? "move"
           : c.defaultCursor;
     c.getObjects().forEach((o) => {
-      o.selectable = t === "select";
+      // A press on a locked object goes through it; a click still selects it.
+      o.selectable = t === "select" && !o.locked;
+      o.set({
+        hasControls: !o.locked,
+        lockMovementX: !!o.locked,
+        lockMovementY: !!o.locked,
+      });
+      if (o instanceof IText) o.editable = !o.locked;
     });
     const brush = c.freeDrawingBrush as InkBrush;
     if (brush) {
@@ -192,6 +201,11 @@ export function useDrawingTools({
     const obj = c.getActiveObject() || null;
     setSelected(obj);
     setObjects([...c.getObjects()].reverse());
+    setSelectionBox(
+      obj && !(obj instanceof IText && obj.isEditing)
+        ? obj.getBoundingRect()
+        : null,
+    );
     if (obj) {
       setOpacity(Math.round(obj.opacity * 100));
       const paint =
@@ -267,6 +281,12 @@ export function useDrawingTools({
     [busy, canvas, configure, setTool, setToolColor],
   );
 
+  const editable = useCallback(
+    () =>
+      canvas.current?.getActiveObjects().filter((object) => !object.locked) ??
+      [],
+    [canvas],
+  );
   const changeColor = useCallback(
     (value: string) => {
       if (busy.current) return;
@@ -274,26 +294,26 @@ export function useDrawingTools({
       configure();
       if (toolRef.current === "marker") return;
       const c = canvas.current;
-      c?.getActiveObjects()
+      editable()
         .flatMap(parts)
         .forEach((o) => {
           o.set(o.stroke && o.strokeWidth ? "stroke" : "fill", value);
         });
       c?.requestRenderAll();
-      if (c?.getActiveObject()) commit();
+      if (editable().length) commit();
     },
-    [busy, canvas, commit, configure, setToolColor],
+    [busy, canvas, commit, configure, editable, setToolColor],
   );
   const changeOpacity = useCallback(
     (value: number) => {
       if (busy.current) return;
       setOpacity(value);
       const c = canvas.current;
-      c?.getActiveObjects().forEach((o) => o.set("opacity", value / 100));
+      editable().forEach((o) => o.set("opacity", value / 100));
       c?.requestRenderAll();
-      if (c?.getActiveObject()) commit();
+      if (editable().length) commit();
     },
-    [busy, canvas, commit],
+    [busy, canvas, commit, editable],
   );
   const changeWidth = useCallback(
     (value: number) => {
@@ -301,35 +321,23 @@ export function useDrawingTools({
       setStrokeWidth(value);
       widthRef.current = value;
       const c = canvas.current;
-      c?.getActiveObjects().forEach((o) => {
+      editable().forEach((o) => {
         if (o.stroke) o.set("strokeWidth", value);
       });
       c?.requestRenderAll();
-      if (c?.getActiveObject()) commit();
+      if (editable().length) commit();
     },
-    [busy, canvas, commit],
+    [busy, canvas, commit, editable],
   );
   const remove = useCallback(() => {
     const c = canvas.current;
     if (!c || busy.current) return;
-    c.remove(...c.getActiveObjects());
+    const objects = editable();
+    if (!objects.length) return;
+    c.remove(...objects);
     c.discardActiveObject();
     commit();
-  }, [busy, canvas, commit]);
-  const duplicate = useCallback(async () => {
-    const c = canvas.current,
-      o = c?.getActiveObject();
-    if (!c || !o || busy.current) return;
-    const copy = await o.clone();
-    copy.set({ left: o.left + 24, top: o.top + 24, id: crypto.randomUUID() });
-    if (copy.type === "activeselection") {
-      notify(t("Select one object at a time to duplicate it."));
-      return;
-    }
-    c.add(copy);
-    c.setActiveObject(copy);
-    commit();
-  }, [busy, canvas, commit, notify]);
+  }, [busy, canvas, commit, editable]);
   const selectObject = useCallback(
     (obj: FabricObject) => {
       const c = canvas.current;
@@ -356,7 +364,7 @@ export function useDrawingTools({
       if (busy.current) return;
       const c = canvas.current,
         o = c?.getActiveObject();
-      if (!c || !o) return;
+      if (!c || !o || o.locked) return;
       if (front) c.bringObjectForward(o);
       else c.sendObjectBackwards(o);
       commit();
@@ -369,7 +377,7 @@ export function useDrawingTools({
       setFilled(value);
       filledRef.current = value;
       const c = canvas.current;
-      c?.getActiveObjects().forEach((object) => {
+      editable().forEach((object) => {
         if (object instanceof Rect || object instanceof Ellipse)
           object.set({
             fill: value ? colorRef.current : "transparent",
@@ -378,9 +386,9 @@ export function useDrawingTools({
           });
       });
       c?.requestRenderAll();
-      if (c?.getActiveObject()) commit();
+      if (editable().length) commit();
     },
-    [busy, canvas, commit],
+    [busy, canvas, commit, editable],
   );
   return {
     tool,
@@ -421,9 +429,10 @@ export function useDrawingTools({
     setFilled: changeFilled,
     opacity,
     selected,
+    selectionBox,
+    setSelectionBox,
     objects,
     remove,
-    duplicate,
     selectObject,
     toggleVisibility,
     reorder,

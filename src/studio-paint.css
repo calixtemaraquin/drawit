@@ -220,12 +220,64 @@
 .table-edit-button:hover {
   background: color-mix(in srgb, var(--surface-selected), var(--accent) 10%);
 }
-.selection-actions {
+.selection-bar {
+  position: absolute;
+  z-index: 5;
   display: flex;
-  justify-content: space-between;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-float);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
 }
-.selection-actions .icon-button {
-  width: 34px;
+.selection-bar .icon-button {
+  width: 32px;
+  height: 32px;
+}
+.selection-bar .ink-dot {
+  width: 18px;
+  height: 18px;
+}
+.selection-unlock {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 600;
+}
+.selection-unlock:hover {
+  background: var(--hover);
+}
+.selection-panel {
+  left: 50%;
+  top: calc(100% + 8px);
+  width: max-content;
+  transform: translateX(-50%);
+}
+.selection-bar[data-panel="above"] .selection-panel {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.selection-panel .color-palette {
+  margin: 4px;
+}
+.selection-align {
+  display: flex;
+  gap: 2px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .selection-bar .icon-button,
+  .selection-unlock {
+    width: 42px;
+    height: 42px;
+  }
+  .selection-unlock {
+    width: auto;
+  }
 }
 .workspace {
   position: absolute;

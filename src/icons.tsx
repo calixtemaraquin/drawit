@@ -66,6 +66,13 @@ import {
   ChartSpline,
   SquarePlus,
   Star,
+  LockOpen,
+  AlignStartVertical,
+  AlignCenterVertical,
+  AlignEndVertical,
+  AlignStartHorizontal,
+  AlignCenterHorizontal,
+  AlignEndHorizontal,
 } from "lucide-react";
 
 const icons = {
@@ -135,6 +142,13 @@ const icons = {
   curve: ChartSpline,
   insert: SquarePlus,
   star: Star,
+  unlock: LockOpen,
+  alignLeft: AlignStartVertical,
+  alignCenter: AlignCenterVertical,
+  alignRight: AlignEndVertical,
+  alignTop: AlignStartHorizontal,
+  alignMiddle: AlignCenterHorizontal,
+  alignBottom: AlignEndHorizontal,
 };
 export type IconName = keyof typeof icons;
 export function Icon({
