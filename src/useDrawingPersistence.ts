@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UNTITLED_BOOK, type Project } from "./project";
-import { storeProject } from "./storage";
+import { forgetSheetAside, setSheetAside, storeProject } from "./storage";
 import { requestStoragePersistence } from "./storageStatus";
 import type { Commit, DrawingSession } from "./useDrawingSession";
 import { t } from "./i18n";
@@ -47,6 +47,7 @@ export function useDrawingPersistence({
     try {
       const cursor = bookVersionRef.current;
       if (!cursor) throw new Error(t("Book not found"));
+      const { id } = cursor;
       const { index, forked } = await storeProject(
         projectData(),
         cursor,
@@ -62,6 +63,7 @@ export function useDrawingPersistence({
       requestStoragePersistence();
       if (revision === saveRevision.current) {
         modifiedAt.current = undefined;
+        forgetSheetAside(id);
         setLibrary(index.entries);
         setFolders(index.folders);
         setSaveState(t("Saved on this device"));
@@ -109,7 +111,12 @@ export function useDrawingPersistence({
   useEffect(() => {
     const flush = () => {
       if (busy.current) return;
+      // Includes a text that is still being typed.
+      commit(false);
       clearTimeout(saveTimer.current);
+      const sheet = pagesRef.current.find(({ id }) => id === activeRef.current);
+      if (modifiedAt.current && bookVersionRef.current && sheet)
+        setSheetAside(bookVersionRef.current, sheet);
       void saveNow();
     };
     const visibility = () => {
@@ -122,7 +129,7 @@ export function useDrawingPersistence({
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [busy, saveNow]);
+  }, [activeRef, bookVersionRef, busy, commit, pagesRef, saveNow]);
   const rename = useCallback(
     (value: string) => {
       setName(value);

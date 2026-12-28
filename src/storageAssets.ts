@@ -100,6 +100,14 @@ export async function externalizeImages<T>(value: T) {
   };
 }
 
+// The references written by the last save, without hashing anything again.
+export function referenceKnownImages<T>(value: T) {
+  return mapSources(value, (source) => {
+    const id = knownIds.get(source);
+    return id ? PREFIX + id : source;
+  });
+}
+
 export async function dataUrl(asset: StoredAsset) {
   const bytes =
     asset instanceof Blob

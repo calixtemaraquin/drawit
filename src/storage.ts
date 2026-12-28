@@ -2,6 +2,7 @@ import {
   latestEditedSheet,
   normalizeProject,
   UNTITLED_BOOK,
+  type DrawingPage,
   type Project,
 } from "./project";
 import type { ToolPreferences } from "./toolPreferences";
@@ -9,6 +10,7 @@ import {
   assetReferences,
   embedImages,
   externalizeImages,
+  referenceKnownImages,
   writeImages,
   type StoredAsset,
 } from "./storageAssets";
@@ -196,6 +198,53 @@ async function readBook(value: unknown) {
   );
 }
 
+// A closing page dies before IndexedDB can save, but localStorage writes at
+// once: the open sheet waits there until its book is read again.
+// shortcut: localStorage holds about 5 MB, a larger sheet keeps its last save.
+const unsavedKey = (id: string) => `drawit.unsaved.${id}`;
+
+export function setSheetAside(
+  { id, revision }: BookVersion,
+  sheet: DrawingPage,
+) {
+  try {
+    const light = referenceKnownImages({ ...sheet, document: undefined });
+    localStorage.setItem(
+      unsavedKey(id),
+      JSON.stringify({ revision, sheet: light }),
+    );
+  } catch {}
+}
+
+export function forgetSheetAside(id: string) {
+  try {
+    localStorage.removeItem(unsavedKey(id));
+  } catch {}
+}
+
+async function readLatestBook(
+  id: string,
+  book: Project & { storageRevision?: number },
+) {
+  try {
+    const { revision, sheet } = JSON.parse(
+      localStorage.getItem(unsavedKey(id)) ?? "{}",
+    );
+    // Another revision means a newer save already replaced this sheet.
+    if (sheet && revision === (book.storageRevision ?? 0))
+      return await readBook({
+        ...book,
+        activePage: sheet.id,
+        pages: book.pages.some((page) => page.id === sheet.id)
+          ? book.pages.map((page) =>
+              page.id === sheet.id ? { ...page, ...sheet } : page,
+            )
+          : [...book.pages, sheet],
+      });
+  } catch {}
+  return readBook(book);
+}
+
 function putBook(
   store: IDBObjectStore,
   book: Awaited<ReturnType<typeof externalizeImages<Project>>>,
@@ -321,9 +370,9 @@ export async function loadStoredLibrary(
     ];
     for (const id of ordered) {
       try {
-        const value = await getValue(projectKey(id));
+        const value = await getValue<Project | undefined>(projectKey(id));
         if (!value) continue;
-        const project = await readBook(value);
+        const project = await readLatestBook(id, value);
         const index =
           id === normalized.activeId
             ? normalized
@@ -465,9 +514,9 @@ export async function createStoredProject(
 export async function selectStoredProject(
   id: string,
 ): Promise<LibrarySnapshot> {
-  const value = await getValue(projectKey(id));
+  const value = await getValue<Project | undefined>(projectKey(id));
   if (!value) throw new Error(t("Book not found"));
-  const project = await readBook(value);
+  const project = await readLatestBook(id, value);
   const index = await writeIndex((current) => {
     if (!current.entries.some((entry) => entry.id === id))
       throw new Error(t("Book not found"));
