@@ -93,6 +93,12 @@ test("a stroke by the ruler is straight, and the ruler is not part of the sheet"
   expect(free.height).toBeGreaterThan(25);
 
   await resume(page);
+  // The wheel zooms the sheet, even over the instrument.
+  await page.mouse.move(...(await middle(button(page, "Move"))));
+  const zoom = page.locator(".zoom-value");
+  const before = await zoom.textContent();
+  await page.mouse.wheel(0, 240);
+  await expect(zoom).not.toHaveText(before);
   await button(bar(page, "Ruler"), "Close").click();
   await expect(page.locator(".geometry")).toHaveCount(0);
 });
