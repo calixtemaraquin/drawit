@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ellipse, IText, Rect, type FabricObject } from "fabric";
+import { Ellipse, Group, IText, Rect, type FabricObject } from "fabric";
 import type { AnnotationKind } from "./annotations";
 import type { SelectionMode } from "./selectionGesture";
 import type { BrushSettings } from "./toolPreferences";
@@ -40,6 +40,10 @@ const TOOL_NAMES: Record<Tool, string> = {
   eraser: t("Eraser"),
   marker: t("Highlighter"),
 };
+// Tables, figures, equations and groups are drawn by their parts.
+const parts = (object: FabricObject): FabricObject[] =>
+  object instanceof Group ? object.getObjects().flatMap(parts) : [object];
+
 function readHighlighterColor() {
   try {
     const saved = localStorage.getItem(HIGHLIGHTER_COLOR_KEY);
@@ -270,11 +274,11 @@ export function useDrawingTools({
       configure();
       if (toolRef.current === "marker") return;
       const c = canvas.current;
-      c?.getActiveObjects().forEach((o) => {
-        if (o instanceof IText || (o.fill && o.fill !== "transparent"))
-          o.set("fill", value);
-        else o.set("stroke", value);
-      });
+      c?.getActiveObjects()
+        .flatMap(parts)
+        .forEach((o) => {
+          o.set(o.stroke && o.strokeWidth ? "stroke" : "fill", value);
+        });
       c?.requestRenderAll();
       if (c?.getActiveObject()) commit();
     },
