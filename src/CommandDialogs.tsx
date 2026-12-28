@@ -1,4 +1,6 @@
 import {
+  useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -14,6 +16,7 @@ import {
   shortcutLabel,
   type Command,
 } from "./commands";
+import { plain } from "./contentSearch";
 import { IconButton } from "./studioControls";
 import { localRead, localWrite } from "./useAppearance";
 import type { useBindings } from "./useCommands";
@@ -79,12 +82,31 @@ export function CommandDialog({
   );
 }
 
+function Label({ command: { label, found } }: { command: Command }) {
+  const at = found ? label.indexOf(found) : -1;
+  if (!found || at < 0) return <span>{label}</span>;
+  return (
+    <span>
+      {label.slice(0, at)}
+      <b>{found}</b>
+      {label.slice(at + found.length)}
+    </span>
+  );
+}
+
 export function CommandPalette({
   commands,
+  search,
   keys,
   close,
 }: {
   commands: Command[];
+  // Looks for words in every book and reports the sheets as they are found.
+  search: (
+    words: string,
+    signal: AbortSignal,
+    report: (sheets: Command[], reading: boolean) => void,
+  ) => Promise<void>;
   keys: ReturnType<typeof useBindings>;
   close: () => void;
 }) {
@@ -93,9 +115,45 @@ export function CommandPalette({
   const [recent] = useState(recentCommands);
   const selected = useRef<HTMLLIElement>(null);
   const all = commands.filter(({ id }) => id !== "palette");
-  const groups = query.trim()
-    ? [{ label: "", commands: findCommands(all, query) }]
-    : paletteGroups(all, recent);
+  const words = query.trim();
+  const [sheets, setSheets] = useState<Command[]>([]);
+  const [reading, setReading] = useState(false);
+  const searchBooks = useEffectEvent((signal: AbortSignal) =>
+    search(words, signal, (found, more) => {
+      setSheets(found);
+      setReading(more);
+    }),
+  );
+  useEffect(() => {
+    setReading(false);
+    if (words.length < 2 || words.startsWith("/")) return setSheets([]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => void searchBooks(controller.signal), 150);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [words]);
+  const named = findCommands(all, query);
+  // Names that hold the words come first, then the sheets that do. Names that
+  // only share their letters can wait.
+  const key = plain(words);
+  const holds = ({ label }: Command) => plain(label).includes(key);
+  const groups = !words
+    ? paletteGroups(all, recent)
+    : !sheets.length
+      ? [{ label: "", commands: named }]
+      : [
+          {
+            label: t("Commands, books and sheets"),
+            commands: named.filter(holds),
+          },
+          { label: t("In your books"), commands: sheets },
+          {
+            label: t("Similar names"),
+            commands: named.filter((command) => !holds(command)),
+          },
+        ].filter((group) => group.commands.length);
   const matches = groups.flatMap((group) => group.commands);
   // A lone group needs no title.
   const rows = groups.flatMap((group) => [
@@ -108,7 +166,7 @@ export function CommandPalette({
   }, [query, active]);
   function run(command: Command) {
     // Books and sheets already come first or belong to one book.
-    if (!/^(book|project|sheet):/.test(command.id))
+    if (!/^(book|project|sheet|found):/.test(command.id))
       localWrite(
         recentKey,
         JSON.stringify(
@@ -149,7 +207,7 @@ export function CommandPalette({
         aria-activedescendant={
           active < 0 ? undefined : `command-result-${active}`
         }
-        placeholder={t("Search commands, books or sheets…")}
+        placeholder={t("Search a word, a book or a command…")}
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -176,6 +234,7 @@ export function CommandPalette({
               key={command.id}
               ref={row === active ? selected : undefined}
               id={`command-result-${row}`}
+              className={command.found && "found-text"}
               role="option"
               aria-selected={row === active}
               onPointerMove={(event) => {
@@ -184,7 +243,7 @@ export function CommandPalette({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => run(command)}
             >
-              <span>{command.label}</span>
+              <Label command={command} />
               {keys.shortcut(command.id) ? (
                 <kbd>{shortcutLabel(keys.shortcut(command.id))}</kbd>
               ) : (
@@ -194,7 +253,11 @@ export function CommandPalette({
           );
         })}
       </ul>
-      {!matches.length && <p role="status">{t("No matching commands.")}</p>}
+      {(reading || !matches.length) && (
+        <p role="status">
+          {reading ? t("Searching your books…") : t("No matching commands.")}
+        </p>
+      )}
     </CommandDialog>
   );
 }

@@ -275,7 +275,10 @@ export function useDrawingFiles({
         const objects = await Promise.all(
           images.map(async (image, index) => {
             const object = await FabricImage.fromURL(image.source);
-            object.set({ label: exercises[index].title });
+            object.set({
+              label: exercises[index].title,
+              statement: exercises[index].text,
+            });
             return { object, size: image };
           }),
         );

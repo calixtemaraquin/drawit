@@ -53,6 +53,12 @@ export function usePdfSearch(
     input.current?.select();
   }, [projectId]);
 
+  // Opens the bar of a book with its words already typed.
+  const find = useStudioAction((id: string, words: string) => {
+    setBook(id);
+    setQuery(words);
+  });
+
   const close = useStudioAction(() => {
     setBook(undefined);
     setQuery("");
@@ -137,6 +143,7 @@ export function usePdfSearch(
           : t("{index} of {count}", { index: index + 1, count: hits.length }),
     highlight: match?.sheet === activePage && !loading ? match : undefined,
     show,
+    find,
     close,
     changeQuery,
     move,

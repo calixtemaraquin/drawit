@@ -173,15 +173,36 @@ export function writeToolPreferences(preferences: ToolPreferences) {
   return putLocalValue(TOOL_PREFERENCES_KEY, preferences);
 }
 
-async function putLocalValue(key: string, value: unknown) {
+async function putLocalValue(key: string, value: unknown, store = "projects") {
   const db = await openDatabase();
   await new Promise<void>((resolve, reject) => {
-    const transaction = db.transaction("projects", "readwrite");
-    transaction.objectStore("projects").put(value, key);
+    const transaction = db.transaction(store, "readwrite");
+    transaction.objectStore(store).put(value, key);
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
   });
 }
+
+// The book as it was saved, its images and PDFs left as references.
+export const readSavedBook = (id: string) =>
+  getValue<Project | undefined>(projectKey(id));
+
+export async function readAsset(id: string) {
+  const asset = await getValue<StoredAsset | undefined>(id, "images");
+  return asset instanceof Blob
+    ? new Uint8Array(await asset.arrayBuffer())
+    : asset?.bytes;
+}
+
+// The text lines of a PDF, by page. They leave with their file.
+type PdfTexts = Record<number, string[]>;
+const pdfTextsKey = (file: string) => `${file}#text`;
+
+export const readPdfTexts = (file: string) =>
+  getValue<PdfTexts | undefined>(pdfTextsKey(file), "images");
+
+export const writePdfTexts = (file: string, texts: PdfTexts) =>
+  putLocalValue(pdfTextsKey(file), texts, "images");
 
 export async function readCoverSheet(id: string) {
   const book = await getValue<Project | undefined>(projectKey(id));
@@ -657,7 +678,7 @@ export async function collectUnusedAssets(): Promise<number> {
       keys.onsuccess = () => {
         const key = keys.result;
         if (!key) return;
-        if (!used.has(String(key.primaryKey))) {
+        if (!used.has(String(key.primaryKey).split("#")[0])) {
           images.delete(key.primaryKey);
           removed++;
         }

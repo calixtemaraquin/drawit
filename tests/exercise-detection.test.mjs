@@ -78,6 +78,11 @@ test("finds problems, their numbered exercises and continuations across pages", 
     },
     { title: "4. Traduction C vers RISC-V", level: 1, parts: [[2, 524, 754]] },
   ]);
+  // The words of the statement, found again by the search of the books.
+  assert.equal(
+    detectExercises(pages)[5].text,
+    "4. Traduction C vers RISC-V Calculer la valeur décimale et justifier le résultat obtenu.",
+  );
 });
 
 test("numbered code listings are not headings when real headings are larger", () => {

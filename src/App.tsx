@@ -4,6 +4,8 @@ import { PAPERS } from "./paper";
 import type { EquationTarget } from "./useDrawingEquations";
 import type { OpenedPdf } from "./documents";
 import { StudioProvider } from "./studioContexts";
+import { searchBooks } from "./bookSearch";
+import type { ContentHit } from "./contentSearch";
 import { useStudioAction } from "./useStudioAction";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
@@ -385,6 +387,14 @@ export default function App() {
         setScreen("book");
       }
     });
+  });
+  const openHit = useStudioAction(async (hit: ContentHit) => {
+    if (!(await d.openProject(hit.book))) return;
+    setFolderId(d.library.find(({ id }) => id === hit.book)?.folderId || null);
+    setScreen("book");
+    if (!(await d.switchPage(hit.sheet))) return;
+    if (hit.object) d.showObject(hit.object);
+    else search.find(hit.book, hit.found);
   });
   const createBook = useStudioAction(
     async (name: string, projectId: string) => {
@@ -869,6 +879,20 @@ export default function App() {
         {commandDialog === "palette" && (
           <CommandPalette
             commands={commands}
+            search={(words, signal, report) =>
+              searchBooks(d.library, words, signal, (hits, reading) =>
+                report(
+                  hits.map((hit) => ({
+                    id: `found:${hit.book}:${hit.sheet}`,
+                    label: hit.excerpt,
+                    found: hit.found,
+                    hint: `${d.library.find(({ id }) => id === hit.book)?.name} · ${hit.name}`,
+                    run: () => void openHit(hit),
+                  })),
+                  reading,
+                ),
+              )
+            }
             keys={keys}
             close={closeCommandDialog}
           />

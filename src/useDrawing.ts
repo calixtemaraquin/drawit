@@ -188,6 +188,16 @@ export function useDrawing() {
     remove: tools.remove,
     duplicate: tools.duplicate,
     selectObject: tools.selectObject,
+    // Selects an object found by its id and brings it to the middle.
+    showObject: (id: string) => {
+      const object = session.canvas.current
+        ?.getObjects()
+        .find((item) => item.id === id);
+      if (!object) return;
+      const { x, y } = object.getCenterPoint();
+      view.centerOn(x, y);
+      tools.selectObject(object);
+    },
     toggleVisibility: tools.toggleVisibility,
     reorder: tools.reorder,
     view: view.view,

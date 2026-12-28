@@ -22,6 +22,7 @@ export const fr: Record<string, string> = {
   "Add {name} to favorites": "Ajouter « {name} » aux favoris",
   "Book moved to the trash.": "Carnet mis à la corbeille.",
   "Book restored.": "Carnet restauré.",
+  "Commands, books and sheets": "Commandes, carnets et feuilles",
   "Could not change the favorites.": "Impossible de modifier les favoris.",
   "Could not restore the book.": "Impossible de restaurer le carnet.",
   "Delete for good": "Supprimer définitivement",
@@ -44,6 +45,7 @@ export const fr: Record<string, string> = {
   Home: "Accueil",
   "Image PDF · All sheets are flattened":
     "PDF image · Toutes les feuilles sont aplaties",
+  "In your books": "Dans vos carnets",
   "Mixed PDF · Annotated sheets stay vector":
     "PDF mixte · Les feuilles annotées restent vectorielles",
   "Mixed PDF · Original pages stay vector":
@@ -215,8 +217,12 @@ export const fr: Record<string, string> = {
   "Notes for a field sketch": "Notes pour un croquis de terrain",
   "A sample of pencil, text, shapes, and tables.":
     "Un exemple de crayon, de texte, de formes et de tableau.",
+  "Search a word, a book or a command…":
+    "Chercher un mot, un carnet ou une commande…",
+  "Searching your books…": "Recherche dans vos carnets…",
   Shapes: "Formes",
   "Show sidebar": "Afficher la barre latérale",
+  "Similar names": "Noms proches",
   "The + button adds a PDF, a photo, a table, an equation…":
     "Le bouton + ajoute un PDF, une photo, un tableau, une équation…",
   "The trash is empty.": "La corbeille est vide.",
@@ -473,8 +479,6 @@ export const fr: Record<string, string> = {
   "Saving…": "Enregistrement…",
   Search: "Rechercher",
   "Search commands": "Rechercher une commande",
-  "Search commands, books or sheets…":
-    "Rechercher une commande, un carnet ou une feuille…",
   "Searching…": "Recherche…",
   Select: "Sélection",
   "Select all": "Tout sélectionner",

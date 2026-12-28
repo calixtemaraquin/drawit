@@ -21,6 +21,7 @@ export type Exercise = {
   title: string;
   level: number;
   parts: ExercisePart[];
+  text: string;
 };
 
 type TextLine = Omit<ExerciseLine, "font" | "family"> & {
@@ -302,6 +303,7 @@ export function detectExercises(pages: ExercisePage[]): Exercise[] {
     );
     const pad = (line: ExerciseLine) => line.height * 0.5;
     const parts: ExercisePart[] = [];
+    const text: string[] = [];
     const lastPage = end ? end.page : pages.length - 1;
     for (let page = block.page; page <= lastPage; page++) {
       const { height } = pages[page];
@@ -313,14 +315,12 @@ export function detectExercises(pages: ExercisePage[]): Exercise[] {
         end && page === end.page
           ? end.line.y - pad(end.line)
           : limits[page].bottom;
-      if (
-        bottom - top < height * 0.02 ||
-        !content[page].some((line) => {
-          const middle = line.y + line.height / 2;
-          return middle > top && middle < bottom;
-        })
-      )
-        continue;
+      const inside = content[page].filter((line) => {
+        const middle = line.y + line.height / 2;
+        return middle > top && middle < bottom;
+      });
+      if (bottom - top < height * 0.02 || !inside.length) continue;
+      text.push(...inside.map((line) => line.text));
       parts.push({
         pageNumber: page + 1,
         region: {
@@ -338,6 +338,7 @@ export function detectExercises(pages: ExercisePage[]): Exercise[] {
         title: block.line.text.replace(/\s+/g, " ").trim().slice(0, 80),
         level: levels.indexOf(block.rank),
         parts,
+        text: text.join(" ").replace(/\s+/g, " ").trim(),
       },
     ];
   });

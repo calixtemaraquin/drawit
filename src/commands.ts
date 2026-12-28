@@ -1,3 +1,4 @@
+import { plain } from "./contentSearch";
 import type { IconName } from "./icons";
 import type { Tool } from "./useDrawing";
 import { t } from "./i18n";
@@ -43,6 +44,8 @@ export type Command = Definition & {
   repeat?: boolean;
   // Shown where a shortcut would be, such as when a book was last edited.
   hint?: string;
+  // The words of the label that answer the search.
+  found?: string;
 };
 
 const studioShortcuts: Record<string, string> = {
@@ -281,7 +284,7 @@ export function readBindings(value: string | null): Bindings {
 }
 
 function fuzzyScore(label: string, query: string) {
-  const text = label.toLowerCase();
+  const text = plain(label);
   const index = text.indexOf(query);
   if (index >= 0) return index + (text.length - query.length) / 100;
   let cursor = 0;
@@ -299,10 +302,7 @@ export function findCommands<T extends { label: string }>(
   commands: T[],
   input: string,
 ) {
-  const query = input
-    .trim()
-    .replace(/^\/\s*/, "")
-    .toLowerCase();
+  const query = plain(input.trim().replace(/^\/\s*/, ""));
   if (!query) return commands;
   return commands
     .map((command) => ({

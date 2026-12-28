@@ -36,6 +36,8 @@ declare module "fabric" {
   interface FabricObject {
     id?: string;
     label?: string;
+    // The words of an exercise, which is a picture on its sheet.
+    statement?: string;
     pdfClip?: PdfClipSource;
     tableRows?: number;
     tableColumns?: number;
@@ -46,6 +48,7 @@ declare module "fabric" {
   interface SerializedObjectProps {
     id?: string;
     label?: string;
+    statement?: string;
     pdfClip?: PdfClipSource;
     tableRows?: number;
     tableColumns?: number;
@@ -57,6 +60,7 @@ declare module "fabric" {
 BaseFabricObject.customProperties = [
   "id",
   "label",
+  "statement",
   "pdfClip",
   "tableRows",
   "tableColumns",
