@@ -54,6 +54,8 @@ test("covers an answer, shows it on a tap and hides it again", async ({
   await page.keyboard.press("r");
   await drag(page, at(450, 300), at(500, 400));
   const ink = at(500, 350);
+  // Safari can take a moment to paint the line; until then nothing is there.
+  await expect.poll(() => color(ink)).not.toEqual([0, 0, 0]);
   const answer = await color(ink);
 
   await insert(page, "Hide an answer");
