@@ -121,3 +121,15 @@ test("deleted sheets keep only the most recent restorable entries", () => {
   );
   assert.equal(result.nextPageNumber, 1 + data.deletedPages.length + 1);
 });
+
+test("a book with more than a thousand sheets can be reopened", () => {
+  const data = project();
+  data.pages = Array.from({ length: 1001 }, (_, index) => ({
+    ...data.pages[0],
+    id: `sheet-${index}`,
+  }));
+  data.activePage = "sheet-1000";
+  const result = normalizeProject(data);
+  assert.equal(result.pages.length, 1001);
+  assert.equal(result.activePage, "sheet-1000");
+});

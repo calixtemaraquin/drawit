@@ -221,7 +221,6 @@ export function normalizeProject(
     typeof p.name !== "string" ||
     !Array.isArray(p.pages) ||
     !p.pages.length ||
-    p.pages.length > 1000 ||
     !p.pages.every(validPage)
   )
     throw new Error(t("Invalid Drawit file"));
