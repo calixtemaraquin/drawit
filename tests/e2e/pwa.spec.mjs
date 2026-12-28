@@ -214,7 +214,9 @@ test("can request persistence from Settings after an automatic request was decli
     name: "Request persistent storage",
   });
   await request.click();
-  await expect(settings.getByRole("status")).toContainText("non-persistent");
+  await expect(settings).toContainText(
+    "The browser kept storage non-persistent.",
+  );
   await request.click();
   await expect(settings.getByText("Persistent", { exact: true })).toBeVisible();
   await expect(request).toHaveCount(0);
