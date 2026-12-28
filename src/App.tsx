@@ -656,6 +656,18 @@ export default function App() {
       }),
       insert(tool("note", "commentaire comment")),
       insert(tool("check", "case coche check", true)),
+      insert(tool("mask", "cacher masquer réponse réviser cover revise")),
+      ...commands
+        .filter(({ id }) => id === "hide-answers" || id === "show-answers")
+        .map(({ id, label, run }) =>
+          insert({
+            id,
+            label,
+            icon: id === "hide-answers" ? "eyeOff" : "eye",
+            keywords: "cacher montrer réponses réviser answers",
+            run,
+          }),
+        ),
       insert(tool("stamp", "tampon", true)),
       insert(tool("signature", "signer sign", true)),
       ...[

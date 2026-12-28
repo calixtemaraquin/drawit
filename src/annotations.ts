@@ -15,12 +15,13 @@ import {
 import { t } from "./i18n";
 
 export type AnnotationKind =
-  "line" | "arrow" | "check" | "stamp" | "note" | "signature";
+  "line" | "arrow" | "check" | "mask" | "stamp" | "note" | "signature";
 export const STAMPS = ["APPROVED", "DRAFT", "REVIEWED", "URGENT"] as const;
 export const annotationTools = [
   "line",
   "arrow",
   "check",
+  "mask",
   "stamp",
   "note",
   "signature",
@@ -37,17 +38,19 @@ declare module "fabric" {
   }
 }
 
-export function sheetNotes(objects: FabricObject[]): FabricObject[] {
+function ofKind(kind: AnnotationKind, objects: FabricObject[]): FabricObject[] {
   return objects.flatMap((object) =>
     !object.visible
       ? []
-      : object.annotationKind === "note"
+      : object.annotationKind === kind
         ? [object]
         : object instanceof Group && object.userGroup
-          ? sheetNotes(object.getObjects())
+          ? ofKind(kind, object.getObjects())
           : [],
   );
 }
+export const sheetNotes = (objects: FabricObject[]) => ofKind("note", objects);
+export const sheetMasks = (objects: FabricObject[]) => ofKind("mask", objects);
 
 function annotation(
   kind: AnnotationKind,
@@ -124,14 +127,39 @@ export function createCheck(point: Coordinate, color: string, cross: boolean) {
   );
 }
 
-export function toggleCheck(object: FabricObject) {
-  if (!(object instanceof Group) || object.annotationKind !== "check")
-    return false;
-  const mark = object.item(1);
-  if (!mark) return false;
-  mark.set("visible", !mark.visible);
+// Covers an answer; the outline tells where it is once it shows.
+export function createMask(start: Coordinate, end: Coordinate) {
+  const frame = {
+    width: Math.max(12, Math.abs(end.x - start.x)),
+    height: Math.max(12, Math.abs(end.y - start.y)),
+    rx: 4,
+    ry: 4,
+  };
+  return place(
+    annotation("mask", t("Hidden answer"), [
+      new Rect({
+        ...frame,
+        fill: "transparent",
+        stroke: "#8f9aaf",
+        strokeDashArray: [6, 5],
+      }),
+      new Rect({ ...frame, fill: "#dfe3ec", strokeWidth: 0 }),
+    ]),
+    { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y) },
+  );
+}
+
+// The tick of a checkbox, the cover of an answer: what a tap shows or hides.
+export function tapPart(object?: FabricObject) {
+  return object instanceof Group &&
+    (object.annotationKind === "check" || object.annotationKind === "mask")
+    ? object.item(1)
+    : undefined;
+}
+
+export function showTapPart(object: FabricObject, visible: boolean) {
+  tapPart(object)?.set("visible", visible);
   object.set("dirty", true);
-  return true;
 }
 
 export function createStamp(point: Coordinate, value: string, color: string) {

@@ -140,7 +140,12 @@ export function AnnotationSettings() {
           )}
         </>
       )}
-      {tools.tool !== "note" && (
+      {tools.tool === "mask" && (
+        <p className="settings-note">
+          {t("Drag over an answer to hide it. A tap shows it.")}
+        </p>
+      )}
+      {tools.tool !== "note" && tools.tool !== "mask" && (
         <label className="custom-color">
           <span>{t("Color")}</span>
           <input

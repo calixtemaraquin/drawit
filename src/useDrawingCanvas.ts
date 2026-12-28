@@ -18,6 +18,7 @@ import {
 import { pdfHighlights } from "./pdfHighlights";
 import type { usePdfText } from "./usePdfText";
 import { attachAnnotationGestures } from "./annotationGestures";
+import { tapPart } from "./annotations";
 import type { DrawingAnnotations } from "./useDrawingAnnotations";
 import { attachLasso } from "./selectionGesture";
 import { pixelHex } from "./toolPreferences";
@@ -249,7 +250,6 @@ export function useDrawingCanvas({
     });
     c.on("text:editing:entered", () => setSelectionBox(null));
     c.on("text:editing:exited", () => commit());
-    c.on("before:transform", () => setSelectionBox(null));
 
     const alignmentEvents = attachAlignment(c, {
       liveOptions,
@@ -277,6 +277,7 @@ export function useDrawingCanvas({
     c.on({
       "mouse:down": ({ e }) => {
         pressed = c.getViewportPoint(e);
+        setSelectionBox(null);
       },
       // Runs last: whatever the press did, the bar comes back.
       "mouse:up": ({ e, target }) => {
@@ -284,6 +285,8 @@ export function useDrawingCanvas({
         const still =
           pressed && c.getViewportPoint(e).distanceFrom(pressed) < 5;
         if (target?.locked && still) c.setActiveObject(target);
+        // A tap that ticks a box or shows an answer leaves it in plain sight.
+        else if (still && tapPart(target)) return setSelectionBox(null);
         if (c.getActiveObject()) syncSelection();
       },
     });

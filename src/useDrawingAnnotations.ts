@@ -7,7 +7,14 @@ import {
 } from "react";
 import { Point, type FabricObject } from "fabric";
 import type { Coordinate, LineHeads, LineStyle } from "./annotationGeometry";
-import { createNote, sheetNotes, signatureObject, STAMPS } from "./annotations";
+import {
+  createNote,
+  sheetMasks,
+  sheetNotes,
+  showTapPart,
+  signatureObject,
+  STAMPS,
+} from "./annotations";
 import { loadSignature, writeSignature } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -120,6 +127,17 @@ export function useDrawingAnnotations({
     setNote(undefined);
   }
 
+  const hideAnswers = useCallback(
+    (hide: boolean) => {
+      const c = canvas.current;
+      if (!c || busy.current) return;
+      for (const mask of sheetMasks(c.getObjects())) showTapPart(mask, hide);
+      c.requestRenderAll();
+      commit();
+    },
+    [busy, canvas, commit],
+  );
+
   const insertSignature = useCallback(
     (point?: Coordinate) => {
       const c = canvas.current;
@@ -167,6 +185,7 @@ export function useDrawingAnnotations({
     closeNote: () => setNote(undefined),
     editNote,
     saveNote,
+    hideAnswers,
     place,
     lineOptions: (kind: "line" | "arrow") => ({
       heads: settings.current.lineHeads[kind],

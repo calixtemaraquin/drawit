@@ -35,6 +35,7 @@ const TOOL_NAMES: Record<Tool, string> = {
   line: t("Line"),
   arrow: t("Arrow"),
   check: t("Checkbox"),
+  mask: t("Hide an answer"),
   stamp: t("Stamp"),
   note: t("Note"),
   signature: t("Signature"),

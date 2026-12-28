@@ -47,9 +47,14 @@ export const fr: Record<string, string> = {
   "Deleted books": "Carnets supprimés",
   "Deleted books stay here for 30 days.":
     "Les carnets supprimés restent ici pendant 30 jours.",
+  "Drag over an answer to hide it. A tap shows it.":
+    "Glissez sur une réponse pour la cacher. Un appui la montre.",
   Emoji: "Emoji",
   "Empty the trash": "Vider la corbeille",
   Favorites: "Favoris",
+  "Hidden answer": "Réponse cachée",
+  "Hide all answers": "Cacher toutes les réponses",
+  "Hide an answer": "Cacher une réponse",
   "Hide sidebar": "Masquer la barre latérale",
   Home: "Accueil",
   "Image PDF · All sheets are flattened":
@@ -234,6 +239,7 @@ export const fr: Record<string, string> = {
   "Searching your books…": "Recherche dans vos carnets…",
   Selection: "Sélection",
   Shapes: "Formes",
+  "Show all answers": "Montrer toutes les réponses",
   "Show sidebar": "Afficher la barre latérale",
   "Similar names": "Noms proches",
   "The + button adds a PDF, a photo, a table, an equation…":

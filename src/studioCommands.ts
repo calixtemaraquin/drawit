@@ -1,3 +1,4 @@
+import { sheetMasks, tapPart } from "./annotations";
 import { definitions, toolCommands, type Command } from "./commands";
 import type { DrawingPage } from "./project";
 import type { StudioDrawing } from "./studioControls";
@@ -10,6 +11,7 @@ export function studioCommands(
     StudioDrawing,
     | "addPage"
     | "adjacentPage"
+    | "annotations"
     | "changeGroup"
     | "choosePreset"
     | "clearSelection"
@@ -27,6 +29,7 @@ export function studioCommands(
     | "historyState"
     | "loading"
     | "movePageBy"
+    | "objects"
     | "pages"
     | "pasteObjects"
     | "preferences"
@@ -55,6 +58,7 @@ export function studioCommands(
     const editable = selection && !d.selected?.locked;
     const eraserSize = (delta: number) => () =>
       d.setEraserSize((size) => Math.max(4, Math.min(120, size + delta)));
+    const covers = sheetMasks(d.objects).map((mask) => tapPart(mask)?.visible);
     Object.assign(actions, {
       ...studio,
       pdf: d.exportPdf,
@@ -81,6 +85,10 @@ export function studioCommands(
       delete: editable && d.remove,
       duplicate: selection && d.duplicate,
       lock: selection && d.toggleLock,
+      "hide-answers":
+        covers.includes(false) && (() => d.annotations.hideAnswers(true)),
+      "show-answers":
+        covers.includes(true) && (() => d.annotations.hideAnswers(false)),
       deselect: d.clearSelection,
       "smaller-eraser": eraserSize(-4),
       "larger-eraser": eraserSize(4),

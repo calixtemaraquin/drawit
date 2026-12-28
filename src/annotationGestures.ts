@@ -3,8 +3,10 @@ import {
   annotationTools,
   createCheck,
   createLine,
+  createMask,
   createStamp,
-  toggleCheck,
+  showTapPart,
+  tapPart,
 } from "./annotations";
 import {
   lineGeometry,
@@ -33,12 +35,24 @@ export function attachAnnotationGestures(
     | undefined;
 
   function cancel() {
-    if (gesture?.tool === "line" || gesture?.tool === "arrow")
+    if (gesture && ["line", "arrow", "mask"].includes(gesture.tool))
       canvas.clearContext(canvas.contextTop);
     gesture = undefined;
   }
 
   function drawPreview(event: TEvent["e"]) {
+    if (gesture?.tool === "mask") {
+      const { x, y } = gesture.start;
+      const end = canvas.getScenePoint(event);
+      const ctx = canvas.contextTop;
+      canvas.clearContext(ctx);
+      ctx.save();
+      ctx.transform(...canvas.viewportTransform);
+      ctx.fillStyle = "#dfe3ecb3";
+      ctx.fillRect(x, y, end.x - x, end.y - y);
+      ctx.restore();
+      return;
+    }
     if (!gesture || (gesture.tool !== "line" && gesture.tool !== "arrow"))
       return;
     const { tool } = gesture;
@@ -108,15 +122,28 @@ export function attachAnnotationGestures(
         if (item) d.place(item);
         return;
       }
-      if (distance > 5) return;
+      if (distance > 5) {
+        if (tool === "mask") d.place(createMask(start, point), true);
+        return;
+      }
+      const part = tapPart(target);
       if (
         target &&
-        (tool === "check" || tool === "select") &&
-        toggleCheck(target)
+        part &&
+        (tool === target.annotationKind || tool === "select")
       ) {
+        showTapPart(target, !part.visible);
         canvas.requestRenderAll();
         commit();
-      } else if (
+      } else if (tool === "mask")
+        d.place(
+          createMask(
+            { x: point.x - 100, y: point.y - 24 },
+            { x: point.x + 100, y: point.y + 24 },
+          ),
+          true,
+        );
+      else if (
         target?.annotationKind === "note" &&
         (tool === "note" || tool === "select")
       ) {
