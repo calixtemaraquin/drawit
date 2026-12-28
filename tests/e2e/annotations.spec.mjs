@@ -150,7 +150,7 @@ test("notes export as Text annotations and a saved signature can be reused after
     sheet.y - surface.y + sheet.height / 4,
   ];
 
-  await insert(page, "Note");
+  await insert(page, /^Note/);
   await draw(canvas, pin);
   const editor = page.getByRole("form", { name: "Edit sheet note" });
   await editor.getByLabel("Note").fill("Review this area — merci");

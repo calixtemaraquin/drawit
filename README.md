@@ -37,7 +37,15 @@ Use **Import a file** on the home page, or **PDF, exercise or image** in the **+
 
 ## Write maths and choose paper
 
-Press **/** on a sheet to open the **+** menu at the pointer: a file, a table, an equation, a curve, a solid, a clip from a PDF, a note, a checkbox, a stamp, a signature, or a paper. Type to filter, then press Enter.
+Press **/** on a sheet to open the **+** menu at the pointer: a file, a table, an equation, a curve, a solid, a clip from a PDF, a link, a note, a checkbox, a hidden answer, a stamp, a signature, a new sheet from a template, or a paper. Type to filter, then press Enter.
+
+The templates are an exercise sheet, course notes, a study sheet and a week. Their lines are locked, so they stay in place while you write.
+
+A bar appears next to what is selected: color, duplicate, forward, backward, align, lock, delete. Several objects align together, and a single one aligns with the sheet. A locked object no longer moves, changes or erases; select it and choose **Unlock**.
+
+**Hide an answer** covers a part of the sheet. With the Select tool, a tap shows the answer and another hides it again. **Hide all answers** and **Show all answers**, in the same menu, act on the whole sheet. Exports show the sheet as it is, hidden answers included.
+
+Type **@** in a text to link to another sheet of the book or to another book. Select the text to open its links from the bar.
 
 **Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.
 
@@ -65,7 +73,7 @@ Drawit is in French when your browser prefers French, and in English otherwise. 
 
 Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. It also finds the words of every book: texts, notes, tables, equations, imported exercises and PDF pages, with or without their accents. A result opens its sheet at the right place. Press **?** for the current shortcuts. **Settings** controls the language, theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
 
-The star of a book keeps it at the top of the sidebar. A deleted book stays in the **Trash** for 30 days. In a book with a PDF or imported exercises, the **Contents** tab of the sidebar lists the exercises and opens each one.
+The star of a book keeps it at the top of the sidebar. A deleted book stays in the **Trash** for 30 days. In a book with a PDF, imported exercises or typed titles such as `Exercise 1`, the **Contents** tab of the sidebar lists the exercises, opens each one and counts those that are done. An exercise is done when every checkbox under its title is ticked. Its circle in the list ticks them, or adds a ticked box next to the title.
 
 Use **X** for checkboxes, **D** for stamps, **N** for notes, **Shift+S** for signatures, and **F** for solids and surfaces. The **…** menu has the zoom, the grid, alignment, the size of new sheets and the presentation. **G** toggles the grid, **+** and **−** zoom, and **Shift+←** / **Shift+→** adjust the eraser size.
 

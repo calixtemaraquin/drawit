@@ -139,7 +139,7 @@ for (const colorScheme of ["light", "dark"]) {
     await bar.getByRole("button", { name: "Lock" }).click();
     await audit(page);
     await page.getByRole("tab", { name: "Contents" }).click();
-    await expect(page.locator(".outline button")).toHaveCount(3);
+    await expect(page.locator(".outline .side-row")).toHaveCount(3);
     await audit(page);
     await goHome(page);
     await page.keyboard.press("Control+k");

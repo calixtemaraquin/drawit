@@ -6,9 +6,13 @@ The home page lists books directly until a second project exists. A book's card 
 
 The sidebar (`src/Sidebar.tsx`) is the same on every page: Search (the command palette), Home, the books, Settings. The open book lists its sheets, with their order, names and thumbnails. Drawing must stay fluid, so the thumbnail of the open sheet is only redrawn when the pointer comes to the list or another sheet opens. Up to 900 px wide, the sidebar is a drawer.
 
-A favorite book moves to the top of the sidebar and leaves its usual list, so each book has one place. The Contents tab (`src/BookPanel.tsx`, `src/outline.ts`) appears when the book has a PDF page or an exercise picture. It reads the PDFs with the detector of the import and only when it is opened.
+A favorite book moves to the top of the sidebar and leaves its usual list, so each book has one place. The Contents tab (`src/BookPanel.tsx`, `src/outline.ts`) appears when the book has a PDF page, an exercise picture or a typed title such as `Exercise 1`. It reads the PDFs with the detector of the import and only when it is opened. Progress is not stored: a checkbox belongs to the last title above it on its sheet, and an exercise is done when all its boxes are ticked. An exercise made of numbered questions is not counted, its questions are.
 
 The dock (`src/StudioTools.tsx`) holds six tools, the ink in use and the **+** menu, which has every other tool. The **…** menu (`src/StudioMoreMenu.tsx`) holds the view settings. An empty sheet reads its five shortcut hints from the current key bindings.
+
+The selection bar (`src/SelectionBar.tsx`) follows the box that `useDrawingTools` computes on each selection change. The `locked` property of an object is read in `configure()`, by the eraser and by every command that changes the selection. A hidden answer (`createMask`) is a group of an outline and a cover, and a tap changes the `visible` property of the cover, like the tick of a checkbox.
+
+Templates (`src/templates.ts`) are loaded when one is chosen and write ordinary objects in a new sheet, scaled to its short side. A link is a `link` key in the style of each letter (`src/textLinks.ts`), so it follows the words when the text is edited. It holds the id of a sheet or a book. In a PDF, its words are printed like the others.
 
 A book's emoji is the one its name starts with (`src/bookEmoji.ts`). It is part of the name, so exports, copies and older versions of Drawit keep it.
 

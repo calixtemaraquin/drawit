@@ -69,7 +69,7 @@ The tokens live in `src/appearance.css`. Components read them; no component hard
 - **Hover** is a veil of 6% ink over the surface below. It is the quietest state and never replaces a selected one.
 - **Red `{colors.danger}`** is for deleting and for errors.
 - **Paper is white in both themes**, and so is everything shown on it: hints, thumbnails, the stroke preview.
-- **Selection handles on the sheet stay blue** (`#526fde`): in black they would pass for part of the drawing.
+- **Selection handles on the sheet stay blue** (`#526fde`): in black they would pass for part of the drawing. Links in a text are blue and underlined, as a reader expects.
 
 ## Typography
 
@@ -77,11 +77,11 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 
 ## Layout
 
-- **Sidebar**, 248px, on every page: search, home, the favorite books, the other books, settings. The open book lists its sheets; with a PDF or cut out exercises, a second tab lists its contents. Projects appear once there are two of them, and the trash once it holds a book. It folds away, and Drawit remembers it. Up to 900px wide it is a drawer that closes once something is picked.
+- **Sidebar**, 248px, on every page: search, home, the favorite books, the other books, settings. The open book lists its sheets; when it holds exercises, a second tab lists them and counts those that are done. Projects appear once there are two of them, and the trash once it holds a book. It folds away, and Drawit remembers it. Up to 900px wide it is a drawer that closes once something is picked.
 - **Header**, 52px: book / sheet, each renamed by pressing its name, then the save status; on the right, the page count and the zoom, undo and redo, **Export** and **…**.
 - **… menu**: the view of the sheet (zoom, grid, alignment, size of new sheets), then presentation, full screen and help.
 - **Dock**, bottom centre: select, pencil, highlighter, eraser, shapes, text; the ink in use, which opens its settings; the **+**. It floats over the sheet, and **Reset view** keeps the whole sheet above it.
-- **+ menu**: what can be inserted, the other tools, the papers. A tool taken from it stays in the dock while it is in use. The **/** key opens the same menu at the pointer.
+- **+ menu**: what can be inserted, the other tools, the sheet templates, the papers. A tool taken from it stays in the dock while it is in use. The **/** key opens the same menu at the pointer.
 - **Search**, one window for everything: commands, books, sheets and the words written in every book. A found sheet shows the words around the match, then its book and its name in grey.
 - **Tool settings**: a card on the right, and the sheet narrows to make room for it.
 - **Phone** (up to 700px): the dock fills the width with 44px targets, the page count and zoom float above it, and the settings become a low card between the two.
@@ -93,6 +93,8 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - **Quiet actions**: rename, delete, reorder appear when a book or a sheet is pointed at or focused. A touch screen always shows them.
 - **Dock tooltip**: after 350ms under the pointer, at once on keyboard focus. It is the only tooltip of a dock button.
 - **Floating boxes** (dock, menus, cards) have `{rounded.float}` corners and `{elevation.float}`. Nothing else casts a shadow.
+- **Selection bar**: 18px under the selection, or above it near the bottom of the screen. It leaves while something moves or is typed, and after a tap that ticks a box or shows an answer. A locked object only offers **Unlock**.
+- **Progress**: a black line and black circles, never green: a done exercise is not a success message.
 - **Toast**: black, 13px, its action in white.
 
 ## Do's and Don'ts

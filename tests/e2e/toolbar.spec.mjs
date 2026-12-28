@@ -29,7 +29,7 @@ test("the dock fits a phone and keeps the shape in use on its button", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await openDrawing(page);
   const dock = page.getByRole("toolbar", { name: "Drawing tools" });
-  await insert(page, "Note");
+  await insert(page, /^Note/);
   const sizes = await dock
     .locator(".tool-button:visible")
     .evaluateAll((items) =>

@@ -154,6 +154,8 @@ export function useDrawingTools({
     c.getObjects().forEach((o) => {
       // A press on a locked object goes through it; a click still selects it.
       o.selectable = t === "select" && !o.locked;
+      // A text being typed has no handles, and gets them back by itself.
+      if (o instanceof IText && o.isEditing) return;
       o.set({
         hasControls: !o.locked,
         lockMovementX: !!o.locked,

@@ -89,6 +89,22 @@ test("the bar steps aside while an object moves or a text is typed", async ({
   await expect(bar(page)).toBeVisible();
 });
 
+test("a text whose color changes while it is typed stays in place", async ({
+  page,
+}) => {
+  const { at } = await studio(page);
+  await page.keyboard.press("t");
+  await page.mouse.click(...at(400, 300));
+  await page.keyboard.type("Some long title");
+  await button(page, "Show tool settings").click();
+  await button(page, "Color #4f9978").click();
+  await button(page, "Hide tool settings").click();
+  await drag(page, at(420, 320), at(520, 320));
+  await page.keyboard.press("Escape");
+  const [text] = await savedObjects(page);
+  expect(text).toMatchObject({ left: 400, top: 300, fill: "#4f9978" });
+});
+
 test("several objects line up together, a single one lines up with the sheet", async ({
   page,
 }) => {
