@@ -405,7 +405,8 @@ export function useDrawingFiles({
       const c = canvas.current;
       if (!c || busy.current) return false;
       try {
-        if (file.size > 100 * 1024 * 1024) throw new Error("size");
+        // Browsers cannot hold a longer text.
+        if (file.size > 500 * 1024 * 1024) throw new Error("size");
         const project = normalizeProject(JSON.parse(await file.text()));
         busy.current = true;
         setLoading(true);
