@@ -63,7 +63,9 @@ The home page shows your books. To sort them, choose **New project**: projects a
 
 Drawit is in French when your browser prefers French, and in English otherwise. Change it in **Settings → Language**.
 
-Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. Press **?** for the current shortcuts. **Settings** controls the language, theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
+Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. It also finds the words of every book: texts, notes, tables, equations, imported exercises and PDF pages, with or without their accents. A result opens its sheet at the right place. Press **?** for the current shortcuts. **Settings** controls the language, theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
+
+The star of a book keeps it at the top of the sidebar. A deleted book stays in the **Trash** for 30 days. In a book with a PDF or imported exercises, the **Contents** tab of the sidebar lists the exercises and opens each one.
 
 Use **X** for checkboxes, **D** for stamps, **N** for notes, **Shift+S** for signatures, and **F** for solids and surfaces. The **…** menu has the zoom, the grid, alignment, the size of new sheets and the presentation. **G** toggles the grid, **+** and **−** zoom, and **Shift+←** / **Shift+→** adjust the eraser size.
 

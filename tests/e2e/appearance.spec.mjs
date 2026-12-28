@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
 import {
+  confirmPdfPages,
   downloadDrawing,
+  goHome,
   openDrawing,
   renderPdfFirstPage,
   resume,
 } from "./drawing.mjs";
+import { exerciseFixture } from "./pdf-fixture.mjs";
 
 const theme = (page) => page.locator("html");
 const search = (page) =>
@@ -107,6 +110,35 @@ for (const colorScheme of ["light", "dark"]) {
     await expect(
       page.getByRole("dialog", { name: "Settings", exact: true }),
     ).toBeVisible();
+    await audit(page);
+  });
+}
+
+for (const colorScheme of ["light", "dark"]) {
+  test(`contents, found sheets and trash meet automated WCAG AA checks in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openDrawing(page);
+    await page.getByTestId("import-file").setInputFiles({
+      name: "TD.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await exerciseFixture()),
+    });
+    await page.getByRole("tab", { name: "Pages 2" }).click();
+    await confirmPdfPages(page);
+    await page.getByRole("tab", { name: "Contents" }).click();
+    await expect(page.locator(".outline button")).toHaveCount(3);
+    await audit(page);
+    await goHome(page);
+    await page.keyboard.press("Control+k");
+    await search(page).fill("compute");
+    await expect(page.locator(".found-text")).toHaveCount(2);
+    await audit(page);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Delete Untitled book" }).click();
+    await page.getByRole("button", { name: "Trash", exact: true }).click();
+    await page.getByRole("button", { name: "Empty the trash" }).click();
     await audit(page);
   });
 }

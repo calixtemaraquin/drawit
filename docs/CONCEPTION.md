@@ -6,6 +6,8 @@ The home page lists books directly until a second project exists. A book's card 
 
 The sidebar (`src/Sidebar.tsx`) is the same on every page: Search (the command palette), Home, the books, Settings. The open book lists its sheets, with their order, names and thumbnails. Drawing must stay fluid, so the thumbnail of the open sheet is only redrawn when the pointer comes to the list or another sheet opens. Up to 900 px wide, the sidebar is a drawer.
 
+A favorite book moves to the top of the sidebar and leaves its usual list, so each book has one place. The Contents tab (`src/BookPanel.tsx`, `src/outline.ts`) appears when the book has a PDF page or an exercise picture. It reads the PDFs with the detector of the import and only when it is opened.
+
 The dock (`src/StudioTools.tsx`) holds six tools, the ink in use and the **+** menu, which has every other tool. The **…** menu (`src/StudioMoreMenu.tsx`) holds the view settings. An empty sheet reads its five shortcut hints from the current key bindings.
 
 A book's emoji is the one its name starts with (`src/bookEmoji.ts`). It is part of the name, so exports, copies and older versions of Drawit keep it.
@@ -37,6 +39,10 @@ React contexts separate tools, selection, sheets, books, history, exports and th
 ## Files and storage
 
 IndexedDB stores the library index, books and background Blobs. An editable book embeds the files it references, including original PDFs. The service worker caches the application files. Settings reads usage and persistence from the browser.
+
+Deleting a book moves its record from `project:<id>` to `trash:<id>` and lists it under `trash`, in one transaction. An older version of Drawit ignores these keys. Its PDFs and images stay until the book is deleted for good, by hand or at the first start after 30 days.
+
+The search (`src/bookSearch.ts`) reads the saved books one after the other, the last edited first, and shows results as they come. It keeps their texts in memory until a save changes the book. The lines of a PDF are read once and stored next to the file under `<file>#text`; they leave with it. An imported exercise is a picture, so its words are kept in its `statement` property.
 
 PDF.js renders page backgrounds and extracts text on demand. PDF export copies each available original page and maps annotations back through its page transform. Paths and supported text stay vector. Objects with unsupported glyphs or effects can use a transparent image. Free sheets and older PDF sheets without an original use the flattened PDF export.
 

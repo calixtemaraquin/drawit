@@ -77,11 +77,12 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 
 ## Layout
 
-- **Sidebar**, 248px, on every page: search, home, the books, settings. The open book lists its sheets. Projects appear once there are two of them. It folds away, and Drawit remembers it. Up to 900px wide it is a drawer that closes once something is picked.
+- **Sidebar**, 248px, on every page: search, home, the favorite books, the other books, settings. The open book lists its sheets; with a PDF or cut out exercises, a second tab lists its contents. Projects appear once there are two of them, and the trash once it holds a book. It folds away, and Drawit remembers it. Up to 900px wide it is a drawer that closes once something is picked.
 - **Header**, 52px: book / sheet, each renamed by pressing its name, then the save status; on the right, the page count and the zoom, undo and redo, **Export** and **…**.
 - **… menu**: the view of the sheet (zoom, grid, alignment, size of new sheets), then presentation, full screen and help.
 - **Dock**, bottom centre: select, pencil, highlighter, eraser, shapes, text; the ink in use, which opens its settings; the **+**. It floats over the sheet, and **Reset view** keeps the whole sheet above it.
 - **+ menu**: what can be inserted, the other tools, the papers. A tool taken from it stays in the dock while it is in use. The **/** key opens the same menu at the pointer.
+- **Search**, one window for everything: commands, books, sheets and the words written in every book. A found sheet shows the words around the match, then its book and its name in grey.
 - **Tool settings**: a card on the right, and the sheet narrows to make room for it.
 - **Phone** (up to 700px): the dock fills the width with 44px targets, the page count and zoom float above it, and the settings become a low card between the two.
 
