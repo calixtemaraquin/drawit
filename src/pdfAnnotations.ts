@@ -1,6 +1,5 @@
 import {
   Circle,
-  Color,
   Ellipse,
   FabricImage,
   Group,
@@ -14,7 +13,6 @@ import {
 } from "fabric";
 import {
   BlendMode,
-  rgb,
   concatTransformationMatrix,
   pushGraphicsState,
   popGraphicsState,
@@ -31,7 +29,7 @@ import { drawPdfNote } from "./pdfNotes";
 import { sheetBounds } from "./sheetBounds";
 import { paperBackground } from "./documents";
 import type { DrawingPage } from "./project";
-import { drawTextLines, prepareText, type PdfFonts } from "./pdfText";
+import { drawTextLines, paint, prepareText, type PdfFonts } from "./pdfText";
 
 type Bounds = ReturnType<typeof sheetBounds>;
 type Layer = { transform: TMat2D; grouped: boolean; opacity: number };
@@ -46,15 +44,6 @@ const joins = {
   round: LineJoinStyle.Round,
   bevel: LineJoinStyle.Bevel,
 };
-
-function paint(value: FabricObject["fill"]) {
-  if (!value || value === "transparent") return { color: undefined, alpha: 0 };
-  if (typeof value !== "string") return undefined;
-  const css = new Color(value);
-  if (css.isUnrecognised) return undefined;
-  const [r, g, b, alpha] = css.getSource();
-  return { color: alpha ? rgb(r / 255, g / 255, b / 255) : undefined, alpha };
-}
 
 function imageOnPage(
   page: PDFPage,

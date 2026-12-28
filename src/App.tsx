@@ -1,5 +1,4 @@
-import type { IText } from "fabric";
-import type { FigureTarget } from "./useDrawingFigures";
+import type { Group, IText } from "fabric";
 import { InsertMenu, type InsertItem } from "./InsertMenu";
 import { PAPERS } from "./paper";
 import type { EquationTarget } from "./useDrawingEquations";
@@ -47,6 +46,9 @@ import { onDemand } from "./onDemand";
 
 const AlignmentDialog = onDemand(() =>
   import("./AlignmentDialog").then((file) => file.AlignmentDialog),
+);
+const CodeDialog = onDemand(() =>
+  import("./CodeDialog").then((file) => file.CodeDialog),
 );
 const EquationDialog = onDemand(() =>
   import("./EquationDialog").then((file) => file.EquationDialog),
@@ -161,8 +163,9 @@ export default function App() {
     };
   };
   const [figure, setFigure] = useState<{
-    target?: FigureTarget;
-    curve?: boolean;
+    target?: Group;
+    // What to draw first when it is not a solid.
+    start?: "curve" | "code";
     point?: { x: number; y: number };
   } | null>(null);
   const [linking, setLinking] = useState<{
@@ -478,6 +481,10 @@ export default function App() {
     });
   });
 
+  const editFigure = () => {
+    const target = d.selectedFigure();
+    if (target && d.canReload()) setFigure({ target });
+  };
   const commands = studioCommands(
     d,
     currentPage,
@@ -571,14 +578,15 @@ export default function App() {
       curve: () => {
         if (!d.canReload()) return;
         setMenu(null);
-        setFigure({ curve: true });
+        setFigure({ start: "curve" });
       },
-      "edit-figure":
-        !!d.selectedFigure() &&
-        (() => {
-          const target = d.selectedFigure();
-          if (target && d.canReload()) setFigure({ target });
-        }),
+      code: () => {
+        if (!d.canReload()) return;
+        setMenu(null);
+        setFigure({ start: "code" });
+      },
+      "edit-figure": !!d.selectedFigure()?.solid && editFigure,
+      "edit-code": !!d.selectedFigure()?.code && editFigure,
       "edit-equation":
         !!d.selectedEquation() &&
         (() => {
@@ -634,6 +642,8 @@ export default function App() {
     return true;
   });
   const closeCommandDialog = () => setCommandDialog(undefined);
+  const placeFigure = (build: (color: string) => Group) =>
+    d.placeFigure(build, figure?.point, figure?.target);
   const linkItems = (at: NonNullable<typeof linking>): InsertItem[] => {
     const item =
       (group: string, kind: "sheet" | "book") =>
@@ -713,7 +723,7 @@ export default function App() {
         icon: "curve",
         keywords:
           "courbe fonction graphe graphique tracer repère axes graph plot y = f(x)",
-        run: () => setFigure({ curve: true, point: sheetPoint(at) }),
+        run: () => setFigure({ start: "curve", point: sheetPoint(at) }),
       }),
       insert({
         id: "figure",
@@ -723,6 +733,15 @@ export default function App() {
         keywords:
           "3d solide volume cube pavé pyramide prisme tétraèdre cylindre cône sphère surface cavalière box cylinder cone sphere",
         run: () => setFigure({ point: sheetPoint(at) }),
+      }),
+      insert({
+        id: "code",
+        label: t("Code"),
+        icon: "code",
+        hint: shortcut("code"),
+        keywords:
+          "programme algorithme listing snippet python java c sql html ocaml informatique",
+        run: () => setFigure({ start: "code", point: sheetPoint(at) }),
       }),
       insert({
         id: "clip",
@@ -1145,16 +1164,21 @@ export default function App() {
               items={linkItems(linking)}
             />
           )}
-          {figure && (
-            <FigureDialog
-              initial={figure.target?.settings}
-              curve={figure.curve}
-              submit={(build) =>
-                d.placeFigure(build, figure.point, figure.target?.object)
-              }
-              close={() => setFigure(null)}
-            />
-          )}
+          {figure &&
+            (figure.start === "code" || figure.target?.code ? (
+              <CodeDialog
+                initial={figure.target?.code}
+                submit={placeFigure}
+                close={() => setFigure(null)}
+              />
+            ) : (
+              <FigureDialog
+                initial={figure.target?.solid}
+                curve={figure.start === "curve"}
+                submit={placeFigure}
+                close={() => setFigure(null)}
+              />
+            ))}
           {equation && (
             <EquationDialog
               initial={equation.target}

@@ -385,3 +385,23 @@ export function pdfFirstPageImage(bytes) {
     return canvas.toDataURL();
   });
 }
+
+// The words of the first page with their colours, and whether it holds a picture.
+export async function pdfInk(bytes) {
+  return pdfDocument(Uint8Array.from(bytes), async (pdf) => {
+    const page = await pdf.getPage(1);
+    const { fnArray, argsArray } = await page.getOperatorList();
+    let fill;
+    const ink = [];
+    fnArray.forEach((operation, index) => {
+      if (operation === OPS.setFillRGBColor)
+        fill = [...argsArray[index]].map((value) => Math.round(value));
+      if (operation === OPS.showText)
+        ink.push([
+          argsArray[index][0].map((g) => g.unicode ?? "").join(""),
+          fill,
+        ]);
+    });
+    return { ink, picture: fnArray.includes(OPS.paintImageXObject) };
+  });
+}

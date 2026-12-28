@@ -8,12 +8,14 @@ export function hasVectorAnnotations(sheet: DrawingPage) {
         userGroup?: boolean;
         latex?: string;
         solid?: object;
+        code?: object;
       }) =>
         !!(
           object.annotationKind ||
           object.userGroup ||
           object.latex ||
-          object.solid
+          object.solid ||
+          object.code
         ),
     ) ?? false
   );

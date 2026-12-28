@@ -1,0 +1,37 @@
+.command-dialog.code-dialog {
+  width: min(720px, calc(100vw - 28px));
+}
+.code-dialog form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.code-dialog :is(textarea, pre) {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font:
+    14px/1.5 ui-monospace,
+    Menlo,
+    Consolas,
+    "DejaVu Sans Mono",
+    monospace;
+}
+.code-dialog textarea {
+  resize: vertical;
+}
+.code-dialog textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* The preview is paper in both themes, as the listing will be on the sheet. */
+.code-dialog pre {
+  min-height: 72px;
+  max-height: 28dvh;
+  overflow: auto;
+  border-color: var(--line);
+  background: #f6f6f8;
+}

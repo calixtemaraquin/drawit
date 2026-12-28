@@ -34,6 +34,7 @@ export const fr: Record<string, string> = {
   "Center vertically": "Centrer dans la hauteur",
   "Change folder": "Changer de dossier",
   "Choose a folder": "Choisir un dossier",
+  Code: "Code",
   "Commands, books and sheets": "Commandes, carnets et feuilles",
   Contents: "Sommaire",
   "Copying…": "Copie en cours…",
@@ -67,6 +68,7 @@ export const fr: Record<string, string> = {
   "Drawit cannot use this folder. Choose another one.":
     "Drawit ne peut pas utiliser ce dossier. Choisissez-en un autre.",
   "Drawit was updated.": "Drawit a été mis à jour.",
+  "Edit code": "Modifier le code",
   Emoji: "Emoji",
   "Empty the trash": "Vider la corbeille",
   "Every book is in “{folder}”. Last copy: {time}":
@@ -90,6 +92,7 @@ export const fr: Record<string, string> = {
   "In Chrome, Edge and the desktop app, Settings can copy every book to a folder.":
     "Dans Chrome, Edge et l’appli de bureau, les Réglages peuvent copier tous vos carnets dans un dossier.",
   "In your books": "Dans vos carnets",
+  "Insert code": "Insérer du code",
   "Key points": "Points clés",
   "Left-handed mode": "Mode gaucher",
   "Link to a sheet or a book": "Lien vers une feuille ou un carnet",
@@ -110,9 +113,13 @@ export const fr: Record<string, string> = {
   "On a phone or a tablet, the Export menu sends a book or a sheet to another app.":
     "Sur un téléphone ou une tablette, le menu Exporter envoie un carnet ou une feuille à une autre appli.",
   "PDF, exercise or image": "PDF, exercice ou image",
+  "Plain text": "Texte simple",
+  Preview: "Aperçu",
+  "Programming language": "Langage",
   Project: "Projet",
   "Project deleted. Its books are in the trash.":
     "Projet supprimé. Ses carnets sont dans la corbeille.",
+  "Pseudocode (French)": "Pseudo-code",
   "Read aloud": "Lire à voix haute",
   "Read aloud or stop": "Lire à voix haute ou arrêter",
   "Reading aloud": "Lecture à voix haute",
@@ -683,6 +690,7 @@ export const fr: Record<string, string> = {
   "Trace the edges": "Suivre les contours",
   "Trail map": "Carte du sentier",
   "Transparent background": "Fond transparent",
+  "Type or paste your code": "Tapez ou collez votre code",
   Unassigned: "Non attribué",
   Unavailable: "Indisponible",
   Undo: "Annuler",
@@ -692,6 +700,7 @@ export const fr: Record<string, string> = {
   "Unsupported by the PDF font ·": "Non pris en charge par la police PDF ·",
   "Untitled book": "Carnet sans titre",
   "Untitled project": "Projet sans titre",
+  Update: "Mettre à jour",
   "Update available": "Mise à jour disponible",
   "Updating Drawit…": "Mise à jour de Drawit…",
   "Use preset: {name}": "Utiliser le préréglage : {name}",
