@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { pdfFixture } from "../e2e/pdf-fixture.mjs";
 
@@ -73,16 +73,19 @@ test("a second launch leaves the library to the first window", async () => {
 async function pickFolder(app, page, folder) {
   await page.evaluate(() => {
     addEventListener("dragover", (event) => event.preventDefault());
-    addEventListener(
-      "drop",
-      (event) => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const folder = event.dataTransfer.items[0].getAsFileSystemHandle();
-        window.showDirectoryPicker = () => folder;
-      },
-      { capture: true, once: true },
+    // Drawit waits for this drop: it must never write in the previous folder.
+    const folder = new Promise((resolve) =>
+      addEventListener(
+        "drop",
+        (event) => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          resolve(event.dataTransfer.items[0].getAsFileSystemHandle());
+        },
+        { capture: true, once: true },
+      ),
     );
+    window.showDirectoryPicker = () => folder;
   });
   const devtools = await app.context().newCDPSession(page);
   const data = { items: [], files: [folder], dragOperationsMask: 1 };
@@ -93,7 +96,9 @@ async function pickFolder(app, page, folder) {
       y: 300,
       data,
     });
-  return page.evaluate(async () => (await window.showDirectoryPicker()).kind);
+  expect(
+    await page.evaluate(async () => (await window.showDirectoryPicker()).name),
+  ).toBe(basename(folder));
 }
 
 test("keeps copying the books to a folder after a restart", async () => {
@@ -108,7 +113,7 @@ test("keeps copying the books to a folder after a restart", async () => {
     app = await launch();
     let page = await app.firstWindow();
     // Even the home folder can be chosen; it used to close the app.
-    expect(await pickFolder(app, page, homedir())).toBe("directory");
+    await pickFolder(app, page, homedir());
     await pickFolder(app, page, folder);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Choose a folder" }).click();
