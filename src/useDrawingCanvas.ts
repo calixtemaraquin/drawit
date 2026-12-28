@@ -1,4 +1,5 @@
 import type { PdfClipSource } from "./pdfClip";
+import type { CodeBlock } from "./codeObject";
 import type { FigureSettings } from "./solidObjects";
 import { useEffect } from "react";
 import { snapPoint } from "./alignment";
@@ -45,6 +46,7 @@ declare module "fabric" {
     latex?: string;
     equationSize?: number;
     solid?: FigureSettings;
+    code?: CodeBlock;
   }
   interface SerializedObjectProps {
     id?: string;
@@ -56,6 +58,7 @@ declare module "fabric" {
     latex?: string;
     equationSize?: number;
     solid?: FigureSettings;
+    code?: CodeBlock;
   }
 }
 BaseFabricObject.customProperties = [
@@ -68,6 +71,7 @@ BaseFabricObject.customProperties = [
   "latex",
   "equationSize",
   "solid",
+  "code",
   "annotationKind",
   "noteText",
   "userGroup",

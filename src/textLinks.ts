@@ -33,8 +33,3 @@ export function linksOf(object: FabricObject | null) {
     });
   return links;
 }
-
-export const onlyLinks = ({ styles }: Pick<IText, "styles">) =>
-  Object.values(styles ?? {}).every((line) =>
-    Object.values(line).every((style) => "link" in style),
-  );

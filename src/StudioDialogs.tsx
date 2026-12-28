@@ -14,7 +14,10 @@ const HELP_SECTIONS: [string, string[]][] = [
   [t("Annotations"), ANNOTATION_CONTROLS.map(({ id }) => id)],
   [
     t("Insertion"),
-    ["insert-menu", "equation", "table", "table-cell", "figure", "curve"],
+    [
+      ...["insert-menu", "equation", "table", "table-cell", "figure", "curve"],
+      "code",
+    ],
   ],
   [
     t("Editing"),

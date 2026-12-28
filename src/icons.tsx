@@ -75,6 +75,7 @@ import {
   AlignCenterHorizontal,
   AlignEndHorizontal,
   Volume2,
+  CodeXml,
 } from "lucide-react";
 
 const icons = {
@@ -153,6 +154,7 @@ const icons = {
   alignMiddle: AlignCenterHorizontal,
   alignBottom: AlignEndHorizontal,
   speak: Volume2,
+  code: CodeXml,
 };
 export type IconName = keyof typeof icons;
 export function Icon({
