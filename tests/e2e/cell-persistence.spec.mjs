@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { resume } from "./drawing.mjs";
 
 test("preserves the focused table cell when the page is hidden", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await page.keyboard.press("Shift+T");
   await page.getByRole("spinbutton", { name: "Rows" }).press("Enter");
   await page.keyboard.press("c");
@@ -21,7 +22,7 @@ test("preserves the focused table cell when the page is hidden", async ({
   await expect(cell).toHaveCount(0);
   await expect(page.locator(".save-status.saved")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   const canvas = page.locator(".upper-canvas");
   const box = await canvas.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

@@ -44,7 +44,7 @@ test("imports only the pages typed in the picker and opens the first one", async
   await range.press("Enter");
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText("Added 2 PDF sheets.")).toBeVisible();
-  await expect(page.locator(".workspace-caption")).toContainText("course · 2");
+  await expect(page.locator("button.sheet-title")).toContainText("course · 2");
   await expect(button(page, "Sheets 2 / 3")).toBeVisible();
   expect(await bookPages(page)).toEqual([null, 2, 4]);
 });
@@ -78,7 +78,7 @@ test("opens long PDFs with nothing selected and limits each import to 30 pages",
   await expect(range).toHaveValue("38-40");
   await button(dialog, "Import 3 pages").click();
   await expect(page.getByText("Added 3 PDF sheets.")).toBeVisible();
-  await expect(page.locator(".workspace-caption")).toContainText("long · 38");
+  await expect(page.locator("button.sheet-title")).toContainText("long · 38");
   expect(await bookPages(page)).toEqual([null, 38, 39, 40]);
 });
 
@@ -87,10 +87,10 @@ test("cancelling the picker adds nothing", async ({ page }) => {
   const dialog = await pickPdf(page, "draft.pdf", 3);
   await button(dialog, "Cancel").click();
   await expect(dialog).toHaveCount(0);
-  await expect(button(page, "Sheets 1 / 1")).toBeVisible();
+  await expect(page.locator(".sheet-list-item")).toHaveCount(1);
   await page.keyboard.press("Escape");
   const again = await pickPdf(page, "draft.pdf", 3);
   await page.keyboard.press("Escape");
   await expect(again).toHaveCount(0);
-  await expect(button(page, "Sheets 1 / 1")).toBeVisible();
+  await expect(page.locator(".sheet-list-item")).toHaveCount(1);
 });

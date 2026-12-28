@@ -7,6 +7,11 @@
 * {
   box-sizing: border-box;
 }
+kbd,
+textarea,
+select {
+  font-family: inherit;
+}
 body {
   margin: 0;
   overflow: hidden;
@@ -55,130 +60,187 @@ input[type="file"][hidden] {
   display: none;
 }
 .app {
-  position: relative;
   height: 100dvh;
   min-height: 360px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   isolation: isolate;
 }
+.app-main {
+  grid-column: 2;
+  position: relative;
+  min-width: 0;
+}
+.app-main > :is(.app-header, .workspace, .dock-area)[inert] {
+  visibility: hidden;
+}
 .app-header {
-  height: 56px;
+  height: 52px;
   display: flex;
   align-items: center;
-  padding: 0 16px;
-  gap: 8px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  padding: 0 12px 0 16px;
   position: relative;
   z-index: 30;
 }
-.brand {
-  flex-shrink: 0;
+/* The book, then the sheet: both are renamed where they are read. */
+.crumbs {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  padding: 0;
-  background: transparent;
-  text-align: left;
-}
-.brand-symbol {
-  flex: none;
-}
-.app-header .brand-symbol {
-  width: 26px;
-  height: 26px;
-}
-.project-crumb {
-  max-width: min(220px, 18vw);
-  overflow: hidden;
-  padding: 4px 6px;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.project-crumb:hover:not(:disabled) {
-  background: var(--surface-raised);
-  color: var(--ink);
-}
-kbd,
-textarea,
-select {
-  font-family: inherit;
-}
-.project-info {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
   gap: 2px;
+}
+.crumbs :is(.book-title, .sheet-title) {
   min-width: 0;
-}
-.book-path-divider {
-  display: inline-flex;
-  color: var(--control-line);
-  flex: none;
-}
-.book-path-divider svg {
-  width: 16px;
-  height: 16px;
-}
-.project-info .book-title {
-  width: 100%;
-  max-width: min(280px, 26vw);
+  max-width: 260px;
+  height: 32px;
+  padding: 0 6px;
   border: 0;
-  padding: 0;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-  text-align: left;
 }
-button.book-title:hover {
-  text-decoration: underline;
+.crumbs button:hover:not(:disabled) {
+  background: var(--hover);
 }
-input.book-title {
-  box-shadow: inset 0 -1px var(--control-line);
+/* Opening a sheet takes an instant: its name must not blink. */
+.crumbs button:disabled {
+  opacity: 1;
+}
+.crumbs input {
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+.title-field {
+  position: relative;
+  min-width: 0;
+}
+.title-field input {
+  width: 100%;
+}
+.title-field .emoji-picker {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 236px;
+  padding: 6px;
+  background: var(--surface);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
+}
+.emoji-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.emoji-picker button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 19px;
+  line-height: 1;
+}
+.emoji-picker button:hover {
+  background: var(--hover);
+}
+.emoji-picker button[aria-pressed="true"] {
+  background: var(--surface-selected);
+}
+.book-emoji {
+  flex: none;
+  width: 18px;
+  font-size: 15px;
+  line-height: 18px;
+  text-align: center;
+}
+.crumb-divider {
+  color: var(--muted);
 }
 .save-status {
   display: flex;
   align-items: center;
   gap: 5px;
+  margin-left: 6px;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
 }
+.save-status > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .save-status > span:first-child {
   flex: none;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #caa050;
+  background: var(--ink);
 }
 .save-status.saved > span:first-child {
-  background: #61a488;
+  background: var(--control-line);
+}
+.sheet-view,
+.header-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 .header-actions {
-  display: flex;
-  gap: 5px;
-  margin-left: auto;
-  flex-shrink: 0;
+  gap: 4px;
 }
-.header-actions .secondary-button {
+.sheet-count,
+.zoom-value {
+  height: 32px;
+  padding: 0 6px;
+  border-radius: var(--radius);
   background: transparent;
-  border-color: transparent;
-  height: 34px;
-  padding-inline: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.header-actions .secondary-button:hover:not(:disabled) {
-  background: var(--surface-raised);
-  border-color: transparent;
+.zoom-value {
+  min-width: 50px;
+}
+:is(.sheet-count, .zoom-value):hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+.icon-button {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+.icon-button:is(.active, [aria-expanded="true"]) {
+  background: var(--surface-selected);
+  color: var(--ink);
+}
+.menu-anchor {
+  position: relative;
 }
 .primary-button,
 .secondary-button {
@@ -187,78 +249,89 @@ input.book-title {
   justify-content: center;
   gap: 8px;
   height: 36px;
-  padding: 0 16px;
+  padding: 0 14px;
+  border: 1px solid var(--button);
   border-radius: var(--radius);
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
 }
 .primary-button {
   background: var(--button);
   color: var(--on-button);
-  border: 1px solid var(--button);
 }
 .primary-button:hover:not(:disabled) {
   background: var(--button-hover);
 }
 .secondary-button {
   background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
-}
-.secondary-button:hover:not(:disabled) {
-  border-color: var(--control-line);
-  background: var(--surface-raised);
-}
-.library-button {
+  border-color: var(--line);
   color: var(--ink);
 }
-.library-button svg {
-  color: var(--accent);
+.secondary-button:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+.export-button {
+  height: 34px;
+  padding-inline: 11px;
 }
 .full-width {
   width: 100%;
 }
-.export-anchor {
-  position: relative;
-}
-.studio-sidebar {
+/* The dock lies over the bottom of the sheet; only its boxes catch the pen. */
+.dock-area {
   position: absolute;
-  left: 14px;
-  top: 96px;
-  bottom: 65px;
-  width: 248px;
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  inset: 0;
   z-index: 20;
+  pointer-events: none;
 }
-.tool-rail {
-  width: 52px;
-  flex-shrink: 0;
+/* A menu of the dock opens over everything the header leaves on the sheet. */
+.dock-area:has(.popover) {
+  z-index: 31;
+}
+.dock-area > * {
+  pointer-events: auto;
+}
+.dock {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px;
+  gap: 3px;
+  padding: 5px;
   background: var(--surface);
   border-radius: var(--radius-float);
   box-shadow: var(--shadow-float);
 }
+.dock-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--line);
+}
 .tool-button {
   position: relative;
   width: 40px;
-  height: 38px;
-  border-radius: var(--radius);
+  height: 40px;
   display: grid;
   place-items: center;
-  background: transparent;
-  color: var(--muted);
   padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
 }
 .tool-button:hover:not(:disabled) {
-  background: var(--surface-raised);
-  color: var(--ink);
+  background: var(--hover);
+}
+/* Opening a sheet takes an instant: the dock must not blink. */
+.tool-button:disabled {
+  opacity: 1;
+}
+/* An open menu is a place, not a tool: it takes the grey tint. */
+.tool-button[aria-expanded="true"] {
+  background: var(--surface-selected);
 }
 /* The highlighter marks the current tool, and nothing else. */
 .tool-button.selected {
@@ -267,49 +340,44 @@ input.book-title {
 }
 .tool-button.selected:hover:not(:disabled) {
   background: var(--highlight-hover);
-  color: var(--on-highlight);
 }
-/* An open menu is a place, not a tool: it takes the ink tint. */
-.tool-button[aria-expanded="true"]:not(.selected, .settings-toggle) {
-  background: var(--surface-selected);
-  color: var(--accent);
+.tool-button.dock-add {
+  margin-left: 3px;
+  background: var(--button);
+  color: var(--on-button);
 }
-.settings-toggle {
-  color: var(--muted);
+.tool-button.dock-add:hover:not(:disabled) {
+  background: var(--button-hover);
 }
-.settings-toggle:hover:not(:disabled) {
-  color: var(--accent);
+/* The ink in use: its colour and, up to a point, its width. */
+.ink-dot {
+  width: var(--ink-size);
+  height: var(--ink-size);
+  border-radius: 50%;
+  background: var(--ink-colour);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent);
 }
-.tool-block {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.tool-block + .tool-block,
-.tool-rail > .settings-toggle {
-  border-top: 1px solid var(--line);
-  padding-top: 4px;
-}
-/* The only tooltip of a rail button (no native title): it waits for the
+/* The only tooltip of a dock button (no native title): it waits for the
    pointer to settle, and shows at once for the keyboard. */
 .tool-tooltip {
   display: flex;
   visibility: hidden;
   opacity: 0;
   position: absolute;
-  left: 49px;
-  top: 4px;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
   background: var(--tooltip);
   color: #fff;
   border-radius: var(--radius);
-  padding: 7px 12px;
+  padding: 6px 10px;
   font-size: 13px;
   white-space: nowrap;
   box-shadow: var(--shadow-tooltip);
   z-index: 60;
   pointer-events: none;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   transition:
     opacity 0.1s,
     visibility 0s 0.1s;
@@ -331,28 +399,25 @@ kbd {
   font-family: inherit;
 }
 .tool-tooltip kbd {
-  color: #d2ddf1;
+  color: #d3d3da;
   font-size: 12px;
 }
-/* The settings float beside the rail as a card of their own. */
+/* The settings of the tool are a card on the right of the sheet. */
 .tool-settings {
-  width: 182px;
-  max-height: 100%;
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  width: 232px;
+  max-height: calc(100% - 68px);
   overflow-y: auto;
   scrollbar-width: thin;
-  padding: 12px 12px 14px;
+  padding: 14px;
   background: var(--surface);
   border-radius: var(--radius-float);
   box-shadow: var(--shadow-float);
 }
 .tool-settings[hidden] {
   display: none;
-}
-.settings-collapsed .studio-sidebar {
-  width: 52px;
-}
-.settings-collapsed .workspace {
-  left: 80px;
 }
 .settings-title {
   display: flex;

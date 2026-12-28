@@ -1,129 +1,177 @@
+/* A window between a phone and a desk: the names give way before the tools. */
+@media (max-width: 1100px) and (min-width: 701px) {
+  .save-status {
+    max-width: 120px;
+  }
+}
 @media (max-width: 700px) {
   .app {
     --dock-bottom: max(8px, env(safe-area-inset-bottom));
-    --dock-height: 44px;
-    --status-bottom: calc(var(--dock-bottom) + var(--dock-height) + 3px);
-    --settings-bottom: calc(var(--status-bottom) + 35px);
-    --settings-height: 108px;
+    --dock-top: calc(var(--dock-bottom) + 54px);
+    --settings-height: 112px;
   }
   .app-header {
-    height: 58px;
-    gap: 7px;
-    padding: 0 10px;
+    height: 56px;
+    gap: 2px;
+    padding: 0 6px;
   }
-  .brand > span,
-  .book-path-divider,
-  .project-crumb {
-    display: none;
+  .app-header .icon-button {
+    width: 40px;
+    height: 44px;
   }
-  .brand-symbol {
-    width: 24px;
-    height: 24px;
+  /* The book above, its sheet below with the state of the backup. */
+  .crumbs {
+    display: grid;
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
   }
-  .project-info {
-    gap: 3px;
-    min-width: 0;
-    flex: 1 1 0;
-  }
-  .project-info .book-title {
+  .crumbs :is(.book-title, .sheet-title) {
     max-width: 100%;
-    display: block;
-    min-width: 0;
-    width: 100%;
+    height: 24px;
+    padding: 0 4px;
+  }
+  .crumbs .book-title {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .crumbs .sheet-title {
+    color: var(--muted);
     font-size: 12px;
+    font-weight: 500;
+  }
+  .crumbs .secondary-button {
+    grid-column: 1 / -1;
+    height: 30px;
+  }
+  .crumb-divider {
+    display: none;
   }
   .save-status {
-    font-size: 9px;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
+    margin-left: 2px;
+    font-size: 11px;
+  }
+  /* All is well: a tick is enough. Anything else keeps its words. */
+  .save-status.saved > span:first-child {
+    width: auto;
+    height: auto;
+    background: none;
+  }
+  .save-status.saved > span:first-child::before {
+    content: "✓";
+  }
+  .save-status.saved > span:last-child {
+    width: 1px;
+    opacity: 0;
   }
   .header-actions {
-    gap: 5px;
-    flex-shrink: 0;
+    gap: 0;
   }
-  .library-button span {
+  .export-button {
+    width: 40px;
+    height: 44px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+  .export-button span {
     display: none;
+  }
+  /* The page count and the zoom float over the corner of the sheet. */
+  .sheet-view {
+    position: fixed;
+    right: 14px;
+    bottom: calc(var(--dock-top) + 14px);
+    gap: 0;
+    padding: 0 2px;
+    border-radius: var(--radius-float);
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+  }
+  .app:not(.settings-collapsed) .sheet-view {
+    bottom: calc(var(--dock-top) + var(--settings-height) + 20px);
+  }
+  .app-header .sheet-view .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+  .sheet-view :is(.sheet-count, .zoom-value) {
+    height: 36px;
+  }
+  .sheet-notes-list {
+    top: auto;
+    right: auto;
+    left: 0;
+    bottom: 44px;
+  }
+  .workspace,
+  .app:not(.settings-collapsed) .workspace {
+    inset: 56px 8px calc(var(--dock-top) + 6px);
+  }
+  .app:not(.settings-collapsed) .workspace {
+    bottom: calc(var(--dock-top) + var(--settings-height) + 12px);
+  }
+  .dock {
+    left: 8px;
+    right: 8px;
+    bottom: var(--dock-bottom);
+    transform: none;
+    gap: 0;
+    padding: 3px;
+  }
+  .dock .menu-anchor {
+    display: flex;
+    position: static;
+  }
+  .dock > *:not(.dock-divider) {
+    flex: 1;
+    min-width: 0;
+  }
+  .dock-divider {
+    display: none;
+  }
+  .dock .tool-button {
+    width: 100%;
+    height: 44px;
+  }
+  .dock .tool-button.dock-add {
+    margin-left: 2px;
+  }
+  /* No hover on a phone: the hidden tooltips must not widen the page. */
+  .tool-tooltip {
+    display: none;
+  }
+  .shapes-popover,
+  .table-popover {
+    max-height: calc(100dvh - 140px);
+    overflow-y: auto;
+  }
+  .menu-item {
+    min-height: 44px;
+  }
+  .menu-item kbd,
+  .insert-menu kbd {
+    display: none;
+  }
+  .insert-menu li:not(.insert-group) {
+    min-height: 44px;
+  }
+  .toast {
+    bottom: calc(var(--dock-top) + 62px);
+  }
+  .app:not(.settings-collapsed) .toast {
+    bottom: calc(var(--dock-top) + var(--settings-height) + 68px);
   }
   .table-dialog {
     padding: 19px;
   }
-  .tool-settings .table-edit-button {
-    min-width: 135px;
-    width: auto;
-    margin: 0;
-    font-size: 10px;
+  .help-dialog {
+    padding: 17px;
   }
-  .primary-button,
-  .secondary-button {
-    height: 34px;
-    padding: 0 10px;
-    font-size: 10px;
-    gap: 5px;
-  }
-  .header-actions .export-anchor > .primary-button > svg {
-    display: none;
-  }
-  .studio-sidebar,
-  .settings-collapsed .studio-sidebar {
-    top: auto;
-    left: 9px;
-    right: 9px;
-    bottom: var(--dock-bottom);
-    width: auto;
-  }
-  .tool-rail {
-    width: 100%;
-    height: var(--dock-height);
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 3px;
-    gap: 0;
-  }
-  .tool-block {
-    flex-direction: row;
-    align-items: center;
-    gap: 0;
-    flex: 1 1 0;
-  }
-  .tool-block:first-child {
-    flex-grow: 5;
-  }
-  .tool-block:nth-child(3) {
-    flex-grow: 2;
-  }
-  .tool-block + .tool-block,
-  .tool-rail > .settings-toggle {
-    border-top: 0;
-    border-left: 1px solid var(--line);
-    padding: 0 0 0 3px;
-    margin-left: 3px;
-  }
-  .tool-block .tool-button,
-  .tool-block .table-anchor,
-  .tool-rail > .settings-toggle {
-    flex: 1;
-    min-width: 0;
-  }
-  .tool-rail > .settings-toggle {
-    max-width: 40px;
-  }
-  .mobile-table-anchor {
-    display: contents;
-  }
-  .tool-button {
-    width: 100%;
-    height: 36px;
-  }
-  /* No hover on a phone: the hidden tooltips must not widen the page. */
-  .tool-rail .tool-tooltip {
-    display: none;
-  }
+
+  /* The settings become one low card above the dock, without the extras. */
   .tool-settings {
-    position: fixed;
-    left: 9px;
-    right: 9px;
-    bottom: var(--settings-bottom);
+    inset: auto 8px calc(var(--dock-top) + 6px);
     width: auto;
     height: var(--settings-height);
     max-height: none;
@@ -131,50 +179,38 @@
     flex-wrap: wrap;
     align-content: safe center;
     align-items: center;
-    gap: 8px;
-    padding: 8px;
-    border-radius: var(--radius);
-    overflow-y: auto;
-  }
-  .settings-title {
-    min-width: 60px;
+    gap: 8px 12px;
+    padding: 8px 12px;
   }
   .settings-title h1 {
-    font-size: 11px;
+    font-size: 13px;
   }
   .settings-title kbd,
   .brush-preview,
   .size-presets,
   .settings-heading,
-  .custom-color,
-  .smoothing-settings,
   .assist-card p,
   .settings-note,
   .shortcut-tip,
-  .selection-settings {
+  .tool-settings .range-extremes,
+  .tool-settings .custom-color > span {
     display: none;
   }
   .tool-settings .custom-color {
-    display: flex;
     min-width: 25px;
     height: 34px;
     margin: 0;
   }
-  .tool-settings .custom-color > span {
-    display: none;
-  }
   .tool-settings .smoothing-settings {
-    display: block;
     min-width: 110px;
     margin: 0;
     padding: 0;
     border: 0;
   }
-  .tool-settings .smoothing-settings input {
+  .tool-settings .smoothing-settings input,
+  .tool-settings .selection-settings input,
+  .tool-settings > .range-label input {
     margin-bottom: 8px;
-  }
-  .tool-settings .range-extremes {
-    display: none;
   }
   .tool-settings .selection-settings {
     display: flex;
@@ -188,43 +224,31 @@
   .tool-settings .selection-settings .range-label {
     min-width: 100px;
   }
-  .tool-settings .selection-settings input {
-    margin-bottom: 8px;
-  }
   .tool-settings > .range-label {
-    min-width: 105px;
-    width: 105px;
-    font-size: 10px;
+    width: 110px;
+    font-size: 12px;
   }
-  .tool-settings > .range-label input {
-    margin-bottom: 7px;
+  .tool-settings .table-edit-button {
+    width: auto;
+    min-width: 135px;
+    margin: 0;
   }
   .color-palette {
-    min-width: 102px;
-    gap: 8px;
+    min-width: 152px;
+    gap: 6px;
   }
   .swatch {
-    width: 15px;
-    height: 15px;
+    width: 24px;
+    height: 24px;
   }
-  .swatch.selected {
-    outline-offset: 2px;
-  }
-
   .assist-card {
-    margin: 0;
-    padding: 11px 9px;
     min-width: 122px;
-  }
-  .assist-title {
-    font-size: 10px;
-  }
-  .assist-title > svg {
-    width: 13px;
+    margin: 0;
+    padding: 10px;
   }
   .segmented-control {
-    margin: 0;
     min-width: 100px;
+    margin: 0;
   }
   /* On a phone the presets are a row of pen tips; names stay in the labels. */
   .tool-presets {
@@ -246,139 +270,6 @@
   .preset-name,
   .preset-list kbd {
     display: none;
-  }
-  .workspace {
-    left: 9px;
-    right: 9px;
-    top: 61px;
-    bottom: calc(var(--settings-bottom) + var(--settings-height) + 5px);
-  }
-  .settings-collapsed .workspace {
-    left: 9px;
-    bottom: var(--settings-bottom);
-  }
-  .workspace-caption {
-    height: 22px;
-    font-size: 9px;
-  }
-  .sheet-surface {
-    top: 22px;
-    border-radius: var(--radius);
-  }
-  .empty-canvas {
-    justify-content: flex-end;
-    padding: 8px;
-  }
-  .empty-canvas .sheet-start {
-    gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #fff;
-    box-shadow: 0 2px 12px rgb(var(--shadow) / 0.08);
-  }
-  .empty-canvas .sheet-start ul {
-    gap: 4px 14px;
-    min-width: 0;
-    width: 100%;
-  }
-  .empty-canvas h2 {
-    font-size: 20px;
-    text-align: center;
-  }
-  .statusbar {
-    left: 9px;
-    right: 9px;
-    bottom: var(--status-bottom);
-    gap: 5px;
-  }
-  .history-controls {
-    width: auto;
-    gap: 0;
-  }
-  .history-controls .status-divider,
-  .history-controls .icon-button:last-child,
-  .view-controls .status-divider,
-  .view-controls > .icon-button:first-child,
-  .view-controls > .icon-button:last-child,
-  .sheet-picker > span:first-of-type,
-  .sheet-picker > svg {
-    display: none;
-  }
-  .sheet-controls {
-    gap: 0;
-  }
-  .sheet-picker {
-    padding: 0 4px;
-  }
-  .icon-button {
-    width: 27px;
-    height: 30px;
-  }
-  .zoom-value {
-    min-width: 37px;
-    font-size: 9px;
-  }
-  .view-controls {
-    gap: 0;
-  }
-  .sheet-count {
-    font-size: 9px;
-  }
-  .sheets-popover {
-    left: -55px;
-    width: 280px;
-    bottom: 45px;
-    max-height: calc(100dvh - var(--status-bottom) - 55px);
-    overflow-y: auto;
-  }
-  .table-anchor {
-    position: static;
-  }
-  .table-popover {
-    bottom: calc(100% + 36px);
-    left: auto;
-    right: 0;
-    width: min(245px, 100%);
-    max-height: 60dvh;
-    overflow-y: auto;
-  }
-  .toast {
-    bottom: calc(var(--settings-bottom) + 8px);
-    font-size: 10px;
-  }
-  .app:not(.settings-collapsed) .toast {
-    bottom: calc(var(--settings-bottom) + var(--settings-height) + 8px);
-  }
-  .export-popover {
-    top: 44px;
-    width: 266px;
-  }
-  .help-dialog {
-    padding: 17px;
-  }
-}
-@media (max-width: 420px) {
-  .brand > span:last-child {
-    display: none;
-  }
-}
-@media (max-height: 640px) and (min-width: 701px) {
-  .studio-sidebar {
-    top: 85px;
-  }
-  .tool-button {
-    height: 33px;
-  }
-
-  .brush-preview {
-    height: 55px;
-    margin: 10px 0 15px;
-  }
-}
-@media (max-height: 650px) and (max-width: 700px) {
-  .empty-canvas h2 {
-    font-size: 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

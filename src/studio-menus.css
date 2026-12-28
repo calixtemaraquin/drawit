@@ -1,104 +1,3 @@
-.statusbar {
-  position: absolute;
-  bottom: 10px;
-  left: 14px;
-  right: 16px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  z-index: 30;
-}
-.icon-button {
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--muted);
-  padding: 0;
-  flex-shrink: 0;
-}
-.icon-button:hover:not(:disabled) {
-  background: var(--surface-raised);
-  color: var(--accent);
-}
-/* A toggle that is on keeps its ink tint under the pointer. */
-.icon-button.active,
-.icon-button.active:hover:not(:disabled) {
-  background: var(--surface-selected);
-  color: var(--accent);
-}
-/* Each group floats on the desk as its own pill. */
-.history-controls,
-.sheet-controls,
-.view-controls {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line);
-}
-.history-controls {
-  flex-shrink: 0;
-}
-.status-divider {
-  width: 1px;
-  height: 15px;
-  background: var(--line);
-  margin: 0 6px;
-}
-.sheet-controls {
-  position: relative;
-}
-.sheet-picker {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 7px;
-  font-size: 13px;
-  background: transparent;
-  color: var(--ink);
-  border-radius: var(--radius);
-  white-space: nowrap;
-}
-.sheet-picker:hover {
-  background: var(--surface-raised);
-}
-.sheet-count {
-  color: var(--muted);
-  font-size: 12px;
-}
-.canvas-hint {
-  margin: 0 auto;
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.canvas-hint > span {
-  margin: 0 8px;
-}
-.canvas-hint kbd {
-  padding: 2px 5px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.view-controls {
-  margin-left: auto;
-}
-.zoom-value {
-  background: transparent;
-  min-width: 48px;
-  font-size: 12px;
-  color: var(--muted);
-  height: 30px;
-}
 .menu-backdrop {
   position: fixed;
   inset: 0;
@@ -109,41 +8,49 @@
 .popover {
   position: absolute;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 28px rgb(var(--shadow) / 0.13);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
   z-index: 50;
-  padding: 12px;
-  color: var(--muted);
+  padding: 6px;
+  color: var(--ink);
 }
 .popover h2 {
   font-size: 12px;
   font-weight: 600;
   padding: 7px 8px 13px;
 }
-.export-popover {
-  top: 43px;
+.export-popover,
+.more-popover {
+  top: 42px;
   right: 0;
   width: 284px;
   max-height: calc(100dvh - 80px);
   overflow: auto;
 }
+.shapes-popover {
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+}
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
-  text-align: left;
-  padding: 11px 9px;
-  background: transparent;
+  min-height: 38px;
+  padding: 7px 9px;
   border-radius: var(--radius);
-  font-size: 12px;
-  min-height: 36px;
-  color: var(--muted);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
 }
 .menu-item:hover:not(:disabled) {
-  background: var(--surface-raised);
-  color: var(--accent);
+  background: var(--hover);
+}
+.menu-item[aria-pressed="true"] {
+  background: var(--surface-selected);
 }
 .menu-item > svg {
   color: var(--muted);
@@ -162,82 +69,13 @@
 }
 .menu-separator {
   height: 1px;
-  background: var(--surface-raised);
-  margin: 7px 3px;
-}
-.sheets-popover {
-  bottom: 44px;
-  left: 0;
-  width: 300px;
-}
-.sheets-popover h2 {
-  display: flex;
-  justify-content: space-between;
-}
-.sheets-popover h2 > span {
-  font-weight: 400;
-  font-size: 12px;
-  color: var(--muted);
-}
-.sheet-rename {
-  display: block;
-  padding: 3px 8px 11px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.sheet-rename input,
-.sheet-rename select {
-  display: block;
-  width: 100%;
-  height: 34px;
-  margin-top: 7px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 12px;
-}
-.sheet-rename input:focus,
-.sheet-rename select:focus {
-  border-color: var(--accent);
-}
-.sheet-list {
-  max-height: 40dvh;
-  overflow: auto;
-}
-.sheet-list-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: transparent;
-  width: 100%;
-  text-align: left;
-  padding: 12px 9px;
-  font-size: 13px;
-  color: var(--muted);
-  border-radius: var(--radius);
-}
-.sheet-list-item.selected {
-  background: var(--surface-raised);
-  color: var(--accent);
-}
-.sheet-list-item > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sheet-list-item small {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12px;
-}
-.table-anchor {
-  position: relative;
+  background: var(--line);
+  margin: 6px 4px;
 }
 .table-popover {
-  left: 52px;
-  bottom: 0;
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
   width: 260px;
 }
 .table-inputs {
@@ -275,7 +113,7 @@
 }
 .operation-overlay {
   position: absolute;
-  inset: 27px 0 0;
+  inset: 0;
   background: var(--veil);
   display: flex;
   align-items: center;
@@ -295,7 +133,7 @@
 }
 .toast {
   position: fixed;
-  bottom: 67px;
+  bottom: 92px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 120;
@@ -385,89 +223,6 @@
   backdrop-filter: blur(4px);
 }
 
-.sheet-scroll-space {
-  position: relative;
-}
-.sheet-row {
-  position: absolute;
-  inset-inline: 0;
-  display: flex;
-  align-items: center;
-  padding: 3px 2px;
-  gap: 4px;
-  border-radius: var(--radius);
-}
-.sheet-row.selected {
-  background: var(--surface-raised);
-}
-.sheet-row.dragging {
-  opacity: 0.45;
-}
-.sheet-row .sheet-list-item {
-  flex: 1;
-  min-width: 0;
-  padding: 3px;
-  min-height: 56px;
-}
-.sheet-row .sheet-thumbnail {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 78px;
-  height: 48px;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  background: #fff;
-  border-radius: 3px;
-}
-.sheet-thumbnail img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.sheet-reorder,
-.sheet-row-menu {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 38px;
-  flex-shrink: 0;
-  background: transparent;
-  color: var(--muted);
-}
-.sheet-reorder {
-  cursor: grab;
-  touch-action: none;
-}
-.sheet-insertion {
-  position: absolute;
-  inset-inline: 4px;
-  z-index: 1;
-  height: 2px;
-  border-radius: 3px;
-  background: var(--accent);
-  pointer-events: none;
-}
-.sheet-actions,
-.sheet-actions form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.sheet-actions {
-  padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.sheet-actions input {
-  width: 132px;
-}
-.sheet-actions button {
-  padding: 6px;
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-}
-
 .image-export-options {
   margin: 7px 0;
   padding: 0 8px;
@@ -505,4 +260,20 @@
 .image-export-options p {
   line-height: 1.35;
   margin-block: 2px 6px;
+}
+.menu-field {
+  display: grid;
+  gap: 5px;
+  padding: 7px 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.menu-field select {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
 }

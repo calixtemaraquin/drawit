@@ -1,6 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { openAtActualSize, openDrawing, pointer } from "./drawing.mjs";
+import {
+  goHome,
+  insert,
+  openAtActualSize,
+  openDrawing,
+  pointer,
+} from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 export async function key(canvas, shortcut) {
@@ -20,7 +26,7 @@ export async function sweep(
 }
 
 export async function rectangle(page, canvas, start, end) {
-  await page.getByRole("button", { name: "Rectangle (R)" }).click();
+  await page.keyboard.press("r");
   await sweep(canvas, [start, end]);
 }
 
@@ -218,7 +224,7 @@ test("copies between sheets and cuts between books with independent notes and pr
     noteText: "Source note",
   });
 
-  await page.getByRole("button", { name: "Books", exact: true }).click();
+  await goHome(page);
   await page.getByRole("button", { name: "New book", exact: true }).click();
   await page
     .getByPlaceholder("Book name", { exact: true })
@@ -364,11 +370,7 @@ test("warns about unsupported stamp characters while typing and exports a correc
   page,
 }) => {
   const canvas = await openDrawing(page);
-  await page.getByRole("button", { name: "Annotation tools" }).click();
-  await page
-    .getByRole("region", { name: "Annotation tools" })
-    .getByRole("button", { name: "Stamp" })
-    .click();
+  await insert(page, "Stamp");
   const input = page.getByLabel("Stamp text");
   await input.fill("Draft Ω Ω");
   await expect(input).toHaveAttribute("aria-invalid", "true");

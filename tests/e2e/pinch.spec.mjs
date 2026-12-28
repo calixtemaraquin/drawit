@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 import {
+  more,
   openAtActualSize,
   pointer,
   previewIsBlank,
+  resume,
   savedObjects,
 } from "./drawing.mjs";
 
@@ -10,7 +12,7 @@ test("two fingers zoom and pan without committing either touch as ink", async ({
   page,
 }) => {
   const canvas = await openAtActualSize(page);
-  await page.getByRole("button", { name: "Toggle grid" }).click();
+  await more(page, "Toggle grid");
   const second = { pointerId: 2, isPrimary: false };
   await pointer(canvas, "pointerdown", 100, 120);
   await pointer(canvas, "pointermove", 120, 120);
@@ -33,7 +35,7 @@ test("two fingers zoom and pan without committing either touch as ink", async ({
   await expect.poll(() => previewIsBlank(canvas)).toBe(true);
   expect(await savedObjects(page)).toEqual([]);
 
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await pointer(canvas, "pointerdown", 100, 110);
   await pointer(canvas, "pointermove", 140, 150);
   await pointer(canvas, "pointerup", 160, 170);

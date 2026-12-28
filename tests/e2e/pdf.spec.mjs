@@ -5,9 +5,7 @@ test("copies PDF pages, keeps links and text, and aligns annotations after rotat
   page,
 }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.getByRole("button", { name: "Resume drawing" }),
-  ).toBeEnabled();
+  await expect(page.locator(".library-home")).toBeEnabled();
   const result = await page.evaluate(
     async (bytes) =>
       (await import("/tests/e2e/pdf-browser.mjs")).vectorFixture(bytes),
@@ -41,9 +39,7 @@ test("copies PDF pages, keeps links and text, and aligns annotations after rotat
 
 test("places vector annotations on an oversized page", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.getByRole("button", { name: "Resume drawing" }),
-  ).toBeEnabled();
+  await expect(page.locator(".library-home")).toBeEnabled();
   const result = await page.evaluate(
     async (bytes) =>
       (await import("/tests/e2e/pdf-browser.mjs")).largeFixture(bytes),
@@ -57,9 +53,7 @@ test("keeps legacy PDF sheets and free sheets rasterized in a mixed book", async
   page,
 }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.getByRole("button", { name: "Resume drawing" }),
-  ).toBeEnabled();
+  await expect(page.locator(".library-home")).toBeEnabled();
   const result = await page.evaluate(
     async (bytes) =>
       (await import("/tests/e2e/pdf-browser.mjs")).mixedFixture(bytes),
@@ -75,9 +69,7 @@ test("keeps legacy PDF sheets and free sheets rasterized in a mixed book", async
 test("exports a 30-page source in order", async ({ page }) => {
   test.setTimeout(90000);
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.getByRole("button", { name: "Resume drawing" }),
-  ).toBeEnabled();
+  await expect(page.locator(".library-home")).toBeEnabled();
   const result = await page.evaluate(
     async (bytes) =>
       (await import("/tests/e2e/pdf-browser.mjs")).manyPages(bytes),

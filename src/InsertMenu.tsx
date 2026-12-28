@@ -1,10 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./icons";
 import { t } from "./i18n";
 import "./insert-menu.css";
 
 export type InsertItem = {
   id: string;
+  // The title above the items of one kind; a search drops the titles.
+  group: string;
   label: string;
   icon: IconName;
   hint?: string;
@@ -18,11 +20,14 @@ const normalize = (text: string) =>
 // A small menu opened with "/" at the pointer, like a slash command.
 export function InsertMenu({
   at,
+  above,
   typing,
   items,
   close,
 }: {
   at: { x: number; y: number };
+  // Opened from a button: the menu sits above it, wherever things land.
+  above?: { x: number; y: number };
   // Puts the cursor in the search field, ready to filter.
   typing: boolean;
   items: InsertItem[];
@@ -49,11 +54,12 @@ export function InsertMenu({
     const node = panel.current;
     if (!node) return;
     const { width, height } = node.getBoundingClientRect();
+    const { x, y } = above ?? at;
     setPosition({
-      x: Math.max(8, Math.min(at.x, innerWidth - width - 8)),
-      y: at.y + height + 8 > innerHeight ? Math.max(8, at.y - height) : at.y,
+      x: Math.max(8, Math.min(x, innerWidth - width - 8)),
+      y: above || y + height + 8 > innerHeight ? Math.max(8, y - height) : y,
     });
-  }, [at]);
+  }, [above, at]);
 
   useLayoutEffect(() => {
     if (!typing) panel.current?.focus();
@@ -116,19 +122,25 @@ export function InsertMenu({
         />
         <ul id={`${id}-list`} role="listbox" aria-label={t("Insert")}>
           {matches.map((item, index) => (
-            <li
-              key={item.id}
-              ref={index === current ? selected : undefined}
-              id={`${id}-${item.id}`}
-              role="option"
-              aria-selected={index === current}
-              onPointerMove={() => setActive(index)}
-              onClick={() => run(item)}
-            >
-              <Icon name={item.icon} size={18} />
-              <span>{item.label}</span>
-              {item.hint && <kbd>{item.hint}</kbd>}
-            </li>
+            <Fragment key={item.id}>
+              {!words.length && item.group !== matches[index - 1]?.group && (
+                <li className="insert-group" role="presentation">
+                  {item.group}
+                </li>
+              )}
+              <li
+                ref={index === current ? selected : undefined}
+                id={`${id}-${item.id}`}
+                role="option"
+                aria-selected={index === current}
+                onPointerMove={() => setActive(index)}
+                onClick={() => run(item)}
+              >
+                <Icon name={item.icon} size={18} />
+                <span>{item.label}</span>
+                {item.hint && <kbd>{item.hint}</kbd>}
+              </li>
+            </Fragment>
           ))}
           {!matches.length && (
             <li className="insert-empty" role="presentation">

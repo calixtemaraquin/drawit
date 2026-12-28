@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { confirmPdfPages, downloadDrawing, openDrawing } from "./drawing.mjs";
+import {
+  confirmPdfPages,
+  downloadDrawing,
+  openDrawing,
+  resume,
+} from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -23,7 +28,7 @@ test("clips a PDF region onto the current sheet, undoes the insert and reopens i
   page,
 }) => {
   await openDrawing(page);
-  await expect(button(page, "Sheets 1 / 1")).toBeEnabled();
+  await expect(page.locator(".sheet-list-item")).toHaveCount(1);
   await page.getByTestId("import-file").setInputFiles({
     name: "worksheet.pdf",
     mimeType: "application/pdf",
@@ -85,7 +90,7 @@ test("clips a PDF region onto the current sheet, undoes the insert and reopens i
   );
   await expect(page.getByText("Saved on this device")).toBeVisible();
   await page.reload();
-  await button(page, "Resume drawing").click();
+  await resume(page);
   expect((await savedBook(page)).pages[0].json.objects[0].pdfClip).toEqual(
     image.pdfClip,
   );

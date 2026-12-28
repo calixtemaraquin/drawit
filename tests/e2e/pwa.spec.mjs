@@ -6,7 +6,7 @@ import metadata from "../../package.json" with { type: "json" };
 
 const server = "http://127.0.0.1:5211";
 const scope = () => `${server}/${randomUUID()}/`;
-const resume = (page) => page.getByRole("button", { name: "Resume drawing" });
+const resume = (page) => page.locator(".book-pick").first();
 const release = (page) => page.locator('meta[name="drawit-test-release"]');
 async function renameBook(page, value) {
   await page.locator("button.book-title").click();
@@ -63,7 +63,7 @@ test("installs the production app and imports a PDF, draws and saves after an of
   expect(await savedObjects(page)).toHaveLength(1);
   await page.reload();
   await resume(page).click();
-  await expect(page.locator(".workspace-caption")).toContainText("offline · 1");
+  await expect(page.locator("button.sheet-title")).toContainText("offline · 1");
   expect(await savedObjects(page)).toHaveLength(1);
   const cacheEnd = await page.evaluate(async () => {
     const cache = await caches.open((await caches.keys())[0]);
@@ -223,7 +223,7 @@ test("uses the Drawit mark in the library and every installation icon", async ({
   page,
 }) => {
   await page.goto(scope());
-  const brand = page.locator(".library-wordmark img");
+  const brand = page.locator(".wordmark img");
   await expect(brand).toBeVisible();
   const marks = await brand.evaluate(async (brand) => {
     const manifest = await (

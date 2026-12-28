@@ -1,17 +1,16 @@
 import { expect, test } from "@playwright/test";
 import {
   downloadDrawing,
+  more,
   openAtActualSize,
   openDrawing,
   renderPdfFirstPage,
 } from "./drawing.mjs";
 
 const surface = (page) => page.locator(".sheet-surface");
-const alignmentSettings = (page) =>
-  page.getByRole("button", { name: "Alignment settings", exact: true });
 const alignmentDialog = (page) =>
   page.getByRole("dialog", { name: "Alignment settings" });
-const toggleGrid = (page) => page.getByRole("button", { name: "Toggle grid" });
+const toggleGrid = (page) => more(page, "Toggle grid");
 const closeSettings = (page) =>
   page.getByRole("button", { name: "Close alignment settings" }).click();
 const sheetGuides = (page) => page.locator(".alignment-overlay > .sheet-guide");
@@ -30,19 +29,19 @@ test("grid display stays separate from snapping shapes, lines, arrows, stamps an
   page,
 }) => {
   const canvas = await openAtActualSize(page);
-  await alignmentSettings(page).click();
+  await more(page, "Alignment settings");
   await alignmentDialog(page).getByLabel("Grid spacing (px)").fill("40");
   await alignmentDialog(page).getByLabel("Snap to grid").check();
   await alignmentDialog(page).getByLabel("Smart alignment guides").uncheck();
   await closeSettings(page);
-  await toggleGrid(page).click();
+  await toggleGrid(page);
   await expect(surface(page)).toHaveCSS("background-size", "40px 40px");
   const gridOffset = await surface(page).evaluate((node) => {
     const style = getComputedStyle(node, "::after");
     return [style.left, style.top];
   });
   expect(gridOffset).toEqual(["-20px", "-20px"]);
-  await toggleGrid(page).click();
+  await toggleGrid(page);
   await expect(surface(page)).not.toHaveClass(/paper-grid/);
 
   await page.keyboard.press("r");
@@ -61,10 +60,10 @@ test("grid display stays separate from snapping shapes, lines, arrows, stamps an
   await search.press("Enter");
   await canvas.click({ position: { x: 470, y: 339 } });
 
-  await alignmentSettings(page).click();
+  await more(page, "Alignment settings");
   await alignmentDialog(page).getByLabel("Snap to grid").uncheck();
   await closeSettings(page);
-  await toggleGrid(page).click();
+  await toggleGrid(page);
   await page.keyboard.press("r");
   await drag(page, canvas, [496, 76], [550, 134]);
 
@@ -126,7 +125,7 @@ test("rulers track zoom, guides remain per sheet after reload and PNG and PDF ex
   const beforePng = await downloadDrawing(page, "Current sheet as PNG");
   const beforePdf = await downloadDrawing(page, /^Book as PDF/);
 
-  await alignmentSettings(page).click();
+  await more(page, "Alignment settings");
   await alignmentDialog(page).getByLabel("Show rulers").check();
   await closeSettings(page);
   const horizontal = page.getByRole("group", { name: "Horizontal ruler (px)" });
@@ -164,7 +163,7 @@ test("rulers track zoom, guides remain per sheet after reload and PNG and PDF ex
   await page.mouse.up();
   await expect(horizontalGuide).toHaveAttribute("data-value", "220");
 
-  await page.getByRole("button", { name: "Zoom in" }).click();
+  await more(page, "Zoom in");
   await expect(tick).not.toHaveCSS("left", "200px");
   await expect(horizontalGuide).not.toHaveCSS("top", "220px");
   const portable = await book(page);
@@ -175,7 +174,7 @@ test("rulers track zoom, guides remain per sheet after reload and PNG and PDF ex
   expect(portable.pages[0].json.objects).toHaveLength(1);
   for (const object of portable.pages[0].json.objects)
     expect(JSON.stringify(object)).not.toContain("guide");
-  await toggleGrid(page).click();
+  await toggleGrid(page);
   expect(await downloadDrawing(page, "Current sheet as PNG")).toEqual(
     beforePng,
   );
@@ -198,7 +197,7 @@ test("rulers track zoom, guides remain per sheet after reload and PNG and PDF ex
     .getByRole("button", { name: "Move vertical guide at 160 px" })
     .press("Delete");
   await expect(sheetGuides(page)).toHaveCount(1);
-  await alignmentSettings(page).click();
+  await more(page, "Alignment settings");
   await alignmentDialog(page)
     .getByRole("button", { name: "Remove horizontal guide at 220 px" })
     .click();

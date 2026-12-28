@@ -6,6 +6,7 @@ import {
   downloadDrawing,
   openDrawing,
   pointer,
+  resume,
 } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
@@ -31,7 +32,7 @@ test("opens imported PDF sheets, keeps the current drawing and its text, and ret
   });
   await confirmPdfPages(page);
   await expect(page.getByText("Added 2 PDF sheets.")).toBeVisible();
-  const caption = page.locator(".workspace-caption");
+  const caption = page.locator("button.sheet-title");
   await expect(caption).toContainText("notes · 1");
   await expect(
     page.getByRole("button", { name: "Sheets 2 / 3" }),
@@ -56,7 +57,7 @@ test("opens imported PDF sheets, keeps the current drawing and its text, and ret
   await expect(page.getByText("Saved on this device")).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   const reloaded = await book();
   expect(reloaded.activePage).toBe(sheet.id);
   expect(reloaded.pages[0].json.objects).toEqual(sheet.json.objects);
@@ -92,10 +93,7 @@ test("shows PDF export modes and reopens the portable original", async ({
   ).toBeVisible();
   await exportButton.click();
   await page.getByRole("button", { name: "Previous sheet" }).click();
-  await page.getByRole("button", { name: "Sheets 1 / 3" }).click();
-  await page
-    .getByRole("button", { name: "Delete this sheet", exact: true })
-    .click();
+  await page.keyboard.press("Control+Shift+Backspace");
   await expect(
     page.getByRole("button", { name: "Sheets 1 / 2" }),
   ).toBeVisible();
@@ -150,10 +148,7 @@ test("reimports and reloads a 30-page PDF book in both portable formats", async 
     page.getByRole("button", { name: "Sheets 2 / 31" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Previous sheet" }).click();
-  await page.getByRole("button", { name: "Sheets 1 / 31" }).click();
-  await page
-    .getByRole("button", { name: "Delete this sheet", exact: true })
-    .click();
+  await page.keyboard.press("Control+Shift+Backspace");
   await expect(
     page.getByRole("button", { name: "Sheets 1 / 30" }),
   ).toBeVisible();
@@ -187,9 +182,8 @@ test("reimports and reloads a 30-page PDF book in both portable formats", async 
       timeout: 12000,
     });
     await page.reload();
-    await page.getByRole("button", { name: "Resume drawing" }).click();
+    await resume(page);
     await expect(page.locator("button.book-title")).toHaveText(name);
-    await page.getByRole("button", { name: "Sheets 1 / 30" }).click();
     const list = page.locator(".sheet-list");
     await list.evaluate((element) => {
       element.scrollTop = element.scrollHeight;

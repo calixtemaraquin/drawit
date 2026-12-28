@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PDFDocument, rgb } from "pdf-lib";
-import { openDrawing } from "./drawing.mjs";
+import { openDrawing, resume } from "./drawing.mjs";
 
 test.use({ deviceScaleFactor: 2 });
 
@@ -104,7 +104,7 @@ test("eyedropper samples the rendered PDF at Retina scale and remembers the colo
   ).toBeVisible();
 
   await key(canvas, "b");
-  await eyedropper.click();
+  await key(canvas, "i");
   await page.mouse.click(x, y);
   await expect(
     page.getByRole("button", { name: "Pencil (B)" }),
@@ -112,7 +112,7 @@ test("eyedropper samples the rendered PDF at Retina scale and remembers the colo
   await expect(color(page)).toHaveValue(expected);
   await savedPreferences(page, { recent: [expected] });
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await page.getByRole("button", { name: "Show tool settings" }).click();
   await expect(
     panel(page).getByRole("button", { name: `Recent color ${expected}` }),
@@ -179,7 +179,7 @@ test("creates, edits, applies and deletes presets by name and number across relo
     ],
   });
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await page.getByRole("button", { name: "Show tool settings" }).click();
   await key(canvas, "3");
   await expect(

@@ -1,27 +1,5 @@
-.annotation-popover button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 7px 9px;
-  text-align: left;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--ink);
-}
-.annotation-popover button:hover,
 .sheet-notes-list button:hover {
-  background: var(--surface-raised);
-}
-.annotation-popover button[aria-pressed="true"] {
-  background: var(--surface-selected);
-  font-weight: 650;
-}
-.annotation-popover button[aria-pressed="true"] svg {
-  color: var(--accent);
-}
-.annotation-popover kbd {
-  margin-left: auto;
+  background: var(--hover);
 }
 .annotation-settings,
 .annotation-settings > label:not(.range-label, .custom-color) {
@@ -39,19 +17,9 @@
   width: 100%;
   min-width: 0;
 }
-.sheet-caption-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  align-self: center;
-}
 .sheet-notes {
   position: relative;
   z-index: 6;
-}
-.sheet-notes > button {
-  width: 26px;
-  height: 24px;
 }
 .sheet-notes-list,
 .sheet-note-editor {
@@ -69,7 +37,7 @@
 }
 .sheet-notes-list {
   right: 0;
-  top: 28px;
+  top: 40px;
   overflow: auto;
   max-height: 250px;
 }

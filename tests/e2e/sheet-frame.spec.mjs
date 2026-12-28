@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { downloadDrawing, openDrawing, pointer } from "./drawing.mjs";
+import { downloadDrawing, more, openDrawing, pointer } from "./drawing.mjs";
 
 async function pixels(page, bytes, points) {
   return page.evaluate(
@@ -29,7 +29,7 @@ test("keeps the workspace uniformly white at lower zoom in dark mode and preserv
   await page.emulateMedia({ colorScheme: "dark" });
   const canvas = await openDrawing(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("button", { name: "Zoom out" }).click();
+  await more(page, "Zoom out");
   const stage = page.locator(".sheet-surface");
   const { width, height } = await stage.boundingBox();
   const row = Array.from({ length: Math.floor(width) - 4 }, (_, x) => [
@@ -51,8 +51,8 @@ test("keeps the workspace uniformly white at lower zoom in dark mode and preserv
     ]),
   ).toEqual([white, white]);
   const replay = await replayPixels(page);
-  await page.getByRole("button", { name: "Zoom in" }).click();
-  await page.getByRole("button", { name: "Toggle grid" }).click();
+  await more(page, "Zoom in");
+  await more(page, "Toggle grid");
   expect(await downloadDrawing(page, "Current sheet as PNG")).toEqual(png);
   expect(await replayPixels(page)).toBe(replay);
 });

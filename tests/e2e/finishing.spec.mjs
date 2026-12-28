@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { downloadDrawing, openDrawing, pointer } from "./drawing.mjs";
+import {
+  downloadDrawing,
+  goHome,
+  openDrawing,
+  pointer,
+  resume,
+} from "./drawing.mjs";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const dimensions = async (page) => {
@@ -20,26 +26,25 @@ test("starts at 50 percent or more on a phone and preserves the sizes of existin
   expect(existing[0]).toMatchObject({ width: 1600, height: 1000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  await button(page, "Resume drawing").click();
+  await resume(page);
   const zoom = page.locator(".zoom-value");
   await expect.poll(async () => parseInt(await zoom.innerText(), 10)).toBe(50);
-  const stage = page.locator(".sheet-surface");
-  const card = page.locator(".empty-canvas .sheet-start");
-  await expect(card).toBeVisible();
-  const stageBox = await stage.boundingBox();
-  const cardBox = await card.boundingBox();
-  expect(cardBox.height).toBeLessThan(stageBox.height / 3);
-  expect(cardBox.y).toBeGreaterThan(stageBox.y + stageBox.height / 2);
-  const newSheet = card.getByRole("button", { name: "New sheet" });
-  await newSheet.click();
+  // Keyboard shortcuts are no help on a phone.
+  await expect(page.getByText("Start drawing")).toBeVisible();
+  await expect(page.getByLabel("Drawing shortcuts")).toBeHidden();
+  const newSheet = async () => {
+    await button(page, "Show sidebar").click();
+    await button(page, "New sheet").click();
+  };
+  await newSheet();
   await expect(button(page, "Sheets 2 / 2")).toBeEnabled();
   const portrait = (await dimensions(page))[1];
   expect(portrait).toMatchObject({ width: 1000, height: 1600 });
   await expect.poll(async () => parseInt(await zoom.innerText(), 10)).toBe(50);
-  await button(page, "Sheets 2 / 2").click();
+  await button(page, "More options").click();
   await page.getByLabel("New sheet size").selectOption("a4");
   await page.keyboard.press("Escape");
-  await newSheet.click();
+  await newSheet();
   await expect(button(page, "Sheets 3 / 3")).toBeEnabled();
   const sheets = await dimensions(page);
   expect(sheets.slice(0, 2)).toEqual([...existing, portrait]);
@@ -49,7 +54,7 @@ test("starts at 50 percent or more on a phone and preserves the sizes of existin
     .toBeGreaterThan(50);
   await expect(page.getByText("Saved on this device")).toBeVisible();
   await page.reload();
-  await button(page, "Resume drawing").click();
+  await resume(page);
   expect(await dimensions(page)).toEqual(sheets);
 });
 
@@ -62,7 +67,7 @@ test("renames on Enter, cancels on Escape and numbers unnamed books", async ({
   await expect(title).toHaveText("Untitled book");
 
   async function createUnnamedBook() {
-    await button(page, "Books").click();
+    await goHome(page);
     await button(page, "New book").click();
     await button(page, "Create book").click();
     await expect(title).toBeEnabled();
@@ -107,19 +112,13 @@ test("library shows the last edited sheet and keeps its modification date when b
   await page.clock.setFixedTime(new Date("2026-11-26T12:00:00Z"));
   await button(page, "Previous sheet").click();
   await expect(button(page, "Sheets 1 / 2")).toBeEnabled();
-  await button(page, "Drawit library").click();
+  await goHome(page);
 
   async function checkCover() {
     const pick = button(page, "Open Untitled book");
     const picture = pick.getByRole("img", { name: "Preview of Sheet 2" });
     await expect(picture).toBeVisible();
-    // The book is a coloured notebook: a cover colour and a spine shadow.
-    const cover = pick.locator(".cover-sheet");
-    await expect(cover).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(cover).not.toHaveCSS("box-shadow", "none");
-    // The book is a stack of paper: the sheet casts the shadow and a second
-    // sheet peeks out behind it when the book has several.
-    await expect(picture).not.toHaveCSS("box-shadow", "none");
+    // A second sheet peeks out behind the picture when the book has several.
     await expect(pick.locator(".cover-sheet")).toHaveAttribute(
       "data-stack",
       "true",
@@ -130,18 +129,12 @@ test("library shows the last edited sheet and keeps its modification date when b
     );
   }
 
-  // The display heading scales between 34 and 48 px with the window.
-  const headingSize = await page
-    .getByRole("heading", { name: "Library" })
-    .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-  expect(headingSize).toBeGreaterThanOrEqual(34);
-  expect(headingSize).toBeLessThanOrEqual(48);
   await checkCover();
   await page.reload();
   await checkCover();
   await button(page, "New book").click();
   await button(page, "Create book").click();
   await expect(page.locator("button.book-title")).toHaveText("Untitled book 2");
-  await button(page, "Drawit library").click();
+  await goHome(page);
   await checkCover();
 });

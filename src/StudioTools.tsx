@@ -1,12 +1,5 @@
-import {
-  useStudioAnnotations,
-  useStudioTools,
-  useStudioBooks,
-  useStudioSelection,
-} from "./studioContexts";
-import { memo } from "react";
-import { useMobileLayout } from "./mobileLayout";
-import { Icon, type IconName } from "./icons";
+import { memo, type CSSProperties } from "react";
+import { Icon } from "./icons";
 import {
   ANNOTATION_CONTROLS,
   TOOLS,
@@ -15,13 +8,24 @@ import {
   type StudioScreen,
   type ToggleMenu,
 } from "./studioControls";
+import {
+  useStudioBooks,
+  useStudioSelection,
+  useStudioTools,
+} from "./studioContexts";
 import { StudioToolSettings } from "./StudioToolSettings";
+import type { Tool } from "./useDrawing";
 import { t } from "./i18n";
 
-const drawingTools = TOOLS.slice(0, 5);
-const shapeTools = TOOLS.slice(5, 8);
-const readingTools = TOOLS.slice(8);
 type ToolItem = (typeof TOOLS | typeof ANNOTATION_CONTROLS)[number];
+const all: ToolItem[] = [...TOOLS, ...ANNOTATION_CONTROLS];
+const pick = (...ids: Tool[]) =>
+  ids.map((id) => all.find((item) => item.id === id)!);
+const drawing = pick("select", "pencil", "marker", "eraser");
+const shapes = pick("rectangle", "ellipse", "line", "arrow");
+const [text] = pick("text");
+const docked = [...drawing, ...shapes, text];
+const coloured: Tool[] = ["pencil", "marker", ...shapes.map(({ id }) => id)];
 
 export const StudioTools = memo(function StudioTools({
   screen,
@@ -35,6 +39,7 @@ export const StudioTools = memo(function StudioTools({
   settingsCollapsed,
   setSettingsCollapsed,
   openTableEditor,
+  openInsert,
   shortcut,
 }: {
   screen: StudioScreen;
@@ -48,218 +53,139 @@ export const StudioTools = memo(function StudioTools({
   settingsCollapsed: boolean;
   setSettingsCollapsed: Setter<boolean>;
   openTableEditor: () => void;
+  openInsert: (typing: boolean, button?: HTMLElement) => void;
   shortcut: (id: string) => string;
 }) {
-  const annotations = useStudioAnnotations();
   const tools = useStudioTools();
-  const bookState = useStudioBooks();
+  const { loading } = useStudioBooks();
   const selection = useStudioSelection();
-  const mobile = useMobileLayout();
   const title = (label: string, id: string) =>
     shortcut(id) ? `${label} (${shortcut(id)})` : label;
+  const current = all.find((item) => item.id === tools.tool);
+  const shape = shapes.find((item) => item === current);
   function choose(item: ToolItem) {
     tools.setTool(item.id);
     setMenu(null);
-    if (
-      ANNOTATION_CONTROLS.some((tool) => tool.id === item.id) &&
-      item.id !== "note"
-    )
-      setSettingsCollapsed(false);
-    if (item.id === "signature" && !annotations.signature.length)
-      annotations.setSignatureOpen(true);
   }
-  function direct(item: ToolItem) {
-    const label = title(item.label, item.id);
-    return (
-      <button
-        key={item.id}
-        className={`tool-button ${tools.tool === item.id ? "selected" : ""}`}
-        aria-label={label}
-        aria-pressed={tools.tool === item.id}
-        disabled={bookState.loading}
-        onClick={() => choose(item)}
-      >
-        <Icon name={item.icon} />
-        <span className="tool-tooltip">
-          {item.label} {shortcut(item.id) && <kbd>{shortcut(item.id)}</kbd>}
-        </span>
-      </button>
-    );
-  }
-  function toolMenu(
-    id: "annotations" | "shapes" | "reading",
-    label: string,
-    icon: IconName,
-    items: readonly ToolItem[],
-  ) {
-    const active = items.find((item) => item.id === tools.tool);
-    const hint = active ? title(active.label, active.id) : label;
-    return (
-      <div className="table-anchor">
-        <button
-          className={`tool-button ${active ? "selected" : ""}`}
-          aria-label={label}
-          aria-describedby={`${id}-hint`}
-          aria-expanded={menu === id}
-          onClick={() => toggleMenu(id)}
-          disabled={bookState.loading}
-        >
-          <Icon name={active?.icon ?? icon} />
-          <span className="tool-tooltip" id={`${id}-hint`}>
-            {hint}
-          </span>
-        </button>
-        {menu === id && (
-          <section
-            className="popover table-popover annotation-popover"
-            aria-label={label}
-          >
-            {items.map((item) => (
-              <button
-                key={item.id}
-                title={title(item.label, item.id)}
-                aria-pressed={tools.tool === item.id}
-                onClick={() => choose(item)}
-              >
-                <Icon name={item.icon} size={18} />
-                {item.label}
-                {shortcut(item.id) && <kbd>{shortcut(item.id)}</kbd>}
-              </button>
-            ))}
-            {id === "reading" && (
-              <button
-                title={title(t("Insert table"), "table")}
-                onClick={() => setMenu("table")}
-              >
-                <Icon name="table" size={18} />
-                {t("Insert table")}{" "}
-                {shortcut("table") && <kbd>{shortcut("table")}</kbd>}
-              </button>
-            )}
-          </section>
-        )}
-      </div>
-    );
-  }
-  return (
-    <aside
-      className="studio-sidebar"
-      aria-label={t("Tools and settings")}
-      inert={screen !== "book"}
+  const direct = (item: ToolItem) => (
+    <button
+      key={item.id}
+      className={`tool-button ${item === current ? "selected" : ""}`}
+      aria-label={title(item.label, item.id)}
+      aria-pressed={item === current}
+      disabled={loading}
+      onClick={() => choose(item)}
     >
-      <div
-        className="tool-rail"
-        role="toolbar"
-        aria-label={t("Drawing tools")}
-        aria-orientation={mobile ? "horizontal" : "vertical"}
-      >
-        <div className="tool-block" role="group" aria-label={t("Drawing")}>
-          {drawingTools.map(direct)}
-        </div>
-        <div
-          className="tool-block"
-          role="group"
-          aria-label={t("Shapes and text")}
+      <Icon name={item.icon} />
+      <span className="tool-tooltip">
+        {item.label} {shortcut(item.id) && <kbd>{shortcut(item.id)}</kbd>}
+      </span>
+    </button>
+  );
+  const settingsLabel = settingsCollapsed
+    ? t("Show tool settings")
+    : t("Hide tool settings");
+  return (
+    <div className="dock-area" inert={screen !== "book"}>
+      <StudioToolSettings
+        settingsCollapsed={settingsCollapsed}
+        shortcut={shortcut}
+        openTableEditor={openTableEditor}
+      />
+      {menu === "table" && (
+        <form
+          className="popover table-popover"
+          role="region"
+          aria-label={t("Insert table")}
+          onSubmit={(event) => {
+            event.preventDefault();
+            selection.addTable(rows, columns);
+            setMenu(null);
+          }}
         >
-          {mobile
-            ? toolMenu("shapes", t("Shapes and text"), "shapes", shapeTools)
-            : shapeTools.map(direct)}
-        </div>
-        <div
-          className="tool-block"
-          role="group"
-          aria-label={t("Annotations and reading")}
-        >
-          {toolMenu(
-            "annotations",
-            t("Annotation tools"),
-            "annotations",
-            ANNOTATION_CONTROLS,
-          )}
-          {mobile
-            ? toolMenu(
-                "reading",
-                t("Reading and tables"),
-                "books",
-                readingTools,
-              )
-            : readingTools.map(direct)}
-          <div className={mobile ? "mobile-table-anchor" : "table-anchor"}>
-            {!mobile && (
-              <button
-                type="button"
-                className="tool-button"
-                aria-label={t("Insert table")}
-                aria-expanded={menu === "table"}
-                onClick={() => toggleMenu("table")}
-                disabled={bookState.loading}
-              >
-                <Icon name="table" size={20} />
-                <span className="tool-tooltip">
-                  {title(t("Insert table"), "table")}
-                </span>
-              </button>
-            )}
-            {menu === "table" && (
-              <form
-                className="popover table-popover"
-                role="region"
-                aria-label={t("Insert table")}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  selection.addTable(rows, columns);
-                  setMenu(null);
-                }}
-              >
-                <h2>{t("Insert table")}</h2>
-                <div className="table-inputs">
-                  <label>
-                    {t("Rows")}
-                    <input
-                      type="number"
-                      min="1"
-                      max="12"
-                      value={rows}
-                      onChange={(e) =>
-                        setRows(
-                          Math.max(
-                            1,
-                            Math.min(12, Number(e.target.value) || 1),
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <label>
-                    {t("Columns")}
-                    <input
-                      type="number"
-                      min="1"
-                      max="8"
-                      value={columns}
-                      onChange={(e) =>
-                        setColumns(
-                          Math.max(1, Math.min(8, Number(e.target.value) || 1)),
-                        )
-                      }
-                    />
-                  </label>
-                </div>
-                <div
-                  className="table-preview"
-                  style={{ gridTemplateColumns: `repeat(${columns},1fr)` }}
-                >
-                  {Array.from({ length: rows * columns }, (_, i) => (
-                    <span key={i} />
-                  ))}
-                </div>
-                <button className="primary-button full-width" type="submit">
-                  {t("Insert table")}
-                </button>
-              </form>
-            )}
+          <h2>{t("Insert table")}</h2>
+          <div className="table-inputs">
+            <label>
+              {t("Rows")}
+              <input
+                type="number"
+                min="1"
+                max="12"
+                value={rows}
+                onChange={(e) =>
+                  setRows(
+                    Math.max(1, Math.min(12, Number(e.target.value) || 1)),
+                  )
+                }
+              />
+            </label>
+            <label>
+              {t("Columns")}
+              <input
+                type="number"
+                min="1"
+                max="8"
+                value={columns}
+                onChange={(e) =>
+                  setColumns(
+                    Math.max(1, Math.min(8, Number(e.target.value) || 1)),
+                  )
+                }
+              />
+            </label>
           </div>
+          <div
+            className="table-preview"
+            style={{ gridTemplateColumns: `repeat(${columns},1fr)` }}
+          >
+            {Array.from({ length: rows * columns }, (_, i) => (
+              <span key={i} />
+            ))}
+          </div>
+          <button className="primary-button full-width" type="submit">
+            {t("Insert table")}
+          </button>
+        </form>
+      )}
+      <div className="dock" role="toolbar" aria-label={t("Drawing tools")}>
+        {drawing.map(direct)}
+        <div className="menu-anchor">
+          <button
+            className={`tool-button ${shape ? "selected" : ""}`}
+            aria-label={t("Shapes")}
+            aria-describedby="shapes-hint"
+            aria-expanded={menu === "shapes"}
+            onClick={() => toggleMenu("shapes")}
+            disabled={loading}
+          >
+            <Icon name={shape?.icon ?? "shapes"} />
+            <span className="tool-tooltip" id="shapes-hint">
+              {shape ? title(shape.label, shape.id) : t("Shapes")}
+            </span>
+          </button>
+          {menu === "shapes" && (
+            <section
+              className="popover shapes-popover"
+              aria-label={t("Shapes")}
+            >
+              {shapes.map((item) => (
+                <button
+                  key={item.id}
+                  className="menu-item"
+                  aria-label={title(item.label, item.id)}
+                  aria-pressed={item === current}
+                  onClick={() => choose(item)}
+                >
+                  <Icon name={item.icon} size={18} />
+                  <span>{item.label}</span>
+                  {shortcut(item.id) && <kbd>{shortcut(item.id)}</kbd>}
+                </button>
+              ))}
+            </section>
+          )}
         </div>
+        {direct(text)}
+        <span className="dock-divider" />
         <button
           type="button"
           className="tool-button settings-toggle"
@@ -267,33 +193,55 @@ export const StudioTools = memo(function StudioTools({
             setSettingsCollapsed((collapsed) => !collapsed);
             setMenu(null);
           }}
-          aria-label={
-            settingsCollapsed
-              ? t("Show tool settings")
-              : t("Hide tool settings")
-          }
+          aria-label={settingsLabel}
           aria-expanded={!settingsCollapsed}
           aria-controls="tool-settings"
         >
-          <Icon
-            name={settingsCollapsed ? "panelOpen" : "panelClose"}
-            size={20}
-          />
+          {coloured.includes(tools.tool) ? (
+            <span
+              className="ink-dot"
+              style={
+                {
+                  "--ink-colour": tools.color,
+                  "--ink-size": `${Math.min(20, 6 + tools.strokeWidth)}px`,
+                } as CSSProperties
+              }
+            />
+          ) : (
+            <Icon name="settings" />
+          )}
           <span className="tool-tooltip">
-            {title(
-              settingsCollapsed
-                ? t("Show tool settings")
-                : t("Hide tool settings"),
-              "tool-settings",
-            )}
+            {title(settingsLabel, "tool-settings")}
+          </span>
+        </button>
+        {/* A tool taken from the + menu stays in the dock while it is in use. */}
+        {current && !docked.includes(current) && direct(current)}
+        <button
+          type="button"
+          className="tool-button dock-add"
+          aria-label={
+            shortcut("insert-menu")
+              ? t("Insert menu ({shortcut})", {
+                  shortcut: shortcut("insert-menu"),
+                })
+              : t("Insert menu")
+          }
+          // The on-screen keyboard would cover the choices.
+          onClick={(event) =>
+            openInsert(
+              !matchMedia("(pointer: coarse)").matches,
+              event.currentTarget,
+            )
+          }
+          disabled={loading}
+        >
+          <Icon name="plus" />
+          <span className="tool-tooltip">
+            {t("Insert")}{" "}
+            {shortcut("insert-menu") && <kbd>{shortcut("insert-menu")}</kbd>}
           </span>
         </button>
       </div>
-      <StudioToolSettings
-        settingsCollapsed={settingsCollapsed}
-        shortcut={shortcut}
-        openTableEditor={openTableEditor}
-      />
-    </aside>
+    </div>
   );
 });

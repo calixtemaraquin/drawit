@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   confirmPdfPages,
   downloadDrawing,
+  more,
   openAtActualSize,
   openDrawing,
   pointer,
@@ -54,8 +55,8 @@ test("exports valid vector SVG with vector text, table, annotations and a soft e
   });
   await expect(page.getByText("Book added to this project.")).toBeVisible();
   await expect(page.locator(".sheet-guide")).toHaveCount(2);
-  await page.getByRole("button", { name: "Toggle grid" }).click();
-  await page.getByRole("button", { name: "Alignment settings" }).click();
+  await more(page, "Toggle grid");
+  await more(page, "Alignment settings");
   await page.getByLabel("Show rulers").check();
   await page.getByRole("button", { name: "Close alignment settings" }).click();
 
@@ -183,7 +184,7 @@ test("explains the PNG memory limit before allocating an oversized export", asyn
   await expect(page.getByText("Added 3 PDF sheets.")).toBeVisible();
   await page.getByRole("button", { name: "Next sheet" }).click();
   await page.getByRole("button", { name: "Next sheet" }).click();
-  await expect(page.locator(".workspace-caption")).toContainText("large · 3");
+  await expect(page.locator("button.sheet-title")).toContainText("large · 3");
   await options(page, () =>
     page.getByLabel("PNG resolution").selectOption("3"),
   );

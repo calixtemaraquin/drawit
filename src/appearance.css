@@ -72,10 +72,6 @@ input::placeholder {
   opacity: 1;
   color: var(--muted);
 }
-.header-actions .command-launch {
-  flex: none;
-  padding-inline: 9px;
-}
 .command-dialog {
   width: min(580px, calc(100vw - 28px));
   max-height: calc(100dvh - 30px);

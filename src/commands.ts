@@ -75,7 +75,7 @@ const commandDefinitions: Definition[] = [
   { id: "light", label: t("Light theme") },
   { id: "dark", label: t("Dark theme") },
   { id: "system", label: t("Follow system theme") },
-  { id: "library", label: t("Open library") },
+  { id: "library", label: t("Home") },
   { id: "resume", label: t("Resume drawing") },
   { id: "project", label: t("Open current project") },
   { id: "new-project", label: t("New project") },

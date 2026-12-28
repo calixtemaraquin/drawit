@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openDrawing } from "./drawing.mjs";
+import { insert, openDrawing } from "./drawing.mjs";
 
 test("Ctrl+B opens and closes the tool settings panel, and the grouped help lists it", async ({
   page,
@@ -23,40 +23,36 @@ test("Ctrl+B opens and closes the tool settings panel, and the grouped help list
   ).toHaveText(["Ctrl", "B"]);
 });
 
-test("groups tools on desktop and exposes every tool in a compact mobile rail", async ({
+test("the dock fits a phone and keeps the shape in use on its button", async ({
   page,
 }) => {
-  await openDrawing(page);
-  const rail = page.getByRole("toolbar", { name: "Drawing tools" });
-  await expect(rail.getByRole("group")).toHaveCount(3);
-  await expect(
-    rail.getByRole("button", { name: "Highlighter (M)" }).locator("svg"),
-  ).toHaveClass(/highlighter/);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(rail).toHaveAttribute("aria-orientation", "horizontal");
-  expect(await rail.locator("button:visible").count()).toBeLessThanOrEqual(10);
-  const widths = await rail
+  await openDrawing(page);
+  const dock = page.getByRole("toolbar", { name: "Drawing tools" });
+  await insert(page, "Note");
+  const sizes = await dock
     .locator(".tool-button:visible")
     .evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().width),
+      items.map((item) => {
+        const { width, height } = item.getBoundingClientRect();
+        return Math.min(width, height);
+      }),
     );
-  expect(Math.min(...widths)).toBeGreaterThanOrEqual(36);
-  const box = await rail.boundingBox();
+  // Eight buttons, and the tool taken from the + menu while it is in use.
+  expect(sizes).toHaveLength(9);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(38);
+  const box = await dock.boundingBox();
   expect(box.x + box.width).toBeLessThanOrEqual(390);
-  await rail.getByRole("button", { name: "Shapes and text" }).click();
-  await rail.getByRole("button", { name: /Rectangle/ }).click();
+  const shapes = dock.getByRole("button", { name: "Shapes" });
+  for (const name of ["Rectangle (R)", "Arrow (A)"]) {
+    await shapes.click();
+    await dock.getByRole("button", { name }).click();
+    await expect(shapes).toHaveAccessibleDescription(name);
+  }
+  await insert(page, "Table");
   await expect(
-    rail.getByRole("button", { name: "Shapes and text" }),
-  ).toHaveAccessibleDescription("Rectangle (R)");
-  const annotation = rail.getByRole("button", { name: "Annotation tools" });
-  await annotation.click();
-  await rail.getByRole("button", { name: /^Arrow/ }).click();
-  await expect(annotation).toHaveAccessibleDescription("Arrow (A)");
-  await rail.getByRole("button", { name: "Reading and tables" }).click();
-  await rail.getByRole("button", { name: "Insert table" }).click();
-  await expect(
-    rail.getByRole("region", { name: "Insert table" }),
-  ).toBeVisible();
+    page.getByRole("region", { name: "Insert table" }),
+  ).toBeInViewport({ ratio: 1 });
 });
 
 test.describe("on a touch screen", () => {

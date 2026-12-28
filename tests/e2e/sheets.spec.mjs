@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { confirmPdfPages, openDrawing, pointer } from "./drawing.mjs";
+import { confirmPdfPages, openDrawing, pointer, resume } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 const names = (page) =>
-  page.locator(".sheet-list-item > span:nth-child(2)").allTextContents();
+  page.locator(".sheet-list-item > span:last-child").allTextContents();
 const picker = (page) =>
   page.getByRole("button", { name: /^Sheets \d+ \/ \d+$/ });
 const row = (page, label) =>
@@ -29,12 +29,9 @@ test("reorders PDF sheets with the mouse and keyboard, undoes once, and persists
   await openDrawing(page);
   await importPdf(page);
   await page.getByRole("button", { name: "Previous sheet" }).click();
-  await picker(page).click();
-  await page
-    .getByRole("button", { name: "Delete this sheet", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Actions for Sheet 1" }).click();
+  await page.getByRole("button", { name: "Delete sheet", exact: true }).click();
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 1 / 3");
-  await picker(page).click();
   const grip = page.getByRole("button", { name: "Reorder fixture · 3" });
   const from = await grip.boundingBox();
   const to = await row(page, "fixture · 1").boundingBox();
@@ -58,13 +55,10 @@ test("reorders PDF sheets with the mouse and keyboard, undoes once, and persists
     .toEqual(["fixture · 3", "fixture · 1", "fixture · 2"]);
   await page.keyboard.press("Control+Shift+z");
   await expect.poll(() => names(page)).toEqual(expected);
-  await picker(page).click();
   await expect(page.getByText("Saved on this device")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
-  await picker(page).click();
+  await resume(page);
   await expect.poll(() => names(page)).toEqual(expected);
-  await picker(page).click();
 
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const download = page.waitForEvent("download");
@@ -86,7 +80,6 @@ test("keeps cached thumbnails for untouched sheets and renders the PDF backgroun
 }) => {
   const canvas = await openDrawing(page);
   await importPdf(page);
-  await picker(page).click();
   const current = row(page, "fixture · 1").locator("img");
   const untouched = row(page, "fixture · 2").locator("img");
   await expect(current).toBeVisible();
@@ -105,7 +98,6 @@ test("keeps cached thumbnails for untouched sheets and renders the PDF backgroun
     );
   });
   expect(pixels).toBe(true);
-  await picker(page).click();
   await page.getByRole("button", { name: "Pencil (B)" }).click();
   const bounds = await page.locator(".document-boundary").boundingBox();
   const area = await canvas.boundingBox();
@@ -117,7 +109,9 @@ test("keeps cached thumbnails for untouched sheets and renders the PDF backgroun
   await pointer(canvas, "pointerdown", x - 30, y, mouse);
   await pointer(canvas, "pointermove", x, y + 15, mouse);
   await pointer(canvas, "pointerup", x + 30, y - 12, mouse);
-  await picker(page).click();
+  // Drawing must stay fluid: the picture waits for the pointer to come back.
+  await expect(current).toHaveAttribute("src", currentUrl);
+  await current.hover();
   await expect(current).not.toHaveAttribute("src", currentUrl);
   await expect(current).toBeVisible();
   await expect(untouched).toHaveAttribute("src", untouchedUrl);
@@ -128,7 +122,6 @@ test("each sheet has independent rename, duplicate and recoverable delete action
 }) => {
   await openDrawing(page);
   await importPdf(page);
-  await picker(page).click();
   const actions = () =>
     page.getByRole("button", { name: "Actions for fixture · 2" });
   await actions().click();
@@ -142,7 +135,6 @@ test("each sheet has independent rename, duplicate and recoverable delete action
     .getByRole("button", { name: "Duplicate sheet", exact: true })
     .click();
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 4 / 5");
-  await picker(page).click();
   await page
     .getByRole("button", { name: "Actions for Review", exact: true })
     .click();
@@ -150,19 +142,16 @@ test("each sheet has independent rename, duplicate and recoverable delete action
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 3 / 4");
   await page.keyboard.press("Control+z");
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 3 / 5");
-  await picker(page).click();
   await expect(row(page, "Review")).toBeVisible();
   await expect(row(page, "Copy of Review")).toBeVisible();
 });
 
-test("the trash button above the sheet deletes it, and Ctrl+Z restores it", async ({
+test("a keyboard shortcut deletes the sheet, and Ctrl+Z restores it", async ({
   page,
 }) => {
   await openDrawing(page);
   await importPdf(page);
-  await page
-    .getByRole("button", { name: "Delete this sheet (Ctrl+Shift+Backspace)" })
-    .click();
+  await page.keyboard.press("Control+Shift+Backspace");
   await expect(picker(page)).toHaveAttribute("aria-label", /\/ 3$/);
   await expect(
     page.getByText("Sheet deleted. Press Ctrl+Z to restore it."),
@@ -196,7 +185,6 @@ test("virtualizes a 100-sheet book and reaches the final sheet", async ({
     ),
   });
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 1 / 100");
-  await picker(page).click();
   await expect(row(page, "Sheet 1")).toBeVisible();
   expect(await page.locator(".sheet-row").count()).toBeLessThan(12);
   await page.locator(".sheet-list").evaluate((node) => {

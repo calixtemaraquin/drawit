@@ -56,7 +56,7 @@ test("finds the exercises of a worksheet and imports one on a new sheet in three
   await button(dialog, "Import 1 exercise").click();
 
   await expect(page.getByText("Added 1 exercise sheet.")).toBeVisible();
-  await expect(page.locator(".workspace-caption")).toContainText(
+  await expect(page.locator("button.sheet-title")).toContainText(
     "cours1 · Exercice 2",
   );
   const book = await savedBook(page);
@@ -85,7 +85,7 @@ test("imports several exercises beside the answer and remembers the layout", asy
   await dialog.getByText("Answer beside").click();
   await button(dialog, "Import 2 exercises").click();
   await expect(page.getByText("Added 2 exercise sheets.")).toBeVisible();
-  await expect(page.locator(".workspace-caption")).toContainText(
+  await expect(page.locator("button.sheet-title")).toContainText(
     "cours1 · Exercice 1",
   );
   const book = await savedBook(page);
@@ -113,7 +113,7 @@ test("inserts an exercise on the current sheet as an undoable image", async ({
     .locator(".exercise-title", { hasText: "Exercice 3" })
     .press("Enter");
   await expect(page.getByText("Added 1 exercise.")).toBeVisible();
-  await expect(button(page, "Sheets 1 / 1")).toBeVisible();
+  await expect(page.locator(".sheet-list-item")).toHaveCount(1);
   let book = await savedBook(page);
   expect(book.pages[0].json.objects.map((object) => object.label)).toEqual([
     "Exercice 3 (10 points)",

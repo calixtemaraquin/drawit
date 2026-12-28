@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { openDrawing, pointer, downloadDrawing } from "./drawing.mjs";
+import { downloadDrawing, more, openDrawing, pointer } from "./drawing.mjs";
 
 const controls = (page) =>
   page.getByRole("button", { name: "Presentation controls", exact: true });
@@ -74,7 +74,7 @@ test("keeps temporary ink out of history, the saved book, replay and exported pi
   const book = await downloadDrawing(page, /Editable Drawit book/);
   const png = await downloadDrawing(page, "Current sheet as PNG");
   const beforeReplay = await replayImage(page);
-  await page.getByRole("button", { name: /Start presentation/ }).click();
+  await more(page, /Start presentation/);
   const overlay = surface(page);
   await expect(overlay).toHaveAttribute("data-tool", "laser");
   await pointer(overlay, "pointermove", 140, 150, { pointerType: "pen" });

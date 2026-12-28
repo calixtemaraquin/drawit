@@ -392,7 +392,8 @@ export async function loadStoredLibrary(
   const id = crypto.randomUUID();
   const folder: FolderEntry = {
     id: crypto.randomUUID(),
-    name: project.name || t("My project"),
+    // The first project stays out of sight until there is a second one.
+    name: t("My books"),
     updatedAt: Date.now(),
   };
   const entry = entryFor(id, folder.id, project);

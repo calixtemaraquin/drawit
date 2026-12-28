@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { resume } from "./drawing.mjs";
 
 test("exports the complete editable book when the storage quota is full", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value, key) {
@@ -24,7 +25,7 @@ test("exports the complete editable book when the storage quota is full", async 
   try {
     const reopened = await fresh.newPage();
     await reopened.goto(page.url());
-    await reopened.getByRole("button", { name: "Resume drawing" }).click();
+    await resume(reopened);
     await reopened.getByTestId("import-file").setInputFiles({
       name: "backup.drawit.json",
       mimeType: "application/json",

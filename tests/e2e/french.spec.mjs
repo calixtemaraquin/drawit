@@ -30,11 +30,12 @@ test("follows a French browser and can switch back to English", async ({
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(
-    page.getByRole("heading", { name: "Bibliothèque", exact: true }),
+    page.getByRole("heading", { name: "Accueil", exact: true }),
   ).toBeVisible();
-  await expect(button(page, "Reprendre le dessin")).toBeVisible();
-  const projects = page.getByRole("navigation", { name: "Projets" });
-  await expect(button(projects, "Carnet sans titre")).toBeVisible();
+  const books = page.getByRole("navigation", { name: "Carnets" });
+  await expect(
+    button(books, "Ouvrir le carnet « Carnet sans titre »"),
+  ).toBeVisible();
   await expect(page.getByText("1 feuille", { exact: true })).toBeVisible();
 
   await button(page, "Réglages").click();
@@ -43,7 +44,7 @@ test("follows a French browser and can switch back to English", async ({
   await expect(language).toHaveValue("system");
   await language.selectOption("en");
   await expect(
-    page.getByRole("heading", { name: "Library", exact: true }),
+    page.getByRole("heading", { name: "Home", exact: true }),
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await button(page, "Settings").click();
@@ -52,7 +53,7 @@ test("follows a French browser and can switch back to English", async ({
     .getByLabel("Language")
     .selectOption("system");
   await expect(
-    page.getByRole("heading", { name: "Bibliothèque", exact: true }),
+    page.getByRole("heading", { name: "Accueil", exact: true }),
   ).toBeVisible();
 });
 
@@ -62,10 +63,10 @@ for (const colorScheme of ["light", "dark"]) {
   }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto("/");
-    await button(page, "Reprendre le dessin").waitFor();
+    await page.locator(".book-pick").waitFor();
     await audit(page);
 
-    await button(page, "Reprendre le dessin").click();
+    await page.locator(".book-pick").click();
     await page.getByTestId("import-file").setInputFiles({
       name: "cours1.pdf",
       mimeType: "application/pdf",
@@ -87,15 +88,19 @@ for (const colorScheme of ["light", "dark"]) {
     await audit(page);
     await button(dialog, "Importer 1 exercice").click();
     await expect(page.getByText("1 feuille d’exercice ajoutée.")).toBeVisible();
-    await expect(page.locator(".workspace-caption")).toContainText(
+    await expect(page.locator("button.sheet-title")).toContainText(
       "cours1 · Exercice 1",
     );
     await audit(page);
 
-    await button(page, "Bibliothèque Drawit").click();
+    // Projects only show once there are two of them.
+    await button(page, "Accueil").click();
+    await button(page, "Nouveau projet").click();
+    await page.getByRole("textbox", { name: "Nom du projet" }).fill("Maths");
+    await button(page, "Créer le projet").click();
     const projects = page.getByRole("navigation", { name: "Projets" });
     const toggle = projects.getByRole("button", {
-      name: "Masquer les carnets de « Carnet sans titre »",
+      name: "Masquer les carnets de « Mes carnets »",
     });
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(

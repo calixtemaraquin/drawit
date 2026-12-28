@@ -3,6 +3,7 @@ import {
   openAtActualSize,
   openDrawing,
   pointer,
+  resume,
   savedObjects,
 } from "./drawing.mjs";
 
@@ -71,9 +72,7 @@ test("whole stroke erases only touched ink and undoes multiple removals together
   const canvas = await openDrawing(page);
   await line(canvas, 60, 110, 245, 110);
   await line(canvas, 60, 160, 245, 160);
-  await page
-    .getByRole("button", { name: "Rectangle (R)", exact: true })
-    .click();
+  await page.keyboard.press("r");
   await line(canvas, 330, 95, 485, 185);
   const settings = await eraserSettings(page);
   const whole = settings.getByRole("button", { name: "Whole stroke" });
@@ -85,7 +84,7 @@ test("whole stroke erases only touched ink and undoes multiple removals together
   expect((await savedObjects(page)).map((object) => object.type)).toEqual([
     "Rect",
   ]);
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   const redo = page.getByRole("button", { name: /^Redo/ });
   await page.keyboard.press("Control+z");
   await expect(redo).toBeEnabled();
@@ -95,7 +94,7 @@ test("whole stroke erases only touched ink and undoes multiple removals together
     "Path",
     "Rect",
   ]);
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await page.keyboard.press("Control+Shift+z");
   await expect(redo).toBeDisabled();
   expect((await savedObjects(page)).map((object) => object.type)).toEqual([
@@ -146,7 +145,7 @@ test("partial erasing feathers a thin stroke and stores a portable mask", async 
     softEraser: true,
   });
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   const reopened = await savedObjects(page);
   expect(reopened[0].clipPath).toMatchObject({
     type: "Path",

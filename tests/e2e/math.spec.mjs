@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PDFDocument, PDFName } from "pdf-lib";
-import { downloadDrawing, openDrawing } from "./drawing.mjs";
+import { downloadDrawing, insert, openDrawing, resume } from "./drawing.mjs";
 
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
@@ -86,7 +86,9 @@ test("the slash menu inserts at the pointer and changes the sheet paper", async 
   await page.mouse.move(box.x + 200, box.y + 150);
   await page.keyboard.press("/");
   const menu = page.getByRole("dialog", { name: "Insert" });
-  await expect(menu.getByRole("option").first()).toHaveText(/^Equation/);
+  await expect(menu.getByRole("option").first()).toHaveText(
+    /^PDF, exercise or image/,
+  );
   await menu.getByRole("combobox").fill("seyes");
   await expect(menu.getByRole("option")).toHaveText(["Seyès paper"]);
   await menu.getByRole("combobox").press("Enter");
@@ -114,14 +116,11 @@ test("the slash menu inserts at the pointer and changes the sheet paper", async 
   expect(atPointer.latex).toBe("\\pi r^2");
   expect(middle(atPointer)).toBeLessThan(middle(inMiddle) - 100);
 
-  await page.getByRole("button", { name: /^Sheets 1 \/ 1/ }).click();
-  await expect(page.getByLabel("Paper")).toHaveValue("seyes");
-  await page.getByLabel("Paper").selectOption("graph");
-  await page.keyboard.press("Escape");
+  await insert(page, "Graph paper (mm)");
   expect((await savedBook(page)).pages[0].paper).toBe("graph");
   await expect(page.getByText("Saved on this device")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   expect((await savedBook(page)).pages[0].paper).toBe("graph");
 });
 

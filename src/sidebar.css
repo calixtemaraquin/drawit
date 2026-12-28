@@ -1,0 +1,273 @@
+.sidebar {
+  width: 248px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 8px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+}
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 8px;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+.brand-symbol {
+  width: 22px;
+  height: 22px;
+}
+:root[data-theme="dark"] .brand-symbol {
+  filter: invert(1);
+}
+.sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar h2 {
+  padding: 0 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+/* Rows never fade while a book loads: the list would blink at every sheet. */
+.sidebar button:disabled {
+  opacity: 1;
+}
+.side-row {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+}
+.side-row:hover:not([aria-current]) {
+  background: var(--hover);
+}
+.side-row[aria-current] {
+  background: var(--surface-selected);
+  font-weight: 650;
+}
+/* The open book is named in bold: the grey row is for its open sheet. */
+.tree-books .side-row[aria-current] {
+  background: transparent;
+}
+.side-row svg {
+  flex: none;
+  color: var(--muted);
+}
+.side-row > span:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-row[data-keys]::after {
+  content: attr(data-keys);
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Keyboard keys mean nothing to a finger. */
+@media (pointer: coarse), (max-width: 700px) {
+  .side-row[data-keys]::after {
+    content: none;
+  }
+}
+.tree-row {
+  display: flex;
+  align-items: center;
+}
+.tree-toggle {
+  flex: none;
+  width: 24px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+}
+.tree-toggle:hover {
+  background: var(--hover);
+}
+.tree-toggle svg {
+  width: 14px;
+  transition: transform 0.15s ease-out;
+}
+.tree-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.tree-row + .tree-books {
+  padding-left: 16px;
+}
+.tree-empty {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sidebar-settings {
+  flex: none;
+  margin-top: auto;
+}
+.sheet-panel {
+  padding: 2px 0 6px 10px;
+}
+.sheet-list {
+  max-height: 46dvh;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.sheet-scroll-space {
+  position: relative;
+}
+.sheet-row {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+.sheet-row:hover {
+  background: var(--hover);
+}
+.sheet-row.selected {
+  background: var(--surface-selected);
+}
+.sheet-row.dragging {
+  opacity: 0.45;
+}
+.sheet-list-item {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+}
+.sheet-row.selected .sheet-list-item {
+  color: var(--ink);
+  font-weight: 650;
+}
+.sheet-list-item > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet-thumbnail {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 32px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  color: #62626b;
+  overflow: hidden;
+}
+.sheet-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sheet-reorder,
+.sheet-row-menu {
+  flex: none;
+  width: 24px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+}
+.sheet-reorder {
+  width: 20px;
+  cursor: grab;
+  touch-action: none;
+}
+/* Quiet until the row is pointed at or focused. A finger cannot hover, so a
+   touch screen always shows them. */
+@media not all and (any-pointer: coarse) {
+  .sheet-row:not(:hover, :focus-within) :is(.sheet-reorder, .sheet-row-menu) {
+    opacity: 0;
+  }
+}
+.sheet-insertion {
+  position: absolute;
+  inset-inline: 4px;
+  z-index: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.sheet-add {
+  color: var(--muted);
+  font-size: 13px;
+}
+.sheet-panel .sheet-actions {
+  position: fixed;
+  z-index: 141;
+  width: 188px;
+  padding: 5px;
+}
+.sheet-actions form {
+  display: grid;
+  gap: 6px;
+}
+.sheet-actions input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 129;
+  padding: 0;
+  background: rgb(0 0 0 / 0.36);
+}
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 130;
+    width: min(300px, 86vw);
+    padding-block: max(12px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-bottom));
+    background: var(--surface);
+  }
+  .side-row {
+    min-height: 44px;
+  }
+}

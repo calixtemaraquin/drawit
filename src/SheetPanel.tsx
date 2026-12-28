@@ -1,24 +1,12 @@
-import { type SheetSize } from "./project";
-import { useStudioSheets, useStudioBooks } from "./studioContexts";
-import { memo, useEffect, useLayoutEffect, useState } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useState } from "react";
 import { eventShortcut, shortcutFor, type Bindings } from "./commands";
-import { CommandDialog } from "./CommandDialogs";
 import { Icon } from "./icons";
-import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
-import { useSheetDrag } from "./useSheetDrag";
-import type { SheetThumbnails } from "./sheetThumbnails";
 import type { DrawingPage } from "./project";
-import type { Paper } from "./paper";
-import { plural, t } from "./i18n";
-
-export const PAPER_OPTIONS: [Paper, string][] = [
-  ["plain", t("Plain")],
-  ["lines", t("Lined")],
-  ["squares", t("Squared (5 mm)")],
-  ["seyes", t("Seyès")],
-  ["graph", t("Graph paper (mm)")],
-  ["dots", t("Dot grid")],
-];
+import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
+import type { SheetThumbnails } from "./sheetThumbnails";
+import { useStudioBooks, useStudioSheets } from "./studioContexts";
+import { useSheetDrag } from "./useSheetDrag";
+import { t } from "./i18n";
 
 const SheetPreview = memo(function SheetPreview({
   cache,
@@ -41,117 +29,82 @@ const SheetPreview = memo(function SheetPreview({
 });
 
 export function SheetPanel({
-  currentPage,
   cache,
-  close,
   bindings,
+  picked,
 }: {
-  currentPage?: DrawingPage;
   cache: SheetThumbnails;
-  close: () => void;
   bindings: Bindings;
+  // A phone closes its drawer once a sheet is chosen.
+  picked: () => void;
 }) {
   const sheets = useStudioSheets();
-  const bookState = useStudioBooks();
-  const pages = sheets.pages;
-  const activePage = sheets.activePage;
-  const current = pages.find((page) => page.id === activePage);
-  const reorderPage = sheets.reorderPage;
-  const loading = bookState.loading;
+  const { loading } = useStudioBooks();
+  const { pages, activePage, reorderPage } = sheets;
   const drag = useSheetDrag(pages, reorderPage);
   const [metrics, setMetrics] = useState({
     top: 0,
-    height: SHEET_ROW_HEIGHT * 5,
+    height: SHEET_ROW_HEIGHT * 8,
   });
-  const [actions, setActions] = useState<string>();
-  const [deleteTarget, setDeleteTarget] = useState<{
+  const [actions, setActions] = useState<{
     id: string;
-    name: string;
-  } | null>(null);
-  const [deleting, setDeleting] = useState(false);
+    x: number;
+    y: number;
+  }>();
   const [rename, setRename] = useState<string>();
+  const menu = useId();
+  // Drawing must stay fluid, and a picture costs a full render: the one of the
+  // open sheet waits until the pointer comes to the list, or another opens.
+  const [seen, setSeen] = useState({ activePage, pages });
+  if (seen.activePage !== activePage) setSeen({ activePage, pages });
+  const pictured = (page: DrawingPage) =>
+    page.id === activePage
+      ? (seen.pages.find(({ id }) => id === page.id) ?? page)
+      : page;
 
   function updateRange(node: HTMLDivElement) {
     setMetrics({ top: node.scrollTop, height: node.clientHeight });
   }
 
-  const [openingIndex] = useState(() =>
-    pages.findIndex((page) => page.id === activePage),
-  );
+  // The open sheet stays in sight, whether it was picked here or not.
+  const current = pages.findIndex((page) => page.id === activePage);
   useLayoutEffect(() => {
     const node = drag.list.current;
     if (!node) return;
-    node.scrollTop = Math.max(
-      0,
-      openingIndex * SHEET_ROW_HEIGHT -
-        (node.clientHeight - SHEET_ROW_HEIGHT) / 2,
-    );
+    const top = current * SHEET_ROW_HEIGHT;
+    if (
+      top < node.scrollTop ||
+      top + SHEET_ROW_HEIGHT > node.scrollTop + node.clientHeight
+    )
+      node.scrollTop = top - (node.clientHeight - SHEET_ROW_HEIGHT) / 2;
     updateRange(node);
+  }, [drag.list, current]);
+  useEffect(() => {
+    const node = drag.list.current;
+    if (!node) return;
     const observer = new ResizeObserver(() => updateRange(node));
     observer.observe(node);
     return () => observer.disconnect();
-  }, [drag.list, openingIndex]);
+  }, [drag.list]);
 
   const { start, end } = sheetWindow(pages.length, metrics.top, metrics.height);
-  const menuPage = pages.find((page) => page.id === actions);
+  const menuPage = pages.find((page) => page.id === actions?.id);
+  function openActions(id: string, x: number, y: number) {
+    setRename(undefined);
+    // Three rows of 38 px, kept on screen.
+    setActions({ id, x: Math.max(8, x), y: Math.min(y, innerHeight - 140) });
+  }
+  const closeActions = () => setActions(undefined);
 
   return (
-    <section
-      className="popover sheets-popover"
-      aria-label={t("Choose a sheet")}
+    <div
+      className="sheet-panel"
+      onPointerEnter={() => setSeen({ activePage, pages })}
     >
-      <h2>
-        {t("Sheets")}{" "}
-        <span>{plural(pages.length, "{count} sheet", "{count} sheets")}</span>
-      </h2>
-      <label className="sheet-rename">
-        {t("Sheet name")}
-        <input
-          value={currentPage?.name || ""}
-          maxLength={60}
-          disabled={loading}
-          onChange={(event) =>
-            sheets.renamePage(activePage, event.target.value)
-          }
-          onBlur={() => void bookState.flushProject()}
-          aria-label={t("Sheet name")}
-        />
-      </label>
-      <label className="sheet-rename">
-        {t("Paper")}
-        <select
-          value={current?.paper ?? "plain"}
-          onChange={(event) => sheets.setPaper(event.target.value as Paper)}
-          disabled={loading || !current || !!current.document}
-          title={
-            current?.document
-              ? t("PDF sheets keep their own background.")
-              : undefined
-          }
-        >
-          {PAPER_OPTIONS.map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="sheet-rename">
-        {t("New sheet size")}
-        <select
-          value={sheets.sheetSize}
-          onChange={(event) =>
-            sheets.setSheetSize(event.target.value as SheetSize)
-          }
-          disabled={loading}
-        >
-          <option value="landscape">{t("Landscape (1600 × 1000)")}</option>
-          <option value="portrait">{t("Portrait (1000 × 1600)")}</option>
-          <option value="a4">{t("A4 portrait (595 × 842)")}</option>
-        </select>
-      </label>
       <div
         className="sheet-list"
+        role="group"
+        aria-label={t("Sheets")}
         ref={drag.list}
         onScroll={(event) => updateRange(event.currentTarget)}
         onPointerMove={drag.update}
@@ -205,8 +158,7 @@ export function SheetPanel({
                 }}
                 onContextMenu={(event) => {
                   event.preventDefault();
-                  setActions(page.id);
-                  setRename(undefined);
+                  openActions(page.id, event.clientX, event.clientY);
                 }}
               >
                 <button
@@ -218,7 +170,7 @@ export function SheetPanel({
                     .join(" ")}
                   disabled={loading}
                   onPointerDown={(event) => {
-                    setActions(undefined);
+                    closeActions();
                     drag.begin(event, page.id);
                   }}
                 >
@@ -228,25 +180,24 @@ export function SheetPanel({
                   type="button"
                   className="sheet-list-item"
                   aria-pressed={page.id === activePage}
-                  disabled={loading}
+                  title={page.name}
                   onClick={() => {
                     void sheets.switchPage(page.id);
-                    close();
+                    picked();
                   }}
                 >
-                  <SheetPreview cache={cache} page={page} />
+                  <SheetPreview cache={cache} page={pictured(page)} />
                   <span>{page.name}</span>
-                  <small>{index + 1}</small>
                 </button>
                 <button
                   type="button"
                   className="sheet-row-menu"
                   aria-label={t("Actions for {name}", { name: page.name })}
-                  aria-expanded={actions === page.id}
+                  aria-expanded={actions?.id === page.id}
                   disabled={loading}
-                  onClick={() => {
-                    setActions(actions === page.id ? undefined : page.id);
-                    setRename(undefined);
+                  onClick={(event) => {
+                    const box = event.currentTarget.getBoundingClientRect();
+                    openActions(page.id, box.right - 180, box.bottom);
                   }}
                 >
                   <Icon name="more" size={18} />
@@ -267,132 +218,111 @@ export function SheetPanel({
           )}
         </div>
       </div>
-      {menuPage && (
-        <div
-          className="sheet-actions"
-          role="group"
-          aria-label={t("Actions for {name}", { name: menuPage.name })}
-        >
-          {rename !== undefined ? (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                sheets.renamePage(menuPage.id, rename.trim() || menuPage.name);
-                setRename(undefined);
-                setActions(undefined);
-              }}
-            >
-              <input
-                autoFocus
-                aria-label={t("Rename sheet")}
-                value={rename}
-                maxLength={60}
-                onChange={(event) => setRename(event.target.value)}
-              />
-              <button type="submit">{t("Save name")}</button>
-            </form>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  sheets.duplicatePage(menuPage.id);
-                  close();
+      {menuPage && actions && (
+        <>
+          <button
+            type="button"
+            className="insert-backdrop"
+            aria-label={t("Close menu")}
+            tabIndex={-1}
+            onClick={closeActions}
+          />
+          <div
+            className="popover sheet-actions"
+            role="group"
+            aria-labelledby={menu}
+            style={{ left: actions.x, top: actions.y }}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+              event.preventDefault();
+              event.stopPropagation();
+              closeActions();
+            }}
+          >
+            <span id={menu} hidden>
+              {t("Actions for {name}", { name: menuPage.name })}
+            </span>
+            {rename !== undefined ? (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  sheets.renamePage(
+                    menuPage.id,
+                    rename.trim() || menuPage.name,
+                  );
+                  closeActions();
                 }}
               >
-                {t("Duplicate sheet")}
-              </button>
-              <button type="button" onClick={() => setRename(menuPage.name)}>
-                {t("Rename sheet")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  sheets.deletePage(menuPage.id);
-                  close();
-                }}
-              >
-                {t("Delete sheet")}
-              </button>
-            </>
-          )}
-        </div>
+                <input
+                  autoFocus
+                  aria-label={t("Rename sheet")}
+                  value={rename}
+                  maxLength={60}
+                  onFocus={(event) => event.currentTarget.select()}
+                  onChange={(event) => setRename(event.target.value)}
+                />
+                <button type="submit" className="primary-button">
+                  {t("Save name")}
+                </button>
+              </form>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="menu-item"
+                  autoFocus
+                  onClick={() => setRename(menuPage.name)}
+                >
+                  <Icon name="edit" size={18} /> {t("Rename sheet")}
+                </button>
+                <button
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    sheets.duplicatePage(menuPage.id);
+                    closeActions();
+                  }}
+                >
+                  <Icon name="copy" size={18} /> {t("Duplicate sheet")}
+                </button>
+                <button
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    sheets.deletePage(menuPage.id);
+                    closeActions();
+                  }}
+                >
+                  <Icon name="trash" size={18} /> {t("Delete sheet")}
+                </button>
+              </>
+            )}
+          </div>
+        </>
       )}
-      <div className="menu-separator" />
-      <button
-        className="menu-item"
-        onClick={() => {
-          sheets.deletePage();
-          close();
-        }}
-        disabled={loading}
-      >
-        <Icon name="trash" size={18} /> {t("Delete this sheet")}
-      </button>
       <button
         type="button"
-        className="secondary-button"
+        className="side-row sheet-add"
         disabled={loading}
-        onClick={() =>
-          setDeleteTarget({ id: bookState.projectId, name: bookState.name })
-        }
+        onClick={() => {
+          sheets.addPage();
+          picked();
+        }}
       >
-        <Icon name="trash" size={18} /> {t("Delete book")}
+        <Icon name="plus" size={18} />
+        <span>{t("New sheet")}</span>
       </button>
-      {deleteTarget && (
-        <CommandDialog
-          id="delete-open-book"
-          title={t("Delete book")}
-          close={() => {
-            if (!deleting) setDeleteTarget(null);
-          }}
-        >
-          <p>
-            {t("Delete “{name}” and all its sheets from this device?", {
-              name: deleteTarget.name,
-            })}
-          </p>
-          <div className="dialog-actions">
-            <button
-              type="button"
-              autoFocus
-              className="secondary-button"
-              disabled={deleting}
-              onClick={() => setDeleteTarget(null)}
-            >
-              {t("Cancel")}
-            </button>
-            <button
-              type="button"
-              className="secondary-button library-danger"
-              disabled={deleting}
-              onClick={async () => {
-                setDeleting(true);
-                try {
-                  if (await bookState.removeProject(deleteTarget.id)) close();
-                } finally {
-                  setDeleting(false);
-                  setDeleteTarget(null);
-                }
-              }}
-            >
-              {t("Delete book")}
-            </button>
-          </div>
-        </CommandDialog>
-      )}
       {sheets.deletedPages.length > 0 && (
         <button
-          className="menu-item"
-          onClick={() => {
-            void sheets.restoreDeletedPage();
-            close();
-          }}
+          type="button"
+          className="side-row sheet-add"
           disabled={loading}
+          onClick={() => void sheets.restoreDeletedPage()}
         >
-          <Icon name="undo" size={18} /> {t("Restore last deleted sheet")}
+          <Icon name="undo" size={18} />
+          <span>{t("Restore last deleted sheet")}</span>
         </button>
       )}
-    </section>
+    </div>
   );
 }

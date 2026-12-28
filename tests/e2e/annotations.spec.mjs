@@ -1,15 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { confirmPdfPages, openDrawing, pointer } from "./drawing.mjs";
+import {
+  confirmPdfPages,
+  insert,
+  openDrawing,
+  pointer,
+  resume,
+} from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
-
-async function choose(page, name) {
-  await page.getByRole("button", { name: "Annotation tools" }).click();
-  await page
-    .getByRole("region", { name: "Annotation tools" })
-    .getByRole("button", { name })
-    .click();
-}
 
 async function edit(page, key) {
   await page.locator("canvas.upper-canvas").focus();
@@ -72,7 +70,7 @@ test("line, arrow, checkbox, cross and custom stamp survive history and export a
   await edit(page, "Control+Shift+z");
   await expect(redo).toBeDisabled();
 
-  await choose(page, "Checkbox");
+  await insert(page, "Checkbox");
   await draw(canvas, [135, 240]);
   await draw(canvas, [146, 250]);
   await edit(page, "Control+z");
@@ -87,7 +85,7 @@ test("line, arrow, checkbox, cross and custom stamp survive history and export a
   await edit(page, "Control+Shift+z");
   await expect(redo).toBeDisabled();
 
-  await choose(page, "Stamp");
+  await insert(page, "Stamp");
   await page.getByLabel("Stamp preset").selectOption("REVIEWED");
   await expect(page.getByLabel("Stamp text")).toHaveValue("REVIEWED");
   await page.getByLabel("Stamp text").fill("RELEASE ÉTÉ");
@@ -152,7 +150,7 @@ test("notes export as Text annotations and a saved signature can be reused after
     sheet.y - surface.y + sheet.height / 4,
   ];
 
-  await choose(page, "Note");
+  await insert(page, "Note");
   await draw(canvas, pin);
   const editor = page.getByRole("form", { name: "Edit sheet note" });
   await editor.getByLabel("Note").fill("Review this area — merci");
@@ -179,7 +177,7 @@ test("notes export as Text annotations and a saved signature can be reused after
   );
   await editor.getByRole("button", { name: "Cancel" }).click();
 
-  await choose(page, "Signature");
+  await insert(page, "Signature");
   const dialog = page.getByRole("dialog", { name: "Draw signature" });
   const pad = await dialog
     .getByRole("img", { name: "Signature drawing area" })
@@ -224,11 +222,11 @@ test("notes export as Text annotations and a saved signature can be reused after
 
   await expect(page.getByText("Saved on this device")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await expect(
     page.getByRole("button", { name: "Sheets 3 / 4" }),
   ).toBeVisible();
-  await choose(page, "Signature");
+  await insert(page, "Signature");
   await page.getByRole("button", { name: "Insert saved signature" }).click();
   expect(
     (await marks(page)).map(({ annotationKind }) => annotationKind),

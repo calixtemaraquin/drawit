@@ -3,6 +3,9 @@ import { Point } from "fabric";
 import { isMobile } from "./mobileLayout";
 import type { DrawingSession } from "./useDrawingSession";
 
+// The dock floats over the bottom of the frame: a whole sheet stops above it.
+const DOCK_ROOM = 60;
+
 export type DrawingView = ReturnType<typeof useDrawingView>;
 
 export function useDrawingView({
@@ -50,7 +53,7 @@ export function useDrawingView({
       ) - top;
     const z = Math.max(
       0.1,
-      Math.min((c.width - 64) / width, (c.height - 64) / height, 1),
+      Math.min((c.width - 64) / width, (c.height - 64 - DOCK_ROOM) / height, 1),
     );
     c.setViewportTransform([
       z,
@@ -58,7 +61,7 @@ export function useDrawingView({
       0,
       z,
       -left * z + (c.width - width * z) / 2,
-      -top * z + (c.height - height * z) / 2,
+      -top * z + (c.height - DOCK_ROOM - height * z) / 2,
     ]);
     syncView();
   }, [activeRef, canvas, pagesRef, syncView]);

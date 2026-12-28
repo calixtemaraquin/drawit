@@ -7,39 +7,34 @@ import {
   useStudioSheets,
 } from "./studioContexts";
 import { memo } from "react";
-import { SheetStart } from "./SheetStart";
 import type { CSSProperties } from "react";
-import { NoteEditor, SheetNotes } from "./SheetNotes";
+import { NoteEditor } from "./SheetNotes";
 import { SignatureDialog } from "./SignatureDialog";
 import { PdfSearchBar } from "./PdfSearchBar";
 import type { usePdfSearch } from "./usePdfSearch";
 import { PdfTextSelection } from "./PdfTextSelection";
 import { AlignmentOverlay } from "./AlignmentOverlay";
 import { TableCellEditor } from "./TableCellEditor";
-import { Icon } from "./icons";
-import { IconButton, type StudioScreen } from "./studioControls";
+import type { StudioScreen } from "./studioControls";
 import type { DrawingPage } from "./project";
+import { definitions } from "./commands";
 import { t } from "./i18n";
+
+const hints = ["pencil", "eraser", "select", "undo", "insert-menu"];
 
 export const StudioCanvas = memo(function StudioCanvas({
   screen,
   currentPage,
   grid,
   uiHidden,
-  openImport,
-  openClipSource,
   search,
   shortcut,
-  findLabel,
 }: {
   screen: StudioScreen;
   currentPage?: DrawingPage;
   grid: boolean;
   uiHidden: boolean;
-  openImport: () => void;
-  openClipSource?: () => void;
   search: ReturnType<typeof usePdfSearch>;
-  findLabel: string;
   shortcut: (id: string) => string;
 }) {
   const annotations = useStudioAnnotations();
@@ -59,44 +54,6 @@ export const StudioCanvas = memo(function StudioCanvas({
       aria-busy={bookState.loading}
       inert={screen !== "book"}
     >
-      <div className="workspace-caption">
-        <span>
-          <Icon name={currentPage?.document ? "page" : "pencil"} size={18} />
-          <span>{currentPage?.name}</span>
-        </span>
-        <div className="sheet-caption-actions">
-          <SheetNotes />
-          {openClipSource && (
-            <IconButton
-              icon="page"
-              label={t("Open clip source")}
-              onClick={openClipSource}
-              disabled={bookState.loading}
-            />
-          )}
-          {currentPage?.document && (
-            <div className="pdf-sheet-actions">
-              <span>{t("PDF background is locked")}</span>
-              <IconButton
-                icon="search"
-                label={findLabel}
-                onClick={search.show}
-                active={search.open}
-              />
-            </div>
-          )}
-          <IconButton
-            icon="trash"
-            label={
-              shortcut("delete-sheet")
-                ? `${t("Delete this sheet")} (${shortcut("delete-sheet")})`
-                : t("Delete this sheet")
-            }
-            onClick={() => sheets.deletePage()}
-            disabled={bookState.loading}
-          />
-        </div>
-      </div>
       <div
         className={`sheet-surface ${grid ? "paper-grid" : ""} ${viewport.pageMotion ? `motion-${viewport.pageMotion}` : ""} ${bookState.loading ? "sheet-busy" : ""}`}
         ref={viewport.stageEl}
@@ -159,11 +116,20 @@ export const StudioCanvas = memo(function StudioCanvas({
         />
         {empty && !uiHidden && (
           <div className="empty-canvas">
-            <SheetStart
-              shortcut={shortcut}
-              newSheet={sheets.addPage}
-              openImport={openImport}
-            />
+            <h2>{t("Start drawing")}</h2>
+            <p>
+              {t("The + button adds a PDF, a photo, a table, an equation…")}
+            </p>
+            <ul aria-label={t("Drawing shortcuts")}>
+              {hints.map((id) => (
+                <li key={id}>
+                  <kbd>{shortcut(id) || t("Unassigned")}</kbd>
+                  <span>
+                    {definitions.find((item) => item.id === id)?.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

@@ -229,39 +229,18 @@
 }
 .workspace {
   position: absolute;
-  left: 276px;
-  right: 16px;
-  top: 67px;
-  bottom: 56px;
+  inset: 52px 16px 16px;
 }
-.workspace-caption {
-  height: 29px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--muted);
-  padding: 0 3px;
-}
-.workspace-caption > span {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  white-space: nowrap;
-  max-width: 55%;
-  min-width: 0;
-}
-.workspace-caption > span > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.app:not(.settings-collapsed) .workspace {
+  right: 264px;
 }
 .sheet-surface {
   position: absolute;
-  inset: 29px 0 0;
+  inset: 0;
   background: #fff;
   overflow: hidden;
   border-radius: var(--radius);
-  box-shadow: 0 0 0 1px var(--app-line, #e6e6ea);
+  box-shadow: 0 0 0 1px #e6e6ea;
   touch-action: none;
   transform-origin: 70% 100%;
 }
@@ -322,104 +301,57 @@
   will-change: transform;
   z-index: 4;
 }
+/* A few words on the blank sheet; the pen passes through them. */
 .empty-canvas {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 90px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
   pointer-events: none;
-  padding-bottom: 20px;
-}
-.sheet-start {
-  display: flex;
-  align-items: start;
-  flex-wrap: wrap;
-  gap: 20px 36px;
-}
-.sheet-start h2 {
-  width: 100%;
-  font-size: clamp(21px, 2.4vw, 28px);
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  font-weight: 600;
-}
-.sheet-start-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  gap: 8px;
-}
-.sheet-start-actions h2 {
-  margin-bottom: 6px;
-}
-.sheet-start-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 9px;
-  min-height: 36px;
-  font-size: 13px;
-  font-weight: 600;
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  pointer-events: auto;
-}
-.sheet-start ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 20px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  min-width: min(260px, 100%);
-  font-size: 12px;
-}
-.sheet-start li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.sheet-start kbd {
-  font: inherit;
-  font-weight: 600;
-}
-.empty-canvas .sheet-start {
-  align-items: center;
-  flex-direction: column;
-  max-width: 100%;
-  color: var(--ink);
-}
-.empty-canvas .sheet-start-actions {
-  justify-content: center;
 }
 .empty-canvas h2 {
-  text-align: center;
-}
-.empty-canvas .sheet-start-actions button {
   color: var(--ink);
-  background: #fff;
-  border-color: var(--control-line);
+  font-size: 22px;
+  font-weight: 700;
 }
-.empty-canvas .sheet-start-actions button:first-of-type {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+.empty-canvas ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
 }
-.empty-canvas .sheet-start ul {
-  color: var(--muted);
+.empty-canvas li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 /* The sheet stays white paper in both themes, so its keys use paper colours. */
-.empty-canvas .sheet-start kbd {
-  padding: 1px 5px;
-  border: 1px solid #dcd9d2;
-  border-radius: var(--radius);
-  background: #f4f3f0;
-  color: #2c2b28;
+.empty-canvas kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #f4f4f6;
+  box-shadow: 0 0 0 1px #dcdce1;
+  color: #1c1c1f;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* Keyboard keys mean nothing to a finger. */
+@media (pointer: coarse), (max-width: 700px) {
+  .empty-canvas ul {
+    display: none;
+  }
 }
 .pdf-text-selection,
 .pdf-text-layer {
@@ -458,21 +390,11 @@
   color: transparent;
 }
 
-.pdf-sheet-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  align-self: center;
-}
-.pdf-sheet-actions .icon-button {
-  width: 26px;
-  height: 24px;
-}
 .pdf-search-bar {
   position: absolute;
   z-index: 5;
-  top: 34px;
-  right: 7px;
+  top: 8px;
+  right: 8px;
   max-width: calc(100% - 14px);
   display: flex;
   gap: 4px;

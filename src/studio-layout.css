@@ -126,9 +126,6 @@
 .hide-controls .workspace {
   inset: 0;
 }
-.hide-controls .workspace-caption {
-  display: none;
-}
 .hide-controls .sheet-surface {
   inset: 0;
   border-radius: 0;
@@ -175,59 +172,5 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-@media (max-width: 1180px) {
-  .canvas-hint {
-    display: none;
-  }
-  .header-actions .command-launch > span {
-    display: none;
-  }
-}
-@media (max-width: 900px) {
-  .settings-collapsed .workspace {
-    left: 82px;
-  }
-  .studio-sidebar {
-    width: 217px;
-    gap: 12px;
-    left: 12px;
-  }
-  .tool-settings {
-    width: 152px;
-  }
-  .workspace {
-    left: 246px;
-    right: 18px;
-  }
-  .app-header {
-    padding-left: 17px;
-    padding-right: 18px;
-    gap: 12px;
-  }
-  .history-controls {
-    width: auto;
-  }
-  .import-button span {
-    display: none;
-  }
-  .pdf-sheet-actions > span {
-    display: none;
-  }
-  .workspace-caption > span:first-child {
-    max-width: 100%;
-  }
-  .assist-title {
-    font-size: 12px;
-    gap: 5px;
-  }
-  .assist-card {
-    padding: 12px 9px;
-  }
-  .statusbar {
-    left: 17px;
-    right: 17px;
-    gap: 8px;
   }
 }

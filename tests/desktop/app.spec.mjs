@@ -18,7 +18,7 @@ test("imports a PDF and keeps the library after a restart", async () => {
   try {
     app = await launch();
     let page = await app.firstWindow();
-    await page.getByRole("button", { name: "Resume drawing" }).click();
+    await page.getByRole("button", { name: "Open Untitled book" }).click();
     await page.getByTestId("import-file").setInputFiles({
       name: "course.pdf",
       mimeType: "application/pdf",

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PDFDocument, PDFName } from "pdf-lib";
-import { downloadDrawing, openDrawing } from "./drawing.mjs";
+import { downloadDrawing, openDrawing, resume } from "./drawing.mjs";
 
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
@@ -147,7 +147,7 @@ test("the slash menu opens the figure dialog", async ({ page }) => {
   await page.keyboard.press("/");
   const menu = page.getByRole("dialog", { name: "Insert" });
   await menu.getByRole("combobox").fill("cylinder");
-  await expect(menu.getByRole("option")).toHaveText(["Solid or surface"]);
+  await expect(menu.getByRole("option")).toHaveText([/^Solid or surface/]);
   await menu.getByRole("combobox").press("Enter");
   await expect(
     page.getByRole("dialog", { name: "Solid or surface" }),
@@ -189,7 +189,7 @@ test("plots a function with its asymptote, keeps it editable and exports vectors
 
   await page.getByText("Saved on this device").waitFor();
   await page.reload();
-  await button(page, "Resume drawing").click();
+  await resume(page);
   const [curve] = (await savedBook(page)).pages[0].json.objects;
   expect(curve.solid).toMatchObject({
     shape: "curve",

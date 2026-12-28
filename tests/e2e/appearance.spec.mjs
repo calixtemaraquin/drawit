@@ -4,6 +4,7 @@ import {
   downloadDrawing,
   openDrawing,
   renderPdfFirstPage,
+  resume,
 } from "./drawing.mjs";
 
 const theme = (page) => page.locator("html");
@@ -75,9 +76,9 @@ for (const colorScheme of ["light", "dark"]) {
     await expect(launcher).toBeVisible();
     await audit(page);
     await auditIcon(launcher.locator("svg"), launcher);
-    await page.getByRole("button", { name: "Resume drawing" }).click();
+    await resume(page);
     // The empty sheet stays white paper, so its shortcut keys must too.
-    const key = page.locator(".empty-canvas .sheet-start kbd").first();
+    const key = page.locator(".empty-canvas kbd").first();
     await expect(key).toBeVisible();
     const [text, paper] = await key.evaluate((node) => {
       const style = getComputedStyle(node);
@@ -91,7 +92,7 @@ for (const colorScheme of ["light", "dark"]) {
     await audit(page);
     await auditIcon(
       page.getByRole("button", { name: "Select (V)" }).locator("svg"),
-      page.locator(".tool-rail"),
+      page.locator(".dock"),
     );
     await page.getByRole("button", { name: "Export", exact: true }).click();
     await audit(page);
@@ -154,7 +155,7 @@ test("fuzzy palette navigates with the keyboard and opens a sheet by name", asyn
   await page
     .getByRole("textbox", { name: "Sheet name" })
     .fill("Field sketches");
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("Enter");
 
   await page.keyboard.press("Control+k");
   await expect(search(page)).toBeFocused();
@@ -225,7 +226,7 @@ test("custom shortcuts reject conflicts and reserved keys, persist and appear in
   ).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await expect(page.getByRole("button", { name: "Pencil (J)" })).toBeVisible();
   await choose(page, "shortcut settings");
   await page.getByRole("button", { name: "Reset shortcut for Pencil" }).click();

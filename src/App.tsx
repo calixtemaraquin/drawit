@@ -8,20 +8,26 @@ import { useStudioAction } from "./useStudioAction";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import LibraryHome, { type LibraryAction } from "./LibraryHome";
-import { useDrawing } from "./useDrawing";
+import { useDrawing, type Tool } from "./useDrawing";
 
 import type { StudioMenu, StudioScreen } from "./studioControls";
 import { StudioHeader } from "./StudioHeader";
 import { StudioTools } from "./StudioTools";
 import { StudioCanvas } from "./StudioCanvas";
-import { StudioFooter } from "./StudioFooter";
+import { Sidebar } from "./Sidebar";
 import { StudioDialogs } from "./StudioDialogs";
 import { CommandPalette, ShortcutSettings } from "./CommandDialogs";
-import { definitions, shortcutFor, shortcutLabel } from "./commands";
+import {
+  definitions,
+  shortcutFor,
+  shortcutLabel,
+  toolCommands,
+} from "./commands";
 import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
 import { usePwa } from "./usePwa";
+import { useSidebar } from "./useSidebar";
 import { usePdfSearch } from "./usePdfSearch";
 import { saveLanguageSetting, t, timeAgo } from "./i18n";
 import { onDemand } from "./onDemand";
@@ -64,7 +70,6 @@ export default function App() {
   const openReplay = useStudioAction(() => {
     if (d.canReload()) setReplay(true);
   });
-  const home = useCallback(() => setScreen("home"), []);
   const appearance = useAppearance();
   const update = usePwa({
     canReload: () => !replay && !presenting && d.canReload(),
@@ -81,6 +86,8 @@ export default function App() {
   const [help, setHelp] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
   const [settingsCollapsed, setSettingsCollapsed] = useState(true);
+  const sidebar = useSidebar();
+  const { open: sidebarOpen, show: showSidebar, picked: closeDrawer } = sidebar;
   const [screen, setScreen] = useState<StudioScreen>("home");
   const [folderId, setFolderId] = useState<string | null>(null);
   const libraryAction = useRef<((action: LibraryAction) => void) | null>(null);
@@ -96,6 +103,7 @@ export default function App() {
     x: number;
     y: number;
     typing: boolean;
+    above?: { x: number; y: number };
   } | null>(null);
   const pointer = useRef<{ x: number; y: number }>(undefined);
   useEffect(() => {
@@ -213,15 +221,29 @@ export default function App() {
     setCommandDialog("alignment");
   });
 
-  function showHelp() {
+  const showHelp = useStudioAction(() => {
     setMenu(null);
     setHelp(true);
-  }
+  });
+  // Puts the keyboard on the open sheet in the sidebar, opening it if needed.
+  const showSheets = useStudioAction(() => {
+    setMenu(null);
+    setUiHidden(false);
+    showSidebar();
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLButtonElement>(
+          '.sheet-list-item[aria-pressed="true"]',
+        )
+        ?.focus(),
+    );
+  });
 
   const showLibrary = useStudioAction((showProject = false) => {
     void d.flushProject().then((saved) => {
       if (!saved) return;
       setMenu(null);
+      closeDrawer();
       if (showProject)
         setFolderId(
           d.library.find((book) => book.id === d.projectId)?.folderId || null,
@@ -229,6 +251,8 @@ export default function App() {
       setScreen(showProject && d.folders.length > 1 ? "project" : "home");
     });
   });
+
+  const goHome = useStudioAction(() => showLibrary());
 
   const openImport = useStudioAction(() => {
     if (!d.loading) importInput.current?.click();
@@ -329,23 +353,24 @@ export default function App() {
       d.notify(t("Point to a table cell or select a table first."));
   }
   const manageProject = useStudioAction((id: string) => {
-    setFolderId(id);
-    setScreen("project");
+    void d.flushProject().then((saved) => {
+      if (!saved) return;
+      setMenu(null);
+      closeDrawer();
+      setFolderId(id);
+      setScreen("project");
+    });
   });
   const enterProject = useStudioAction((id: string) => {
     const books = d.library.filter((book) => book.folderId === id);
     if (books.length === 1) openBook(books[0].id);
     else manageProject(id);
   });
-  const homeSheet = useStudioAction(() => {
-    if (d.loading) return;
-    setScreen("book");
-    d.addPage();
-  });
   const openBook = useStudioAction((id: string) => {
     void d.openProject(id).then((opened) => {
       if (opened) {
         setFolderId(d.library.find((book) => book.id === id)?.folderId || null);
+        closeDrawer();
         setScreen("book");
       }
     });
@@ -361,8 +386,9 @@ export default function App() {
     },
   );
 
-  const openInsert = useStudioAction((typing: boolean) => {
+  const openInsert = useStudioAction((typing: boolean, from?: HTMLElement) => {
     if (!d.canReload()) return;
+    const button = from?.getBoundingClientRect();
     const rect = d.stageEl.current?.getBoundingClientRect();
     if (!rect) return;
     setMenu(null);
@@ -371,6 +397,7 @@ export default function App() {
       y: rect.top + rect.height / 3,
       ...pointer.current,
       typing,
+      above: button && { x: button.right - 300, y: button.top - 12 },
     });
   });
 
@@ -396,8 +423,7 @@ export default function App() {
         (() => libraryAction.current?.("project")),
       "new-book":
         !d.loading &&
-        (screen === "project" ||
-          (screen === "home" && d.folders.length === 1)) &&
+        screen !== "book" &&
         (() => libraryAction.current?.("book")),
       "rename-project":
         !d.loading &&
@@ -416,16 +442,14 @@ export default function App() {
       },
       "open-clip-source": !!clipSource && openClipSource,
       find: (!!currentPage?.document || search.open) && search.show,
-      sheets: () => setMenu("sheets"),
+      sheets: showSheets,
       "rename-sheet": () => {
-        setMenu("sheets");
-        requestAnimationFrame(() => {
-          const field = document.querySelector<HTMLInputElement>(
-            ".sheet-rename input",
-          );
-          field?.focus();
-          field?.select();
-        });
+        setUiHidden(false);
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLButtonElement>("button.sheet-title")
+            ?.click(),
+        );
       },
       grid: () => setGrid((value) => !value),
       alignment: openAlignment,
@@ -515,119 +539,111 @@ export default function App() {
     );
   }
   useCommandKeys(d, commands, keys, screen === "book", uiHidden, () => {
-    if (!menu) return false;
+    if (!menu) return closeDrawer();
     setMenu(null);
     return true;
   });
   const closeCommandDialog = () => setCommandDialog(undefined);
-  const insertItems = (at: { x: number; y: number }): InsertItem[] => [
-    {
-      id: "equation",
-      label: t("Equation"),
-      icon: "equation",
-      hint: shortcut("equation"),
-      keywords: "latex math maths formule formula équation",
-      run: () => setEquation({ point: sheetPoint(at) }),
-    },
-    {
-      id: "figure",
-      label: t("Solid or surface"),
-      icon: "solid",
-      keywords:
-        "3d solide volume cube pavé pyramide prisme tétraèdre cylindre cône sphère surface cavalière box cylinder cone sphere",
-      run: () => setFigure({ point: sheetPoint(at) }),
-    },
-    {
-      id: "curve",
-      label: t("Function curve"),
-      icon: "curve",
-      keywords:
-        "courbe fonction graphe graphique tracer repère axes graph plot y = f(x)",
-      run: () => setFigure({ curve: true, point: sheetPoint(at) }),
-    },
-    {
-      id: "text",
-      label: t("Text"),
-      icon: "text",
-      hint: shortcut("text"),
-      keywords: "texte",
-      run: () => d.setTool("text"),
-    },
-    {
-      id: "table",
-      label: t("Table"),
-      icon: "table",
-      hint: shortcut("table"),
-      keywords: "tableau grille grid",
-      run: openTableMenu,
-    },
-    ...(d.selectedTable
-      ? [
-          {
-            id: "table-cell",
-            label: t("Type in a table cell"),
-            icon: "text" as const,
-            hint: shortcut("table-cell"),
-            keywords: "tableau cellule case table cell",
-            run: () => typeInTableCell(at),
-          },
-        ]
-      : []),
-    {
-      id: "exercise",
-      label: t("Exercise from a PDF"),
-      icon: "exercise",
-      keywords: "exercice cours sujet td pdf import",
-      run: openImport,
-    },
-    {
-      id: "clip",
-      label: t("Clip from PDF"),
-      icon: "clip",
-      keywords: "extrait clip pdf",
-      run: () => setCommandDialog("clip"),
-    },
-    {
-      id: "image",
-      label: t("Image"),
-      icon: "image",
-      keywords: "photo png jpeg capture",
-      run: openImport,
-    },
-    {
-      id: "note",
-      label: t("Note"),
-      icon: "note",
-      keywords: "commentaire comment",
-      run: () => d.setTool("note"),
-    },
-    {
-      id: "check",
-      label: t("Checkbox"),
-      icon: "checkbox",
-      keywords: "case coche check",
-      run: () => d.setTool("check"),
-    },
-    ...(currentPage && !currentPage.document
-      ? PAPERS.map((paper): InsertItem => ({
-          id: `paper-${paper}`,
-          label:
-            definitions.find((item) => item.id === `paper-${paper}`)?.label ??
-            paper,
-          icon: "paper",
-          keywords: "papier paper fond background",
-          run: () => d.setPaper(paper),
-        }))
-      : []),
-    {
-      id: "sheet",
-      label: t("New sheet"),
-      icon: "plus",
-      hint: shortcut("new-sheet"),
-      keywords: "feuille page",
-      run: d.addPage,
-    },
-  ];
+  const insertItems = (at: { x: number; y: number }): InsertItem[] => {
+    const insert = (item: Omit<InsertItem, "group">) => ({
+      ...item,
+      group: t("Insert"),
+    });
+    // Tools that are not worth a place in the dock; some need their settings.
+    const tool = (id: Tool, keywords: string, settings = false) => {
+      const { icon, label } = toolCommands.find((item) => item.id === id)!;
+      const run = () => {
+        d.setTool(id);
+        if (settings) setSettingsCollapsed(false);
+        if (id === "signature" && !d.annotations.signature.length)
+          d.annotations.setSignatureOpen(true);
+      };
+      return { id, icon, label, keywords, hint: shortcut(id), run };
+    };
+    return [
+      insert({
+        id: "import",
+        label: t("PDF, exercise or image"),
+        icon: "import",
+        keywords:
+          "importer fichier file exercice cours sujet td photo png jpeg capture carnet book",
+        run: openImport,
+      }),
+      insert({
+        id: "table",
+        label: t("Table"),
+        icon: "table",
+        hint: shortcut("table"),
+        keywords: "tableau grille grid",
+        run: openTableMenu,
+      }),
+      ...(d.selectedTable
+        ? [
+            insert({
+              id: "table-cell",
+              label: t("Type in a table cell"),
+              icon: "text",
+              hint: shortcut("table-cell"),
+              keywords: "tableau cellule case table cell",
+              run: () => typeInTableCell(at),
+            }),
+          ]
+        : []),
+      insert({
+        id: "equation",
+        label: t("Equation"),
+        icon: "equation",
+        hint: shortcut("equation"),
+        keywords: "latex math maths formule formula équation",
+        run: () => setEquation({ point: sheetPoint(at) }),
+      }),
+      insert({
+        id: "curve",
+        label: t("Function curve"),
+        icon: "curve",
+        keywords:
+          "courbe fonction graphe graphique tracer repère axes graph plot y = f(x)",
+        run: () => setFigure({ curve: true, point: sheetPoint(at) }),
+      }),
+      insert({
+        id: "figure",
+        label: t("Solid or surface"),
+        icon: "solid",
+        hint: shortcut("figure"),
+        keywords:
+          "3d solide volume cube pavé pyramide prisme tétraèdre cylindre cône sphère surface cavalière box cylinder cone sphere",
+        run: () => setFigure({ point: sheetPoint(at) }),
+      }),
+      insert({
+        id: "clip",
+        label: t("Clip from PDF"),
+        icon: "clip",
+        keywords: "extrait clip pdf",
+        run: () => setCommandDialog("clip"),
+      }),
+      insert(tool("note", "commentaire comment")),
+      insert(tool("check", "case coche check", true)),
+      insert(tool("stamp", "tampon", true)),
+      insert(tool("signature", "signer sign", true)),
+      ...[
+        tool("hand", "déplacer main move"),
+        tool("text-select", "copier lire read copy pdf"),
+        tool("eyedropper", "pipette couleur color"),
+      ].map((item) => ({ ...item, group: t("Tools") })),
+      ...(currentPage && !currentPage.document
+        ? PAPERS.map((paper): InsertItem => ({
+            id: `paper-${paper}`,
+            group: t("Paper"),
+            label:
+              definitions.find((item) => item.id === `paper-${paper}`)?.label ??
+              paper,
+            icon: (currentPage.paper ?? "plain") === paper ? "check" : "paper",
+            keywords: "papier paper fond background",
+            run: () => d.setPaper(paper),
+          }))
+        : []),
+    ];
+  };
 
   return (
     <StudioProvider model={d}>
@@ -663,22 +679,59 @@ export default function App() {
           }}
         />
 
-        {!uiHidden && (
-          <>
+        {!uiHidden && sidebarOpen && (
+          <Sidebar
+            screen={screen}
+            projectId={folderId}
+            hide={sidebar.hide}
+            onHome={goHome}
+            onSearch={showPalette}
+            onSettings={openSettings}
+            onProject={manageProject}
+            onBook={openBook}
+            onSheet={closeDrawer}
+            shortcut={shortcut}
+            bindings={keys.bindings}
+          />
+        )}
+        {!uiHidden && sidebar.drawer && (
+          <button
+            className="drawer-backdrop"
+            tabIndex={-1}
+            aria-label={t("Hide sidebar")}
+            onClick={sidebar.hide}
+          />
+        )}
+        <div className="app-main" inert={sidebar.drawer}>
+          {!uiHidden && (
             <StudioHeader
               {...{
                 screen,
-                showLibrary,
+                sidebarOpen,
+                showSidebar,
+                showSheets,
                 menu,
                 toggleMenu,
                 setMenu,
-                openImport,
-                showPalette,
-                openSettings,
+                currentPage,
+                search,
+                grid,
+                setGrid,
                 openReplay,
+                openAlignment,
+                startPresentation,
+                toggleFullscreen,
+                showHelp,
                 shortcut,
               }}
+              openClipSource={clipSource ? openClipSource : undefined}
+              findLabel={withShortcut(t("Find in PDF book"), "find")}
             />
+          )}
+          <StudioCanvas
+            {...{ screen, currentPage, grid, uiHidden, search, shortcut }}
+          />
+          {!uiHidden && (
             <StudioTools
               {...{
                 screen,
@@ -692,46 +745,27 @@ export default function App() {
                 settingsCollapsed,
                 setSettingsCollapsed,
                 openTableEditor,
+                openInsert,
                 shortcut,
               }}
             />
-          </>
-        )}
-
-        <StudioCanvas
-          {...{
-            screen,
-            currentPage,
-            grid,
-            uiHidden,
-            openImport,
-            openClipSource: clipSource ? openClipSource : undefined,
-            search,
-            shortcut,
-          }}
-          findLabel={withShortcut(t("Find in PDF book"), "find")}
-        />
-        {!uiHidden && (
-          <StudioFooter
-            {...{
-              screen,
-              currentIndex,
-              currentPage,
-              menu,
-              toggleMenu,
-              setMenu,
-              setHelp,
-              grid,
-              setGrid,
-              toggleFullscreen,
-              startPresentation,
-              shortcut,
-              bindings: keys.bindings,
-              openAlignment,
-              openInsert,
-            }}
-          />
-        )}
+          )}
+          {screen !== "book" && (
+            <LibraryHome
+              view={screen}
+              folderId={folderId}
+              sidebarOpen={sidebarOpen}
+              showSidebar={showSidebar}
+              onHome={goHome}
+              actionRef={libraryAction}
+              onImport={openImport}
+              manageProject={manageProject}
+              onProject={enterProject}
+              onOpenBook={openBook}
+              onCreateBook={createBook}
+            />
+          )}
+        </div>
         {uiHidden && (
           <button
             className="reveal-tools"
@@ -797,23 +831,6 @@ export default function App() {
             shortcut,
           }}
         />
-        {screen !== "book" && (
-          <LibraryHome
-            view={screen}
-            folderId={folderId}
-            onHome={home}
-            onCommands={showPalette}
-            onSettings={openSettings}
-            actionRef={libraryAction}
-            shortcut={shortcut}
-            newSheet={homeSheet}
-            onImport={openImport}
-            manageProject={manageProject}
-            onProject={enterProject}
-            onOpenBook={openBook}
-            onCreateBook={createBook}
-          />
-        )}
         {commandDialog === "palette" && (
           <CommandPalette
             commands={commands}
@@ -871,6 +888,7 @@ export default function App() {
           {insertAt && (
             <InsertMenu
               at={insertAt}
+              above={insertAt.above}
               typing={insertAt.typing}
               close={() => setInsertAt(null)}
               items={insertItems(insertAt)}

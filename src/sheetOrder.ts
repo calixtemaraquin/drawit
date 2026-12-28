@@ -17,7 +17,7 @@ export function dropIndex(source: number, slot: number) {
   return slot - Number(slot > source);
 }
 
-export const SHEET_ROW_HEIGHT = 66;
+export const SHEET_ROW_HEIGHT = 44;
 
 export function sheetWindow(count: number, scroll: number, height: number) {
   return {

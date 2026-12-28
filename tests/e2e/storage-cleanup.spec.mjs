@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openDrawing } from "./drawing.mjs";
+import { goHome, openDrawing, resume } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
 
 const ORPHAN = "image/png/orphan";
@@ -15,8 +15,7 @@ test("unused stored files are removed while books keep their PDFs", async ({
   });
   const sheets = page.getByRole("button", { name: "Sheets 2 / 2" });
   await expect(sheets).toBeVisible();
-  await page.getByRole("button", { name: "Books", exact: true }).click();
-  await page.getByRole("button", { name: "Resume drawing" }).waitFor();
+  await goHome(page);
 
   const result = await page.evaluate(async (orphan) => {
     const request = (operation) =>
@@ -59,7 +58,7 @@ test("unused stored files are removed while books keep their PDFs", async ({
   expect(result.after.some((key) => key.startsWith("image/jpeg/"))).toBe(true);
 
   await page.reload();
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   await expect(sheets).toBeVisible();
   await expect(page.getByText("could not be opened")).toHaveCount(0);
 });

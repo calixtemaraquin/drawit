@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { goHome } from "./drawing.mjs";
 
 test("two editors preserve both edits and keep writing to the recovered book", async ({
   page,
@@ -81,7 +82,7 @@ test("the second editor continues working in its recovered copy", async ({
     second.getByText("Concurrent changes saved in a recovered copy."),
   ).toBeVisible();
   await rename(second, "Continued copy");
-  await second.getByRole("button", { name: "Books", exact: true }).click();
+  await goHome(second);
   const books = second.getByRole("list", { name: "Books" });
   await expect(books.getByRole("listitem")).toHaveCount(2);
   await expect(books.getByText("First version", { exact: true })).toBeVisible();

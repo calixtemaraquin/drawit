@@ -1,8 +1,48 @@
 import { readFile } from "node:fs/promises";
 
+// Opens the book edited last, the first one on the home page.
+export async function resume(page) {
+  await page.locator(".recent-book, .book-pick").first().click();
+}
+
+// On a narrow window the sidebar is a drawer to open first.
+export async function goHome(page) {
+  const home = page
+    .locator(".sidebar")
+    .getByRole("button", { name: "Home", exact: true });
+  if (!(await home.isVisible()))
+    await page.getByRole("button", { name: "Show sidebar" }).click();
+  await home.click();
+  await page.locator(".library-home").waitFor();
+}
+
+// Runs an item of the "…" menu; zooming leaves that menu open.
+export async function more(page, name) {
+  const button = page.getByRole("button", {
+    name: "More options",
+    exact: true,
+  });
+  await button.click();
+  await page
+    .getByRole("region", { name: "More options" })
+    .getByRole("button", { name })
+    .click();
+  if ((await button.getAttribute("aria-expanded")) === "true")
+    await button.click();
+}
+
+// Takes something from the + menu of the dock.
+export async function insert(page, name) {
+  await page.getByRole("button", { name: /^Insert menu/ }).click();
+  await page
+    .getByRole("dialog", { name: "Insert" })
+    .getByRole("option", { name })
+    .click();
+}
+
 export async function openDrawing(page) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Resume drawing" }).click();
+  await resume(page);
   return page.locator("canvas.upper-canvas");
 }
 
@@ -54,8 +94,7 @@ export function previewIsBlank(canvas) {
 }
 
 export async function savedObjects(page) {
-  await page.getByRole("button", { name: "Books", exact: true }).click();
-  await page.getByRole("button", { name: "Resume drawing" }).waitFor();
+  await goHome(page);
   return page.evaluate(async () => {
     const request = (operation) =>
       new Promise((resolve, reject) => {
