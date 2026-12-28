@@ -79,6 +79,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 
 - **Sidebar**, 248px, on every page: search, home, the favorite books, the other books, settings. The open book lists its sheets; when it holds exercises, a second tab lists them and counts those that are done. Projects appear once there are two of them, and the trash once it holds a book. It folds away, and Drawit remembers it. Up to 900px wide it is a drawer that closes once something is picked.
 - **Header**, 52px: book / sheet, each renamed by pressing its name, then the save status; on the right, the page count and the zoom, undo and redo, **Export** and **…**.
+- **Export menu**: where the device can share files, **Download** or **Share** comes first and applies to every line below.
 - **… menu**: the view of the sheet (zoom, grid, alignment, size of new sheets), then presentation, full screen and help.
 - **Dock**, bottom centre: select, pencil, highlighter, eraser, shapes, text; the ink in use, which opens its settings; the **+**. It floats over the sheet, and **Reset view** keeps the whole sheet above it.
 - **+ menu**: what can be inserted, the other tools, the sheet templates, the papers. A tool taken from it stays in the dock while it is in use. The **/** key opens the same menu at the pointer.
@@ -96,6 +97,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - **Selection bar**: 18px under the selection, or above it near the bottom of the screen. It leaves while something moves or is typed, and after a tap that ticks a box or shows an answer. A locked object only offers **Unlock**.
 - **Progress**: a black line and black circles, never green: a done exercise is not a success message.
 - **Toast**: black, 13px, its action in white.
+- **Notice**: a small card at the top right, for an update, a backup that stopped or the news. It shows one thing at a time, with one action and a way to ignore it, and never covers an open menu.
 
 ## Do's and Don'ts
 

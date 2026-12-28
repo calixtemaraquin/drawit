@@ -48,6 +48,8 @@ Deleting a book moves its record from `project:<id>` to `trash:<id>` and lists i
 
 The search (`src/bookSearch.ts`) reads the saved books one after the other, the last edited first, and shows results as they come. It keeps their texts in memory until a save changes the book. The lines of a PDF are read once and stored next to the file under `<file>#text`; they leave with it. An imported exercise is a picture, so its words are kept in its `statement` property.
 
+The backup folder (`src/backup.ts`) uses the File System Access API, which Firefox and Safari do not have. The `backup` key keeps the folder handle and, for each book, its file name and the revision it holds; a copy starts five seconds after the last change and writes only the books whose revision moved. The name is noted before the file is written, and the browser swaps the file in once it is complete, so a copy cut short loses nothing. The books go out in pieces of about 1 MB: building the text of a book with a 25 MB PDF in one go froze the page for two seconds, and now takes under a tenth of one. The desktop app answers the permission check itself (`electron/main.js`), otherwise Electron forgets the folder at each start.
+
 PDF.js renders page backgrounds and extracts text on demand. PDF export copies each available original page and maps annotations back through its page transform. Paths and supported text stay vector. Objects with unsupported glyphs or effects can use a transparent image. Free sheets and older PDF sheets without an original use the flattened PDF export.
 
 ## Interface captures

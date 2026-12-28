@@ -1,6 +1,6 @@
 # Drawit
 
-Drawit is a local drawing and PDF annotation app. Your browser saves each book on this device. Use **Export → Editable Drawit book** to keep a backup or move it to another browser.
+Drawit is a local drawing and PDF annotation app. Your browser saves each book on this device. **Settings → Backup folder** keeps a copy of every book in a folder of your choice; **Export → Editable Drawit book** moves one book to another browser.
 
 ## Run locally
 
@@ -72,6 +72,10 @@ The home page shows your books. To sort them, choose **New project**: projects a
 Drawit is in French when your browser prefers French, and in English otherwise. Change it in **Settings → Language**.
 
 Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. It also finds the words of every book: texts, notes, tables, equations, imported exercises and PDF pages, with or without their accents. A result opens its sheet at the right place. Press **?** for the current shortcuts. **Settings** controls the language, theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
+
+**Settings → Backup folder** protects against that, in Chrome, Edge and the desktop app. Drawit writes one `.drawit.json` file per book, a few seconds after each change, and says when it cannot. A renamed book renames its file, a deleted book leaves its copy, and a file Drawit did not make is never replaced. To get the books back, import the files, all at once if you like. Projects, favorites and the trash are not part of the copies. Chrome may ask for access to the folder again after a restart; choose **Allow on every visit** to be asked only once. A folder synced by a cloud service also gives you a copy elsewhere.
+
+On a phone, a tablet or a computer that can share files, the **Export** menu offers **Download** or **Share**. A file the device refuses to share is downloaded instead.
 
 The star of a book keeps it at the top of the sidebar. A deleted book stays in the **Trash** for 30 days. In a book with a PDF, imported exercises or typed titles such as `Exercise 1`, the **Contents** tab of the sidebar lists the exercises, opens each one and counts those that are done. An exercise is done when every checkbox under its title is ticked. Its circle in the list ticks them, or adds a ticked box next to the title.
 
