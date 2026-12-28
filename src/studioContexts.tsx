@@ -116,6 +116,8 @@ const [Tools, useStudioTools] = domain("Tools", (d) =>
     "setEraserSize",
     "filled",
     "setFilled",
+    "guideStrokes",
+    "addShape",
     "snapToText",
     "setSnapToText",
     "smoothing",

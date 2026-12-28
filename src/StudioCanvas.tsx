@@ -18,12 +18,16 @@ import { PdfTextSelection } from "./PdfTextSelection";
 import { AlignmentOverlay } from "./AlignmentOverlay";
 import { TableCellEditor } from "./TableCellEditor";
 import type { StudioScreen } from "./studioControls";
+import type { GeometryTool } from "./geometry";
 import type { DrawingPage } from "./project";
 import { definitions } from "./commands";
 import { t } from "./i18n";
 
 const SignatureDialog = onDemand(() =>
   import("./SignatureDialog").then((file) => file.SignatureDialog),
+);
+const GeometryTools = onDemand(() =>
+  import("./GeometryTools").then((file) => file.GeometryTools),
 );
 const hints = ["pencil", "eraser", "select", "undo", "insert-menu"];
 
@@ -35,6 +39,8 @@ export const StudioCanvas = memo(function StudioCanvas({
   search,
   shortcut,
   openLink,
+  geometry,
+  closeGeometry,
 }: {
   screen: StudioScreen;
   currentPage?: DrawingPage;
@@ -43,6 +49,8 @@ export const StudioCanvas = memo(function StudioCanvas({
   search: ReturnType<typeof usePdfSearch>;
   shortcut: (id: string) => string;
   openLink: (link: LinkTarget) => void;
+  geometry: { tool: GeometryTool; at: { x: number; y: number } } | null;
+  closeGeometry: () => void;
 }) {
   const annotations = useStudioAnnotations();
   const viewport = useStudioView();
@@ -140,6 +148,17 @@ export const StudioCanvas = memo(function StudioCanvas({
           </div>
         )}
       </div>
+      {geometry && currentPage && (
+        <Suspense fallback={null}>
+          <GeometryTools
+            key={`${geometry.tool} ${geometry.at.x} ${geometry.at.y}`}
+            {...geometry}
+            // The long side of a sheet stands for the 29.7 cm of an A4 page.
+            cm={Math.max(currentPage.width, currentPage.height) / 29.7}
+            close={closeGeometry}
+          />
+        </Suspense>
+      )}
       {screen === "book" && !bookState.loading && !uiHidden && (
         <SelectionBar openLink={openLink} />
       )}

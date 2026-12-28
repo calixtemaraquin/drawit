@@ -1,0 +1,136 @@
+/* Lies on the paper, which is white in both themes. */
+.geometry {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  border-radius: var(--radius);
+  pointer-events: none;
+  color: #1c1c1f;
+}
+.geometry-body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.geometry-drawing {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+}
+.geometry-drawing :is(polygon, path, circle) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.geometry-drawing polygon {
+  fill: rgb(244 244 246 / 0.72);
+}
+.geometry-drawing .geometry-circle {
+  stroke-dasharray: 5 5;
+}
+.geometry-drawing text {
+  fill: currentColor;
+  font-size: 0.32px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  user-select: none;
+}
+.geometry-drawing .geometry-grip {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: move;
+  touch-action: none;
+}
+.geometry-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  padding: 0;
+  border: 1px solid #8a8a94;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  color: inherit;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.geometry-handle:active {
+  cursor: grabbing;
+}
+.geometry-handle:focus-visible {
+  outline: 2px solid #1c1c1f;
+  outline-offset: 2px;
+}
+/* The point it turns around. */
+.geometry-zero {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #b3261e;
+}
+.geometry-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius-float);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-size: 13px;
+}
+.geometry-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.geometry-bar input {
+  width: 62px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .geometry-handle {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+  }
+}
+@media (max-width: 700px) {
+  .geometry-bar {
+    gap: 6px;
+    padding-left: 10px;
+  }
+  .geometry-bar label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .geometry-bar input {
+    width: 76px;
+    height: 36px;
+  }
+}

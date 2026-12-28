@@ -92,6 +92,10 @@ export function useDrawingTools({
   useEffect(() => {
     snapToTextRef.current = snapToText;
   }, [snapToText]);
+  const edgeRef = useRef<InkBrush["edge"]>(undefined);
+  const guideStrokes = useCallback((edge?: InkBrush["edge"]) => {
+    edgeRef.current = edge;
+  }, []);
   const [smoothing, setSmoothing] = useState(0.3);
   const smoothingRef = useRef(smoothing);
   const [assist, setAssist] = useState(false);
@@ -354,6 +358,17 @@ export function useDrawingTools({
     },
     [canvas, configure, setTool, syncSelection],
   );
+  const addShape = useCallback(
+    (object: FabricObject) => {
+      const c = canvas.current;
+      if (!c || busy.current) return;
+      object.selectable = toolRef.current === "select";
+      c.add(object);
+      rememberColor(colorRef.current);
+      commit();
+    },
+    [busy, canvas, commit, rememberColor],
+  );
   const toggleVisibility = useCallback(
     (obj: FabricObject) => {
       obj.set("visible", !obj.visible);
@@ -437,6 +452,9 @@ export function useDrawingTools({
     objects,
     remove,
     selectObject,
+    edgeRef,
+    guideStrokes,
+    addShape,
     toggleVisibility,
     reorder,
     space,

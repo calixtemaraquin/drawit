@@ -11,6 +11,7 @@ import {
 } from "fabric";
 import { finishStroke } from "./drawingTiming";
 import { eraseGesture, type EraserMode } from "./eraser";
+import type { Follow } from "./geometry";
 import { recognizeShape, strokePath, type InkPoint } from "./strokes";
 import { t } from "./i18n";
 
@@ -27,9 +28,12 @@ export class InkBrush extends BaseBrush {
     width: number,
     color: string,
   ) => Rect[] | undefined;
+  // The ruler or the compass a stroke starts along, if any.
+  edge?: (start: Point) => Follow | undefined;
   onComplete: () => void = () => {};
   onRecognized: (label: string) => void = () => {};
   private points: InkPoint[] = [];
+  private follow?: Follow;
   private started = 0;
   private pen = false;
   private frame = 0;
@@ -46,7 +50,9 @@ export class InkBrush extends BaseBrush {
     this.drawing = true;
     this.started = performance.now();
     this.pen = "pointerType" in e && e.pointerType === "pen";
-    this.points = [this.point(pointer, e)];
+    this.follow = this.erasing ? undefined : this.edge?.(pointer);
+    this.points = [];
+    this.points = this.sample(pointer, e);
     this.previewedPoints = 0;
     this._render();
   }
@@ -86,9 +92,10 @@ export class InkBrush extends BaseBrush {
         this.onComplete();
       }
     } else {
-      const snapped = this.marker
-        ? this.snapText?.(this.points, this.width, this.color)
-        : undefined;
+      const snapped =
+        this.marker && !this.follow
+          ? this.snapText?.(this.points, this.width, this.color)
+          : undefined;
       if (snapped?.length) {
         snapped.forEach((object) => finishStroke(object, this.started));
         this.canvas.add(...snapped);
@@ -96,7 +103,7 @@ export class InkBrush extends BaseBrush {
         return false;
       }
       const recognized =
-        this.assist && !this.marker
+        this.assist && !this.uniform
           ? recognizeShape(this.points, this.canvas.getZoom())
           : null;
       const style = {
@@ -136,7 +143,7 @@ export class InkBrush extends BaseBrush {
           this.smoothing,
           this.pen,
           true,
-          this.marker,
+          this.uniform,
         );
         object = new Path(path, {
           fill: this.color,
@@ -159,7 +166,7 @@ export class InkBrush extends BaseBrush {
               width: this.width,
               smoothing: this.smoothing,
               pen: this.pen,
-              uniform: this.marker,
+              uniform: this.uniform,
             }
           : undefined,
       );
@@ -177,23 +184,31 @@ export class InkBrush extends BaseBrush {
     return false;
   }
 
-  private point(p: Point, e: TEvent["e"]): InkPoint {
-    return {
-      x: p.x,
-      y: p.y,
-      pressure:
-        "pressure" in e && Number(e.pressure) > 0 ? Number(e.pressure) : 0.5,
-    };
+  // A line drawn along a ruler has the same width all the way.
+  private get uniform() {
+    return this.marker || !!this.follow;
+  }
+
+  private sample(p: Point, e: TEvent["e"]): InkPoint[] {
+    const pressure =
+      "pressure" in e && Number(e.pressure) > 0 ? Number(e.pressure) : 0.5;
+    return (this.follow?.(p, this.points.at(-1)) ?? [p]).map(({ x, y }) => ({
+      x,
+      y,
+      pressure,
+    }));
   }
 
   private append(p: Point, e: TEvent["e"]) {
-    const last = this.points[this.points.length - 1];
+    const last = this.points.at(-1);
+    const points = this.sample(p, e);
+    const { x, y } = points.at(-1)!;
     if (
       !last ||
-      Math.hypot(p.x - last.x, p.y - last.y) * this.canvas.getZoom() >=
+      Math.hypot(x - last.x, y - last.y) * this.canvas.getZoom() >=
         (this.erasing ? 1 : 0.5)
     )
-      this.points.push(this.point(p, e));
+      this.points.push(...points);
   }
 
   _render() {
@@ -208,7 +223,7 @@ export class InkBrush extends BaseBrush {
       this.erasing ? 0 : this.smoothing,
       this.pen,
       !this.drawing,
-      this.erasing || this.marker,
+      this.erasing || this.uniform,
     );
     const ctx = this.canvas.contextTop;
     this.canvas.clearContext(ctx);

@@ -26,6 +26,7 @@ export const fr: Record<string, string> = {
   "Align left": "Aligner à gauche",
   "Align right": "Aligner à droite",
   "Align top": "Aligner en haut",
+  "Angle (°)": "Angle (°)",
   "Backup folder": "Dossier de sauvegarde",
   Book: "Carnet",
   "Book moved to the trash.": "Carnet mis à la corbeille.",
@@ -34,8 +35,10 @@ export const fr: Record<string, string> = {
   "Center vertically": "Centrer dans la hauteur",
   "Change folder": "Changer de dossier",
   "Choose a folder": "Choisir un dossier",
+  Close: "Fermer",
   Code: "Code",
   "Commands, books and sheets": "Commandes, carnets et feuilles",
+  Compass: "Compas",
   Contents: "Sommaire",
   "Copying…": "Copie en cours…",
   "Could not change the favorites.": "Impossible de modifier les favoris.",
@@ -61,6 +64,7 @@ export const fr: Record<string, string> = {
   Download: "Télécharger",
   "Drag over an answer to hide it. A tap shows it.":
     "Glissez sur une réponse pour la cacher. Un appui la montre.",
+  Draw: "Tracer",
   "Drawit can copy every book to a folder you choose, a few seconds after each change.":
     "Drawit peut copier tous vos carnets dans un dossier de votre choix, quelques secondes après chaque changement.",
   "Drawit cannot find the backup folder “{folder}”.":
@@ -95,6 +99,7 @@ export const fr: Record<string, string> = {
   "Insert code": "Insérer du code",
   "Key points": "Points clés",
   "Left-handed mode": "Mode gaucher",
+  "Length (cm)": "Longueur (cm)",
   "Link to a sheet or a book": "Lien vers une feuille ou un carnet",
   Lock: "Verrouiller",
   "Lock or unlock the selection": "Verrouiller ou déverrouiller la sélection",
@@ -106,12 +111,14 @@ export const fr: Record<string, string> = {
   "Mixed PDF · Original pages stay vector":
     "PDF mixte · Les pages d’origine restent vectorielles",
   "More options": "Plus d’options",
+  Move: "Déplacer",
   "New sheet: {name}": "Nouvelle feuille : {name}",
   "No exercise in this book.": "Aucun exercice dans ce carnet.",
   Notes: "Notes",
   "Nothing by that name.": "Rien sous ce nom.",
   "On a phone or a tablet, the Export menu sends a book or a sheet to another app.":
     "Sur un téléphone ou une tablette, le menu Exporter envoie un carnet ou une feuille à une autre appli.",
+  Open: "Écarter",
   "PDF, exercise or image": "PDF, exercice ou image",
   "Plain text": "Texte simple",
   Preview: "Aperçu",
@@ -120,6 +127,7 @@ export const fr: Record<string, string> = {
   "Project deleted. Its books are in the trash.":
     "Projet supprimé. Ses carnets sont dans la corbeille.",
   "Pseudocode (French)": "Pseudo-code",
+  "Radius (cm)": "Rayon (cm)",
   "Read aloud": "Lire à voix haute",
   "Read aloud or stop": "Lire à voix haute ou arrêter",
   "Reading aloud": "Lecture à voix haute",
@@ -288,11 +296,13 @@ export const fr: Record<string, string> = {
   "Notes for a field sketch": "Notes pour un croquis de terrain",
   "A sample of pencil, text, shapes, and tables.":
     "Un exemple de crayon, de texte, de formes et de tableau.",
+  Ruler: "Règle",
   "Search a sheet or a book": "Chercher une feuille ou un carnet",
   "Search a word, a book or a command…":
     "Chercher un mot, un carnet ou une commande…",
   "Searching your books…": "Recherche dans vos carnets…",
   Selection: "Sélection",
+  "Set square": "Équerre",
   Shapes: "Formes",
   Share: "Partager",
   Sharing: "Le partage",
@@ -743,6 +753,8 @@ export const fr: Record<string, string> = {
   "{guideLabel} · Delete to remove": "{guideLabel} · Suppr pour retirer",
   "{index} of {count}": "{index} sur {count}",
   "{label} (%)": "{label} (%)",
+  "{label} · arrow keys, faster with Shift":
+    "{label} · touches fléchées, plus vite avec Maj",
   "{size} px eraser": "Gomme de {size} px",
   "{size} px stroke": "Trait de {size} px",
   "{toUpperCase} downloaded.": "{toUpperCase} téléchargé.",
