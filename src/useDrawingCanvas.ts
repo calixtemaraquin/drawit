@@ -186,8 +186,7 @@ export function useDrawingCanvas({
       if (!brush.erasing) rememberColor(brush.color);
       commit();
     };
-    brush.onRecognized = (label) =>
-      notify(t("{label} · Ctrl+Z to undo", { label: label }));
+    brush.onRecognized = (label) => notify(label);
     c.freeDrawingBrush = brush;
     let disposed = false;
     const initialize = async () => {

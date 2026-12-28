@@ -45,6 +45,13 @@ test("finds the exercises of a worksheet and imports one on a new sheet in three
     "p. 2",
   ]);
   await expect(button(dialog, "Import 0 exercises")).toBeDisabled();
+  // Each dialog loads on demand: its buttons must not wait for another one's style.
+  const [cancel, submit] = await Promise.all(
+    ["Cancel", "Import 0 exercises"].map((name) =>
+      button(dialog, name).boundingBox(),
+    ),
+  );
+  expect(submit.x - (cancel.x + cancel.width)).toBeGreaterThanOrEqual(8);
 
   await exercise(dialog, "Exercice 2").click();
   await expect(

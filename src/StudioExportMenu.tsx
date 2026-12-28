@@ -34,14 +34,14 @@ export function StudioExportMenu({
   ).length;
   const pdfHint =
     !originals && !vector
-      ? "Image PDF · All sheets are flattened"
+      ? t("Image PDF · All sheets are flattened")
       : originals === sheets.pages.length
-        ? "Vector PDF · Original text and links are preserved"
+        ? t("Vector PDF · Original text and links are preserved")
         : originals + vector === sheets.pages.length
-          ? "Vector PDF · Annotation objects stay vector"
+          ? t("Vector PDF · Annotation objects stay vector")
           : originals
-            ? "Mixed PDF · Original pages stay vector"
-            : "Mixed PDF · Annotated sheets stay vector";
+            ? t("Mixed PDF · Original pages stay vector")
+            : t("Mixed PDF · Annotated sheets stay vector");
   const onPdf = !!sheets.pages.find((sheet) => sheet.id === sheets.activePage)
     ?.document;
   const selected = !!selection.selected;

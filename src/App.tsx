@@ -208,11 +208,13 @@ export default function App() {
   }, [tableEditorOpen]);
   const showPalette = useStudioAction(() => {
     setMenu(null);
+    closeDrawer();
     setCommandDialog("palette");
   });
 
   const openSettings = useStudioAction(() => {
     setMenu(null);
+    closeDrawer();
     setCommandDialog("settings");
   });
 

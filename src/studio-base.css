@@ -128,7 +128,7 @@ input[type="file"][hidden] {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  width: 236px;
+  width: 200px;
   padding: 6px;
   background: var(--surface);
   border-radius: var(--radius-float);
@@ -355,7 +355,7 @@ input[type="file"][hidden] {
   height: var(--ink-size);
   border-radius: 50%;
   background: var(--ink-colour);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent);
+  box-shadow: 0 0 0 1.5px var(--control-line);
 }
 /* The only tooltip of a dock button (no native title): it waits for the
    pointer to settle, and shows at once for the keyboard. */

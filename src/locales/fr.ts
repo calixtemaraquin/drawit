@@ -20,6 +20,12 @@ export const fr: Record<string, string> = {
   Emoji: "Emoji",
   "Hide sidebar": "Masquer la barre latérale",
   Home: "Accueil",
+  "Image PDF · All sheets are flattened":
+    "PDF image · Toutes les feuilles sont aplaties",
+  "Mixed PDF · Annotated sheets stay vector":
+    "PDF mixte · Les feuilles annotées restent vectorielles",
+  "Mixed PDF · Original pages stay vector":
+    "PDF mixte · Les pages d’origine restent vectorielles",
   "More options": "Plus d’options",
   "PDF, exercise or image": "PDF, exercice ou image",
   Project: "Projet",
@@ -156,7 +162,6 @@ export const fr: Record<string, string> = {
   "Decrease eraser size": "Réduire la gomme",
   Delete: "Supprimer",
   "Delete book": "Supprimer le carnet",
-  "Delete empty project": "Supprimer le projet vide",
   "Delete preset": "Supprimer le préréglage",
   "Delete selection": "Supprimer la sélection",
   "Delete sheet": "Supprimer la feuille",
@@ -460,8 +465,8 @@ export const fr: Record<string, string> = {
   "Set shortcut": "Définir un raccourci",
   Settings: "Réglages",
   "Shape assist": "Aide aux formes",
-  "Sheet deleted. Press Ctrl+Z to restore it.":
-    "Feuille supprimée. Appuyez sur Ctrl+Z pour la restaurer.",
+  "Sheet deleted. Undo brings it back.":
+    "Feuille supprimée. Annuler la fait revenir.",
   "Sheet name": "Nom de la feuille",
   "Sheet notes": "Notes de la feuille",
   "Sheet replay": "Relecture de la feuille",
@@ -557,6 +562,10 @@ export const fr: Record<string, string> = {
   "Update available": "Mise à jour disponible",
   "Updating Drawit…": "Mise à jour de Drawit…",
   "Use preset: {name}": "Utiliser le préréglage : {name}",
+  "Vector PDF · Annotation objects stay vector":
+    "PDF vectoriel · Les annotations restent vectorielles",
+  "Vector PDF · Original text and links are preserved":
+    "PDF vectoriel · Textes et liens d’origine conservés",
   "Vertical ruler (px)": "Règle verticale (px)",
   "Video export progress": "Progression de l’export vidéo",
   "Video recording is unavailable in this browser.":
@@ -583,7 +592,6 @@ export const fr: Record<string, string> = {
   "{guideLabel} · Delete to remove": "{guideLabel} · Suppr pour retirer",
   "{index} of {count}": "{index} sur {count}",
   "{label} (%)": "{label} (%)",
-  "{label} · Ctrl+Z to undo": "{label} · Ctrl+Z pour annuler",
   "{size} px eraser": "Gomme de {size} px",
   "{size} px stroke": "Trait de {size} px",
   "{toUpperCase} downloaded.": "{toUpperCase} téléchargé.",

@@ -218,7 +218,7 @@ export function useDrawingPages({
         restoredDeletion.current = null;
         syncHistory();
         persist();
-        notify(t("Sheet deleted. Press Ctrl+Z to restore it."), id);
+        notify(t("Sheet deleted. Undo brings it back."), id);
         return;
       }
       busy.current = true;
@@ -266,10 +266,7 @@ export function useDrawingPages({
         recentDeletion.current = true;
         restoredDeletion.current = null;
         syncHistory();
-        notify(
-          t("Sheet deleted. Press Ctrl+Z to restore it."),
-          deleted.page.id,
-        );
+        notify(t("Sheet deleted. Undo brings it back."), deleted.page.id);
       } catch {
         notify(t("Could not delete the sheet."));
       } finally {

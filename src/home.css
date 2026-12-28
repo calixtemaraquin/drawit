@@ -68,7 +68,7 @@
   gap: 8px;
   margin-bottom: 30px;
 }
-:is(.library-actions, .library-form, .library-empty, .book-confirm) > button {
+:is(.library-actions, .library-form, .book-confirm) > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +82,7 @@
   font-size: 14px;
   font-weight: 650;
 }
-:is(.library-actions, .library-form, .library-empty, .book-confirm)
+:is(.library-actions, .library-form, .book-confirm)
   > button:hover:not(:disabled) {
   background: var(--surface-raised);
 }
@@ -295,13 +295,6 @@
 .book-confirm p {
   flex-basis: 100%;
   font-size: 13px;
-}
-.library-empty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
 @media (max-width: 900px) {
   .library-content {

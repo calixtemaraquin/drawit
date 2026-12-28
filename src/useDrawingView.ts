@@ -34,7 +34,8 @@ export function useDrawingView({
         0,
         0,
         zoom,
-        (c.width - page.width * zoom) / 2,
+        // Too wide to fit: start where the lines start.
+        Math.max(8, (c.width - page.width * zoom) / 2),
         Math.max(8, (c.height - page.height * zoom) / 2),
       ]);
       syncView();

@@ -156,7 +156,7 @@ test("requests persistence on a save once and reports storage and the app versio
     settings.getByText(metadata.version, { exact: true }),
   ).toBeVisible();
   await expect(settings.getByText("Persistent", { exact: true })).toBeVisible();
-  await expect(settings.getByText("2 KiB", { exact: true })).toHaveCount(2);
+  await expect(settings.getByText("2 kB", { exact: true })).toHaveCount(2);
   await expect(page.getByText("Saved on this device")).toBeVisible();
   expect(await page.evaluate(() => window.persistenceRequests)).toBe(1);
 });

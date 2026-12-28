@@ -77,6 +77,19 @@ test("on a phone the sidebar is a drawer that closes once something is picked", 
   await sheets(page).first().click();
   await expect(side).toHaveCount(0);
   await expect(page.locator("button.sheet-title")).toHaveText("Sheet 1");
+  // Search and settings open over the page, not over a drawer left behind.
+  await button(page, "Show sidebar").click();
+  await button(side, "Settings").click();
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  await expect(settings).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  await expect(side).toHaveCount(0);
+  await button(page, "Show sidebar").click();
+  await side.getByRole("button", { name: "Search, command palette" }).click();
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(side).toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390);

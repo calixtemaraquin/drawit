@@ -21,7 +21,7 @@ test("reports storage persistence and available space independently", async () =
     estimate: async () => ({ usage: 1024, quota: 4096 }),
   });
   assert.deepEqual(status, { persisted: false, usage: 1024, available: 3072 });
-  assert.equal(storageSize(status.available), "3 KiB");
+  assert.equal(storageSize(status.available), "3.1 kB");
   assert.deepEqual(
     await storageStatus({
       persisted: async () => true,

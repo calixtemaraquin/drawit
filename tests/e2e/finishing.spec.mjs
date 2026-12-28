@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   downloadDrawing,
   goHome,
+  more,
   openDrawing,
   pointer,
   resume,
@@ -29,6 +30,12 @@ test("starts at 50 percent or more on a phone and preserves the sizes of existin
   await resume(page);
   const zoom = page.locator(".zoom-value");
   await expect.poll(async () => parseInt(await zoom.innerText(), 10)).toBe(50);
+  // A sheet wider than the phone opens on the start of its lines.
+  await more(page, "Toggle grid");
+  await expect(page.locator(".paper-grid")).toHaveAttribute(
+    "style",
+    /background-position: 8px \d/,
+  );
   // Keyboard shortcuts are no help on a phone.
   await expect(page.getByText("Start drawing")).toBeVisible();
   await expect(page.getByLabel("Drawing shortcuts")).toBeHidden();

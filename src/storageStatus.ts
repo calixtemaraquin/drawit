@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { locale, t } from "./i18n";
 const requestedKey = "drawit.storage-requested";
 let requested = false;
 let activeRequest: Promise<boolean> | undefined;
@@ -76,12 +76,16 @@ export async function storageStatus(storage?: StorageManager) {
 
 export function storageSize(bytes?: number) {
   if (bytes === undefined || !Number.isFinite(bytes)) return t("Unavailable");
+  const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"];
   let value = bytes;
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
   let index = 0;
-  while (index < units.length - 1 && value >= 1024) {
+  while (index < units.length - 1 && value >= 1000) {
     index++;
-    value /= 1024;
+    value /= 1000;
   }
-  return `${value.toLocaleString("en", { maximumFractionDigits: 1 })} ${units[index]}`;
+  return value.toLocaleString(locale, {
+    style: "unit",
+    unit: units[index],
+    maximumFractionDigits: 1,
+  });
 }

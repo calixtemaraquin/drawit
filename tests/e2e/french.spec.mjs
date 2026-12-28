@@ -24,6 +24,22 @@ async function audit(page) {
   expect(violations).toEqual([]);
 }
 
+test("the export menu and a deleted sheet speak French, without keys to press", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".book-pick").click();
+  await button(page, "Exporter").click();
+  await expect(
+    page.getByRole("button", { name: /^Carnet en PDF/ }),
+  ).toHaveAccessibleName(/PDF image · Toutes les feuilles sont aplaties$/);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Shift+Backspace");
+  await expect(
+    page.getByText("Feuille supprimée. Annuler la fait revenir."),
+  ).toBeVisible();
+});
+
 test("follows a French browser and can switch back to English", async ({
   page,
 }) => {

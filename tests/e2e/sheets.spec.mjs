@@ -154,7 +154,7 @@ test("a keyboard shortcut deletes the sheet, and Ctrl+Z restores it", async ({
   await page.keyboard.press("Control+Shift+Backspace");
   await expect(picker(page)).toHaveAttribute("aria-label", /\/ 3$/);
   await expect(
-    page.getByText("Sheet deleted. Press Ctrl+Z to restore it."),
+    page.getByText("Sheet deleted. Undo brings it back."),
   ).toBeVisible();
   await page.keyboard.press("Control+z");
   await expect(picker(page)).toHaveAttribute("aria-label", /\/ 4$/);

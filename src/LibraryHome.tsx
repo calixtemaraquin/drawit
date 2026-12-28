@@ -443,23 +443,7 @@ const LibraryHome = memo(function LibraryHome({
               ))}
             </ul>
           ) : (
-            <div className="library-empty">
-              <p>{t("This project has no books yet.")}</p>
-              <button
-                className="library-danger"
-                disabled={disabled}
-                onClick={async () => {
-                  setPending(true);
-                  try {
-                    if (await bookState.deleteFolder(folder.id)) onHome();
-                  } finally {
-                    setPending(false);
-                  }
-                }}
-              >
-                {t("Delete empty project")}
-              </button>
-            </div>
+            <p>{t("This project has no books yet.")}</p>
           )
         ) : (
           <>
