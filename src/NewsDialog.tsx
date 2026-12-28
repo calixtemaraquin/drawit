@@ -3,6 +3,30 @@ import { t } from "./i18n";
 
 const NEWS = [
   {
+    title: t("Ruler, set square and compass"),
+    text: t(
+      "They are behind the + button. A line that starts by their edge follows it.",
+    ),
+  },
+  {
+    title: t("Reading aloud"),
+    text: t(
+      "The + button reads a statement, or what is selected, with a voice installed on this device.",
+    ),
+  },
+  {
+    title: t("Colored code"),
+    text: t(
+      "Insert Python, C, Java, SQL and more from the + button. Double-click the code to change it.",
+    ),
+  },
+  {
+    title: t("Left-handed mode"),
+    text: t(
+      "In Settings, it puts the books on the right and the tool settings on the left.",
+    ),
+  },
+  {
     title: t("A blank page"),
     text: t(
       "Your books are in the bar on the left, six tools at the bottom, and all the rest behind the + button.",

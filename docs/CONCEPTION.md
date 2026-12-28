@@ -24,6 +24,14 @@ Equations load MathJax on first use. TeX becomes SVG with one path per glyph, wh
 
 Paper is a property of free sheets, not an object. `src/paper.ts` turns it into vector strokes, with the long side of a sheet standing for 297 mm. The canvas draws them as the sheet background, so previews, PNG, SVG and PDF exports include the paper without storing it in the drawing.
 
+## Code, instruments and reading aloud
+
+`src/codeHighlight.ts` cuts a listing into comments, strings, numbers, keywords and calls with one regular expression per language. That is enough to read an exercise, and it avoids a library many times larger. The inserted group is a frame and one monospace text whose letters carry their color, and it stores its source and language. The PDF export draws each run of letters in its own color, so any text that only changes color stays text.
+
+The instruments (`src/geometry.ts`, `src/GeometryTools.tsx`) are drawn over the canvas and never saved. While one is open, `InkBrush` asks it for the edge nearest to the start of a stroke, within 12 px on the screen, and then puts every point of the stroke on that edge. Between two points of a circle it adds those of the arc, because a quick hand leaves few of them.
+
+Reading aloud (`src/useSpeech.ts`) uses the speech synthesis of the browser. Voices whose `localService` is false are ignored: they send the text to a server. The language comes from the most common words of the text. On Linux, the desktop app starts Chromium with `enable-speech-dispatcher`, without which it finds no voice.
+
 ## Solids, surfaces and text recognition
 
 `src/solids.ts` builds each solid as vertices and faces. An edge is hidden when no face next to it faces the viewer, which gives the textbook dashes in cavalier perspective (45°, ratio 0.5) and in a free orthographic view. Cylinders and cones use 72 facets and draw only their outline generators. Vertex names sit in the widest free angle between edges. Surfaces `z = f(x, y)` are drawn back to front with shaded cells; `src/mathExpression.ts` parses the formula without evaluating code. The inserted group stores its settings, so a double-click reopens the dialog.

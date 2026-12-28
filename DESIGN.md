@@ -85,6 +85,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - **+ menu**: what can be inserted, the other tools, the sheet templates, the papers. A tool taken from it stays in the dock while it is in use. The **/** key opens the same menu at the pointer.
 - **Search**, one window for everything: commands, books, sheets and the words written in every book. A found sheet shows the words around the match, then its book and its name in grey.
 - **Tool settings**: a card on the right, and the sheet narrows to make room for it.
+- **Left-handed mode**: the sidebar moves to the right and the tool settings to the left. Nothing else moves.
 - **Phone** (up to 700px): the dock fills the width with 44px targets, the page count and zoom float above it, and the settings become a low card between the two.
 
 ## Components
@@ -95,6 +96,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - **Dock tooltip**: after 350ms under the pointer, at once on keyboard focus. It is the only tooltip of a dock button.
 - **Floating boxes** (dock, menus, cards) have `{rounded.float}` corners and `{elevation.float}`. Nothing else casts a shadow.
 - **Selection bar**: 18px under the selection, or above it near the bottom of the screen. It leaves while something moves or is typed, and after a tap that ticks a box or shows an answer. A locked object only offers **Unlock**.
+- **Instrument** (ruler, set square, compass): see-through on the paper, light in both themes, with round handles. Its bar, at the top of the sheet, holds its measures, **Draw** and a way to put it away. A red dot marks the point it turns around.
 - **Progress**: a black line and black circles, never green: a done exercise is not a success message.
 - **Toast**: black, 13px, its action in white.
 - **Notice**: a small card at the top right, for an update, a backup that stopped or the news. It shows one thing at a time, with one action and a way to ignore it, and never covers an open menu.
@@ -111,5 +113,5 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 ### Don't
 
 - Don't use the highlighter for a place, a link, an error or a decoration.
-- Don't add a colour to tell things apart: use an emoji, a name or a position.
+- Don't add a colour to tell things apart: use an emoji, a name or a position. Only a listing on the sheet has its own colours (`src/codeHighlight.ts`).
 - Don't load fonts from a CDN: Drawit works offline, and the single-file version embeds them.
