@@ -40,6 +40,7 @@ import { useBindings, useCommandKeys } from "./useCommands";
 import { useNews } from "./useNews";
 import { usePwa } from "./usePwa";
 import { useSidebar } from "./useSidebar";
+import { canSpeak, useSpeech } from "./useSpeech";
 import { usePdfSearch } from "./usePdfSearch";
 import { saveLanguageSetting, t, timeAgo } from "./i18n";
 import { onDemand } from "./onDemand";
@@ -96,6 +97,7 @@ export default function App() {
   const [ignored, setIgnored] = useState<string>();
   const problem = backup.status?.problem;
   const news = useNews(d.library);
+  const speech = useSpeech(d);
   const keys = useBindings();
   const [commandDialog, setCommandDialog] = useState<
     "palette" | "shortcuts" | "alignment" | "settings" | "clip" | "news"
@@ -585,6 +587,7 @@ export default function App() {
         }),
       "table-cells": !!d.selectedTable && openTableEditor,
       "table-cell": () => typeInTableCell(),
+      "read-aloud": canSpeak() && speech.toggle,
       signature: () => {
         d.setTool("signature");
         setSettingsCollapsed(false);
@@ -760,6 +763,19 @@ export default function App() {
         tool("hand", "déplacer main move"),
         tool("text-select", "copier lire read copy pdf"),
         tool("eyedropper", "pipette couleur color"),
+        ...(canSpeak()
+          ? [
+              {
+                id: "read-aloud",
+                icon: "speak" as const,
+                label: speech.reading ? t("Stop reading") : t("Read aloud"),
+                hint: shortcut("read-aloud"),
+                keywords:
+                  "lire énoncé voix haute écouter vocal speech voice listen",
+                run: speech.toggle,
+              },
+            ]
+          : []),
       ].map((item) => ({ ...item, group: t("Tools") })),
       ...TEMPLATES.map(({ id, label, keywords }) => ({
         id: `template-${id}`,
@@ -971,6 +987,14 @@ export default function App() {
                 })}
               </button>
             )}
+          </div>
+        )}
+        {speech.reading && !d.toast && (
+          // Not a status: a screen reader would talk over the voice.
+          <div role="group" aria-label={t("Reading aloud")} className="toast">
+            <Icon name="speak" size={18} />
+            <span>{t("Reading aloud…")}</span>
+            <button onClick={speech.stop}>{t("Stop")}</button>
           </div>
         )}
         {dragging && (
