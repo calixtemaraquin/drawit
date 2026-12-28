@@ -1,6 +1,25 @@
-import { expect, test } from "@playwright/test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test as base } from "@playwright/test";
 import { goHome, resume } from "./drawing.mjs";
 import { pdfFixture } from "./pdf-fixture.mjs";
+
+// The pages of Playwright are private windows, where Chrome 153 closes as soon
+// as it reads a stored folder back. These tests get a normal profile instead.
+const test = base.extend({
+  context: async ({ playwright, launchOptions, baseURL, viewport }, use) => {
+    const profile = await mkdtemp(join(tmpdir(), "drawit-profile-"));
+    const context = await playwright.chromium.launchPersistentContext(profile, {
+      ...launchOptions,
+      baseURL,
+      viewport,
+    });
+    await use(context);
+    await context.close();
+    await rm(profile, { recursive: true, force: true });
+  },
+});
 
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
@@ -287,7 +306,7 @@ test.describe("backup folder", () => {
   });
 });
 
-test("tells where a folder cannot be used", async ({ page }) => {
+base("tells where a folder cannot be used", async ({ page }) => {
   await page.addInitScript(() => {
     delete window.showDirectoryPicker;
   });
