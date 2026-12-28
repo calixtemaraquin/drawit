@@ -49,12 +49,10 @@ jobs:
         with:
           path: dist
 
-  # First WebKit (Safari, iPad) run of the project. It does not block deploys
-  # until its first failures are fixed.
+  # Safari and iPad.
   webkit:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -72,7 +70,7 @@ jobs:
 
   # GitHub Pages needs a public repository on a free account.
   deploy:
-    needs: check
+    needs: [check, webkit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-latest
     permissions:
