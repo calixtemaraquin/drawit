@@ -99,7 +99,10 @@ test("downloads a file the device refuses, and nothing when it is cancelled", as
   await menu(page)
     .getByRole("button", { name: /^Editable Drawit book/ })
     .click();
-  expect((await pending).suggestedFilename()).toBe("Untitled book.drawit.json");
+  // Safari writes the space as "_".
+  expect((await pending).suggestedFilename()).toMatch(
+    /^Untitled[ _]book\.drawit\.json$/,
+  );
   await expect(page.locator(".toast")).toContainText(
     "This device cannot share this file. It was downloaded instead.",
   );
