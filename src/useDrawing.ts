@@ -5,6 +5,7 @@ import { useToolPreferences } from "./useToolPreferences";
 import { useDrawingView } from "./useDrawingView";
 import { useDrawingTiming } from "./drawingTiming";
 import { useDrawingTools } from "./useDrawingTools";
+import type { OutlineRow } from "./outline";
 import { useDrawingArrange } from "./useDrawingArrange";
 import { useDrawingClipboard } from "./useDrawingClipboard";
 import { useDrawingGroups } from "./useDrawingGroups";
@@ -210,6 +211,13 @@ export function useDrawing() {
     // Opens a sheet with one of its exercises at the top of the screen.
     showExercise: async (sheet: string, y: number) => {
       if (await pages.switchPage(sheet)) view.startAt(y);
+    },
+    markExercise: async (row: OutlineRow) => {
+      if (row.sheet !== session.activeRef.current) {
+        if (!(await pages.switchPage(row.sheet))) return;
+        view.startAt(row.y);
+      }
+      annotations.markExercise(row);
     },
     historyState: history.historyState,
     ...files,

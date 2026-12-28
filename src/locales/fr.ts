@@ -62,6 +62,8 @@ export const fr: Record<string, string> = {
   "In your books": "Dans vos carnets",
   Lock: "Verrouiller",
   "Lock or unlock the selection": "Verrouiller ou déverrouiller la sélection",
+  "Mark as done": "Marquer comme fait",
+  "Mark as not done": "Marquer comme à faire",
   "Mixed PDF · Annotated sheets stay vector":
     "PDF mixte · Les feuilles annotées restent vectorielles",
   "Mixed PDF · Original pages stay vector":
@@ -641,6 +643,8 @@ export const fr: Record<string, string> = {
   "{count} projects": "{count} projets",
   "{count} sheet": "{count} feuille",
   "{count} sheets": "{count} feuilles",
+  "{done} of {count} exercise done": "Exercice fait : {done} sur {count}",
+  "{done} of {count} exercises done": "Exercices faits : {done} sur {count}",
   "{guideLabel} · Delete to remove": "{guideLabel} · Suppr pour retirer",
   "{index} of {count}": "{index} sur {count}",
   "{label} (%)": "{label} (%)",

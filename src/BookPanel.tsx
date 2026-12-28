@@ -4,7 +4,8 @@ import { bookOutline, hasOutline } from "./outline";
 import type { DrawingPage } from "./project";
 import { SheetPanel } from "./SheetPanel";
 import { useStudioSheets } from "./studioContexts";
-import { t } from "./i18n";
+import { Icon } from "./icons";
+import { plural, t } from "./i18n";
 
 const TABS = [
   ["sheets", "Sheets"],
@@ -43,7 +44,7 @@ function useExercises(pages: DrawingPage[]) {
 }
 
 function Outline({ picked }: { picked: () => void }) {
-  const { pages, activePage, showExercise } = useStudioSheets();
+  const { pages, activePage, showExercise, markExercise } = useStudioSheets();
   const found = useExercises(pages);
   const rows = useMemo(
     () => found && bookOutline(pages, found),
@@ -55,29 +56,59 @@ function Outline({ picked }: { picked: () => void }) {
         {rows ? t("No exercise in this book.") : t("Looking for exercises…")}
       </p>
     );
+  const counted = rows.filter(({ done }) => done !== undefined);
+  const done = counted.filter((row) => row.done).length;
   return (
-    <ul className="outline">
-      {rows.map((row, index) => (
-        <li key={index}>
-          <button
-            type="button"
-            className="side-row"
-            style={{ paddingLeft: 8 + row.level * 14 }}
-            aria-current={row.sheet === activePage ? "true" : undefined}
-            title={row.title}
-            onClick={() => {
-              void showExercise(row.sheet, row.y);
-              picked();
-            }}
-          >
-            <span>{row.title}</span>
-            <small aria-label={t("Sheet {number}", { number: row.number })}>
-              {row.number}
-            </small>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      <p className="outline-progress" role="status">
+        {plural(
+          counted.length,
+          "{done} of {count} exercise done",
+          "{done} of {count} exercises done",
+          { done },
+        )}
+        <span aria-hidden>
+          <span style={{ width: `${(100 * done) / counted.length}%` }} />
+        </span>
+      </p>
+      <ul className="outline">
+        {rows.map((row, index) => (
+          <li key={index}>
+            {row.done === undefined ? (
+              <span className="outline-tick" />
+            ) : (
+              <button
+                type="button"
+                role="checkbox"
+                className="outline-tick"
+                aria-checked={row.done}
+                aria-label={row.title}
+                title={row.done ? t("Mark as not done") : t("Mark as done")}
+                onClick={() => void markExercise(row)}
+              >
+                <span>{row.done && <Icon name="check" size={18} />}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="side-row"
+              style={{ paddingLeft: 8 + row.level * 14 }}
+              aria-current={row.sheet === activePage ? "true" : undefined}
+              title={row.title}
+              onClick={() => {
+                void showExercise(row.sheet, row.y);
+                picked();
+              }}
+            >
+              <span>{row.title}</span>
+              <small aria-label={t("Sheet {number}", { number: row.number })}>
+                {row.number}
+              </small>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

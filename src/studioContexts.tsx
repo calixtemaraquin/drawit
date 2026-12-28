@@ -81,6 +81,7 @@ const [Sheets, useStudioSheets] = domain("Sheets", (d) =>
     "setSheetSize",
     "switchPage",
     "showExercise",
+    "markExercise",
   ),
 );
 const [History, useStudioHistory] = domain("History", (d) =>

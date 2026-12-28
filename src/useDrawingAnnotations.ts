@@ -8,6 +8,7 @@ import {
 import { Point, type FabricObject } from "fabric";
 import type { Coordinate, LineHeads, LineStyle } from "./annotationGeometry";
 import {
+  createCheck,
   createNote,
   sheetMasks,
   sheetNotes,
@@ -15,6 +16,7 @@ import {
   signatureObject,
   STAMPS,
 } from "./annotations";
+import type { OutlineRow } from "./outline";
 import { loadSignature, writeSignature } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -138,6 +140,25 @@ export function useDrawingAnnotations({
     [busy, canvas, commit],
   );
 
+  // Ticks the boxes of an exercise of the open sheet, or adds a ticked one.
+  const markExercise = useCallback(
+    ({ boxes, done, x, y }: OutlineRow) => {
+      const c = canvas.current;
+      if (!c || busy.current) return;
+      const checks = c
+        .getObjects()
+        .filter(({ id }) => id && boxes.includes(id));
+      if (!checks.length) {
+        place(createCheck({ x, y }, "#4f9978", false, true));
+        return;
+      }
+      for (const check of checks) showTapPart(check, !done);
+      c.requestRenderAll();
+      commit();
+    },
+    [busy, canvas, commit, place],
+  );
+
   const insertSignature = useCallback(
     (point?: Coordinate) => {
       const c = canvas.current;
@@ -186,6 +207,7 @@ export function useDrawingAnnotations({
     editNote,
     saveNote,
     hideAnswers,
+    markExercise,
     place,
     lineOptions: (kind: "line" | "arrow") => ({
       heads: settings.current.lineHeads[kind],

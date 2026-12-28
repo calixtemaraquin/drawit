@@ -98,7 +98,12 @@ export function createLine(
   ]);
 }
 
-export function createCheck(point: Coordinate, color: string, cross: boolean) {
+export function createCheck(
+  point: Coordinate,
+  color: string,
+  cross: boolean,
+  ticked = false,
+) {
   const box = new Rect({
     left: 0,
     top: 0,
@@ -118,7 +123,7 @@ export function createCheck(point: Coordinate, color: string, cross: boolean) {
       strokeWidth: 2.4,
       strokeLineCap: "round",
       strokeLineJoin: "round",
-      visible: false,
+      visible: ticked,
     },
   );
   return place(

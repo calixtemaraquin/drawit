@@ -79,7 +79,7 @@ const KEYWORD_RANKS: Record<string, number> = {
   question: 2,
   "q.": 2,
 };
-const NUMBERED_RANK = 3;
+export const NUMBERED_RANK = 3;
 const KEYWORD =
   /^\s*([A-Za-zÀ-ÖØ-öø-ÿ]+\.?)\s*(?:n\s*[°o]\s*\.?\s*)?(\d{1,3}|[IVXLC]{1,6}|[A-Z])(?=$|[\s.:)\-–—/,])/;
 const NUMBERED = /^\s*(\d{1,2})(?:[.)]\s*|\s+)(?=[A-Za-zÀ-ÖØ-öø-ÿ«"'(])/;
