@@ -1,6 +1,6 @@
 import { Ellipse, FabricImage, Group, Line, Path, Rect, Text } from "fabric";
 import { OPS, GlobalWorkerOptions, getDocument } from "pdfjs-dist";
-import { createPdf, readPdf, renderPage } from "../../src/documents";
+import { createPdf, openPdf, pdfSheets, renderPage } from "../../src/documents";
 import { blankPage, normalizeProject } from "../../src/project";
 
 const noop = () => {};
@@ -26,12 +26,17 @@ export async function pdfDocument(bytes, callback) {
 }
 
 export async function readSheets(bytes) {
-  return readPdf(
+  const pdf = await openPdf(
     new File([Uint8Array.from(bytes)], "fixture.pdf", {
       type: "application/pdf",
     }),
-    noop,
   );
+  try {
+    const pages = Array.from({ length: pdf.pageCount }, (_, i) => i + 1);
+    return await pdfSheets(pdf, pages, noop);
+  } finally {
+    await pdf.destroy();
+  }
 }
 
 function imageCanvas(width, height) {

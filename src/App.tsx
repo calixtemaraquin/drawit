@@ -1,7 +1,3 @@
-import { PdfClipDialog } from "./PdfClipDialog";
-import { PdfImportDialog } from "./PdfImportDialog";
-import { EquationDialog } from "./EquationDialog";
-import { FigureDialog } from "./FigureDialog";
 import type { FigureTarget } from "./useDrawingFigures";
 import { InsertMenu, type InsertItem } from "./InsertMenu";
 import { PAPERS } from "./paper";
@@ -9,7 +5,7 @@ import type { EquationTarget } from "./useDrawingEquations";
 import type { OpenedPdf } from "./documents";
 import { StudioProvider } from "./studioContexts";
 import { useStudioAction } from "./useStudioAction";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import LibraryHome, { type LibraryAction } from "./LibraryHome";
 import { useDrawing } from "./useDrawing";
@@ -25,13 +21,35 @@ import { definitions, shortcutFor, shortcutLabel } from "./commands";
 import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
 import { useBindings, useCommandKeys } from "./useCommands";
-import { AlignmentDialog } from "./AlignmentDialog";
-import { Presentation } from "./Presentation";
-import { ReplayDialog } from "./ReplayDialog";
-import { SettingsDialog } from "./SettingsDialog";
 import { usePwa } from "./usePwa";
 import { usePdfSearch } from "./usePdfSearch";
 import { saveLanguageSetting, t, timeAgo } from "./i18n";
+import { onDemand } from "./onDemand";
+
+const AlignmentDialog = onDemand(() =>
+  import("./AlignmentDialog").then((file) => file.AlignmentDialog),
+);
+const EquationDialog = onDemand(() =>
+  import("./EquationDialog").then((file) => file.EquationDialog),
+);
+const FigureDialog = onDemand(() =>
+  import("./FigureDialog").then((file) => file.FigureDialog),
+);
+const PdfClipDialog = onDemand(() =>
+  import("./PdfClipDialog").then((file) => file.PdfClipDialog),
+);
+const PdfImportDialog = onDemand(() =>
+  import("./PdfImportDialog").then((file) => file.PdfImportDialog),
+);
+const Presentation = onDemand(() =>
+  import("./Presentation").then((file) => file.Presentation),
+);
+const ReplayDialog = onDemand(() =>
+  import("./ReplayDialog").then((file) => file.ReplayDialog),
+);
+const SettingsDialog = onDemand(() =>
+  import("./SettingsDialog").then((file) => file.SettingsDialog),
+);
 
 export default function App() {
   const d = useDrawing();
@@ -803,76 +821,6 @@ export default function App() {
             close={closeCommandDialog}
           />
         )}
-        {pendingPdf && (
-          <PdfImportDialog
-            pdf={pendingPdf}
-            importPages={(pageNumbers) => {
-              setPendingPdf(null);
-              void d
-                .importPdfPages(pendingPdf, pageNumbers)
-                .then(pdfChoice.current);
-            }}
-            importExercises={(exercises, layout) => {
-              setPendingPdf(null);
-              void d
-                .importPdfExercises(pendingPdf, exercises, layout)
-                .then(pdfChoice.current);
-            }}
-            close={() => {
-              setPendingPdf(null);
-              void pendingPdf.destroy();
-              pdfChoice.current?.(false);
-            }}
-          />
-        )}
-        {insertAt && (
-          <InsertMenu
-            at={insertAt}
-            typing={insertAt.typing}
-            close={() => setInsertAt(null)}
-            items={insertItems(insertAt)}
-          />
-        )}
-        {figure && (
-          <FigureDialog
-            initial={figure.target?.settings}
-            curve={figure.curve}
-            submit={(settings) =>
-              d.placeFigure(settings, figure.point, figure.target?.object)
-            }
-            close={() => setFigure(null)}
-          />
-        )}
-        {equation && (
-          <EquationDialog
-            initial={equation.target}
-            submit={(tex, size) =>
-              d.placeEquation(
-                tex,
-                size,
-                equation.point,
-                equation.target?.object,
-              )
-            }
-            close={() => setEquation(null)}
-          />
-        )}
-        {commandDialog === "clip" && (
-          <PdfClipDialog
-            pages={d.pages}
-            activePage={d.activePage}
-            insert={d.importImage}
-            openImport={openImport}
-            close={closeCommandDialog}
-          />
-        )}
-        {commandDialog === "alignment" && (
-          <AlignmentDialog
-            alignment={d.alignment}
-            guides={currentPage?.guides ?? []}
-            close={closeCommandDialog}
-          />
-        )}
         {d.libraryReadFailed && (
           <aside className="update-banner" role="alert">
             <span>{t("Could not read the library on this device.")}</span>
@@ -897,32 +845,104 @@ export default function App() {
             </button>
           </aside>
         )}
-        {presenting && currentPage && (
-          <Presentation
-            pages={d.pages}
-            initial={currentIndex}
-            bindings={keys.bindings}
-            close={exitPresentation}
-          />
-        )}
-        {replay && currentPage && (
-          <ReplayDialog page={currentPage} close={() => setReplay(false)} />
-        )}
-        {commandDialog === "settings" && (
-          <SettingsDialog
-            timing={d.timing}
-            appearance={appearance}
-            changeLanguage={(setting) => {
-              void d.flushProject().then((saved) => {
-                if (!saved) return;
-                saveLanguageSetting(setting);
-                location.reload();
-              });
-            }}
-            close={closeCommandDialog}
-            shortcuts={() => setCommandDialog("shortcuts")}
-          />
-        )}
+        <Suspense fallback={null}>
+          {pendingPdf && (
+            <PdfImportDialog
+              pdf={pendingPdf}
+              importPages={(pageNumbers) => {
+                setPendingPdf(null);
+                void d
+                  .importPdfPages(pendingPdf, pageNumbers)
+                  .then(pdfChoice.current);
+              }}
+              importExercises={(exercises, layout) => {
+                setPendingPdf(null);
+                void d
+                  .importPdfExercises(pendingPdf, exercises, layout)
+                  .then(pdfChoice.current);
+              }}
+              close={() => {
+                setPendingPdf(null);
+                void pendingPdf.destroy();
+                pdfChoice.current?.(false);
+              }}
+            />
+          )}
+          {insertAt && (
+            <InsertMenu
+              at={insertAt}
+              typing={insertAt.typing}
+              close={() => setInsertAt(null)}
+              items={insertItems(insertAt)}
+            />
+          )}
+          {figure && (
+            <FigureDialog
+              initial={figure.target?.settings}
+              curve={figure.curve}
+              submit={(settings) =>
+                d.placeFigure(settings, figure.point, figure.target?.object)
+              }
+              close={() => setFigure(null)}
+            />
+          )}
+          {equation && (
+            <EquationDialog
+              initial={equation.target}
+              submit={(tex, size) =>
+                d.placeEquation(
+                  tex,
+                  size,
+                  equation.point,
+                  equation.target?.object,
+                )
+              }
+              close={() => setEquation(null)}
+            />
+          )}
+          {commandDialog === "clip" && (
+            <PdfClipDialog
+              pages={d.pages}
+              activePage={d.activePage}
+              insert={d.importImage}
+              openImport={openImport}
+              close={closeCommandDialog}
+            />
+          )}
+          {commandDialog === "alignment" && (
+            <AlignmentDialog
+              alignment={d.alignment}
+              guides={currentPage?.guides ?? []}
+              close={closeCommandDialog}
+            />
+          )}
+          {presenting && currentPage && (
+            <Presentation
+              pages={d.pages}
+              initial={currentIndex}
+              bindings={keys.bindings}
+              close={exitPresentation}
+            />
+          )}
+          {replay && currentPage && (
+            <ReplayDialog page={currentPage} close={() => setReplay(false)} />
+          )}
+          {commandDialog === "settings" && (
+            <SettingsDialog
+              timing={d.timing}
+              appearance={appearance}
+              changeLanguage={(setting) => {
+                void d.flushProject().then((saved) => {
+                  if (!saved) return;
+                  saveLanguageSetting(setting);
+                  location.reload();
+                });
+              }}
+              close={closeCommandDialog}
+              shortcuts={() => setCommandDialog("shortcuts")}
+            />
+          )}
+        </Suspense>
         {commandDialog === "shortcuts" && (
           <ShortcutSettings keys={keys} close={closeCommandDialog} />
         )}

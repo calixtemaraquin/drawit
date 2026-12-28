@@ -513,8 +513,6 @@ export const fr: Record<string, string> = {
   "Stroke width": "Épaisseur du trait",
   Subject: "Sujet",
   Table: "Tableau",
-  "Table added. Select it to edit its cells.":
-    "Tableau ajouté. Sélectionnez-le pour modifier ses cellules.",
   "Table cells updated.": "Cellules du tableau mises à jour.",
   "Table added. Double-click a cell to type.":
     "Tableau ajouté. Double-cliquez sur une cellule pour écrire.",
@@ -534,11 +532,7 @@ export const fr: Record<string, string> = {
     "L’encodeur vidéo n’a pas pu enregistrer cette feuille.",
   "The video encoder returned an empty file.":
     "L’encodeur vidéo a renvoyé un fichier vide.",
-  "This book could not be opened. Try importing a different file.":
-    "Ce carnet n’a pas pu être ouvert. Essayez d’importer un autre fichier.",
   "This exercise looks empty.": "Cet exercice semble vide.",
-  "This PDF has more than {MAX_PDF_IMPORT_PAGES} pages. Import a shorter excerpt.":
-    "Ce PDF compte plus de {MAX_PDF_IMPORT_PAGES} pages. Importez un extrait plus court.",
   "This PDF has {count} page.": "Ce PDF compte {count} page.",
   "This PDF has {count} pages.": "Ce PDF compte {count} pages.",
   "This PDF is password protected. Import an unlocked copy.":
@@ -752,4 +746,7 @@ export const fr: Record<string, string> = {
   "Delete the project “{name}” and {books}? This cannot be undone.":
     "Supprimer le projet « {name} » et {books} ? C’est définitif.",
   "Delete the empty project “{name}”?": "Supprimer le projet vide « {name} » ?",
+  "Could not open this": "Ouverture impossible",
+  "Part of Drawit did not load. Reload the page, then try again.":
+    "Une partie de Drawit ne s’est pas chargée. Rechargez la page, puis réessayez.",
 };

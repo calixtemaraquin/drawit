@@ -256,31 +256,6 @@ export async function pdfSheets(
   return pages;
 }
 
-export async function readPdf(
-  file: File,
-  onProgress: (message: string) => void,
-  pageNumbers?: number[],
-): Promise<DrawingPage[]> {
-  const pdf = await openPdf(file);
-  try {
-    if (!pageNumbers && pdf.pageCount > MAX_PDF_IMPORT_PAGES)
-      throw new Error(
-        t(
-          "This PDF has more than {MAX_PDF_IMPORT_PAGES} pages. Import a shorter excerpt.",
-          { MAX_PDF_IMPORT_PAGES: MAX_PDF_IMPORT_PAGES },
-        ),
-      );
-    return await pdfSheets(
-      pdf,
-      pageNumbers ??
-        Array.from({ length: pdf.pageCount }, (_, index) => index + 1),
-      onProgress,
-    );
-  } finally {
-    await pdf.destroy();
-  }
-}
-
 export async function withExportCanvas<T>(
   page: DrawingPage,
   render: (canvas: StaticCanvas) => T | Promise<T>,
