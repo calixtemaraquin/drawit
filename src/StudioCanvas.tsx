@@ -10,6 +10,7 @@ import { memo } from "react";
 import type { CSSProperties } from "react";
 import { NoteEditor } from "./SheetNotes";
 import { SignatureDialog } from "./SignatureDialog";
+import type { LinkTarget } from "./textLinks";
 import { SelectionBar } from "./SelectionBar";
 import { PdfSearchBar } from "./PdfSearchBar";
 import type { usePdfSearch } from "./usePdfSearch";
@@ -30,6 +31,7 @@ export const StudioCanvas = memo(function StudioCanvas({
   uiHidden,
   search,
   shortcut,
+  openLink,
 }: {
   screen: StudioScreen;
   currentPage?: DrawingPage;
@@ -37,6 +39,7 @@ export const StudioCanvas = memo(function StudioCanvas({
   uiHidden: boolean;
   search: ReturnType<typeof usePdfSearch>;
   shortcut: (id: string) => string;
+  openLink: (link: LinkTarget) => void;
 }) {
   const annotations = useStudioAnnotations();
   const viewport = useStudioView();
@@ -134,7 +137,9 @@ export const StudioCanvas = memo(function StudioCanvas({
           </div>
         )}
       </div>
-      {screen === "book" && !bookState.loading && !uiHidden && <SelectionBar />}
+      {screen === "book" && !bookState.loading && !uiHidden && (
+        <SelectionBar openLink={openLink} />
+      )}
       {screen === "book" && annotations.note && !bookState.loading && (
         <NoteEditor
           key={

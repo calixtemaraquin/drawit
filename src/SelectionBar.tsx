@@ -8,6 +8,7 @@ import {
   useStudioTools,
   useStudioView,
 } from "./studioContexts";
+import { linksOf, type LinkTarget } from "./textLinks";
 import { t } from "./i18n";
 
 const ALIGN: { edge: Edge; icon: IconName; label: string }[] = [
@@ -26,7 +27,11 @@ const ABOVE = 58;
 const DOCK_ROOM = 68;
 
 // What a selection can do, right where it is.
-export function SelectionBar() {
+export function SelectionBar({
+  openLink,
+}: {
+  openLink: (link: LinkTarget) => void;
+}) {
   const selection = useStudioSelection();
   const tools = useStudioTools();
   const { view } = useStudioView();
@@ -64,10 +69,21 @@ export function SelectionBar() {
         setPanel(null);
       }}
     >
+      {[...linksOf(selection.selected)].map(([link, name]) => (
+        <button
+          key={link}
+          type="button"
+          className="selection-wide"
+          onClick={() => openLink(link)}
+        >
+          <Icon name={link.startsWith("book:") ? "books" : "page"} size={18} />
+          <span>{t("Open {name}", { name })}</span>
+        </button>
+      ))}
       {locked ? (
         <button
           type="button"
-          className="selection-unlock"
+          className="selection-wide"
           onClick={selection.toggleLock}
         >
           <Icon name="unlock" size={18} /> {t("Unlock")}

@@ -22,6 +22,8 @@ export function InsertMenu({
   at,
   above,
   typing,
+  title = t("Insert"),
+  search = t("Search what to insert"),
   items,
   close,
 }: {
@@ -30,8 +32,11 @@ export function InsertMenu({
   above?: { x: number; y: number };
   // Puts the cursor in the search field, ready to filter.
   typing: boolean;
+  title?: string;
+  search?: string;
   items: InsertItem[];
-  close: () => void;
+  // Given what was typed when nothing is picked.
+  close: (typed?: string) => void;
 }) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
@@ -65,8 +70,7 @@ export function InsertMenu({
     if (!typing) panel.current?.focus();
   }, [typing]);
 
-  function run(item: InsertItem | undefined) {
-    if (!item) return;
+  function run(item: InsertItem) {
     close();
     item.run();
   }
@@ -78,14 +82,14 @@ export function InsertMenu({
         className="insert-backdrop"
         aria-label={t("Close menu")}
         tabIndex={-1}
-        onClick={close}
+        onClick={() => close(query)}
       />
       <div
         ref={panel}
         className="insert-menu"
         role="dialog"
         tabIndex={-1}
-        aria-label={t("Insert")}
+        aria-label={title}
         style={{ left: position.x, top: position.y }}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -96,12 +100,13 @@ export function InsertMenu({
             );
           } else if (event.key === "Enter") {
             event.preventDefault();
-            run(matches[current]);
+            if (matches[current]) run(matches[current]);
+            else close(query);
           } else if (event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
-            close();
-          } else if (event.key === "Backspace" && !query) close();
+            close(query);
+          } else if (event.key === "Backspace" && !query) close(query);
         }}
       >
         <input
@@ -112,15 +117,15 @@ export function InsertMenu({
           aria-activedescendant={
             matches[current] ? `${id}-${matches[current].id}` : undefined
           }
-          aria-label={t("Search what to insert")}
-          placeholder={t("Insert…")}
+          aria-label={search}
+          placeholder={`${title}…`}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
           }}
         />
-        <ul id={`${id}-list`} role="listbox" aria-label={t("Insert")}>
+        <ul id={`${id}-list`} role="listbox" aria-label={title}>
           {matches.map((item, index) => (
             <Fragment key={item.id}>
               {!words.length && item.group !== matches[index - 1]?.group && (
@@ -144,7 +149,7 @@ export function InsertMenu({
           ))}
           {!matches.length && (
             <li className="insert-empty" role="presentation">
-              {t("Nothing to insert by that name.")}
+              {t("Nothing by that name.")}
             </li>
           )}
         </ul>

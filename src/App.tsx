@@ -1,3 +1,4 @@
+import type { IText } from "fabric";
 import type { FigureTarget } from "./useDrawingFigures";
 import { InsertMenu, type InsertItem } from "./InsertMenu";
 import { PAPERS } from "./paper";
@@ -29,6 +30,7 @@ import {
 } from "./commands";
 import { studioCommands } from "./studioCommands";
 import { useAppearance } from "./useAppearance";
+import type { LinkTarget } from "./textLinks";
 import { useBindings, useCommandKeys } from "./useCommands";
 import { usePwa } from "./usePwa";
 import { useSidebar } from "./useSidebar";
@@ -138,7 +140,22 @@ export default function App() {
     curve?: boolean;
     point?: { x: number; y: number };
   } | null>(null);
-  const { watchEquationEdits, watchFigureEdits, watchTableEdits } = d;
+  const [linking, setLinking] = useState<{
+    x: number;
+    y: number;
+    // The text an "@" was typed in.
+    text?: IText;
+  } | null>(null);
+  const { watchEquationEdits, watchFigureEdits, watchLinks, watchTableEdits } =
+    d;
+  const linkable =
+    d.pages.length > 1 || d.library.some(({ id }) => id !== d.projectId);
+  const startLink = useStudioAction(
+    (text: IText, at: { x: number; y: number }) => {
+      if (linkable) setLinking({ ...at, text });
+    },
+  );
+  useEffect(() => watchLinks(startLink), [watchLinks, startLink]);
   useEffect(watchTableEdits, [watchTableEdits]);
   useEffect(
     () =>
@@ -389,6 +406,14 @@ export default function App() {
       }
     });
   });
+  const openLink = useStudioAction((link: LinkTarget) => {
+    const [kind, id] = link.split(":");
+    const targets = kind === "sheet" ? d.pages : d.library;
+    if (!targets.some((target) => target.id === id))
+      d.notify(t("This sheet or book is not there anymore."));
+    else if (kind === "sheet") void d.switchPage(id);
+    else openBook(id);
+  });
   const openHit = useStudioAction(async (hit: ContentHit) => {
     if (!(await d.openProject(hit.book))) return;
     setFolderId(d.library.find(({ id }) => id === hit.book)?.folderId || null);
@@ -578,6 +603,26 @@ export default function App() {
     return true;
   });
   const closeCommandDialog = () => setCommandDialog(undefined);
+  const linkItems = (at: NonNullable<typeof linking>): InsertItem[] => {
+    const item =
+      (group: string, kind: "sheet" | "book") =>
+      ({ id, name }: { id: string; name: string }): InsertItem => ({
+        id,
+        group,
+        label: name,
+        icon: kind === "sheet" ? "page" : "books",
+        run: () =>
+          d.insertLink(`${kind}:${id}`, name, at.text ?? sheetPoint(at)),
+      });
+    return [
+      ...d.pages
+        .filter(({ id }) => id !== d.activePage)
+        .map(item(t("Sheets"), "sheet")),
+      ...d.library
+        .filter(({ id }) => id !== d.projectId)
+        .map(item(t("Books"), "book")),
+    ];
+  };
   const insertItems = (at: { x: number; y: number }): InsertItem[] => {
     const insert = (item: Omit<InsertItem, "group">) => ({
       ...item,
@@ -655,6 +700,18 @@ export default function App() {
         keywords: "extrait clip pdf",
         run: () => setCommandDialog("clip"),
       }),
+      ...(linkable
+        ? [
+            insert({
+              id: "link",
+              label: t("Link to a sheet or a book"),
+              icon: "link",
+              hint: "@",
+              keywords: "lien vers feuille carnet link",
+              run: () => setLinking(at),
+            }),
+          ]
+        : []),
       insert(tool("note", "commentaire comment")),
       insert(tool("check", "case coche check", true)),
       insert(tool("mask", "cacher masquer réponse réviser cover revise")),
@@ -784,7 +841,15 @@ export default function App() {
             />
           )}
           <StudioCanvas
-            {...{ screen, currentPage, grid, uiHidden, search, shortcut }}
+            {...{
+              screen,
+              currentPage,
+              grid,
+              uiHidden,
+              search,
+              shortcut,
+              openLink,
+            }}
           />
           {!uiHidden && (
             <StudioTools
@@ -972,6 +1037,20 @@ export default function App() {
               typing={insertAt.typing}
               close={() => setInsertAt(null)}
               items={insertItems(insertAt)}
+            />
+          )}
+          {linking && (
+            <InsertMenu
+              at={linking}
+              typing
+              title={t("Link to a sheet or a book")}
+              search={t("Search a sheet or a book")}
+              close={(typed) => {
+                setLinking(null);
+                if (linking.text && typed !== undefined)
+                  d.typeText(linking.text, typed);
+              }}
+              items={linkItems(linking)}
             />
           )}
           {figure && (

@@ -1,3 +1,4 @@
+import { onlyLinks } from "./textLinks";
 import type { Text } from "fabric";
 import {
   StandardFonts,
@@ -41,7 +42,8 @@ function standardFont(text: Text) {
 export async function prepareText(page: PDFPage, text: Text, fonts: PdfFonts) {
   if (
     text.direction !== "ltr" ||
-    Object.keys(text.styles ?? {}).length ||
+    // A link leads nowhere in a PDF: its words are printed like the others.
+    !onlyLinks(text) ||
     text.underline ||
     text.overline ||
     text.linethrough ||

@@ -7,6 +7,7 @@ import { useDrawingTiming } from "./drawingTiming";
 import { useDrawingTools } from "./useDrawingTools";
 import type { OutlineRow } from "./outline";
 import { useDrawingArrange } from "./useDrawingArrange";
+import { useDrawingLinks } from "./useDrawingLinks";
 import { useDrawingClipboard } from "./useDrawingClipboard";
 import { useDrawingGroups } from "./useDrawingGroups";
 import { useDrawingHistory } from "./useDrawingHistory";
@@ -74,6 +75,7 @@ export function useDrawing() {
   const figures = useDrawingFigures(drawing);
   const example = useDrawingExample({ ...drawing, ...pages });
   const annotations = useDrawingAnnotations(drawing);
+  const links = useDrawingLinks({ ...drawing, place: annotations.place });
   const annotationRef = useRef(annotations);
   useLayoutEffect(() => {
     annotationRef.current = annotations;
@@ -126,6 +128,7 @@ export function useDrawing() {
     ...groups,
     ...clipboard,
     ...arrange,
+    ...links,
     ...tables,
     ...equations,
     ...figures,

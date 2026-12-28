@@ -224,6 +224,8 @@
   position: absolute;
   z-index: 5;
   display: flex;
+  flex-wrap: wrap;
+  max-width: calc(100% - 16px);
   gap: 2px;
   padding: 4px;
   border-radius: var(--radius-float);
@@ -239,7 +241,7 @@
   width: 18px;
   height: 18px;
 }
-.selection-unlock {
+.selection-wide {
   min-height: 32px;
   display: flex;
   align-items: center;
@@ -249,7 +251,13 @@
   background: transparent;
   font-weight: 600;
 }
-.selection-unlock:hover {
+.selection-wide > span {
+  overflow: hidden;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.selection-wide:hover {
   background: var(--hover);
 }
 .selection-panel {
@@ -271,12 +279,15 @@
 }
 @media (pointer: coarse), (max-width: 700px) {
   .selection-bar .icon-button,
-  .selection-unlock {
+  .selection-wide {
     width: 42px;
     height: 42px;
   }
-  .selection-unlock {
+  .selection-wide {
     width: auto;
+  }
+  .selection-wide:not(:last-child) {
+    flex-basis: 100%;
   }
 }
 .workspace {

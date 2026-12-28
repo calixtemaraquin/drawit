@@ -67,6 +67,7 @@ export const fr: Record<string, string> = {
     "PDF image · Toutes les feuilles sont aplaties",
   "In your books": "Dans vos carnets",
   "Key points": "Points clés",
+  "Link to a sheet or a book": "Lien vers une feuille ou un carnet",
   Lock: "Verrouiller",
   "Lock or unlock the selection": "Verrouiller ou déverrouiller la sélection",
   "Mark as done": "Marquer comme fait",
@@ -80,6 +81,7 @@ export const fr: Record<string, string> = {
   "New sheet: {name}": "Nouvelle feuille : {name}",
   "No exercise in this book.": "Aucun exercice dans ce carnet.",
   Notes: "Notes",
+  "Nothing by that name.": "Rien sous ce nom.",
   "PDF, exercise or image": "PDF, exercice ou image",
   Project: "Projet",
   "Project deleted. Its books are in the trash.":
@@ -246,6 +248,7 @@ export const fr: Record<string, string> = {
   "Notes for a field sketch": "Notes pour un croquis de terrain",
   "A sample of pencil, text, shapes, and tables.":
     "Un exemple de crayon, de texte, de formes et de tableau.",
+  "Search a sheet or a book": "Chercher une feuille ou un carnet",
   "Search a word, a book or a command…":
     "Chercher un mot, un carnet ou une commande…",
   "Searching your books…": "Recherche dans vos carnets…",
@@ -259,6 +262,8 @@ export const fr: Record<string, string> = {
   "The + button adds a PDF, a photo, a table, an equation…":
     "Le bouton + ajoute un PDF, une photo, un tableau, une équation…",
   "The trash is empty.": "La corbeille est vide.",
+  "This sheet or book is not there anymore.":
+    "Cette feuille ou ce carnet n’existe plus.",
   "Title of the course": "Titre du cours",
   "To do": "À faire",
   Trash: "Corbeille",
@@ -719,8 +724,6 @@ export const fr: Record<string, string> = {
   "Insert menu ({shortcut})": "Menu d’insertion ({shortcut})",
   Insert: "Insérer",
   "Search what to insert": "Rechercher quoi insérer",
-  "Insert…": "Insérer…",
-  "Nothing to insert by that name.": "Rien à insérer sous ce nom.",
   "Formula error: {message}": "Erreur dans la formule : {message}",
   "Could not insert this equation.": "Impossible d’insérer cette équation.",
   Cube: "Cube",
