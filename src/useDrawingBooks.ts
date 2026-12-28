@@ -6,6 +6,7 @@ import {
   createStoredProject,
   deleteStoredFolder,
   deleteStoredProject,
+  markStoredFavorite,
   renameStoredBook,
   renameStoredFolder,
   selectStoredProject,
@@ -335,6 +336,16 @@ export function useDrawingBooks({
     },
     [nameRef, notify, projectIdRef, rename, saveNow, saveTimer, setLibrary],
   );
+  const markFavorite = useCallback(
+    async (id: string, favorite: boolean) => {
+      try {
+        setLibrary((await markStoredFavorite(id, favorite)).entries);
+      } catch {
+        notify(t("Could not change the favorites."));
+      }
+    },
+    [notify, setLibrary],
+  );
   return {
     activateProject,
     openProject,
@@ -344,5 +355,6 @@ export function useDrawingBooks({
     renameFolder,
     deleteFolder,
     renameBook,
+    markFavorite,
   };
 }

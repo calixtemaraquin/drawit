@@ -57,6 +57,7 @@ const [Books, useStudioBooks] = domain("Books", (d) =>
     "renameFolder",
     "removeProject",
     "renameBook",
+    "markFavorite",
   ),
 );
 const [Sheets, useStudioSheets] = domain("Sheets", (d) =>

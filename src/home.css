@@ -256,9 +256,17 @@
 /* Rename and delete stay out of the way until a book is pointed at or
    focused. Any touch screen always shows them: a finger cannot hover. */
 @media not all and (any-pointer: coarse) {
-  .book-shelf > li:not(:hover, :focus-within) .library-icon-button {
+  .book-shelf
+    > li:not(:hover, :focus-within)
+    .library-icon-button:not([data-on]) {
     opacity: 0;
   }
+}
+.library-icon-button[data-on] {
+  color: var(--ink);
+}
+.library-icon-button[data-on] svg {
+  fill: currentColor;
 }
 .library-form,
 .book-confirm {

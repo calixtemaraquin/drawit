@@ -42,6 +42,9 @@ export const Sidebar = memo(function Sidebar({
   useEffect(() => () => thumbnails.clear(), [thumbnails, openId]);
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const inBook = screen === "book";
+  // A book has one place: a favorite leaves the list of its project.
+  const favorites = library.filter((book) => book.favorite);
+  const others = library.filter((book) => !book.favorite);
 
   function toggle(id: string) {
     const next = new Set(closed);
@@ -80,7 +83,6 @@ export const Sidebar = memo(function Sidebar({
             </li>
           );
         })}
-      {!books.length && <li className="tree-empty">{t("No books yet")}</li>}
     </ul>
   );
 
@@ -115,11 +117,19 @@ export const Sidebar = memo(function Sidebar({
           <span>{t("Home")}</span>
         </button>
       </nav>
-      {folders.length < 2 ? (
-        <nav className="sidebar-books" aria-label={t("Books")}>
-          <h2>{t("Books")}</h2>
-          {shelf([...library])}
+      {favorites.length > 0 && (
+        <nav aria-label={t("Favorites")}>
+          <h2>{t("Favorites")}</h2>
+          {shelf(favorites)}
         </nav>
+      )}
+      {folders.length < 2 ? (
+        others.length > 0 && (
+          <nav className="sidebar-books" aria-label={t("Books")}>
+            <h2>{t("Books")}</h2>
+            {shelf(others)}
+          </nav>
+        )
       ) : (
         <nav className="sidebar-books" aria-label={t("Projects")}>
           <h2>{t("Projects")}</h2>
@@ -155,7 +165,11 @@ export const Sidebar = memo(function Sidebar({
                   </button>
                 </div>
                 {open &&
-                  shelf(library.filter((book) => book.folderId === folder.id))}
+                  (library.some((book) => book.folderId === folder.id) ? (
+                    shelf(others.filter((book) => book.folderId === folder.id))
+                  ) : (
+                    <p className="tree-empty">{t("No books yet")}</p>
+                  ))}
               </section>
             );
           })}

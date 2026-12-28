@@ -522,7 +522,19 @@ export default function App() {
   );
   if (!d.loading && commandDialog === "palette") {
     const inBook = screen === "book";
+    const favorite = d.library.find(({ id }) => id === d.projectId)?.favorite;
     commands.push(
+      ...(inBook
+        ? [
+            {
+              id: "favorite",
+              label: favorite
+                ? t("Remove this book from favorites")
+                : t("Add this book to favorites"),
+              run: () => void d.markFavorite(d.projectId, !favorite),
+            },
+          ]
+        : []),
       ...(inBook || d.folders.length < 2 ? [] : d.folders).map((folder) => ({
         id: `project:${folder.id}`,
         label: t("Open project: {name}", { name: folder.name }),

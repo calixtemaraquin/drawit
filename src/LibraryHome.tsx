@@ -403,6 +403,28 @@ const LibraryHome = memo(function LibraryHome({
                     <button
                       className="library-icon-button"
                       disabled={disabled}
+                      data-on={book.favorite || undefined}
+                      aria-label={
+                        book.favorite
+                          ? t("Remove {name} from favorites", {
+                              name: book.name,
+                            })
+                          : t("Add {name} to favorites", { name: book.name })
+                      }
+                      title={
+                        book.favorite
+                          ? t("Remove from favorites")
+                          : t("Add to favorites")
+                      }
+                      onClick={() =>
+                        bookState.markFavorite(book.id, !book.favorite)
+                      }
+                    >
+                      <Icon name="star" size={18} />
+                    </button>
+                    <button
+                      className="library-icon-button"
+                      disabled={disabled}
                       aria-label={t("Rename {name}", { name: book.name })}
                       title={t("Rename book")}
                       onClick={() => start("book", book.id, book.name)}

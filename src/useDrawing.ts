@@ -153,6 +153,7 @@ export function useDrawing() {
     renameFolder: books.renameFolder,
     deleteFolder: books.deleteFolder,
     renameBook: books.renameBook,
+    markFavorite: books.markFavorite,
     ...pages,
     deletePage: (id?: string) => void pages.deletePage(undefined, id),
     cursorEl: tools.cursorEl,

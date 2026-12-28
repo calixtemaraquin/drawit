@@ -17,7 +17,12 @@ export const fr: Record<string, string> = {
   "Answer beside": "Réponse à côté",
   "App version": "Version de l’application",
   "Books and sheets": "Carnets et feuilles",
+  "Add this book to favorites": "Ajouter ce carnet aux favoris",
+  "Add to favorites": "Ajouter aux favoris",
+  "Add {name} to favorites": "Ajouter « {name} » aux favoris",
+  "Could not change the favorites.": "Impossible de modifier les favoris.",
   Emoji: "Emoji",
+  Favorites: "Favoris",
   "Hide sidebar": "Masquer la barre latérale",
   Home: "Accueil",
   "Image PDF · All sheets are flattened":
@@ -37,6 +42,9 @@ export const fr: Record<string, string> = {
     "Bibliothèque restaurée. Retrouvez vos carnets dans Carnets récupérés.",
   "Could not read the library on this device.":
     "Lecture de la bibliothèque impossible sur cet appareil.",
+  "Remove from favorites": "Retirer des favoris",
+  "Remove this book from favorites": "Retirer ce carnet des favoris",
+  "Remove {name} from favorites": "Retirer « {name} » des favoris",
   "Resume drawing": "Reprendre le dessin",
   Retry: "Réessayer",
   Apply: "Appliquer",

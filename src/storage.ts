@@ -23,6 +23,7 @@ export type LibraryEntry = {
   pageCount: number;
   revision?: number;
   recovered?: boolean;
+  favorite?: boolean;
   updatedAt: number;
 };
 export type FolderEntry = { id: string; name: string; updatedAt: number };
@@ -447,6 +448,7 @@ export async function storeProject(
         ...entryFor(id, folderId, project),
         revision,
         ...(forked || entry?.recovered ? { recovered: true } : {}),
+        ...(!forked && entry?.favorite ? { favorite: true } : {}),
         updatedAt: updatedAt ?? entry!.updatedAt,
       };
       putBook(store, book, id, revision);
@@ -636,6 +638,18 @@ export async function deleteStoredFolder(id: string): Promise<LibraryIndex> {
   });
   scheduleAssetCleanup();
   return index;
+}
+
+export async function markStoredFavorite(
+  id: string,
+  favorite: boolean,
+): Promise<LibraryIndex> {
+  return writeIndex((current) => ({
+    ...current,
+    entries: current.entries.map((entry) =>
+      entry.id === id ? { ...entry, favorite } : entry,
+    ),
+  }));
 }
 
 export async function renameStoredBook(
