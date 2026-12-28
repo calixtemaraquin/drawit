@@ -22,6 +22,14 @@ function openOutside(url) {
   if (/^https?:/.test(url)) void shell.openExternal(url);
 }
 
+// Two copies cannot share one library: a second launch shows the first window.
+if (!app.requestSingleInstanceLock()) app.exit();
+app.on("second-instance", () => {
+  const [window] = BrowserWindow.getAllWindows();
+  if (window?.isMinimized()) window.restore();
+  window?.focus();
+});
+
 app.whenReady().then(() => {
   protocol.handle("drawit", (request) => {
     const name = decodeURIComponent(new URL(request.url).pathname);
