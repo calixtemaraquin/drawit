@@ -7,6 +7,7 @@ import type { DrawingView } from "./useDrawingView";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingPersistence } from "./useDrawingPersistence";
 import type { DrawingHistory } from "./useDrawingHistory";
+import type { Template } from "./templates";
 import { t } from "./i18n";
 
 function motionDelay(milliseconds: number) {
@@ -156,6 +157,36 @@ export function useDrawingPages({
     sheetSize,
     switchPage,
   ]);
+  const addTemplate = useCallback(
+    async (id: Template, name: string) => {
+      try {
+        const { fillTemplate } = await import("./templates");
+        if (busy.current) return;
+        const page = blankPage(nextPageNumber.current++, sheetSize);
+        pagesRef.current = [
+          ...pagesRef.current,
+          fillTemplate(id, { ...page, name }),
+        ];
+        setPages(pagesRef.current);
+        persist();
+        void switchPage(page.id);
+      } catch {
+        notify(
+          t("Part of Drawit did not load. Reload the page, then try again."),
+        );
+      }
+    },
+    [
+      busy,
+      nextPageNumber,
+      notify,
+      pagesRef,
+      persist,
+      setPages,
+      sheetSize,
+      switchPage,
+    ],
+  );
   const adjacentPage = useCallback(
     (direction: -1 | 1) => {
       const index = pagesRef.current.findIndex(
@@ -393,6 +424,7 @@ export function useDrawingPages({
     reorderPage,
     movePageBy,
     addPage,
+    addTemplate,
     adjacentPage,
     switchPage,
     deletePage,

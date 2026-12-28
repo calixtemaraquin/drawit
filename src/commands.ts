@@ -1,5 +1,6 @@
 import { plain } from "./contentSearch";
 import type { IconName } from "./icons";
+import type { Template } from "./templates";
 import type { Tool } from "./useDrawing";
 import { t } from "./i18n";
 
@@ -30,6 +31,29 @@ export const ANNOTATION_CONTROLS = [
   { id: "note", icon: "note", label: t("Note") },
   { id: "signature", icon: "signature", label: t("Signature") },
 ] as const;
+
+export const TEMPLATES: { id: Template; label: string; keywords: string }[] = [
+  {
+    id: "exercises",
+    label: t("Exercise sheet"),
+    keywords: "modèle template td exercices devoir homework",
+  },
+  {
+    id: "course",
+    label: t("Course notes"),
+    keywords: "modèle template cours cornell notes",
+  },
+  {
+    id: "study",
+    label: t("Study sheet"),
+    keywords: "modèle template fiche révision réviser revision",
+  },
+  {
+    id: "week",
+    label: t("Week"),
+    keywords: "modèle template semaine planning agenda planner",
+  },
+];
 
 type Definition = {
   id: string;
@@ -98,6 +122,10 @@ const commandDefinitions: Definition[] = [
   { id: "find", label: t("Find in PDF book"), key: "Ctrl+F" },
   { id: "sheets", label: t("Show sheet list") },
   { id: "new-sheet", label: t("New sheet"), key: "Ctrl+Enter" },
+  ...TEMPLATES.map(({ id, label }) => ({
+    id: `template-${id}`,
+    label: t("New sheet: {name}", { name: label }),
+  })),
   { id: "previous-sheet", label: t("Previous sheet"), key: "Alt+ArrowUp" },
   { id: "next-sheet", label: t("Next sheet"), key: "Alt+ArrowDown" },
   { id: "move-up", label: t("Move sheet up"), key: "Alt+Shift+ArrowUp" },

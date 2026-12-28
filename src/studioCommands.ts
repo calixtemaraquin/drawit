@@ -1,5 +1,5 @@
 import { sheetMasks, tapPart } from "./annotations";
-import { definitions, toolCommands, type Command } from "./commands";
+import { definitions, TEMPLATES, toolCommands, type Command } from "./commands";
 import type { DrawingPage } from "./project";
 import type { StudioDrawing } from "./studioControls";
 import { t } from "./i18n";
@@ -10,6 +10,7 @@ export function studioCommands(
   d: Pick<
     StudioDrawing,
     | "addPage"
+    | "addTemplate"
     | "adjacentPage"
     | "annotations"
     | "changeGroup"
@@ -98,6 +99,8 @@ export function studioCommands(
       "zoom-out": () => d.zoom(1 / 1.2),
       sample: d.createExample,
     });
+    for (const { id, label } of TEMPLATES)
+      actions[`template-${id}`] = () => d.addTemplate(id, label);
     for (const { id } of toolCommands) actions[id] ??= () => d.setTool(id);
     d.preferences.presets.forEach((preset, index) => {
       const id = `preset-${index + 1}`;

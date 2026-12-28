@@ -24,6 +24,7 @@ import {
   definitions,
   shortcutFor,
   shortcutLabel,
+  TEMPLATES,
   toolCommands,
 } from "./commands";
 import { studioCommands } from "./studioCommands";
@@ -675,6 +676,14 @@ export default function App() {
         tool("text-select", "copier lire read copy pdf"),
         tool("eyedropper", "pipette couleur color"),
       ].map((item) => ({ ...item, group: t("Tools") })),
+      ...TEMPLATES.map(({ id, label, keywords }) => ({
+        id: `template-${id}`,
+        group: t("New sheet"),
+        label,
+        icon: "page" as const,
+        keywords,
+        run: () => void d.addTemplate(id, label),
+      })),
       ...(currentPage && !currentPage.document
         ? PAPERS.map((paper): InsertItem => ({
             id: `paper-${paper}`,
