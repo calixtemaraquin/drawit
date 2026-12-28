@@ -2,13 +2,15 @@
 
 ## Interface
 
-The Library lists books directly until a second project exists. Book covers show the last edited sheet. Older books use their active sheet until they record an edit. A project cover uses its most recently modified book. Previews use the sheet thumbnail renderer, including the PDF background. The empty Library and studio read their five shortcut hints from the current key bindings.
+The home page lists books directly until a second project exists. A book's card shows its last edited sheet. Older books use their active sheet until they record an edit. A project's card uses its most recently modified book. Previews use the sheet thumbnail renderer, including the PDF background.
 
-The Library sidebar holds Search (the command palette), Library and Settings, then a tree of projects. Each project expands to its books, so any book opens in one click. The mobile header keeps Search and Settings, with a breadcrumb inside projects. In the studio, the header reads Drawit › project › book when the library has several projects.
+The sidebar (`src/Sidebar.tsx`) is the same on every page: Search (the command palette), Home, the books, Settings. The open book lists its sheets, with their order, names and thumbnails. Drawing must stay fluid, so the thumbnail of the open sheet is only redrawn when the pointer comes to the list or another sheet opens. Up to 900 px wide, the sidebar is a drawer.
 
-The interface follows the « Trousse » direction described in [DESIGN.md](../DESIGN.md): a student's pencil case. Ink blue `#1d2bd8` marks actions (primary buttons, focus, links), highlighter yellow `#f7f03c` marks the current tool, an ink-blue tint the current place in the sidebar, and every book is a school notebook in one of seven cover colours, picked from its id, with its last edited sheet clipped on the cover and a second sheet peeking out when the book has several. The library heading sits on Seyès lines with a red margin; the studio is a dotted mat (`#eceef5`) where white sheets, the tool rail and the footer pills float. The dark theme, « Ardoise », uses slate (`#10121a`, `#181b27`), chalk text and `#9ba7ff` for actions. Shadows appear only on floating layers, sheets and covers.
+The dock (`src/StudioTools.tsx`) holds six tools, the ink in use and the **+** menu, which has every other tool. The **…** menu (`src/StudioMoreMenu.tsx`) holds the view settings. An empty sheet reads its five shortcut hints from the current key bindings.
 
-Figtree Variable sets the interface and Bricolage Grotesque Variable the headings. Both ship with the app, so they also work offline and in `Drawit.html`. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px. The desktop tool rail becomes a bottom bar at 700 px. Drawing tools stay in reach while related tools share a menu.
+A book's emoji is the one its name starts with (`src/bookEmoji.ts`). It is part of the name, so exports, copies and older versions of Drawit keep it.
+
+The interface follows the « Page blanche » direction described in [DESIGN.md](../DESIGN.md): white, light greys, black buttons, and highlighter yellow for the tool in use. Figtree Variable sets all the text. It ships with the app, so it also works offline and in `Drawit.html`. The brand mark is a folded D. Buttons use Lucide line icons at 18 or 20 px.
 
 ## Equations and paper
 
@@ -28,9 +30,9 @@ The interface follows the browser language: French when the first preferred lang
 
 ## Sheet and viewport
 
-Fabric owns the drawing objects and viewport transform. New free sheets default to 1600 × 1000 on desktop and 1000 × 1600 on mobile. The sheet panel also offers A4. On desktop, a sheet first opens close up, at actual size from its top; zooming out or **Reset view** (0) shows the whole sheet. The initial mobile view fits the width with a minimum zoom of 50%. Each sheet then keeps its own view. Free sheets use a continuous white workspace. Grid lines, guides, search results and the presentation pointer also live outside the artwork. Replay and exports render from the sheet data.
+Fabric owns the drawing objects and viewport transform. New free sheets default to 1600 × 1000 on desktop and 1000 × 1600 on mobile. The **…** menu also offers A4. On desktop, a sheet first opens close up, at actual size from its top; zooming out or **Reset view** (0) shows the whole sheet. The initial mobile view fits the width with a minimum zoom of 50%. Each sheet then keeps its own view. Free sheets use a continuous white workspace. Grid lines, guides, search results and the presentation pointer also live outside the artwork. Replay and exports render from the sheet data.
 
-React contexts separate tools, selection, sheets, books, history, exports and the viewport. A viewport change updates the canvas and zoom readout without refreshing the tool rail. Undo stores object operations per sheet.
+React contexts separate tools, selection, sheets, books, history, exports and the viewport. A viewport change updates the canvas and zoom readout without refreshing the dock. Undo stores object operations per sheet.
 
 ## Files and storage
 
@@ -40,11 +42,11 @@ PDF.js renders page backgrounds and extracts text on demand. PDF export copies e
 
 ## Interface captures
 
-The library holds three books: a course PDF with a pencil stroke and a highlight, handwritten notes, and an empty book.
+The library holds three books: an exercise taken from a PDF with pencil strokes and a highlight, handwritten notes, and an empty book.
 
-| View    | Desktop, light                   | Desktop, dark                   | 390 px, light                   | 390 px, dark                   |
-| ------- | -------------------------------- | ------------------------------- | ------------------------------- | ------------------------------ |
-| Library | [Open](ui/home-1280-light.png)   | [Open](ui/home-1280-dark.png)   | [Open](ui/home-390-light.png)   | [Open](ui/home-390-dark.png)   |
-| Studio  | [Open](ui/studio-1280-light.png) | [Open](ui/studio-1280-dark.png) | [Open](ui/studio-390-light.png) | [Open](ui/studio-390-dark.png) |
+| View   | Desktop, light                   | Desktop, dark                   | 390 px, light                   | 390 px, dark                   |
+| ------ | -------------------------------- | ------------------------------- | ------------------------------- | ------------------------------ |
+| Home   | [Open](ui/home-1280-light.png)   | [Open](ui/home-1280-dark.png)   | [Open](ui/home-390-light.png)   | [Open](ui/home-390-dark.png)   |
+| Studio | [Open](ui/studio-1280-light.png) | [Open](ui/studio-1280-dark.png) | [Open](ui/studio-390-light.png) | [Open](ui/studio-390-dark.png) |
 
 The [exercise picker in French](ui/import-exercises-fr.png) shows a generated worksheet with three exercises, one of them on two pages.

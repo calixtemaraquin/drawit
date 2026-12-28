@@ -29,7 +29,7 @@
 | Le menu `/`, la palette et le bouton tactile partagent le libellé et le raccourci de chaque action | `tests/commands.test.mjs` |
 | Français et anglais complets | `tests/i18n.test.mjs` |
 | Aucun appel réseau, rien de lourd dans le bundle principal | Budget vérifié en CI : 850 Ko au plus, dont 280 Ko gzip |
-| Les nouveaux outils vont dans le menu `/` et la palette ; le rail d'outils ne grandit pas | Revue |
+| Les nouveaux outils vont dans le menu `/` et la palette ; la barre d'outils ne grandit pas | Revue |
 | Une perte de contenu reproductible bloque la livraison | Règle existante |
 
 ## Étapes proposées
@@ -115,7 +115,7 @@ Avant d'inviter du monde, les premiers pas doivent être fluides.
 
   Choisir un objet dans cette liste le sélectionne sur la feuille : c'est aussi une façon de sélectionner sans pointeur. La même structure nourrira la recherche de l'étape 4.
 - **Réglages d'accès.**
-  - Un mode gaucher, avec le rail d'outils à droite.
+  - Un mode gaucher, avec les réglages de l'outil à gauche.
   - Une taille d'interface à 100, 125 ou 150 %.
   - Un espacement du texte réglable (WCAG 1.4.12).
   - La police Luciole pour les textes de feuille : une police libre conçue en France pour les personnes malvoyantes.
@@ -165,7 +165,7 @@ Ces directions viennent de la bibliothèque awesome-design. Ce sont des inspirat
 1. **Le code deviendra public**, sous licence MIT, et la vitrine sera hébergée sur GitHub Pages. Pour l'instant, le dépôt reste privé. Il passera en public sur décision explicite, ce qui activera le déploiement ; d'ici là, aucune adresse en ligne.
 2. **Les étudiants du supérieur d'abord.** C'est le parcours de référence du plan actif et l'usage réel des carnets actuels. À l'étape 5, la courbe de fonction et le bloc de code passent avant les outils de géométrie.
 3. **Direction A, « Bureau d'étude »**, avec les teintes de surligneur de la direction B pour distinguer les sections.
-   _Mise à jour : l'appli elle-même adopte la direction « Trousse » (encre bleue, surligneurs, cahiers colorés), décrite dans [DESIGN.md](../DESIGN.md). La vitrine reprendra ces jetons._
+   _Mise à jour du 28 décembre 2026 : l'appli adopte la direction « Page blanche » (blanc, gris clairs, boutons noirs, surligneur pour l'outil en cours), décrite dans [DESIGN.md](../DESIGN.md). Elle remplace « Trousse ». La vitrine reprendra ces jetons._
 4. **On garde « Drawit » et on démarre sur l'adresse gratuite** `calixtemaraquin.github.io/drawit/`. Une recherche rapide n'a trouvé aucun homonyme direct ; le nom le plus proche est Drawboard PDF. Le domaine s'achète après vérification à l'INPI et à l'EUIPO, et **avant l'annonce publique**. Le navigateur range les carnets par domaine : changer d'adresse plus tard obligerait chacun à exporter puis réimporter ses carnets. Les testeurs en sont prévenus.
 
 ## Outils installés pour la suite

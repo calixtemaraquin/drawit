@@ -29,11 +29,15 @@ The **App** workflow on GitHub builds the Linux, Windows and macOS packages on a
 
 ## Work with a book
 
-Choose **New sheet** to draw or **Import a file** to open a PDF, an image, or a saved `.drawit.json` book. You can choose or drop several files at once: images join the open sheet, each PDF adds sheets, and Drawit names any file it could not add. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one. Use **Sheets** in the editor to name, duplicate, or reorder them.
+The bar on the left lists your books; the open book lists its sheets. Choose **New sheet** there to add one, and point at a sheet to rename, duplicate, delete or reorder it. Press the name of the book or of the sheet at the top to rename it; a book can also take an emoji.
+
+Six tools sit at the bottom. The dot next to them shows the ink in use and opens its settings. The **+** button has everything else.
+
+Use **Import a file** on the home page, or **PDF, exercise or image** in the **+** menu, to open a PDF, an image, or a saved `.drawit.json` book. You can choose or drop several files at once: images join the open sheet, each PDF adds sheets, and Drawit names any file it could not add. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one.
 
 ## Write maths and choose paper
 
-Press **/** on a sheet to open the insert menu at the pointer: equation, text, table, an exercise or clip from a PDF, an image, a note, a checkbox, paper, or a new sheet. Type to filter, then press Enter. On a phone or tablet, tap the **+** in a square at the bottom left.
+Press **/** on a sheet to open the **+** menu at the pointer: a file, a table, an equation, a curve, a solid, a clip from a PDF, a note, a checkbox, a stamp, a signature, or a paper. Type to filter, then press Enter.
 
 **Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.
 
@@ -43,7 +47,7 @@ Press **/** on a sheet to open the insert menu at the pointer: equation, text, t
 
 **Function curve** (same menus) draws `y = f(x)` with graduated axes, for example `x^2`, `1/x` or `sin(x)`. Choose the bounds of both axes; the line breaks at asymptotes and where the function is undefined.
 
-Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it under **Sheets → Paper**, in the command palette, or from the **/** menu. Paper appears in previews and every export.
+Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it from the **+** menu or in the command palette. Paper appears in previews and every export.
 
 ## Import one exercise
 
@@ -55,13 +59,13 @@ When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question
 
 Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages while the picker is open. For a scanned PDF without text, **Read the text (OCR)** recognizes the first 20 pages on this device and then lists their exercises. Text recognition is not available in the single-file `Drawit.html`.
 
-The Library shows your books. To organize them into projects, open **Organize library** and create another project. Selecting a project with one book opens that book directly.
+The home page shows your books. To sort them, choose **New project**: projects appear in the bar on the left once you have two. Selecting a project with one book opens that book directly.
 
 Drawit is in French when your browser prefers French, and in English otherwise. Change it in **Settings → Language**.
 
 Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. Press **?** for the current shortcuts. **Settings** controls the language, theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
 
-Use **X** for checkboxes, **D** for stamps, **N** for notes, **Shift+S** for signatures, and **F** for solids and surfaces. **G** toggles the grid, **+** and **−** zoom, and **Shift+←** / **Shift+→** adjust the eraser size.
+Use **X** for checkboxes, **D** for stamps, **N** for notes, **Shift+S** for signatures, and **F** for solids and surfaces. The **…** menu has the zoom, the grid, alignment, the size of new sheets and the presentation. **G** toggles the grid, **+** and **−** zoom, and **Shift+←** / **Shift+→** adjust the eraser size.
 
 Use `/clip` in the command palette to insert a region from a PDF sheet in the current book. Drawit renders the region again from the original PDF, so small text stays sharp. Select the clip and choose **Open clip source** to return to that region.
 
