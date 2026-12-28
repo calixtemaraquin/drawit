@@ -22,6 +22,10 @@ function openOutside(url) {
   if (/^https?:/.test(url)) void shell.openExternal(url);
 }
 
+// Without this, the app finds none of the voices Linux has for reading aloud.
+if (process.platform === "linux")
+  app.commandLine.appendSwitch("enable-speech-dispatcher");
+
 // Two copies cannot share one library: a second launch shows the first window.
 if (!app.requestSingleInstanceLock()) app.exit();
 app.on("second-instance", () => {

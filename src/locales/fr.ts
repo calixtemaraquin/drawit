@@ -113,6 +113,10 @@ export const fr: Record<string, string> = {
   Project: "Projet",
   "Project deleted. Its books are in the trash.":
     "Projet supprimé. Ses carnets sont dans la corbeille.",
+  "Read aloud": "Lire à voix haute",
+  "Read aloud or stop": "Lire à voix haute ou arrêter",
+  "Reading aloud": "Lecture à voix haute",
+  "Reading aloud…": "Lecture à voix haute…",
   "Ready to share.": "Prêt à partager.",
   "Recovered copy": "Copie récupérée",
   "Concurrent changes saved in a recovered copy.":
@@ -292,6 +296,8 @@ export const fr: Record<string, string> = {
     "Certains carnets n’ont pas pu être copiés dans « {folder} ».",
   "Start from a ready-made sheet, and type @ in a text to link to a sheet or a book.":
     "Partez d’une feuille toute prête, et tapez @ dans un texte pour créer un lien vers une feuille ou un carnet.",
+  Stop: "Arrêter",
+  "Stop reading": "Arrêter la lecture",
   "Stop the backup": "Arrêter la sauvegarde",
   "Study sheet": "Fiche de révision",
   Summary: "Résumé",
@@ -305,10 +311,17 @@ export const fr: Record<string, string> = {
   "The search reads your texts, notes, tables, equations and PDFs. A deleted book stays in the trash for 30 days.":
     "La recherche lit vos textes, notes, tableaux, équations et PDF. Un carnet supprimé reste 30 jours dans la corbeille.",
   "The trash is empty.": "La corbeille est vide.",
+  "The voice of this device stopped.": "La voix de cet appareil s’est arrêtée.",
+  "There is no text to read on this sheet.":
+    "Il n’y a pas de texte à lire sur cette feuille.",
   "This browser cannot write to a folder. Use Chrome, Edge or the desktop app, or export each book.":
     "Ce navigateur ne peut pas écrire dans un dossier. Utilisez Chrome, Edge ou l’appli de bureau, ou exportez chaque carnet.",
   "This device cannot share this file. It was downloaded instead.":
     "Cet appareil ne peut pas partager ce fichier. Il a été téléchargé à la place.",
+  "This device has no English voice installed.":
+    "Cet appareil n’a pas de voix anglaise installée.",
+  "This device has no French voice installed.":
+    "Cet appareil n’a pas de voix française installée.",
   "This sheet or book is not there anymore.":
     "Cette feuille ou ce carnet n’existe plus.",
   "Title of the course": "Titre du cours",
