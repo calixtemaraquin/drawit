@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Group, type FabricObject, type TPointerEventInfo } from "fabric";
 import { placeGroup } from "./placeGroup";
-import { figureGroup, type FigureSettings } from "./solidObjects";
+import type { FigureSettings } from "./solidObjects";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingHistory } from "./useDrawingHistory";
@@ -27,7 +27,8 @@ export function useDrawingFigures({
 }: DrawingSession & DrawingTools & DrawingHistory) {
   const placeFigure = useCallback(
     (
-      settings: FigureSettings,
+      // Built by the window that draws figures, which loads when it opens.
+      build: (color: string) => Group,
       point?: { x: number; y: number },
       target?: Group,
     ) => {
@@ -36,10 +37,9 @@ export function useDrawingFigures({
       const color =
         (target?.getObjects().find((part) => typeof part.stroke === "string")
           ?.stroke as string | undefined) ?? colorRef.current;
-      const figure = figureGroup(settings, color);
       placeGroup(
         { canvas, toolRef, setTool, configure, commit },
-        figure,
+        build(color),
         point,
         target,
       );

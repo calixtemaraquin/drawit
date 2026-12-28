@@ -6,10 +6,10 @@ import {
   useStudioTools,
   useStudioSheets,
 } from "./studioContexts";
-import { memo } from "react";
+import { memo, Suspense } from "react";
 import type { CSSProperties } from "react";
 import { NoteEditor } from "./SheetNotes";
-import { SignatureDialog } from "./SignatureDialog";
+import { onDemand } from "./onDemand";
 import type { LinkTarget } from "./textLinks";
 import { SelectionBar } from "./SelectionBar";
 import { PdfSearchBar } from "./PdfSearchBar";
@@ -22,6 +22,9 @@ import type { DrawingPage } from "./project";
 import { definitions } from "./commands";
 import { t } from "./i18n";
 
+const SignatureDialog = onDemand(() =>
+  import("./SignatureDialog").then((file) => file.SignatureDialog),
+);
 const hints = ["pencil", "eraser", "select", "undo", "insert-menu"];
 
 export const StudioCanvas = memo(function StudioCanvas({
@@ -150,10 +153,12 @@ export const StudioCanvas = memo(function StudioCanvas({
         />
       )}
       {screen === "book" && annotations.signatureOpen && (
-        <SignatureDialog
-          close={() => annotations.setSignatureOpen(false)}
-          save={annotations.saveSignature}
-        />
+        <Suspense fallback={null}>
+          <SignatureDialog
+            close={() => annotations.setSignatureOpen(false)}
+            save={annotations.saveSignature}
+          />
+        </Suspense>
       )}
       {search.open && (
         <PdfSearchBar search={search} loading={bookState.loading} />

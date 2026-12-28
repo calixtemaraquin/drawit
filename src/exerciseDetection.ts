@@ -1,3 +1,9 @@
+import {
+  KEYWORD,
+  KEYWORD_RANKS,
+  NUMBERED,
+  NUMBERED_RANK,
+} from "./exerciseHeading";
 import type { ClipRegion } from "./pdfClip";
 
 export type ExerciseLine = {
@@ -60,29 +66,6 @@ type Heading = {
   key?: string;
 };
 
-// Keyword headings, from the widest to the narrowest. Numbered headings such
-// as "2. Entiers signés" sit below them.
-const KEYWORD_RANKS: Record<string, number> = {
-  partie: 0,
-  part: 0,
-  problème: 1,
-  probleme: 1,
-  problem: 1,
-  exercice: 1,
-  exercices: 1,
-  exercise: 1,
-  exo: 1,
-  "ex.": 1,
-  activité: 1,
-  activite: 1,
-  application: 1,
-  question: 2,
-  "q.": 2,
-};
-export const NUMBERED_RANK = 3;
-const KEYWORD =
-  /^\s*([A-Za-zÀ-ÖØ-öø-ÿ]+\.?)\s*(?:n\s*[°o]\s*\.?\s*)?(\d{1,3}|[IVXLC]{1,6}|[A-Z])(?=$|[\s.:)\-–—/,])/;
-const NUMBERED = /^\s*(\d{1,2})(?:[.)]\s*|\s+)(?=[A-Za-zÀ-ÖØ-öø-ÿ«"'(])/;
 const PAGE_NUMBER =
   /^(?:page\s*)?#+(?:\s*(?:\/|sur|of|de)\s*#+)?$|^[-–]\s*#+\s*[-–]$/;
 const TOP_ZONE = 0.13;
@@ -167,15 +150,6 @@ function joinMarkers(lines: ExerciseLine[], pageWidth: number) {
     } else joined.push(marker);
   }
   return joined;
-}
-
-// How wide a block the heading opens, the widest first.
-export function headingRank(text: string) {
-  const keyword = text.match(KEYWORD)?.[1].toLowerCase();
-  return (
-    (keyword ? KEYWORD_RANKS[keyword] : undefined) ??
-    (NUMBERED.test(text) ? NUMBERED_RANK : undefined)
-  );
 }
 
 export function detectExercises(pages: ExercisePage[]): Exercise[] {
@@ -385,19 +359,4 @@ export function inkBounds(
   return right < 0
     ? null
     : { left, top, width: right - left + 1, height: bottom - top + 1 };
-}
-
-// Short sheet name without the points: "1. Conversions entre bases / 2
-// points" becomes "1. Conversions entre bases".
-export function exerciseName(title: string) {
-  const short = title
-    .replace(
-      /\s*(?:[/–—-]\s*)?\(?\s*\d+(?:[.,]\d+)?\s*(?:pts?|points?)\s*\)?\s*$/i,
-      "",
-    )
-    .trim();
-  const name = short.length >= 3 ? short : title;
-  if (name.length <= 40) return name;
-  const cut = name.slice(0, 40);
-  return `${cut.slice(0, cut.lastIndexOf(" ") > 20 ? cut.lastIndexOf(" ") : 40).trim()}…`;
 }

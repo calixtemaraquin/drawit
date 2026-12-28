@@ -1,9 +1,11 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
+import type { Group } from "fabric";
 import { CommandDialog } from "./CommandDialogs";
 import {
   DEFAULT_CURVE,
   DEFAULT_FIGURE,
   faceFill,
+  figureGroup,
   figureShapes,
   type FigureSettings,
   type FigureShape,
@@ -106,7 +108,7 @@ export function FigureDialog({
   initial?: FigureSettings;
   // Starts on a function curve instead of a solid.
   curve?: boolean;
-  submit: (settings: FigureSettings) => boolean;
+  submit: (build: (color: string) => Group) => boolean;
   close: () => void;
 }) {
   const [settings, setSettings] = useState<FigureSettings>(
@@ -149,7 +151,7 @@ export function FigureDialog({
   function confirm(event?: FormEvent) {
     event?.preventDefault();
     if (!valid) return;
-    if (submit({ ...settings, view })) close();
+    if (submit((color) => figureGroup({ ...settings, view }, color))) close();
   }
 
   return (

@@ -1,9 +1,5 @@
-import {
-  exerciseName,
-  headingRank,
-  NUMBERED_RANK,
-  type Exercise,
-} from "./exerciseDetection";
+import type { Exercise } from "./exerciseDetection";
+import { exerciseName, headingRank, NUMBERED_RANK } from "./exerciseHeading";
 import type { DrawingPage } from "./project";
 
 export type OutlineRow = {

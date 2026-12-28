@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSource } from "./load-source.mjs";
 
-const { detectExercises, exerciseLine, exerciseName, inkBounds } =
-  await loadSource("../src/exerciseDetection.ts");
+const { detectExercises, exerciseLine, inkBounds } = await loadSource(
+  "../src/exerciseDetection.ts",
+);
+const { exerciseName } = await loadSource("../src/exerciseHeading.ts");
 
 const line = (text, y, options = {}) => ({
   text,

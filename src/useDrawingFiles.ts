@@ -15,13 +15,13 @@ import {
   UNTITLED_BOOK,
   type DrawingPage,
 } from "./project";
-import { exerciseName, type Exercise } from "./exerciseDetection";
+import type { Exercise } from "./exerciseDetection";
+import { exerciseName } from "./exerciseHeading";
 import {
   exercisePlacement,
   exerciseSheetName,
   type ExerciseLayout,
 } from "./exerciseLayout";
-import { findExercises, renderExercise } from "./pdfExercises";
 import { fileTitle } from "./backup";
 import { createStoredProject } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
@@ -201,10 +201,9 @@ export function useDrawingFiles({
         // A single page decides whether the picker opens at all; longer PDFs
         // open the picker at once and look for exercises there.
         if (pdf.pageCount === 1) {
-          const found = await findExercises(pdf.document).catch(() => ({
-            exercises: [],
-            scanned: false,
-          }));
+          const found = await import("./pdfExercises")
+            .then((file) => file.findExercises(pdf.document))
+            .catch(() => ({ exercises: [], scanned: false }));
           pdf.exercises = found.exercises;
           pdf.scanned = found.scanned;
         }
@@ -303,6 +302,7 @@ export function useDrawingFiles({
       configure();
       const count = exercises.length;
       try {
+        const { renderExercise } = await import("./pdfExercises");
         const images: { source: string; width: number; height: number }[] = [];
         for (const [index, exercise] of exercises.entries()) {
           setOperation(
