@@ -9,6 +9,13 @@ export type ObjectChange<T> = {
   updated: boolean;
 };
 
+// An image weighs megabytes and its text never changes in part: its length and
+// its end tell two of them apart.
+const shortenImage = (key: string, value: unknown) =>
+  key === "src" && typeof value === "string"
+    ? value.length + value.slice(-200)
+    : value;
+
 export class ObjectHistory<T extends Identified> {
   private steps: (ObjectChange<T>[] | SheetMove)[] = [];
   private index = 0;
@@ -27,7 +34,11 @@ export class ObjectHistory<T extends Identified> {
   private fingerprint(object: T) {
     let value = this.fingerprints.get(object);
     if (value === undefined) {
-      value = JSON.stringify(object);
+      // Strokes hold no image, and shortening would slow them down.
+      value = JSON.stringify(
+        object,
+        "path" in object ? undefined : shortenImage,
+      );
       this.fingerprints.set(object, value);
     }
     return value;

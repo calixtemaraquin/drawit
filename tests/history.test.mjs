@@ -82,3 +82,20 @@ test("history retains the last 60 operations", () => {
   }
   assert.equal(history.canUndo, false);
 });
+
+test("moving a large image does not copy it at every step", () => {
+  const src = "data:image/png;base64," + "A".repeat(5_000_000);
+  const at = (left) => [{ id: "photo", type: "Image", src, left }];
+  const history = new ObjectHistory(at(0));
+  const before = process.memoryUsage().heapUsed;
+  for (let left = 1; left <= 40; left++)
+    assert.equal(history.record(at(left)), true);
+  assert.ok(process.memoryUsage().heapUsed - before < 50_000_000);
+  assert.equal(history.peek(-1)[0].before.value.src, src);
+});
+
+test("another image under the same id is a change", () => {
+  const photo = (src) => [{ id: "photo", type: "Image", src }];
+  const history = new ObjectHistory(photo("data:image/png;base64,AAAA"));
+  assert.equal(history.record(photo("data:image/png;base64,AAAB")), true);
+});
