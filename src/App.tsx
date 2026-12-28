@@ -1125,8 +1125,8 @@ export default function App() {
             <FigureDialog
               initial={figure.target?.settings}
               curve={figure.curve}
-              submit={(settings) =>
-                d.placeFigure(settings, figure.point, figure.target?.object)
+              submit={(build) =>
+                d.placeFigure(build, figure.point, figure.target?.object)
               }
               close={() => setFigure(null)}
             />

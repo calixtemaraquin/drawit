@@ -10,7 +10,8 @@ import {
   type PdfClipSource,
 } from "./pdfClip";
 import type { DrawingPage } from "./project";
-import { exerciseName, inkBounds } from "./exerciseDetection";
+import { inkBounds } from "./exerciseDetection";
+import { exerciseName } from "./exerciseHeading";
 import { exercisesInSource } from "./pdfExercises";
 import "./pdf-clip.css";
 import { t } from "./i18n";
