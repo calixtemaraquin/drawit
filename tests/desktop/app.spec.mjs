@@ -1,9 +1,9 @@
 import { _electron as electron, expect, test } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { pdfFixture } from "../e2e/pdf-fixture.mjs";
@@ -65,5 +65,70 @@ test("a second launch leaves the library to the first window", async () => {
     second?.kill();
     await app?.close();
     await rm(profile, { recursive: true, force: true });
+  }
+});
+
+// The window that picks a folder belongs to the system. A folder dropped on
+// the page gives the same access, so it answers in its place.
+async function pickFolder(app, page, folder) {
+  await page.evaluate(() => {
+    addEventListener("dragover", (event) => event.preventDefault());
+    addEventListener(
+      "drop",
+      (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const folder = event.dataTransfer.items[0].getAsFileSystemHandle();
+        window.showDirectoryPicker = () => folder;
+      },
+      { capture: true, once: true },
+    );
+  });
+  const devtools = await app.context().newCDPSession(page);
+  const data = { items: [], files: [folder], dragOperationsMask: 1 };
+  for (const type of ["dragEnter", "dragOver", "drop"])
+    await devtools.send("Input.dispatchDragEvent", {
+      type,
+      x: 300,
+      y: 300,
+      data,
+    });
+  return page.evaluate(async () => (await window.showDirectoryPicker()).kind);
+}
+
+test("keeps copying the books to a folder after a restart", async () => {
+  const profile = await mkdtemp(join(tmpdir(), "drawit-desktop-"));
+  const folder = await mkdtemp(join(tmpdir(), "drawit-copies-"));
+  const launch = () =>
+    electron.launch({
+      args: [".", "--lang=en-US", `--user-data-dir=${profile}`],
+    });
+  let app;
+  try {
+    app = await launch();
+    let page = await app.firstWindow();
+    // Even the home folder can be chosen; it used to close the app.
+    expect(await pickFolder(app, page, homedir())).toBe("directory");
+    await pickFolder(app, page, folder);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Choose a folder" }).click();
+    await expect(page.getByText(/Last copy: now/)).toBeVisible();
+    expect(await readdir(folder)).toEqual(["Untitled book.drawit.json"]);
+    await app.close();
+
+    app = await launch();
+    page = await app.firstWindow();
+    await page.getByRole("button", { name: "New book" }).click();
+    await page
+      .getByRole("textbox", { name: "Book name" })
+      .fill("🏴\u{e0067}\u{e0062}\u{e007f} AC/DC: 1 < 2?");
+    await page.getByRole("button", { name: "Create book" }).click();
+    await expect
+      .poll(() => readdir(folder), { timeout: 15_000 })
+      .toContain("🏴 AC-DC- 1 - 2-.drawit.json");
+  } finally {
+    await app?.close();
+    await rm(profile, { recursive: true, force: true });
+    await rm(folder, { recursive: true, force: true });
   }
 });

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, net, protocol, shell } from "electron";
+import { app, BrowserWindow, net, protocol, session, shell } from "electron";
 import { isAbsolute, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -39,6 +39,15 @@ app.whenReady().then(() => {
       return new Response(null, { status: 404 });
     return net.fetch(pathToFileURL(file).toString());
   });
+
+  // The page only ever holds Drawit. Without an answer here, Electron forgets
+  // the backup folder at each start, and closes the app when someone picks a
+  // folder Chrome protects, such as the home folder.
+  session.defaultSession.setPermissionCheckHandler(() => true);
+  session.defaultSession.on(
+    "file-system-access-restricted",
+    (event, details, answer) => answer("allow"),
+  );
 
   const window = new BrowserWindow({
     width: 1280,
