@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { Group, type FabricObject, type TPointerEventInfo } from "fabric";
 import { equationObject } from "./equations";
+import { placeGroup } from "./placeGroup";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingHistory } from "./useDrawingHistory";
@@ -37,34 +38,14 @@ export function useDrawingEquations({
         colorRef.current;
       const equation = await equationObject(tex, color, size);
       if (canvas.current !== c) return false;
-      if (target && c.getObjects().includes(target)) {
+      placeGroup(
+        { canvas, toolRef, setTool, configure, commit },
+        equation,
+        point,
+        target,
         // Keep how the equation was stretched, on top of the chosen size.
-        const resize = size / (target.equationSize ?? size);
-        equation.set({
-          left: target.left,
-          top: target.top,
-          angle: target.angle,
-          scaleX: target.scaleX * resize,
-          scaleY: target.scaleY * resize,
-          flipX: target.flipX,
-          flipY: target.flipY,
-          id: target.id,
-        });
-        c.remove(target);
-      } else {
-        const center = point ?? c.getVpCenter();
-        equation.set({
-          left: center.x - equation.getScaledWidth() / 2,
-          top: center.y - equation.getScaledHeight() / 2,
-        });
-      }
-      c.add(equation);
-      toolRef.current = "select";
-      setTool("select");
-      configure();
-      c.setActiveObject(equation);
-      c.requestRenderAll();
-      commit();
+        size / (target?.equationSize ?? size),
+      );
       return true;
     },
     [canvas, busy, colorRef, toolRef, setTool, configure, commit],

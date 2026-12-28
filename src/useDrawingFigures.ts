@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { Group, type FabricObject, type TPointerEventInfo } from "fabric";
+import { placeGroup } from "./placeGroup";
 import { figureGroup, type FigureSettings } from "./solidObjects";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -34,36 +35,12 @@ export function useDrawingFigures({
         (target?.getObjects().find((part) => typeof part.stroke === "string")
           ?.stroke as string | undefined) ?? colorRef.current;
       const figure = figureGroup(settings, color);
-      if (target && c.getObjects().includes(target)) {
-        figure.set({
-          angle: target.angle,
-          scaleX: target.scaleX,
-          scaleY: target.scaleY,
-          id: target.id,
-        });
-        figure.set({
-          left:
-            target.left +
-            (target.getScaledWidth() - figure.getScaledWidth()) / 2,
-          top:
-            target.top +
-            (target.getScaledHeight() - figure.getScaledHeight()) / 2,
-        });
-        c.remove(target);
-      } else {
-        const center = point ?? c.getVpCenter();
-        figure.set({
-          left: center.x - figure.getScaledWidth() / 2,
-          top: center.y - figure.getScaledHeight() / 2,
-        });
-      }
-      c.add(figure);
-      toolRef.current = "select";
-      setTool("select");
-      configure();
-      c.setActiveObject(figure);
-      c.requestRenderAll();
-      commit();
+      placeGroup(
+        { canvas, toolRef, setTool, configure, commit },
+        figure,
+        point,
+        target,
+      );
       return true;
     },
     [canvas, busy, colorRef, toolRef, setTool, configure, commit],

@@ -96,6 +96,50 @@ test("draws a surface from a formula and explains formula mistakes", async ({
   expect(surface.objects).toHaveLength(576);
 });
 
+test("editing a flipped and turned figure keeps it so, in the same place", async ({
+  page,
+}) => {
+  const canvas = await openDrawing(page);
+  const dialog = await openFigures(page);
+  await button(dialog, "Insert figure").click();
+  await expect(dialog).toHaveCount(0);
+
+  // Turned by 90 degrees, the height runs to the left of the corner.
+  const center = (object) => ({
+    x: object.left - (object.height * object.scaleY) / 2,
+    y: object.top + (object.width * object.scaleX) / 2,
+  });
+  const book = await savedBook(page);
+  const [before] = book.pages[0].json.objects;
+  const width = before.width * before.scaleX;
+  const height = before.height * before.scaleY;
+  before.left += (width + height) / 2;
+  before.top += (height - width) / 2;
+  before.angle = 90;
+  before.flipX = true;
+  await page.getByTestId("import-file").setInputFiles({
+    name: "flipped.drawit.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(book)),
+  });
+  await expect(page.getByText("Book added")).toBeVisible();
+
+  const box = await canvas.boundingBox();
+  await canvas.dblclick({ position: { x: box.width / 2, y: box.height / 2 } });
+  const edit = page.getByRole("dialog", { name: "Edit figure" });
+  await edit
+    .getByRole("combobox", { name: "Figure", exact: true })
+    .selectOption("cylinder");
+  await button(edit, "Update figure").click();
+  await expect(edit).toHaveCount(0);
+
+  const [after] = (await savedBook(page)).pages[0].json.objects;
+  expect(after.solid.shape).toBe("cylinder");
+  expect(center(after).x).toBeCloseTo(center(before).x, 0);
+  expect(center(after).y).toBeCloseTo(center(before).y, 0);
+  expect(after).toMatchObject({ flipX: true, flipY: false, angle: 90 });
+});
+
 test("the slash menu opens the figure dialog", async ({ page }) => {
   const canvas = await openDrawing(page);
   const box = await canvas.boundingBox();
