@@ -94,6 +94,15 @@ export function SettingsDialog({
         </select>
       </label>
       <label className="theme-choice">
+        {t("Left-handed mode")}
+        <input
+          style={{ width: "auto" }}
+          type="checkbox"
+          checked={appearance.leftHanded}
+          onChange={(e) => appearance.setLeftHanded(e.target.checked)}
+        />
+      </label>
+      <label className="theme-choice">
         {t("Record drawing timing")}
         <input
           style={{ width: "auto" }}
