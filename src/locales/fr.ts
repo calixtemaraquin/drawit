@@ -37,6 +37,7 @@ export const fr: Record<string, string> = {
   "Choose a folder": "Choisir un dossier",
   Close: "Fermer",
   Code: "Code",
+  "Colored code": "Code en couleurs",
   "Commands, books and sheets": "Commandes, carnets et feuilles",
   Compass: "Compas",
   Contents: "Sommaire",
@@ -95,8 +96,12 @@ export const fr: Record<string, string> = {
     "PDF image · Toutes les feuilles sont aplaties",
   "In Chrome, Edge and the desktop app, Settings can copy every book to a folder.":
     "Dans Chrome, Edge et l’appli de bureau, les Réglages peuvent copier tous vos carnets dans un dossier.",
+  "In Settings, it puts the books on the right and the tool settings on the left.":
+    "Dans les Réglages, il met les carnets à droite et les réglages de l’outil à gauche.",
   "In your books": "Dans vos carnets",
   "Insert code": "Insérer du code",
+  "Insert Python, C, Java, SQL and more from the + button. Double-click the code to change it.":
+    "Insérez du Python, du C, du Java, du SQL et d’autres langages avec le bouton +. Un double-clic rouvre le code.",
   "Key points": "Points clés",
   "Left-handed mode": "Mode gaucher",
   "Length (cm)": "Longueur (cm)",
@@ -297,6 +302,7 @@ export const fr: Record<string, string> = {
   "A sample of pencil, text, shapes, and tables.":
     "Un exemple de crayon, de texte, de formes et de tableau.",
   Ruler: "Règle",
+  "Ruler, set square and compass": "Règle, équerre et compas",
   "Search a sheet or a book": "Chercher une feuille ou un carnet",
   "Search a word, a book or a command…":
     "Chercher un mot, un carnet ou une commande…",
@@ -321,6 +327,8 @@ export const fr: Record<string, string> = {
   "Templates and links": "Des modèles et des liens",
   "The + button adds a PDF, a photo, a table, an equation…":
     "Le bouton + ajoute un PDF, une photo, un tableau, une équation…",
+  "The + button reads a statement, or what is selected, with a voice installed on this device.":
+    "Le bouton + lit un énoncé, ou ce qui est sélectionné, avec une voix installée sur cet appareil.",
   "The backup to “{folder}” is paused.":
     "La sauvegarde dans « {folder} » est en pause.",
   "The Contents tab lists the exercises of a book and counts those that are done.":
@@ -331,6 +339,8 @@ export const fr: Record<string, string> = {
   "The voice of this device stopped.": "La voix de cet appareil s’est arrêtée.",
   "There is no text to read on this sheet.":
     "Il n’y a pas de texte à lire sur cette feuille.",
+  "They are behind the + button. A line that starts by their edge follows it.":
+    "Ils sont derrière le bouton +. Un trait commencé à leur bord le suit.",
   "This browser cannot write to a folder. Use Chrome, Edge or the desktop app, or export each book.":
     "Ce navigateur ne peut pas écrire dans un dossier. Utilisez Chrome, Edge ou l’appli de bureau, ou exportez chaque carnet.",
   "This device cannot share this file. It was downloaded instead.":

@@ -37,7 +37,7 @@ Use **Import a file** on the home page, or **PDF, exercise or image** in the **+
 
 ## Write maths and choose paper
 
-Press **/** on a sheet to open the **+** menu at the pointer: a file, a table, an equation, a curve, a solid, a clip from a PDF, a link, a note, a checkbox, a hidden answer, a stamp, a signature, a new sheet from a template, or a paper. Type to filter, then press Enter.
+Press **/** on a sheet to open the **+** menu at the pointer: a file, a table, an equation, a curve, a solid, code, a clip from a PDF, a link, a note, a checkbox, a hidden answer, a stamp, a signature, a ruler, a new sheet from a template, or a paper. Type to filter, then press Enter.
 
 The templates are an exercise sheet, course notes, a study sheet and a week. Their lines are locked, so they stay in place while you write.
 
@@ -55,6 +55,12 @@ Type **@** in a text to link to another sheet of the book or to another book. Se
 
 **Function curve** (same menus) draws `y = f(x)` with graduated axes, for example `x^2`, `1/x` or `sin(x)`. Choose the bounds of both axes; the line breaks at asymptotes and where the function is undefined.
 
+**Code** inserts a listing with colors, for Python, C and C++, Java, JavaScript and TypeScript, OCaml, SQL, shell, HTML, French pseudocode or plain text, up to 6000 characters. Double-click it to change it. It stays text in PDF exports, in Courier.
+
+**Ruler**, **Set square** and **Compass**, in the **+** menu, lie on the sheet without being part of it. A pencil or highlighter stroke that starts by their edge follows it. Drag an instrument to move it and use its round handle to turn it, or to open the compass; the arrow keys do the same, faster with **Shift**. The ruler and the set square turn around their red dot. You can also type the angle, the length or the radius, then choose **Draw**. The long side of a sheet stands for the 29.7 cm of an A4 page, like the papers.
+
+**Read aloud**, in the same menu, reads what is selected. With nothing selected, it reads the statement of the sheet, an imported exercise or a PDF page, or else its texts from top to bottom, without the hidden answers. Drawit only uses the voices installed on the device, in French or in English, because the others send the text to a server.
+
 Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it from the **+** menu or in the command palette. Paper appears in previews and every export.
 
 ## Import one exercise
@@ -71,7 +77,7 @@ The home page shows your books. To sort them, choose **New project**: projects a
 
 Drawit is in French when your browser prefers French, and in English otherwise. Change it in **Settings → Language**.
 
-Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. It also finds the words of every book: texts, notes, tables, equations, imported exercises and PDF pages, with or without their accents. A result opens its sheet at the right place. Press **?** for the current shortcuts. **Settings** controls the language, theme, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
+Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. It also finds the words of every book: texts, notes, tables, equations, imported exercises and PDF pages, with or without their accents. A result opens its sheet at the right place. Press **?** for the current shortcuts. **Settings** controls the language, theme, left-handed mode, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
 
 **Settings → Backup folder** protects against that, in Chrome, Edge and the desktop app. Drawit writes one `.drawit.json` file per book, a few seconds after each change, and says when it cannot. A renamed book renames its file, a deleted book leaves its copy, and a file Drawit did not make is never replaced. To get the books back, import the files, all at once if you like. Projects, favorites and the trash are not part of the copies. Chrome may ask for access to the folder again after a restart; choose **Allow on every visit** to be asked only once. A folder synced by a cloud service also gives you a copy elsewhere.
 
