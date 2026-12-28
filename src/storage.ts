@@ -32,6 +32,12 @@ export type LibraryIndex = {
   entries: LibraryEntry[];
   folders: FolderEntry[];
 };
+// A deleted book, and the project to bring back with it.
+export type TrashedBook = {
+  entry: LibraryEntry;
+  folder: FolderEntry;
+  deletedAt: number;
+};
 export type BookVersion = { id: string; revision: number; folderId: string };
 export type LibrarySnapshot = LibraryIndex & {
   project: Project;
@@ -48,6 +54,10 @@ const TOOL_PREFERENCES_KEY = "tool-preferences";
 const SIGNATURE_KEY = "signature";
 const LIBRARY_KEY = "library";
 const projectKey = (id: string) => `project:${id}`;
+const TRASH_KEY = "trash";
+const TRASH_DAYS = 30;
+const DAY = 86_400_000;
+const trashKey = (id: string) => `trash:${id}`;
 let database: Promise<IDBDatabase> | undefined;
 let saving = Promise.resolve();
 
@@ -532,15 +542,97 @@ export async function deleteStoredProject(id: string): Promise<LibraryIndex> {
   const index = await writeIndex((current, store) => {
     if (current.activeId === id || current.entries.length < 2)
       throw new Error(t("Open another book before deleting this one"));
-    store.delete(projectKey(id));
+    moveToTrash(store, current, [id]);
     return {
       ...current,
       entries: current.entries.filter((entry) => entry.id !== id),
     };
   });
-  scheduleAssetCleanup();
   return index;
 }
+
+const trashList = (value: unknown) => (value ?? []) as TrashedBook[];
+
+export const daysLeft = ({ deletedAt }: TrashedBook) =>
+  Math.ceil((deletedAt - Date.now()) / DAY) + TRASH_DAYS;
+
+// The record changes key and the list stays out of the library index: a Drawit
+// too old to know the trash neither lists these books nor loses them.
+function moveToTrash(
+  store: IDBObjectStore,
+  { entries, folders }: LibraryIndex,
+  ids: string[],
+) {
+  const books = entries
+    .filter((entry) => ids.includes(entry.id))
+    .map((entry) => ({
+      entry,
+      folder: folders.find((folder) => folder.id === entry.folderId)!,
+      deletedAt: Date.now(),
+    }));
+  const list = store.get(TRASH_KEY);
+  list.onsuccess = () =>
+    store.put([...books, ...trashList(list.result)], TRASH_KEY);
+  for (const id of ids) {
+    const book = store.get(projectKey(id));
+    book.onsuccess = () => {
+      store.put(book.result, trashKey(id));
+      store.delete(projectKey(id));
+    };
+  }
+}
+
+export function restoreStoredBook({ entry, folder }: TrashedBook) {
+  const { id } = entry;
+  return writeIndex((current, store) => {
+    const book = store.get(trashKey(id));
+    book.onsuccess = () => {
+      if (!book.result) return store.transaction.abort();
+      store.put(book.result, projectKey(id));
+      store.delete(trashKey(id));
+    };
+    const list = store.get(TRASH_KEY);
+    list.onsuccess = () =>
+      store.put(
+        trashList(list.result).filter((item) => item.entry.id !== id),
+        TRASH_KEY,
+      );
+    return {
+      ...current,
+      entries: [entry, ...current.entries],
+      folders: current.folders.some((item) => item.id === folder.id)
+        ? current.folders
+        : [folder, ...current.folders],
+    };
+  });
+}
+
+// Deletes for good the books it does not keep.
+async function keepInTrash(keep: (book: TrashedBook) => boolean) {
+  const db = await openDatabase();
+  return new Promise<TrashedBook[]>((resolve, reject) => {
+    const transaction = db.transaction("projects", "readwrite");
+    const store = transaction.objectStore("projects");
+    let kept: TrashedBook[] = [];
+    const list = store.get(TRASH_KEY);
+    list.onsuccess = () => {
+      const all = trashList(list.result);
+      kept = all.filter(keep);
+      if (kept.length === all.length) return;
+      for (const book of all)
+        if (!keep(book)) store.delete(trashKey(book.entry.id));
+      store.put(kept, TRASH_KEY);
+      scheduleAssetCleanup();
+    };
+    transaction.oncomplete = () => resolve(kept);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+export const loadTrash = () => keepInTrash((book) => daysLeft(book) > 0);
+
+export const deleteTrashedBooks = (ids: string[]) =>
+  keepInTrash((book) => !ids.includes(book.entry.id));
 
 // Books share content-addressed assets, so a PDF or image can only be removed
 // once no stored value references it. One readwrite transaction over both
@@ -620,7 +712,7 @@ export async function renameStoredFolder(
   });
 }
 
-// A project and all its books go in one transaction: all or nothing.
+// A project and all its books go to the trash in one transaction: all or nothing.
 export async function deleteStoredFolder(id: string): Promise<LibraryIndex> {
   const index = await writeIndex((current, store) => {
     const books = current.entries.filter((entry) => entry.folderId === id);
@@ -629,14 +721,17 @@ export async function deleteStoredFolder(id: string): Promise<LibraryIndex> {
       books.some((entry) => entry.id === current.activeId)
     )
       throw new Error(t("Open a book in another project first"));
-    for (const book of books) store.delete(projectKey(book.id));
+    moveToTrash(
+      store,
+      current,
+      books.map((book) => book.id),
+    );
     return {
       ...current,
       entries: current.entries.filter((entry) => entry.folderId !== id),
       folders: current.folders.filter((folder) => folder.id !== id),
     };
   });
-  scheduleAssetCleanup();
   return index;
 }
 

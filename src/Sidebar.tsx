@@ -19,6 +19,7 @@ export const Sidebar = memo(function Sidebar({
   onHome,
   onSearch,
   onSettings,
+  onTrash,
   onProject,
   onBook,
   onSheet,
@@ -31,13 +32,20 @@ export const Sidebar = memo(function Sidebar({
   onHome: () => void;
   onSearch: () => void;
   onSettings: () => void;
+  onTrash: () => void;
   onProject: (id: string) => void;
   onBook: (id: string) => void;
   onSheet: () => void;
   shortcut: (id: string) => string;
   bindings: Bindings;
 }) {
-  const { library, folders, loading, projectId: openId } = useStudioBooks();
+  const {
+    library,
+    folders,
+    trash,
+    loading,
+    projectId: openId,
+  } = useStudioBooks();
   const [thumbnails] = useState(() => new SheetThumbnails());
   useEffect(() => () => thumbnails.clear(), [thumbnails, openId]);
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
@@ -175,10 +183,22 @@ export const Sidebar = memo(function Sidebar({
           })}
         </nav>
       )}
-      <button className="side-row sidebar-settings" onClick={onSettings}>
-        <Icon name="settings" size={18} />
-        <span>{t("Settings")}</span>
-      </button>
+      <div className="sidebar-end">
+        {(trash.length > 0 || screen === "trash") && (
+          <button
+            className="side-row"
+            onClick={onTrash}
+            aria-current={screen === "trash" ? "page" : undefined}
+          >
+            <Icon name="trash" size={18} />
+            <span>{t("Trash")}</span>
+          </button>
+        )}
+        <button className="side-row" onClick={onSettings}>
+          <Icon name="settings" size={18} />
+          <span>{t("Settings")}</span>
+        </button>
+      </div>
     </aside>
   );
 });

@@ -104,7 +104,7 @@ test("project previews show the recent sheet, open a sole book directly and keep
   ).toBeVisible();
 });
 
-test("deletes the open book including its sheets only after confirmation", async ({
+test("the open book can be deleted, and another one takes its place", async ({
   page,
 }) => {
   await page.goto("/");
@@ -112,18 +112,8 @@ test("deletes the open book including its sheets only after confirmation", async
   await page.locator(".book-title").click();
   await page.getByLabel("Book name").fill("Disposable");
   await page.getByLabel("Book name").press("Enter");
-  await page.keyboard.press("Control+Enter");
-  const sheets = button(page, "Sheets 2 / 2");
-  await expect(sheets).toBeVisible();
   await goHome(page);
-  const confirmation = page.getByRole("alertdialog", {
-    name: "Delete this book and its sheets?",
-  });
   await button(page, "Delete Disposable").click();
-  await button(confirmation, "Cancel").click();
-  await expect(confirmation).toHaveCount(0);
-  await button(page, "Delete Disposable").click();
-  await button(confirmation, "Delete book").click();
   await expect(button(page, "Open Disposable")).toHaveCount(0);
   await page.reload();
   await expect(
@@ -149,7 +139,7 @@ test("a whole project and its books are deleted after an are-you-sure confirmati
 
   const trash = button(page, "Delete project Review");
   const confirm = page.getByRole("alertdialog", {
-    name: "Delete the project “Review” and 1 book? This cannot be undone.",
+    name: "Delete the project “Review” and move 1 book to the trash?",
   });
   await trash.click();
   await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
@@ -161,7 +151,7 @@ test("a whole project and its books are deleted after an are-you-sure confirmati
   await trash.click();
   await confirm.getByRole("button", { name: "Delete project" }).click();
   await expect(
-    page.getByText("Project deleted from this device."),
+    page.getByText("Project deleted. Its books are in the trash."),
   ).toBeVisible();
   await expect(page.getByRole("list", { name: "Projects" })).toHaveCount(0);
   await expect(button(page, "Open Prints")).toHaveCount(0);

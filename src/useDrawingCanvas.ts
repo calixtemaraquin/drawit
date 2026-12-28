@@ -23,7 +23,7 @@ import { attachLasso } from "./selectionGesture";
 import { pixelHex } from "./toolPreferences";
 import { InkBrush } from "./brushes";
 import { attachCanvasPointers, isPdfTextTarget } from "./canvasPointers";
-import { loadStoredLibrary, scheduleAssetCleanup } from "./storage";
+import { loadStoredLibrary, loadTrash, scheduleAssetCleanup } from "./storage";
 import { loadPage } from "./documents";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingView } from "./useDrawingView";
@@ -124,6 +124,7 @@ export function useDrawingCanvas({
   setProjectId,
   setLibrary,
   setFolders,
+  setTrash,
   deletedRef,
   setDeletedPages,
   nextPageNumber,
@@ -222,6 +223,7 @@ export function useDrawingCanvas({
         if (stored.repaired)
           notify(t("Library recovered. Your books are in Recovered books."));
         scheduleAssetCleanup();
+        void loadTrash().then(setTrash, () => {});
       } catch {
         if (!disposed) setLibraryReadFailed(true);
       }
@@ -492,6 +494,7 @@ export function useDrawingCanvas({
     setProjectId,
     setLibrary,
     setFolders,
+    setTrash,
     colorRef,
     selectionModeRef,
     toolRef,

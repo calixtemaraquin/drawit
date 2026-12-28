@@ -3,7 +3,12 @@ import { useMobileLayout } from "./mobileLayout";
 import type { Canvas } from "fabric";
 import type { ObjectHistory } from "./history";
 import type { SerializedObject } from "./canvasHistory";
-import type { BookVersion, FolderEntry, LibraryEntry } from "./storage";
+import type {
+  BookVersion,
+  FolderEntry,
+  LibraryEntry,
+  TrashedBook,
+} from "./storage";
 import { readProject, type DrawingPage, type SheetSize } from "./project";
 
 export type SheetDeletion = { sheetId: string; replacement?: DrawingPage };
@@ -11,6 +16,7 @@ type Toast = {
   message: string;
   deletedSheetId?: string;
   returnSheetId?: string;
+  deletedBookId?: string;
 };
 export type Commit = (addHistory?: boolean, replay?: -1 | 1) => void;
 export type DrawingSession = ReturnType<typeof useDrawingSession>;
@@ -30,6 +36,7 @@ export function useDrawingSession() {
   const projectIdRef = useRef(projectId);
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [folders, setFolders] = useState<FolderEntry[]>([]);
+  const [trash, setTrash] = useState<TrashedBook[]>([]);
   const [pages, setPages] = useState(initial.pages);
   const pagesRef = useRef(pages);
   const [activePage, setActivePage] = useState(initial.activePage);
@@ -54,15 +61,19 @@ export function useDrawingSession() {
   const busy = useRef(true);
   const gestureActive = useRef<() => boolean>(() => false);
   const notify = useCallback(
-    (message: string, deletedSheetId?: string, returnSheetId?: string) =>
-      setToast({ message, deletedSheetId, returnSheetId }),
+    (
+      message: string,
+      deletedSheetId?: string,
+      returnSheetId?: string,
+      deletedBookId?: string,
+    ) => setToast({ message, deletedSheetId, returnSheetId, deletedBookId }),
     [],
   );
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(
       () => setToast(null),
-      toast.returnSheetId ? 6000 : 3500,
+      toast.returnSheetId || toast.deletedBookId ? 6000 : 3500,
     );
     return () => clearTimeout(timer);
   }, [toast]);
@@ -83,6 +94,8 @@ export function useDrawingSession() {
     setLibrary,
     folders,
     setFolders,
+    trash,
+    setTrash,
     pages,
     setPages,
     pagesRef,

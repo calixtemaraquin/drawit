@@ -8,6 +8,7 @@ import { useStudioAction } from "./useStudioAction";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import LibraryHome, { type LibraryAction } from "./LibraryHome";
+import { TrashPage } from "./TrashPage";
 import { useDrawing, type Tool } from "./useDrawing";
 
 import type { StudioMenu, StudioScreen } from "./studioControls";
@@ -255,6 +256,14 @@ export default function App() {
   });
 
   const goHome = useStudioAction(() => showLibrary());
+  const showTrash = useStudioAction(() => {
+    void d.flushProject().then((saved) => {
+      if (!saved) return;
+      setMenu(null);
+      closeDrawer();
+      setScreen("trash");
+    });
+  });
 
   const openImport = useStudioAction(() => {
     if (!d.loading) importInput.current?.click();
@@ -425,7 +434,7 @@ export default function App() {
         (() => libraryAction.current?.("project")),
       "new-book":
         !d.loading &&
-        screen !== "book" &&
+        (screen === "home" || screen === "project") &&
         (() => libraryAction.current?.("book")),
       "rename-project":
         !d.loading &&
@@ -701,6 +710,7 @@ export default function App() {
             onHome={goHome}
             onSearch={showPalette}
             onSettings={openSettings}
+            onTrash={showTrash}
             onProject={manageProject}
             onBook={openBook}
             onSheet={closeDrawer}
@@ -764,7 +774,10 @@ export default function App() {
               }}
             />
           )}
-          {screen !== "book" && (
+          {screen === "trash" && (
+            <TrashPage {...{ sidebarOpen, showSidebar }} />
+          )}
+          {(screen === "home" || screen === "project") && (
             <LibraryHome
               view={screen}
               folderId={folderId}
@@ -809,6 +822,14 @@ export default function App() {
                   {t("Restore")}
                 </button>
               )}
+            {d.toast.deletedBookId && (
+              <button
+                onClick={() => void d.restoreBook(d.toast!.deletedBookId!)}
+                disabled={d.loading}
+              >
+                {t("Restore")}
+              </button>
+            )}
             {returnSheet && (
               <button
                 onClick={() => void d.switchPage(returnSheet.id)}

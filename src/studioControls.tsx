@@ -34,7 +34,7 @@ export function IconButton({
   );
 }
 
-export type StudioScreen = "home" | "project" | "book";
+export type StudioScreen = "home" | "project" | "trash" | "book";
 export type StudioDrawing = ReturnType<typeof useDrawing>;
 export type ToggleMenu = (menu: Exclude<StudioMenu, null>) => void;
 export type Setter<T> = Dispatch<SetStateAction<T>>;

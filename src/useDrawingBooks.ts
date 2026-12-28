@@ -6,9 +6,12 @@ import {
   createStoredProject,
   deleteStoredFolder,
   deleteStoredProject,
+  deleteTrashedBooks,
+  loadTrash,
   markStoredFavorite,
   renameStoredBook,
   renameStoredFolder,
+  restoreStoredBook,
   selectStoredProject,
   type LibraryIndex,
   type LibrarySnapshot,
@@ -47,6 +50,8 @@ export function useDrawingBooks({
   setLibrary,
   folders,
   setFolders,
+  trash,
+  setTrash,
   notify,
   sheetSize,
   arrive,
@@ -227,7 +232,8 @@ export function useDrawingBooks({
         const index = await deleteStoredProject(id);
         setLibrary(index.entries);
         setFolders(index.folders);
-        notify(t("Book deleted from this device."));
+        setTrash(await loadTrash());
+        notify(t("Book moved to the trash."), undefined, undefined, id);
         return true;
       } catch {
         notify(t("Could not delete the book."));
@@ -241,10 +247,36 @@ export function useDrawingBooks({
       notify,
       openProject,
       projectIdRef,
-
       setFolders,
       setLibrary,
+      setTrash,
     ],
+  );
+  const restoreBook = useCallback(
+    async (id: string) => {
+      const book = trash.find(({ entry }) => entry.id === id);
+      if (!book) return;
+      try {
+        const index = await restoreStoredBook(book);
+        setLibrary(index.entries);
+        setFolders(index.folders);
+        notify(t("Book restored."));
+      } catch {
+        notify(t("Could not restore the book."));
+      }
+      setTrash(await loadTrash());
+    },
+    [notify, setFolders, setLibrary, setTrash, trash],
+  );
+  const deleteForGood = useCallback(
+    async (ids: string[]) => {
+      try {
+        setTrash(await deleteTrashedBooks(ids));
+      } catch {
+        notify(t("Could not delete the book."));
+      }
+    },
+    [notify, setTrash],
   );
   const createFolder = useCallback(
     async (name: string): Promise<string | null> => {
@@ -291,9 +323,10 @@ export function useDrawingBooks({
         const index = await deleteStoredFolder(id);
         setLibrary(index.entries);
         setFolders(index.folders);
+        setTrash(await loadTrash());
         notify(
           books.length
-            ? t("Project deleted from this device.")
+            ? t("Project deleted. Its books are in the trash.")
             : t("Empty project deleted."),
         );
         return true;
@@ -312,6 +345,7 @@ export function useDrawingBooks({
       projectIdRef,
       setFolders,
       setLibrary,
+      setTrash,
     ],
   );
   const renameBook = useCallback(
@@ -356,5 +390,7 @@ export function useDrawingBooks({
     deleteFolder,
     renameBook,
     markFavorite,
+    restoreBook,
+    deleteForGood,
   };
 }

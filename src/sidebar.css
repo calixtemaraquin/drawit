@@ -125,7 +125,7 @@
   color: var(--muted);
   font-size: 13px;
 }
-.sidebar-settings {
+.sidebar-end {
   flex: none;
   margin-top: auto;
 }

@@ -20,8 +20,25 @@ export const fr: Record<string, string> = {
   "Add this book to favorites": "Ajouter ce carnet aux favoris",
   "Add to favorites": "Ajouter aux favoris",
   "Add {name} to favorites": "Ajouter « {name} » aux favoris",
+  "Book moved to the trash.": "Carnet mis à la corbeille.",
+  "Book restored.": "Carnet restauré.",
   "Could not change the favorites.": "Impossible de modifier les favoris.",
+  "Could not restore the book.": "Impossible de restaurer le carnet.",
+  "Delete for good": "Supprimer définitivement",
+  "Delete the project “{name}” and move {books} to the trash?":
+    "Supprimer le projet « {name} » et mettre {books} à la corbeille ?",
+  "Delete {count} book for good? This cannot be undone.":
+    "Supprimer définitivement {count} carnet ? Cette action est irréversible.",
+  "Delete {count} books for good? This cannot be undone.":
+    "Supprimer définitivement {count} carnets ? Cette action est irréversible.",
+  "Delete {name} for good": "Supprimer définitivement « {name} »",
+  "Delete “{name}” for good? This cannot be undone.":
+    "Supprimer définitivement « {name} » ? Cette action est irréversible.",
+  "Deleted books": "Carnets supprimés",
+  "Deleted books stay here for 30 days.":
+    "Les carnets supprimés restent ici pendant 30 jours.",
   Emoji: "Emoji",
+  "Empty the trash": "Vider la corbeille",
   Favorites: "Favoris",
   "Hide sidebar": "Masquer la barre latérale",
   Home: "Accueil",
@@ -34,6 +51,8 @@ export const fr: Record<string, string> = {
   "More options": "Plus d’options",
   "PDF, exercise or image": "PDF, exercice ou image",
   Project: "Projet",
+  "Project deleted. Its books are in the trash.":
+    "Projet supprimé. Ses carnets sont dans la corbeille.",
   "Recovered copy": "Copie récupérée",
   "Concurrent changes saved in a recovered copy.":
     "Vos modifications ont été enregistrées dans une copie récupérée du carnet.",
@@ -45,6 +64,7 @@ export const fr: Record<string, string> = {
   "Remove from favorites": "Retirer des favoris",
   "Remove this book from favorites": "Retirer ce carnet des favoris",
   "Remove {name} from favorites": "Retirer « {name} » des favoris",
+  "Restore {name}": "Restaurer « {name} »",
   "Resume drawing": "Reprendre le dessin",
   Retry: "Réessayer",
   Apply: "Appliquer",
@@ -54,7 +74,6 @@ export const fr: Record<string, string> = {
   "Book added to this project.": "Carnet ajouté à ce projet.",
   "Book as PDF": "Carnet en PDF",
   "Book created.": "Carnet créé.",
-  "Book deleted from this device.": "Carnet supprimé de cet appareil.",
   "Book name": "Nom du carnet",
   "Book not found": "Carnet introuvable",
   "Book opened.": "Carnet ouvert.",
@@ -173,7 +192,6 @@ export const fr: Record<string, string> = {
   "Delete preset": "Supprimer le préréglage",
   "Delete selection": "Supprimer la sélection",
   "Delete sheet": "Supprimer la feuille",
-  "Delete this book and its sheets?": "Supprimer ce carnet et ses feuilles ?",
   "Delete {name}": "Supprimer « {name} »",
   Diameter: "Diamètre",
   Direct: "Direct",
@@ -201,6 +219,8 @@ export const fr: Record<string, string> = {
   "Show sidebar": "Afficher la barre latérale",
   "The + button adds a PDF, a photo, a table, an equation…":
     "Le bouton + ajoute un PDF, une photo, un tableau, une équation…",
+  "The trash is empty.": "La corbeille est vide.",
+  Trash: "Corbeille",
   "Try the tools": "Essayez les outils",
   "Erase part of a stroke, move a shape,\nor add a note in the margin.":
     "Effacez un bout de trait, déplacez une forme\nou ajoutez une note dans la marge.",
@@ -587,6 +607,8 @@ export const fr: Record<string, string> = {
   "Zoom out": "Zoom arrière",
   "{count} book": "{count} carnet",
   "{count} books": "{count} carnets",
+  "{count} day left": "encore {count} jour",
+  "{count} days left": "encore {count} jours",
   "{count} of {length} exercises selected":
     "{count} exercices sélectionnés sur {length}",
   "{count} of {pageCount} pages selected":
@@ -734,12 +756,9 @@ export const fr: Record<string, string> = {
   Annotations: "Annotations",
   "Open a book in another project first":
     "Ouvrez d’abord un carnet d’un autre projet",
-  "Project deleted from this device.": "Projet supprimé de cet appareil.",
   "Could not delete the project.": "Impossible de supprimer le projet.",
   "Delete project": "Supprimer le projet",
   "Delete project {name}": "Supprimer le projet « {name} »",
-  "Delete the project “{name}” and {books}? This cannot be undone.":
-    "Supprimer le projet « {name} » et {books} ? C’est définitif.",
   "Delete the empty project “{name}”?": "Supprimer le projet vide « {name} » ?",
   "Could not open this": "Ouverture impossible",
   "Part of Drawit did not load. Reload the page, then try again.":

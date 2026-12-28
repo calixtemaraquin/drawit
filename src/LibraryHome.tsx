@@ -44,7 +44,7 @@ const countOf = (count: number, word: keyof typeof COUNTS) =>
   plural(count, COUNTS[word][0], COUNTS[word][1]);
 
 // A small "are you sure?" card under the item about to be deleted.
-function DeleteConfirm({
+export function DeleteConfirm({
   message,
   action,
   disabled,
@@ -148,7 +148,7 @@ const LibraryHome = memo(function LibraryHome({
       (book) => book.folderId === id,
     ).length;
     return count
-      ? t("Delete the project “{name}” and {books}? This cannot be undone.", {
+      ? t("Delete the project “{name}” and move {books} to the trash?", {
           name,
           books: countOf(count, "book"),
         })
@@ -164,6 +164,13 @@ const LibraryHome = memo(function LibraryHome({
     } finally {
       setPending(false);
     }
+  }
+  async function deleteBook(id: string) {
+    setEdit(undefined);
+    setPending(true);
+    await bookState.removeProject(id);
+    setPending(false);
+    heading.current?.focus();
   }
   // Where a new book goes when several projects could take it.
   const [target, setTarget] = useState<string>();
@@ -436,31 +443,11 @@ const LibraryHome = memo(function LibraryHome({
                       disabled={disabled}
                       aria-label={t("Delete {name}", { name: book.name })}
                       title={t("Delete book")}
-                      onClick={() => {
-                        setEdit(undefined);
-                        setDeleting(book.id);
-                      }}
+                      onClick={() => void deleteBook(book.id)}
                     >
                       <Icon name="trash" size={18} />
                     </button>
                   </div>
-                  {deleting === book.id && (
-                    <DeleteConfirm
-                      message={t("Delete this book and its sheets?")}
-                      action={t("Delete book")}
-                      disabled={disabled}
-                      cancel={() => setDeleting(undefined)}
-                      confirm={async () => {
-                        setPending(true);
-                        try {
-                          if (await bookState.removeProject(book.id))
-                            setDeleting(undefined);
-                        } finally {
-                          setPending(false);
-                        }
-                      }}
-                    />
-                  )}
                 </li>
               ))}
             </ul>

@@ -68,7 +68,8 @@
   gap: 8px;
   margin-bottom: 30px;
 }
-:is(.library-actions, .library-form, .book-confirm) > button {
+:is(.library-actions, .library-form, .book-confirm, .trash-row)
+  > button:where(:not(.library-icon-button)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,8 +83,8 @@
   font-size: 14px;
   font-weight: 650;
 }
-:is(.library-actions, .library-form, .book-confirm)
-  > button:hover:not(:disabled) {
+:is(.library-actions, .library-form, .book-confirm, .trash-row)
+  > button:where(:not(.library-icon-button)):hover:not(:disabled) {
   background: var(--surface-raised);
 }
 .library-home .library-primary {
@@ -267,6 +268,37 @@
 }
 .library-icon-button[data-on] svg {
   fill: currentColor;
+}
+.trash-list {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trash-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.trash-row > svg {
+  color: var(--muted);
+}
+.trash-book {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.trash-book small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.library-content > p {
+  margin-bottom: 16px;
+  color: var(--muted);
 }
 .library-form,
 .book-confirm {
