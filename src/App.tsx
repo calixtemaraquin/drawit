@@ -37,6 +37,7 @@ import { useAppearance } from "./useAppearance";
 import { backupProblem, useBackup } from "./useBackup";
 import type { LinkTarget } from "./textLinks";
 import { useBindings, useCommandKeys } from "./useCommands";
+import { useNews } from "./useNews";
 import { usePwa } from "./usePwa";
 import { useSidebar } from "./useSidebar";
 import { usePdfSearch } from "./usePdfSearch";
@@ -51,6 +52,9 @@ const EquationDialog = onDemand(() =>
 );
 const FigureDialog = onDemand(() =>
   import("./FigureDialog").then((file) => file.FigureDialog),
+);
+const NewsDialog = onDemand(() =>
+  import("./NewsDialog").then((file) => file.NewsDialog),
 );
 const PdfClipDialog = onDemand(() =>
   import("./PdfClipDialog").then((file) => file.PdfClipDialog),
@@ -91,11 +95,22 @@ export default function App() {
   const backup = useBackup(d.library, d.notify);
   const [ignored, setIgnored] = useState<string>();
   const problem = backup.status?.problem;
+  const news = useNews(d.library);
   const keys = useBindings();
   const [commandDialog, setCommandDialog] = useState<
-    "palette" | "shortcuts" | "alignment" | "settings" | "clip"
+    "palette" | "shortcuts" | "alignment" | "settings" | "clip" | "news"
   >();
   const [menu, setMenu] = useState<StudioMenu>(null);
+  // One at a time, and never over an open menu.
+  const banner = menu
+    ? undefined
+    : update.available
+      ? "update"
+      : problem && problem !== ignored
+        ? "backup"
+        : news.unread
+          ? "news"
+          : undefined;
   const [grid, setGrid] = useState(false);
   const [help, setHelp] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
@@ -246,6 +261,11 @@ export default function App() {
     closeDrawer();
     setCommandDialog("settings");
   });
+
+  const openNews = () => {
+    news.read();
+    setCommandDialog("news");
+  };
 
   const openAlignment = useStudioAction(() => {
     setMenu(null);
@@ -1005,7 +1025,7 @@ export default function App() {
             </button>
           </aside>
         )}
-        {update.available && (
+        {banner === "update" && (
           <aside className="update-banner" aria-label={t("Drawit update")}>
             <span role="status">{t("Update available")}</span>
             <button
@@ -1018,7 +1038,7 @@ export default function App() {
             </button>
           </aside>
         )}
-        {problem && problem !== ignored && !update.available && (
+        {banner === "backup" && (
           <aside className="update-banner" aria-label={t("Backup folder")}>
             <span role="status">{backupProblem(backup.status!)}</span>
             {problem === "paused" ? (
@@ -1044,6 +1064,15 @@ export default function App() {
               label={t("Ignore")}
               onClick={() => setIgnored(problem)}
             />
+          </aside>
+        )}
+        {banner === "news" && (
+          <aside className="update-banner" aria-label={t("What’s new")}>
+            <span role="status">{t("Drawit was updated.")}</span>
+            <button type="button" className="primary-button" onClick={openNews}>
+              {t("What’s new")}
+            </button>
+            <IconButton icon="close" label={t("Ignore")} onClick={news.read} />
           </aside>
         )}
         <Suspense fallback={null}>
@@ -1157,7 +1186,11 @@ export default function App() {
               }}
               close={closeCommandDialog}
               shortcuts={() => setCommandDialog("shortcuts")}
+              news={openNews}
             />
+          )}
+          {commandDialog === "news" && (
+            <NewsDialog close={closeCommandDialog} />
           )}
         </Suspense>
         {commandDialog === "shortcuts" && (

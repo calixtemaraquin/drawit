@@ -24,6 +24,15 @@
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
+.news-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.command-dialog .news-list p {
+  margin: 2px 0 14px;
+}
+.news-list h3,
 .settings-section h3 {
   margin: 0;
   font-size: 13px;

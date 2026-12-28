@@ -17,6 +17,7 @@ export function SettingsDialog({
   backup,
   close,
   shortcuts,
+  news,
   changeLanguage,
 }: {
   timing: Pick<
@@ -27,6 +28,7 @@ export function SettingsDialog({
   backup: BackupControls;
   close: () => void;
   shortcuts: () => void;
+  news: () => void;
   changeLanguage: (setting: LanguageSetting) => void;
 }) {
   const [storage, setStorage] =
@@ -145,9 +147,14 @@ export function SettingsDialog({
       )}
       {storageMessage && <p role="status">{storageMessage}</p>}
       <BackupSettings backup={backup} />
-      <button type="button" className="secondary-button" onClick={shortcuts}>
-        {t("Keyboard shortcuts")}
-      </button>
+      <div className="settings-buttons">
+        <button type="button" className="secondary-button" onClick={shortcuts}>
+          {t("Keyboard shortcuts")}
+        </button>
+        <button type="button" className="secondary-button" onClick={news}>
+          {t("What’s new")}
+        </button>
+      </div>
     </CommandDialog>
   );
 }

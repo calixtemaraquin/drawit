@@ -115,6 +115,31 @@ for (const colorScheme of ["light", "dark"]) {
 }
 
 for (const colorScheme of ["light", "dark"]) {
+  test(`update notice, news and sharing meet automated WCAG AA checks in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.addInitScript(() => {
+      localStorage.setItem("drawit.version", "0.4");
+      Object.defineProperty(navigator, "canShare", { value: () => true });
+    });
+    await openDrawing(page);
+    const notice = page.getByRole("complementary", { name: "What’s new" });
+    await expect(notice).toBeVisible();
+    await audit(page);
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    await audit(page);
+    await page.keyboard.press("Escape");
+    await notice.getByRole("button", { name: "What’s new" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "What’s new" }),
+    ).toBeVisible();
+    await audit(page);
+  });
+}
+
+for (const colorScheme of ["light", "dark"]) {
   test(`selection bar, contents, found sheets and trash meet automated WCAG AA checks in ${colorScheme}`, async ({
     page,
   }) => {

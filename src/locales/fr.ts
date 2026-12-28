@@ -17,6 +17,7 @@ export const fr: Record<string, string> = {
   "Answer beside": "Réponse à côté",
   "App version": "Version de l’application",
   "Books and sheets": "Carnets et feuilles",
+  "A blank page": "Une page blanche",
   "Add this book to favorites": "Ajouter ce carnet aux favoris",
   "Add to favorites": "Ajouter aux favoris",
   "Add {name} to favorites": "Ajouter « {name} » aux favoris",
@@ -39,6 +40,8 @@ export const fr: Record<string, string> = {
   "Could not change the favorites.": "Impossible de modifier les favoris.",
   "Could not restore the book.": "Impossible de restaurer le carnet.",
   "Course notes": "Notes de cours",
+  "Cover an answer from the + button, then tap it to check.":
+    "Cachez une réponse depuis le bouton +, puis touchez-la pour vérifier.",
   Definitions: "Définitions",
   "Delete for good": "Supprimer définitivement",
   "Delete the project “{name}” and move {books} to the trash?":
@@ -63,16 +66,20 @@ export const fr: Record<string, string> = {
     "Drawit ne trouve plus le dossier de sauvegarde « {folder} ».",
   "Drawit cannot use this folder. Choose another one.":
     "Drawit ne peut pas utiliser ce dossier. Choisissez-en un autre.",
+  "Drawit was updated.": "Drawit a été mis à jour.",
   Emoji: "Emoji",
   "Empty the trash": "Vider la corbeille",
   "Every book is in “{folder}”. Last copy: {time}":
     "Tous vos carnets sont dans « {folder} ». Dernière copie : {time}",
+  "Everything can be found": "Tout se retrouve",
   Examples: "Exemples",
   "Exercise sheet": "Feuille de TD",
   "Exercise {number}": "Exercice {number}",
+  "Exercises to tick off": "Les exercices à cocher",
   Favorites: "Favoris",
   Formulas: "Formules",
   "Hidden answer": "Réponse cachée",
+  "Hidden answers": "Les réponses cachées",
   "Hide all answers": "Cacher toutes les réponses",
   "Hide an answer": "Cacher une réponse",
   "Hide sidebar": "Masquer la barre latérale",
@@ -80,6 +87,8 @@ export const fr: Record<string, string> = {
   Ignore: "Ignorer",
   "Image PDF · All sheets are flattened":
     "PDF image · Toutes les feuilles sont aplaties",
+  "In Chrome, Edge and the desktop app, Settings can copy every book to a folder.":
+    "Dans Chrome, Edge et l’appli de bureau, les Réglages peuvent copier tous vos carnets dans un dossier.",
   "In your books": "Dans vos carnets",
   "Key points": "Points clés",
   "Link to a sheet or a book": "Lien vers une feuille ou un carnet",
@@ -97,6 +106,8 @@ export const fr: Record<string, string> = {
   "No exercise in this book.": "Aucun exercice dans ce carnet.",
   Notes: "Notes",
   "Nothing by that name.": "Rien sous ce nom.",
+  "On a phone or a tablet, the Export menu sends a book or a sheet to another app.":
+    "Sur un téléphone ou une tablette, le menu Exporter envoie un carnet ou une feuille à une autre appli.",
   "PDF, exercise or image": "PDF, exercice ou image",
   Project: "Projet",
   "Project deleted. Its books are in the trash.":
@@ -272,18 +283,26 @@ export const fr: Record<string, string> = {
   Selection: "Sélection",
   Shapes: "Formes",
   Share: "Partager",
+  Sharing: "Le partage",
   "Show all answers": "Montrer toutes les réponses",
   "Show sidebar": "Afficher la barre latérale",
   "Similar names": "Noms proches",
   "Some books could not be copied to “{folder}”.":
     "Certains carnets n’ont pas pu être copiés dans « {folder} ».",
+  "Start from a ready-made sheet, and type @ in a text to link to a sheet or a book.":
+    "Partez d’une feuille toute prête, et tapez @ dans un texte pour créer un lien vers une feuille ou un carnet.",
   "Stop the backup": "Arrêter la sauvegarde",
   "Study sheet": "Fiche de révision",
   Summary: "Résumé",
+  "Templates and links": "Des modèles et des liens",
   "The + button adds a PDF, a photo, a table, an equation…":
     "Le bouton + ajoute un PDF, une photo, un tableau, une équation…",
   "The backup to “{folder}” is paused.":
     "La sauvegarde dans « {folder} » est en pause.",
+  "The Contents tab lists the exercises of a book and counts those that are done.":
+    "L’onglet Sommaire liste les exercices d’un carnet et compte ceux qui sont faits.",
+  "The search reads your texts, notes, tables, equations and PDFs. A deleted book stays in the trash for 30 days.":
+    "La recherche lit vos textes, notes, tableaux, équations et PDF. Un carnet supprimé reste 30 jours dans la corbeille.",
   "The trash is empty.": "La corbeille est vide.",
   "This browser cannot write to a folder. Use Chrome, Edge or the desktop app, or export each book.":
     "Ce navigateur ne peut pas écrire dans un dossier. Utilisez Chrome, Edge ou l’appli de bureau, ou exportez chaque carnet.",
@@ -674,9 +693,12 @@ export const fr: Record<string, string> = {
   "Weather log": "Relevé météo",
   Week: "Semaine",
   "Week of {date}": "Semaine du {date}",
+  "What’s new": "Quoi de neuf",
   "Whole stroke": "Trait entier",
   Width: "Largeur",
   Workspace: "Espace de travail",
+  "Your books are in the bar on the left, six tools at the bottom, and all the rest behind the + button.":
+    "Vos carnets sont dans la barre de gauche, six outils en bas, et tout le reste derrière le bouton +.",
   "Zoom in": "Zoom avant",
   "Zoom out": "Zoom arrière",
   "{count} book": "{count} carnet",

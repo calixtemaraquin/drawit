@@ -1,0 +1,60 @@
+import { CommandDialog } from "./CommandDialogs";
+import { t } from "./i18n";
+
+const NEWS = [
+  {
+    title: t("A blank page"),
+    text: t(
+      "Your books are in the bar on the left, six tools at the bottom, and all the rest behind the + button.",
+    ),
+  },
+  {
+    title: t("Everything can be found"),
+    text: t(
+      "The search reads your texts, notes, tables, equations and PDFs. A deleted book stays in the trash for 30 days.",
+    ),
+  },
+  {
+    title: t("Exercises to tick off"),
+    text: t(
+      "The Contents tab lists the exercises of a book and counts those that are done.",
+    ),
+  },
+  {
+    title: t("Hidden answers"),
+    text: t("Cover an answer from the + button, then tap it to check."),
+  },
+  {
+    title: t("Templates and links"),
+    text: t(
+      "Start from a ready-made sheet, and type @ in a text to link to a sheet or a book.",
+    ),
+  },
+  {
+    title: t("Backup folder"),
+    text: t(
+      "In Chrome, Edge and the desktop app, Settings can copy every book to a folder.",
+    ),
+  },
+  {
+    title: t("Sharing"),
+    text: t(
+      "On a phone or a tablet, the Export menu sends a book or a sheet to another app.",
+    ),
+  },
+];
+
+export function NewsDialog({ close }: { close: () => void }) {
+  return (
+    <CommandDialog id="news-title" title={t("What’s new")} close={close}>
+      <ul className="news-list">
+        {NEWS.map(({ title, text }) => (
+          <li key={title}>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+    </CommandDialog>
+  );
+}
