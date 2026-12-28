@@ -179,6 +179,8 @@ test("follows the system, remembers an explicit theme and leaves PNG and PDF pix
   );
   await page.reload();
   await expect(theme(page)).toHaveAttribute("data-theme", "dark");
+  // The theme comes first; the keyboard answers once the title has the focus.
+  await expect(page.getByRole("heading", { name: "Home" })).toBeFocused();
   await choose(page, "follow system");
   await expect(theme(page)).toHaveAttribute("data-theme", "light");
   await page.emulateMedia({ colorScheme: "dark" });

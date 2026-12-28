@@ -33,6 +33,8 @@ test("reorders PDF sheets with the mouse and keyboard, undoes once, and persists
   await page.getByRole("button", { name: "Delete sheet", exact: true }).click();
   await expect(picker(page)).toHaveAttribute("aria-label", "Sheets 1 / 3");
   const grip = page.getByRole("button", { name: "Reorder fixture · 3" });
+  // Sheets stay in place until the one that opens has arrived.
+  await expect(grip).toBeEnabled();
   const from = await grip.boundingBox();
   const to = await row(page, "fixture · 1").boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
