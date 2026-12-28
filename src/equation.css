@@ -17,7 +17,7 @@
   padding: 9px 11px;
   resize: vertical;
   border: 1px solid var(--control-line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font:
@@ -41,7 +41,7 @@
   height: 32px;
   padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--surface);
   font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", serif;
   font-size: 15px;
@@ -59,7 +59,7 @@
   overflow: auto;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: #6b6963;
   font-size: 13px;
 }
@@ -96,7 +96,7 @@
   gap: 6px;
   padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-size: 13px;
   cursor: pointer;
 }

@@ -79,7 +79,7 @@
   padding: 12px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   cursor: grab;
   touch-action: none;
 }

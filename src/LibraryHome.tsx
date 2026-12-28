@@ -6,7 +6,6 @@ import {
   useImperativeHandle,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
   type RefObject,
 } from "react";
@@ -21,15 +20,6 @@ import { plural, t, timeAgo } from "./i18n";
 
 export type LibraryAction = "project" | "book" | "rename";
 
-// Each notebook keeps its cover colour: an FNV-1a hash of its id picks a token.
-function coverOf(id: string) {
-  let hash = 0x811c9dc5;
-  for (const char of id)
-    hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193);
-  return {
-    "--cover": `var(--cover-${((hash >>> 0) % 7) + 1})`,
-  } as CSSProperties;
-}
 type Props = {
   view: "home" | "project";
   folderId: string | null;
@@ -504,7 +494,6 @@ const LibraryHome = memo(function LibraryHome({
                       className="recent-book"
                       disabled={disabled}
                       onClick={() => onOpenBook(book.id)}
-                      style={coverOf(book.id)}
                     >
                       <span className="recent-cover" aria-hidden="true">
                         <BookPreview
@@ -541,7 +530,6 @@ const LibraryHome = memo(function LibraryHome({
                     aria-label={t("Open {name}", { name: book.name })}
                     disabled={disabled}
                     onClick={() => onOpenBook(book.id)}
-                    style={coverOf(book.id)}
                   >
                     <BookPreview
                       cache={cache}
@@ -653,7 +641,6 @@ const LibraryHome = memo(function LibraryHome({
                       aria-label={t("Open {name}", { name: item.name })}
                       onClick={() => onProject(item.id)}
                       disabled={disabled}
-                      style={coverOf(item.id)}
                     >
                       {last ? (
                         <BookPreview

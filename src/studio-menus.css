@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
   padding: 0;
@@ -39,11 +39,9 @@
   align-items: center;
   gap: 3px;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 4px 10px -4px rgb(var(--shadow) / 0.16);
+  box-shadow: 0 0 0 1px var(--line);
 }
 .history-controls {
   flex-shrink: 0;
@@ -66,7 +64,7 @@
   font-size: 13px;
   background: transparent;
   color: var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius);
   white-space: nowrap;
 }
 .sheet-picker:hover {
@@ -88,7 +86,7 @@
 .canvas-hint kbd {
   padding: 2px 5px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 .view-controls {
@@ -112,7 +110,7 @@
   position: absolute;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: 0 8px 28px rgb(var(--shadow) / 0.13);
   z-index: 50;
   padding: 12px;
@@ -138,7 +136,7 @@
   text-align: left;
   padding: 11px 9px;
   background: transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   font-size: 12px;
   min-height: 36px;
   color: var(--muted);
@@ -195,7 +193,7 @@
   margin-top: 7px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius);
   color: var(--ink);
   background: var(--surface);
   font-size: 12px;
@@ -218,7 +216,7 @@
   padding: 12px 9px;
   font-size: 13px;
   color: var(--muted);
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .sheet-list-item.selected {
   background: var(--surface-raised);
@@ -257,7 +255,7 @@
   width: 100%;
   padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--radius);
   margin-top: 7px;
   color: var(--ink);
   font-size: 12px;
@@ -307,7 +305,7 @@
   background: var(--tooltip);
   color: #fff;
   padding: 12px 18px;
-  border-radius: 16px;
+  border-radius: var(--radius);
   font-size: 13px;
   box-shadow: var(--shadow-tooltip);
   max-width: calc(100vw - 32px);
@@ -321,19 +319,17 @@
 .toast button {
   margin-inline: -5px;
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--highlight);
+  color: #fff;
+  font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
   font-size: 13px;
   white-space: nowrap;
 }
-/* Hovering the action runs the highlighter over it. */
 .toast button:hover:not(:disabled) {
-  background: var(--highlight);
-  color: var(--on-highlight);
-  text-decoration: none;
+  background: rgb(255 255 255 / 0.14);
 }
 .drop-overlay {
   position: fixed;
@@ -341,7 +337,7 @@
   z-index: 100;
   background: var(--surface-raised);
   border: 2px dashed var(--accent-line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -362,7 +358,7 @@
   background: var(--surface);
   padding: 25px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-float);
   overflow: auto;
   width: min(900px, calc(100vw - 28px));
   max-height: 90dvh;
@@ -376,7 +372,7 @@
   overflow: auto;
   padding: 26px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--radius-float);
   color: var(--ink);
   background: var(--surface);
   box-shadow: 0 24px 90px rgb(var(--shadow) / 0.2);
@@ -399,7 +395,7 @@
   align-items: center;
   padding: 3px 2px;
   gap: 4px;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .sheet-row.selected {
   background: var(--surface-raised);
@@ -461,14 +457,14 @@
 .sheet-actions {
   padding: 5px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--radius);
 }
 .sheet-actions input {
   width: 132px;
 }
 .sheet-actions button {
   padding: 6px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface-raised);
 }
 
@@ -502,7 +498,7 @@
   width: 65px;
   padding: 3px 4px;
   border: 1px solid var(--control-line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   color: var(--ink);
   background: var(--surface);
 }

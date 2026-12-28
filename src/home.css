@@ -9,8 +9,8 @@
   grid-template-columns: 248px minmax(0, 1fr);
   align-items: start;
   overflow: auto;
-  background: var(--library-paper);
-  color: var(--library-text);
+  background: var(--app-ground);
+  color: var(--ink);
 }
 
 .library-home button {
@@ -20,27 +20,27 @@
   gap: 7px;
   min-height: 38px;
   padding: 6px 15px;
-  border: 1px solid var(--library-line);
-  border-radius: 999px;
-  background: var(--library-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   text-align: left;
   font-size: 14px;
   font-weight: 650;
 }
 .library-home button:hover:not(:disabled) {
-  background: var(--library-hover);
+  background: var(--hover);
 }
 .library-home :is(button, input, summary):focus-visible {
-  outline: 2px solid var(--library-focus);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .library-home .library-primary {
-  background: var(--library-accent);
-  border-color: var(--library-accent);
-  color: var(--library-on-green);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-button);
 }
 .library-home .library-primary:hover:not(:disabled) {
-  background: var(--library-button-hover);
+  background: var(--button-hover);
 }
 .library-toolbar {
   position: sticky;
@@ -51,15 +51,14 @@
   gap: 14px;
   padding: 14px 10px;
   overflow: auto;
-  background: var(--library-sidebar);
-  border-right: 1px solid var(--library-line);
+  background: var(--side);
+  border-right: 1px solid var(--line);
 }
 .library-toolbar .library-wordmark {
   border: 0;
   background: transparent;
   padding-inline: 7px;
   justify-content: flex-start;
-  font-family: var(--font-display);
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -85,8 +84,8 @@
   min-height: 34px;
   padding: 4px 10px;
   border-color: transparent;
-  border-radius: 10px;
-  background: var(--library-sidebar);
+  border-radius: var(--radius);
+  background: var(--side);
   font-weight: 550;
 }
 .command-row {
@@ -97,25 +96,25 @@
   top: 50%;
   right: 8px;
   transform: translateY(-50%);
-  color: var(--library-muted);
+  color: var(--muted);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
   pointer-events: none;
 }
 .library-home .library-toolbar nav button:hover:not(:disabled, [aria-current]) {
-  background: var(--library-sidebar-hover);
+  background: var(--hover);
 }
 .library-home .library-toolbar nav button[aria-current] {
-  background: var(--library-selected);
-  color: var(--library-text);
+  background: var(--surface-selected);
+  color: var(--ink);
   font-weight: 650;
 }
 .library-toolbar nav button svg {
-  color: var(--library-muted);
+  color: var(--muted);
 }
 .library-toolbar nav button[aria-current] svg {
-  color: var(--library-accent);
+  color: var(--accent);
 }
 .library-projects {
   padding-top: 6px;
@@ -125,7 +124,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 2px 0 8px;
-  color: var(--library-muted);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -145,7 +144,7 @@
   min-height: 26px;
   padding: 0;
   justify-content: center;
-  color: var(--library-muted);
+  color: var(--muted);
 }
 .tree-toggle svg {
   width: 14px;
@@ -164,21 +163,21 @@
 .library-home .library-toolbar nav .tree-book {
   min-height: 28px;
   padding-block: 3px;
-  color: var(--library-muted);
+  color: var(--muted);
 }
 .tree-book svg {
   width: 16px;
   height: 16px;
 }
 .library-home .library-toolbar nav .tree-book[data-current] {
-  color: var(--library-text);
+  color: var(--ink);
 }
 .library-home .library-toolbar nav .tree-book[data-current] svg {
-  color: var(--library-accent);
+  color: var(--accent);
 }
 .tree-empty {
   padding: 4px 8px;
-  color: var(--library-muted);
+  color: var(--muted);
   font-size: 12px;
 }
 .library-projects button span,
@@ -195,43 +194,13 @@
   margin-inline: auto;
   padding: clamp(30px, 5vw, 68px) var(--gutter) 48px;
 }
-/* A Seyès page heading: red margin, ruled lines that fade into the paper. */
-.library-content::before {
-  --margin: calc(var(--gutter) - 16px);
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 190px;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      transparent calc(var(--margin) - 1px),
-      var(--margin-red) 0 calc(var(--margin) + 1px),
-      transparent 0
-    ),
-    repeating-linear-gradient(
-      180deg,
-      transparent 0 31px,
-      var(--seyes-line) 31px 32px
-    ),
-    repeating-linear-gradient(
-      180deg,
-      transparent 0 7px,
-      color-mix(in srgb, var(--seyes-line) 45%, transparent) 7px 8px
-    );
-  mask-image: linear-gradient(180deg, #000 45%, transparent);
-}
-.library-content > * {
-  position: relative;
-}
 .library-crumbs {
   display: flex;
   align-items: center;
   min-width: 0;
   gap: 4px;
   margin-bottom: 13px;
-  color: var(--library-muted);
+  color: var(--muted);
   font-size: 13px;
 }
 .library-crumbs button {
@@ -239,7 +208,7 @@
   margin-left: -7px;
   padding-inline: 7px;
   border-color: transparent;
-  background: var(--library-paper);
+  background: var(--app-ground);
 }
 .library-title {
   display: flex;
@@ -250,7 +219,6 @@
   margin-bottom: 34px;
 }
 .library-title h1 {
-  font-family: var(--font-display);
   font-size: clamp(34px, 4.4vw, 48px);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -262,7 +230,7 @@
 }
 .library-title p {
   margin-top: 8px;
-  color: var(--library-muted);
+  color: var(--muted);
   font-size: 15px;
 }
 .library-title-actions {
@@ -274,24 +242,24 @@
 .library-home .library-resume,
 .library-home .library-rename-project {
   border-color: transparent;
-  background: var(--library-paper);
+  background: var(--app-ground);
 }
 .library-content .sheet-start {
-  --ink: var(--library-text);
-  --surface: var(--library-surface);
+  --ink: var(--ink);
+  --surface: var(--surface);
   gap: 20px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 25px;
   padding: 0 0 20px;
-  border-bottom: 1px solid var(--library-line);
+  border-bottom: 1px solid var(--line);
 }
 .library-content .sheet-start h2 {
   font-size: 19px;
 }
 .library-content .sheet-start kbd {
   padding-inline: 4px;
-  color: var(--library-muted);
+  color: var(--muted);
 }
 .library-organize {
   position: relative;
@@ -303,14 +271,14 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border: 1px solid var(--library-line);
-  border-radius: 999px;
-  background: var(--library-surface);
-  color: var(--library-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
 }
 .library-organize summary:hover {
-  background: var(--library-hover);
-  color: var(--library-text);
+  background: var(--hover);
+  color: var(--ink);
 }
 .library-organize summary::-webkit-details-marker {
   display: none;
@@ -325,7 +293,7 @@
 .library-recents h2,
 .library-section {
   margin: 0 0 10px;
-  color: var(--library-muted);
+  color: var(--muted);
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 650;
@@ -353,11 +321,6 @@
 }
 .recent-cover .cover-sheet {
   --preview-inset: 5px;
-  padding-left: 4px;
-  border-radius: 3px 6px 6px 3px;
-  box-shadow:
-    inset 4px 0 0 rgb(0 0 0 / 0.16),
-    0 1px 2px rgb(var(--shadow) / 0.14);
 }
 .recent-text {
   display: grid;
@@ -374,7 +337,7 @@
   font-weight: 700;
 }
 .recent-text small {
-  color: var(--library-muted);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
 }
@@ -402,34 +365,22 @@
 .library-home .book-pick:hover:not(:disabled) {
   background: transparent;
 }
-/* A book is a coloured school notebook, its last sheet clipped on the cover. */
+/* A book is a pale card with its last sheet on it: the sheet is the colour. */
 .cover-sheet {
-  --preview-inset: clamp(14px, 1.8vw, 22px);
+  --preview-inset: clamp(12px, 1.6vw, 20px);
   container-type: size;
-  position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
   display: grid;
   place-items: center;
-  padding-left: 12px;
-  background: var(--cover, var(--app-ground));
-  border-radius: 8px 16px 16px 8px;
-  box-shadow:
-    inset 12px 0 0 rgb(0 0 0 / 0.16),
-    inset 13px 0 0 rgb(255 255 255 / 0.14),
-    0 1px 2px rgb(var(--shadow) / 0.12),
-    0 12px 26px rgb(var(--shadow) / 0.16);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 13px;
-  transition:
-    transform 0.18s ease-out,
-    box-shadow 0.18s ease-out;
+  transition: box-shadow 0.14s;
 }
 .cover-label {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #fff;
-  color: #151933;
-  font-weight: 650;
+  color: var(--muted);
 }
 .cover-paper {
   position: relative;
@@ -438,7 +389,6 @@
     calc((100cqh - 2 * var(--preview-inset)) * var(--ratio))
   );
   aspect-ratio: var(--ratio);
-  transition: transform 0.18s ease-out;
 }
 .cover-paper img {
   position: relative;
@@ -447,9 +397,53 @@
   height: 100%;
   background: #fff;
   border-radius: 2px;
-  box-shadow:
-    0 0 0 1px rgb(var(--shadow) / 0.06),
-    0 2px 6px rgb(var(--shadow) / 0.1);
+  box-shadow: 0 0 0 1px #dcdce1;
+}
+/* A second sheet peeks out when the book has several. */
+.cover-sheet[data-stack] .cover-paper::before {
+  content: "";
+  position: absolute;
+  inset: 4px -4px -4px 4px;
+  border-radius: 2px;
+  background: #fafafb;
+  box-shadow: 0 0 0 1px #dcdce1;
+}
+.book-pick:hover:not(:disabled) {
+  background: transparent;
+}
+/* A book is a pale card with its last sheet on it: the sheet is the colour. */
+.cover-sheet {
+  --preview-inset: clamp(12px, 1.6vw, 20px);
+  container-type: size;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  transition: box-shadow 0.14s;
+}
+.cover-label {
+  color: var(--muted);
+}
+.cover-paper {
+  position: relative;
+  width: min(
+    calc(100cqw - 2 * var(--preview-inset)),
+    calc((100cqh - 2 * var(--preview-inset)) * var(--ratio))
+  );
+  aspect-ratio: var(--ratio);
+}
+.cover-paper img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #dcdce1;
 }
 .cover-sheet[data-stack] .cover-paper::before {
   content: "";
@@ -463,21 +457,12 @@
   transform: translate(6px, 5px) rotate(1.6deg);
 }
 .book-pick:hover:not(:disabled) .cover-sheet {
-  transform: translateY(-4px) rotate(-0.6deg);
-  box-shadow:
-    inset 12px 0 0 rgb(0 0 0 / 0.16),
-    inset 13px 0 0 rgb(255 255 255 / 0.14),
-    0 2px 4px rgb(var(--shadow) / 0.12),
-    0 20px 36px rgb(var(--shadow) / 0.22);
+  box-shadow: inset 0 0 0 1px var(--control-line);
 }
 @media (prefers-reduced-motion: reduce) {
   .cover-sheet,
-  .cover-paper,
   .tree-toggle svg {
     transition: none;
-  }
-  .book-pick:hover:not(:disabled) .cover-sheet {
-    transform: none;
   }
 }
 .book-pick strong {
@@ -489,7 +474,7 @@
   overflow-wrap: anywhere;
 }
 .book-pick strong svg {
-  color: var(--library-muted);
+  color: var(--muted);
 }
 .book-details {
   display: flex;
@@ -498,7 +483,7 @@
 }
 .book-details small {
   flex: 1;
-  color: var(--library-muted);
+  color: var(--muted);
 }
 .book-meta {
   display: flex;
@@ -516,11 +501,11 @@
   flex: none;
   background: transparent;
   border-color: transparent;
-  color: var(--library-muted);
+  color: var(--muted);
 }
 .library-home .library-icon-button:hover {
-  background: var(--library-hover);
-  color: var(--library-text);
+  background: var(--hover);
+  color: var(--ink);
 }
 /* Rename and delete stay out of the way until a book is pointed at or
    focused. Any touch screen always shows them: a finger cannot hover. */
@@ -540,8 +525,8 @@
   gap: 7px;
   margin-bottom: 16px;
   padding: 12px;
-  border: 1px solid var(--library-line);
-  background: var(--library-surface);
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow-float);
 }
@@ -554,8 +539,8 @@
   min-height: 38px;
   padding: 6px 12px;
   border: 1px solid var(--control-line);
-  border-radius: 999px;
-  background: var(--library-surface);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
 }
 .book-confirm p {
@@ -564,7 +549,7 @@
 }
 .library-home .library-danger,
 .library-home .library-delete-project {
-  color: var(--library-danger);
+  color: var(--danger);
 }
 .library-empty {
   display: flex;
@@ -586,7 +571,7 @@
     gap: 8px;
     padding: 7px 14px;
     border-right: 0;
-    border-bottom: 1px solid var(--library-line);
+    border-bottom: 1px solid var(--line);
   }
   .library-toolbar .library-wordmark {
     padding: 3px 0;

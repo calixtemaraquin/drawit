@@ -133,7 +133,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px;
-    border-radius: 10px;
+    border-radius: var(--radius);
     overflow-y: auto;
   }
   .settings-title {
@@ -263,7 +263,7 @@
   }
   .sheet-surface {
     top: 22px;
-    border-radius: 6px;
+    border-radius: var(--radius);
   }
   .empty-canvas {
     justify-content: flex-end;
@@ -273,7 +273,7 @@
     gap: 10px;
     padding: 10px 12px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: #fff;
     box-shadow: 0 2px 12px rgb(var(--shadow) / 0.08);
   }

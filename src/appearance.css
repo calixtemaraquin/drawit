@@ -1,113 +1,76 @@
-/* « Trousse »: see DESIGN.md. Ink-blue actions, highlighter marks, school notebooks. */
+/* « Page blanche »: see DESIGN.md. White, light greys, black buttons, one highlighter. */
 :root {
   color-scheme: light;
-  /* The desk is a cool cutting mat, so white sheets and coloured covers stand out. */
-  --app-ground: #eceef5;
-  --desk-dot: #cdd1e2;
-  --ink: #151933;
-  --muted: #50546b;
-  --line: #e1e3ed;
-  --control-line: #8a8ea6;
-  /* Ballpoint ink: the one action colour. */
-  --accent: #1d2bd8;
-  --accent-line: #b7bdf8;
+  --app-ground: #fff;
+  --side: #f7f7f8;
+  --ink: #1c1c1f;
+  --muted: #62626b;
+  --line: #e6e6ea;
+  --control-line: #8a8a94;
+  /* The one action colour is the ink itself. */
+  --accent: #1c1c1f;
+  --accent-line: #c4c4cc;
   --surface: #fff;
-  --surface-raised: #f3f4f9;
-  --surface-selected: #e8eaff;
-  --button: #1d2bd8;
-  --button-hover: #1520a6;
+  --surface-raised: #f4f4f6;
+  --surface-selected: #e9e9ed;
+  --button: #1c1c1f;
+  --button-hover: #3a3a40;
   --on-button: #fff;
-  /* Highlighter yellow marks what is active; text on it stays dark in both themes. */
+  /* The only colour of the interface: the highlighter marks the current tool.
+     What is written on it stays dark in both themes. */
   --highlight: #f7f03c;
-  /* A second pass of the same highlighter (multiplied over itself). */
   --highlight-hover: #efe20e;
-  --on-highlight: #151933;
-  --seyes-line: #cbc8ef;
-  --margin-red: #ec5a6e;
-  --tooltip: #151933;
-  --danger: #c0213a;
+  --on-highlight: #1c1c1f;
+  --tooltip: #1c1c1f;
+  --danger: #b3261e;
   --veil: #fffffff2;
-  --shadow: 21 25 51;
-  --shadow-float:
-    0 1px 2px rgb(var(--shadow) / 0.07), 0 12px 32px rgb(var(--shadow) / 0.13);
+  --shadow: 28 28 31;
+  --shadow-float: 0 0 0 1px var(--line), 0 8px 24px rgb(var(--shadow) / 0.12);
   /* Tooltips and toasts are dark in both themes: a faint edge keeps them
-     apart from the slate. */
-  --shadow-tooltip: 0 0 0 1px rgb(255 255 255 / 0.1), var(--shadow-float);
-  --radius: 12px;
-  --radius-small: 8px;
-  --radius-large: 18px;
-  /* Notebook covers, as bright as a school bag. */
-  --cover-1: #2f55f5;
-  --cover-2: #ef4f5b;
-  --cover-3: #1faf7a;
-  --cover-4: #f2b51d;
-  --cover-5: #7c5cf2;
-  --cover-6: #f57b31;
-  --cover-7: #0f9aa8;
+     apart from the dark ground. */
+  --shadow-tooltip:
+    0 0 0 1px rgb(255 255 255 / 0.12), 0 8px 24px rgb(var(--shadow) / 0.2);
+  --radius: 8px;
+  /* A floating box is rounder than the buttons it holds by its own padding. */
+  --radius-float: 13px;
   --font-ui: "Figtree Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", var(--font-ui);
-  --library-paper: #f7f6f2;
-  --library-line: #e4e2da;
-  --library-text: var(--ink);
-  --library-muted: var(--muted);
-  --library-accent: var(--accent);
-  --library-focus: var(--accent);
-  --library-on-green: var(--on-button);
-  --library-button-hover: var(--button-hover);
-  --library-surface: var(--surface);
-  --library-sidebar: #f0eee7;
   /* Hover is a veil of ink over the surface it sits on: neutral in both
      themes, and never a colour that could pass for a selection. */
-  --library-hover: color-mix(in srgb, var(--ink) 8%, var(--library-paper));
-  --library-sidebar-hover: color-mix(
-    in srgb,
-    var(--ink) 8%,
-    var(--library-sidebar)
-  );
-  --library-selected: var(--surface-selected);
-  --library-danger: var(--danger);
+  --hover: color-mix(in srgb, var(--ink) 6%, transparent);
 }
-/* « Ardoise »: a slate board, chalk text and the same highlighters. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app-ground: #10121a;
-  --desk-dot: #262a3b;
-  --ink: #eef0f8;
-  --muted: #a7acc4;
-  --line: #2a2e40;
-  --control-line: #6d7392;
-  --accent: #9ba7ff;
-  --accent-line: #3b448f;
-  --surface: #181b27;
-  --surface-raised: #212536;
-  --surface-selected: #272d55;
-  --button: #9ba7ff;
-  --button-hover: #b6beff;
-  --on-button: #0c0f2c;
-  --seyes-line: #30345c;
-  --margin-red: #d9566a;
-  --tooltip: #05060b;
-  --danger: #ff9cab;
-  --veil: #181b27f2;
+  --app-ground: #18181b;
+  --side: #1f1f23;
+  --ink: #f1f1f4;
+  --muted: #a9a9b4;
+  --line: #313137;
+  --control-line: #777782;
+  --accent: #f1f1f4;
+  --accent-line: #56565f;
+  --surface: #1f1f23;
+  --surface-raised: #29292e;
+  --surface-selected: #36363c;
+  --button: #f1f1f4;
+  --button-hover: #d6d6dc;
+  --on-button: #1c1c1f;
+  --tooltip: #050506;
+  --danger: #ff9d94;
+  --veil: #1f1f23f2;
   --shadow: 0 0 0;
-  --shadow-float:
-    0 1px 2px rgb(var(--shadow) / 0.35), 0 14px 36px rgb(var(--shadow) / 0.5);
-  --library-paper: #10121a;
-  --library-line: #2a2e40;
-  --library-sidebar: #141722;
+  --shadow-float: 0 0 0 1px var(--line), 0 10px 30px rgb(var(--shadow) / 0.5);
 }
+/* Paper stays white in both themes, and so does everything drawn on it. */
 .sheet-surface {
   color-scheme: light;
-  --ink: #151933;
-  --muted: #50546b;
-  --accent: #1d2bd8;
+  --ink: #1c1c1f;
+  --muted: #62626b;
+  --accent: #1c1c1f;
+  --line: #e6e6ea;
 }
 input::placeholder {
   opacity: 1;
   color: var(--muted);
-}
-.library-home input::placeholder {
-  color: var(--library-muted);
 }
 .header-actions .command-launch {
   flex: none;
@@ -118,7 +81,7 @@ input::placeholder {
   max-height: calc(100dvh - 30px);
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-float);
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-float);
@@ -129,7 +92,6 @@ input::placeholder {
 }
 h1,
 h2 {
-  font-family: var(--font-display);
   letter-spacing: -0.015em;
 }
 .command-dialog .dialog-heading {
@@ -139,7 +101,7 @@ h2 {
 .command-dialog input,
 .command-dialog select {
   border: 1px solid var(--control-line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   padding: 8px 10px;
@@ -175,7 +137,7 @@ h2 {
 .command-results li {
   justify-content: space-between;
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: var(--radius);
 }
 .command-results li[aria-selected="true"] {
   background: var(--surface-selected);

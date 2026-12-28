@@ -46,7 +46,7 @@
   border: 1px solid var(--control-line);
   background: var(--surface);
   color: var(--ink);
-  border-radius: 6px;
+  border-radius: var(--radius);
   min-height: 40px;
   padding: 5px 12px;
 }
@@ -63,7 +63,7 @@
   width: min(260px, calc(100vw - 24px));
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
 }

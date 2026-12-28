@@ -79,7 +79,7 @@
   padding: 12px 11px;
   border: 1px solid var(--line);
   background: var(--surface-raised);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 .assist-card.enabled {
   background: var(--surface-selected);
@@ -120,7 +120,7 @@
 .switch > span {
   position: absolute;
   inset: 0;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--control-line);
   pointer-events: none;
 }
@@ -163,7 +163,7 @@
   padding: 2px 6px;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 .shortcut-tip span {
@@ -174,14 +174,14 @@
   gap: 3px;
   background: var(--surface-raised);
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   margin-top: 18px;
 }
 .segmented-control button {
   flex: 1;
   min-height: 30px;
   padding: 4px 2px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   font-size: 12px;
   line-height: 1.2;
@@ -210,7 +210,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--surface-selected);
   color: var(--accent);
   font-size: 13px;
@@ -260,11 +260,8 @@
   inset: 29px 0 0;
   background: #fff;
   overflow: hidden;
-  border-radius: 14px;
-  box-shadow:
-    0 0 0 1px rgb(var(--shadow) / 0.07),
-    0 2px 4px rgb(var(--shadow) / 0.05),
-    0 18px 40px rgb(var(--shadow) / 0.12);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--app-line, #e6e6ea);
   touch-action: none;
   transform-origin: 70% 100%;
 }
@@ -366,7 +363,7 @@
   font-size: 13px;
   font-weight: 600;
   border: 1px solid var(--control-line);
-  border-radius: 5px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   pointer-events: auto;
@@ -420,7 +417,7 @@
 .empty-canvas .sheet-start kbd {
   padding: 1px 5px;
   border: 1px solid #dcd9d2;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: #f4f3f0;
   color: #2c2b28;
 }
@@ -482,7 +479,7 @@
   align-items: center;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 4px 12px rgb(var(--shadow) / 0.09);
 }
@@ -532,7 +529,7 @@
   align-items: center;
   gap: 9px;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font-size: 13px;
@@ -575,7 +572,7 @@
   padding: 1px 5px;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: var(--radius);
   color: var(--muted);
   font-size: 12px;
   text-align: center;
@@ -591,7 +588,7 @@
   margin-bottom: 4px;
   padding: 6px 8px;
   border: 1px solid var(--control-line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
 }
@@ -604,7 +601,7 @@
   min-height: 28px;
   background: transparent;
   color: var(--accent);
-  border-radius: 999px;
+  border-radius: var(--radius);
   padding: 4px 8px;
   font-size: 12px;
   font-weight: 600;

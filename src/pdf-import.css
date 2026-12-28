@@ -41,7 +41,7 @@
   list-style: none;
   background: var(--surface-raised);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .pdf-import-page {
   position: relative;
@@ -70,7 +70,7 @@
   aspect-ratio: 3 / 4;
   overflow: hidden;
   background: var(--surface);
-  border-radius: 6px;
+  border-radius: var(--radius);
   outline: 1px solid var(--line);
   transition:
     outline-color 0.12s,
@@ -148,7 +148,7 @@
 .pdf-import-tabs button span {
   margin-inline-start: 4px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface-raised);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -181,7 +181,7 @@
   overflow: auto;
   list-style: none;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .exercise-item {
   display: grid;
@@ -189,7 +189,7 @@
   align-items: start;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   font-size: 13px;
   line-height: 1.35;
   cursor: pointer;
@@ -226,7 +226,7 @@
   min-width: 0;
   background: var(--surface-raised);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .exercise-preview img {
   display: block;
@@ -234,7 +234,7 @@
   max-height: 100%;
   margin: auto;
   background: #fff;
-  border-radius: 4px;
+  border-radius: var(--radius);
   box-shadow: 0 1px 6px rgb(var(--shadow) / 0.15);
   object-fit: contain;
 }
@@ -271,7 +271,7 @@
   gap: 8px;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 .exercise-layouts label[data-selected] {
@@ -312,7 +312,7 @@
   margin: 4px 0 12px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--surface-raised);
   font-size: 13px;
 }
