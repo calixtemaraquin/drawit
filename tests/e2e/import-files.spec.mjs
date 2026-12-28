@@ -106,3 +106,41 @@ test("the drop area names the book that receives the files", async ({
     `Images and PDFs go into “${name}”.`,
   );
 });
+
+test("an imported book cannot load an image from the network", async ({
+  page,
+}) => {
+  const requests = [];
+  await page.route("https://tracker.invalid/**", (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(PNG, "base64"),
+    });
+  });
+  await openDrawing(page);
+  const book = await savedBook(page);
+  book.pages[0].json.objects = [
+    { type: "Image", id: "a", src: "https://tracker.invalid/opened.png" },
+    { type: "Image", id: "b", src: `data:image/png;base64,${PNG}` },
+    { type: "Rect", id: "c", width: 50, height: 50 },
+  ];
+  await drop(page, [
+    {
+      name: "shared.drawit.json",
+      type: "application/json",
+      base64: Buffer.from(JSON.stringify(book)).toString("base64"),
+    },
+  ]);
+  await expect(page.locator(".toast")).toContainText("Book added");
+  await downloadDrawing(page, "Current sheet as PNG");
+  expect(requests).toEqual([]);
+
+  // The rest of the sheet stays, and drawing on it drops the blocked image.
+  await page.mouse.move(450, 400);
+  await page.mouse.down();
+  await page.mouse.move(600, 430, { steps: 5 });
+  await page.mouse.up();
+  const { objects } = (await savedBook(page)).pages[0].json;
+  expect(objects.map((object) => object.id).slice(0, -1)).toEqual(["b", "c"]);
+});

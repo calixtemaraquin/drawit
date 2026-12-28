@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- An imported book must not reach the network through its images. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="img-src 'self' data: blob:"
+    />
     <meta name="theme-color" content="#f7f6f2" />
     <meta
       name="description"
