@@ -7,6 +7,7 @@ import {
   faceFill,
   figureGroup,
   figureShapes,
+  SHAPES,
   type FigureSettings,
   type FigureShape,
 } from "./solidObjects";
@@ -14,19 +15,6 @@ import type { CurveWindow } from "./curve";
 import { CAVALIER } from "./solids";
 import { t } from "./i18n";
 import "./figure.css";
-
-const SHAPES: [FigureShape, string][] = [
-  ["cube", t("Cube")],
-  ["box", t("Rectangular box")],
-  ["pyramid", t("Square pyramid")],
-  ["prism", t("Triangular prism")],
-  ["tetrahedron", t("Tetrahedron")],
-  ["cylinder", t("Cylinder")],
-  ["cone", t("Cone")],
-  ["sphere", t("Sphere")],
-  ["surface", t("Surface z = f(x, y)")],
-  ["curve", t("Curve y = f(x)")],
-];
 
 type Field = "width" | "depth" | "height";
 const FIELDS: Record<FigureShape, [Field, string][]> = {

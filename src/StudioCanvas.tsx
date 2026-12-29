@@ -6,7 +6,7 @@ import {
   useStudioTools,
   useStudioSheets,
 } from "./studioContexts";
-import { memo, Suspense } from "react";
+import { lazy, memo, Suspense } from "react";
 import type { CSSProperties } from "react";
 import { NoteEditor } from "./SheetNotes";
 import { onDemand } from "./onDemand";
@@ -25,6 +25,13 @@ import { t } from "./i18n";
 
 const SignatureDialog = onDemand(() =>
   import("./SignatureDialog").then((file) => file.SignatureDialog),
+);
+// Nobody asked for it to open: if it does not load, the sheet goes without.
+const SheetObjects = lazy(() =>
+  import("./SheetObjects").then(
+    (file) => ({ default: file.SheetObjects }),
+    () => ({ default: () => null }),
+  ),
 );
 const GeometryTools = onDemand(() =>
   import("./GeometryTools").then((file) => file.GeometryTools),
@@ -150,6 +157,11 @@ export const StudioCanvas = memo(function StudioCanvas({
           </div>
         )}
       </div>
+      {screen === "book" && !bookState.loading && !uiHidden && (
+        <Suspense fallback={null}>
+          <SheetObjects />
+        </Suspense>
+      )}
       {geometry && currentPage && (
         <Suspense fallback={null}>
           <GeometryTools

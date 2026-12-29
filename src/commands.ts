@@ -121,6 +121,7 @@ const commandDefinitions: Definition[] = [
   { id: "open-clip-source", label: t("Open clip source") },
   { id: "find", label: t("Find in PDF book"), key: "Ctrl+F" },
   { id: "sheets", label: t("Show sheet list") },
+  { id: "objects", label: t("Show the objects of the sheet") },
   { id: "new-sheet", label: t("New sheet"), key: "Ctrl+Enter" },
   ...TEMPLATES.map(({ id, label }) => ({
     id: `template-${id}`,

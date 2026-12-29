@@ -207,7 +207,7 @@ test("copies between sheets and cuts between books with independent notes and pr
   });
 
   await page.getByRole("button", { name: "Sheet notes" }).click();
-  await page.getByRole("button", { name: "Source note" }).click();
+  await page.getByRole("button", { name: "Source note", exact: true }).click();
   const editor = page.getByRole("form", { name: "Edit sheet note" });
   await editor.getByLabel("Note").fill("Edited on the second sheet");
   await editor.getByRole("button", { name: "Save note" }).click();

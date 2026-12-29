@@ -49,6 +49,10 @@ Nothing but freehand drawing needs a drag:
 - **View**: with the **Hand**, a click brings that point to the middle. Without a selection, the arrow keys move the view.
 - **Guides**: add them by number in **Alignment settings**, once the rulers are shown. The arrow keys move the one that has the focus.
 
+- **Objects**: press **Tab** from the sheet, or run **Show the objects of the sheet**, to list them from top to bottom. The arrow keys go through the list, **Enter** selects, **Shift+Enter** adds to the selection or takes away, and **Tab** goes on to the actions of the object.
+
+A screen reader finds the same list next to the sheet, with the text of its PDF page: exercises with their statement, equations in LaTeX, tables with their cells, notes and boxes. Strokes drawn close together count as one drawing. What is behind a hidden answer is not read out.
+
 **Tab** goes from one control to the next, the sheet included. Right after a click on the sheet, it hides the controls instead; press it again to bring them back.
 
 ## Import one exercise

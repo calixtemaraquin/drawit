@@ -319,6 +319,16 @@ export default function App() {
     );
   });
 
+  const showObjects = useStudioAction(() => {
+    setMenu(null);
+    setUiHidden(false);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLButtonElement>('.sheet-objects [tabindex="0"]')
+        ?.focus(),
+    );
+  });
+
   const showLibrary = useStudioAction((showProject = false) => {
     void d.flushProject().then((saved) => {
       if (!saved) return;
@@ -493,7 +503,7 @@ export default function App() {
     setFolderId(d.library.find(({ id }) => id === hit.book)?.folderId || null);
     setScreen("book");
     if (!(await d.switchPage(hit.sheet))) return;
-    if (hit.object) d.showObject(hit.object);
+    if (hit.object) d.showObjects([hit.object]);
     else search.find(hit.book, hit.found);
   });
   const createBook = useStudioAction(
@@ -569,6 +579,7 @@ export default function App() {
       "open-clip-source": !!clipSource && openClipSource,
       find: (!!currentPage?.document || search.open) && search.show,
       sheets: showSheets,
+      objects: !!d.objects.length && showObjects,
       "rename-sheet": () => {
         setUiHidden(false);
         requestAnimationFrame(() =>

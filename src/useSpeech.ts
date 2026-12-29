@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActiveSelection, FabricText, Group, type FabricObject } from "fabric";
-import { sheetMasks, tapPart } from "./annotations";
+import { behindCover, shownPageText } from "./annotations";
 import { pickVoice, sentences, textLanguage } from "./speech";
 import type { StudioDrawing } from "./studioControls";
 import { t } from "./i18n";
@@ -29,20 +29,13 @@ function textsToRead({
     return readingOrder(
       selected instanceof ActiveSelection ? selected.getObjects() : [selected],
     );
-  const page = pdfText?.lines
-    .map(({ text }) => text)
-    .join(" ")
-    .trim();
+  const page = pdfText && shownPageText(pdfText, objects);
   const statements = objects.filter((object) => object.statement);
   if (page || statements.length)
     return [page ?? "", ...readingOrder(statements)];
   // Hidden answers stay hidden.
-  const covers = sheetMasks(objects).filter((mask) => tapPart(mask)?.visible);
-  return readingOrder(
-    objects.filter(
-      (object) => !covers.some((cover) => cover.intersectsWithObject(object)),
-    ),
-  );
+  const hidden = behindCover(objects);
+  return readingOrder(objects.filter((object) => !hidden(object)));
 }
 
 async function voices() {
