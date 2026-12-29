@@ -36,6 +36,10 @@
     ],
     "npmRebuild": false,
     "icon": "public/icon-512.png",
+    "mac": {
+      "identity": "-",
+      "hardenedRuntime": false
+    },
     "linux": {
       "target": [
         "AppImage",
