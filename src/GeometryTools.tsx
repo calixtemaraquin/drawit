@@ -16,6 +16,7 @@ import {
   type GeometryTool,
   type Instrument,
 } from "./geometry";
+import { ARROWS } from "./commands";
 import { Icon } from "./icons";
 import { IconButton } from "./studioControls";
 import { useStudioTools, useStudioView } from "./studioContexts";
@@ -35,12 +36,9 @@ const HANDLES = {
   square: { move: [2.4, -2.4], turn: [7.3, -1.5] },
 };
 const MAX_SIZE = { ruler: 15, square: 15, compass: 30 };
-const ARROWS: Record<string, [number, number]> = {
-  ArrowRight: [1, 0],
-  ArrowLeft: [-1, 0],
-  ArrowDown: [0, 1],
-  ArrowUp: [0, -1],
-};
+
+// Where an instrument was taken, from its zero, and the angle it had there.
+type Hold = { turning: boolean; x: number; y: number; angle: number };
 
 const degrees = (angle: number) => ((Math.round(angle) % 360) + 360) % 360;
 const outline = (points: { x: number; y: number }[]) =>
@@ -109,13 +107,10 @@ export function GeometryTools({
   const [instrument, setInstrument] = useState(() => place(tool, at, cm));
   const change = (part: Partial<Instrument>) =>
     setInstrument((current) => ({ ...current, ...part }));
-  const drag = useRef<{
-    pointer: number;
-    turning: boolean;
-    x: number;
-    y: number;
-    angle: number;
-  }>(undefined);
+  const drag = useRef<Hold & { pointer: number }>(undefined);
+  const dragged = useRef(false);
+  // Taken with a click, until the next one says where it goes.
+  const [held, setHeld] = useState<Hold>();
   const layer = useRef<HTMLDivElement>(null);
   const scale = cm * view.zoom;
   const reach = Math.min(REACH / view.zoom, cm * 0.6);
@@ -139,7 +134,7 @@ export function GeometryTools({
   }, [stageEl]);
 
   // From the zero of the instrument to the pointer, in sheet units.
-  function fromZero(event: PointerEvent) {
+  function fromZero(event: { clientX: number; clientY: number }) {
     const frame = layer.current!.getBoundingClientRect();
     return {
       x: (event.clientX - frame.left - view.x) / view.zoom - instrument.x,
@@ -148,29 +143,38 @@ export function GeometryTools({
   }
   const angleOf = ({ x, y }: { x: number; y: number }) =>
     (Math.atan2(-y, x) * 180) / Math.PI;
+  const hold = (turning: boolean, at: { x: number; y: number }): Hold => ({
+    turning,
+    ...at,
+    angle: angleOf(at) - instrument.angle,
+  });
+  function carry(from: Hold, to: { x: number; y: number }) {
+    if (!from.turning)
+      return change({
+        x: instrument.x + to.x - from.x,
+        y: instrument.y + to.y - from.y,
+      });
+    change({ angle: degrees(angleOf(to) - from.angle) });
+    if (compass) resize(Math.hypot(to.x, to.y) / cm);
+  }
   const dragging = (turning: boolean) => ({
     onPointerDown(event: PointerEvent) {
       if (event.button || drag.current) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      const start = fromZero(event);
       drag.current = {
         pointer: event.pointerId,
-        turning,
-        ...start,
-        angle: angleOf(start) - instrument.angle,
+        ...hold(turning, fromZero(event)),
       };
+      dragged.current = false;
     },
     onPointerMove(event: PointerEvent) {
-      const held = drag.current;
-      if (held?.pointer !== event.pointerId) return;
-      const now = fromZero(event);
-      if (!held.turning)
-        return change({
-          x: instrument.x + now.x - held.x,
-          y: instrument.y + now.y - held.y,
-        });
-      change({ angle: degrees(angleOf(now) - held.angle) });
-      if (compass) resize(Math.hypot(now.x, now.y) / cm);
+      const from = drag.current;
+      if (from?.pointer !== event.pointerId) return;
+      const to = fromZero(event);
+      // A click that trembles is still a click.
+      if (Math.hypot(to.x - from.x, to.y - from.y) * view.zoom > 3)
+        dragged.current = true;
+      if (dragged.current) carry(from, to);
     },
     onLostPointerCapture: () => (drag.current = undefined),
   });
@@ -182,7 +186,8 @@ export function GeometryTools({
   function leave(event: KeyboardEvent) {
     if (event.key !== "Escape") return;
     event.preventDefault();
-    close();
+    if (held) setHeld(undefined);
+    else close();
   }
   const steering = (turning: boolean) => (event: KeyboardEvent) => {
     leave(event);
@@ -238,9 +243,26 @@ export function GeometryTools({
         type="button"
         className="geometry-handle"
         aria-label={label}
-        title={t("{label} · arrow keys, faster with Shift", { label })}
+        aria-pressed={held?.turning === turning}
+        title={t(
+          "{label} · drag, or click then click its new place · arrow keys, faster with Shift",
+          { label },
+        )}
         style={{ left: x * scale, top: y * scale }}
         {...dragging(turning)}
+        onClick={(event) => {
+          // The keyboard has its arrow keys.
+          if (!event.detail || dragged.current) return;
+          const at = onSheet(instrument, cm, { x, y });
+          setHeld(
+            held?.turning === turning
+              ? undefined
+              : hold(turning, {
+                  x: at.x - instrument.x,
+                  y: at.y - instrument.y,
+                }),
+          );
+        }}
         onKeyDown={steering(turning)}
       >
         <Icon name={turning ? (compass ? "open" : "turn") : "move"} size={18} />
@@ -256,6 +278,15 @@ export function GeometryTools({
   return (
     <>
       <div className="geometry" ref={layer}>
+        {held && (
+          <div
+            className="geometry-target"
+            onClick={(event) => {
+              carry(held, fromZero(event));
+              setHeld(undefined);
+            }}
+          />
+        )}
         <div
           className="geometry-body"
           style={{

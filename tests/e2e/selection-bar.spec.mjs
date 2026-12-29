@@ -112,7 +112,7 @@ test("several objects line up together, a single one lines up with the sheet", a
   await rectangle(400, 300, 200, 100);
   await rectangle(500, 500, 100, 50);
   await drag(page, at(300, 250), at(700, 650));
-  await button(bar(page), "Align").click();
+  await button(bar(page), "Move and align").click();
   await button(bar(page), "Align left").click();
   expect(await boxes(page)).toEqual([
     [400, 300],
@@ -126,7 +126,7 @@ test("several objects line up together, a single one lines up with the sheet", a
 
   await page.keyboard.press("v");
   await page.mouse.click(...at(400, 350));
-  await button(bar(page), "Align").click();
+  await button(bar(page), "Move and align").click();
   await button(bar(page), "Center horizontally").click();
   // The sheet is 1600 wide and the frame of the rectangle 3 wide.
   const [[left]] = await boxes(page);

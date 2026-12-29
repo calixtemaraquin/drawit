@@ -45,7 +45,7 @@
 }
 .figure-views {
   display: grid;
-  gap: 6px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -58,6 +58,7 @@
 }
 .figure-views label,
 .figure-controls .figure-check {
+  min-height: 24px;
   display: flex;
   align-items: center;
   gap: 8px;

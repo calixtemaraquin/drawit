@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 export type Axis = "x" | "y";
 export type Guide = { axis: Axis; value: number };
 export type AlignmentOptions = {
@@ -141,5 +143,8 @@ export function rulerTicks(length: number, offset: number, zoom: number) {
 }
 
 export function guideLabel(guide: Guide) {
-  return `${guide.axis === "x" ? "vertical" : "horizontal"} guide at ${guide.value} px`;
+  const { axis, value } = guide;
+  return axis === "x"
+    ? t("vertical guide at {value} px", { value })
+    : t("horizontal guide at {value} px", { value });
 }

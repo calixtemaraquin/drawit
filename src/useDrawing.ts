@@ -210,6 +210,7 @@ export function useDrawing() {
     fit: view.fit,
     zoom: view.zoom,
     centerOn: view.centerOn,
+    panBy: view.panBy,
     // Opens a sheet with one of its exercises at the top of the screen.
     showExercise: async (sheet: string, y: number) => {
       if (await pages.switchPage(sheet)) view.startAt(y);

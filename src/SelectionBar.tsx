@@ -9,6 +9,7 @@ import {
   useStudioView,
 } from "./studioContexts";
 import { linksOf, type LinkTarget } from "./textLinks";
+import { isMobile } from "./mobileLayout";
 import { t } from "./i18n";
 
 const ALIGN: { edge: Edge; icon: IconName; label: string }[] = [
@@ -20,9 +21,27 @@ const ALIGN: { edge: Edge; icon: IconName; label: string }[] = [
   { edge: "bottom", icon: "alignBottom", label: t("Align bottom") },
 ];
 
+// What the handles do, one press at a time.
+const ADJUST: {
+  icon: IconName;
+  label: string;
+  by: { x?: number; y?: number; turn?: number; scale?: number };
+}[] = [
+  { icon: "arrowLeft", label: t("Move left"), by: { x: -20 } },
+  { icon: "arrowUp", label: t("Move up"), by: { y: -20 } },
+  { icon: "arrowDown", label: t("Move down"), by: { y: 20 } },
+  { icon: "arrowRight", label: t("Move right"), by: { x: 20 } },
+  { icon: "turnBack", label: t("Turn left"), by: { turn: -15 } },
+  { icon: "turn", label: t("Turn right"), by: { turn: 15 } },
+  { icon: "minus", label: t("Make smaller"), by: { scale: 1 / 1.1 } },
+  { icon: "plus", label: t("Make larger"), by: { scale: 1.1 } },
+];
+
 // Clear of the resize handles below, and of the rotation handle above.
 const BELOW = 18;
 const ABOVE = 58;
+// The tallest choices, with targets for a finger.
+const PANEL = 152;
 // What floats over the bottom of the sheet.
 const DOCK_ROOM = 68;
 
@@ -35,27 +54,37 @@ export function SelectionBar({
   const selection = useStudioSelection();
   const tools = useStudioTools();
   const { view } = useStudioView();
-  const [panel, setPanel] = useState<"color" | "align" | null>(null);
+  const [panel, setPanel] = useState<"color" | "place" | null>(null);
   const bar = useRef<HTMLDivElement>(null);
+  // The view it was placed in: a zoom or a slide takes it along.
+  const placed = useRef(view);
   const box = selection.selectionBox;
   useLayoutEffect(() => {
     const node = bar.current;
     const frame = node?.parentElement;
     if (!node || !frame || !box) return;
+    // Stays under the pointer while its buttons move the selection.
+    if (panel === "place" && node.dataset.panel && placed.current === view)
+      return;
+    placed.current = view;
     const { offsetWidth: width, offsetHeight: height } = node;
     const top = box.top * view.zoom + view.y;
     const lowest = frame.clientHeight - DOCK_ROOM - height;
+    // On a phone, the dock lies below the sheet.
+    const floor = frame.clientHeight - (isMobile() ? 0 : DOCK_ROOM);
     let y = top + box.height * view.zoom + BELOW;
     if (y > lowest) y = top - ABOVE - height;
     const x = (box.left + box.width / 2) * view.zoom + view.x - width / 2;
     node.style.left = `${Math.max(8, Math.min(x, frame.clientWidth - width - 8))}px`;
     node.style.top = `${Math.max(8, Math.min(y, lowest))}px`;
-    // The choices open towards the side that has room.
-    node.dataset.panel = y > frame.clientHeight / 2 ? "above" : "below";
+    // The choices open away from the selection, if there is room for them.
+    const under = y > top;
+    const room = under ? y + height + PANEL <= floor : y >= PANEL;
+    node.dataset.panel = under === room ? "below" : "above";
   });
   if (!box) return null;
   const locked = !!selection.selected?.locked;
-  const toggle = (next: "color" | "align") =>
+  const toggle = (next: "color" | "place") =>
     setPanel(panel === next ? null : next);
   return (
     <div
@@ -118,12 +147,12 @@ export function SelectionBar({
           <button
             type="button"
             className="icon-button"
-            title={t("Align")}
-            aria-label={t("Align")}
-            aria-expanded={panel === "align"}
-            onClick={() => toggle("align")}
+            title={t("Move and align")}
+            aria-label={t("Move and align")}
+            aria-expanded={panel === "place"}
+            onClick={() => toggle("place")}
           >
-            <Icon name="alignLeft" size={18} />
+            <Icon name="move" size={18} />
           </button>
           <IconButton
             icon="lock"
@@ -147,12 +176,20 @@ export function SelectionBar({
               />
             </div>
           )}
-          {panel === "align" && (
+          {panel === "place" && (
             <div
-              className="popover selection-panel selection-align"
+              className="popover selection-panel selection-place"
               role="group"
-              aria-label={t("Align")}
+              aria-label={t("Move and align")}
             >
+              {ADJUST.map(({ icon, label, by }) => (
+                <IconButton
+                  key={icon}
+                  icon={icon}
+                  label={label}
+                  onClick={() => selection.adjust(by)}
+                />
+              ))}
               {ALIGN.map(({ edge, icon, label }) => (
                 <IconButton
                   key={edge}

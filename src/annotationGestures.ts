@@ -26,21 +26,25 @@ export function attachAnnotationGestures(
   commit: () => void,
   snapPoint: (value: Coordinate) => Coordinate,
 ) {
-  let gesture:
-    | {
-        tool: ReturnType<typeof activeTool>;
-        start: Coordinate;
-        target?: FabricObject;
-      }
-    | undefined;
+  type Gesture = {
+    tool: ReturnType<typeof activeTool>;
+    start: Coordinate;
+    target?: FabricObject;
+  };
+  let gesture: Gesture | undefined;
+  // A line whose first end was tapped, waiting for the other one.
+  let begun: Gesture | undefined;
 
   function cancel() {
-    if (gesture && ["line", "arrow", "mask"].includes(gesture.tool))
+    const current = gesture ?? begun;
+    if (current && ["line", "arrow", "mask"].includes(current.tool))
       canvas.clearContext(canvas.contextTop);
-    gesture = undefined;
+    gesture = begun = undefined;
   }
 
   function drawPreview(event: TEvent["e"]) {
+    if (begun && begun.tool !== activeTool()) cancel();
+    const current = gesture ?? begun;
     if (gesture?.tool === "mask") {
       const { x, y } = gesture.start;
       const end = canvas.getScenePoint(event);
@@ -53,10 +57,10 @@ export function attachAnnotationGestures(
       ctx.restore();
       return;
     }
-    if (!gesture || (gesture.tool !== "line" && gesture.tool !== "arrow"))
+    if (!current || (current.tool !== "line" && current.tool !== "arrow"))
       return;
-    const { tool } = gesture;
-    const start = snapPoint(gesture.start);
+    const { tool } = current;
+    const start = snapPoint(current.start);
     const options = controls.current.lineOptions(tool);
     const geometry = lineGeometry(
       start,
@@ -89,6 +93,7 @@ export function attachAnnotationGestures(
 
   const release = canvas.on({
     "mouse:down": ({ e, target }) => {
+      const first = begun;
       cancel();
       const tool = activeTool();
       if (blocked() || ("button" in e && e.button !== 0)) return;
@@ -98,9 +103,15 @@ export function attachAnnotationGestures(
           : !annotationTools.some((kind) => kind === tool)
       )
         return;
-      gesture = { tool, start: canvas.getScenePoint(e), target };
+      gesture =
+        first?.tool === tool
+          ? first
+          : { tool, start: canvas.getScenePoint(e), target };
+      if (gesture === first) drawPreview(e);
     },
     "mouse:move": ({ e }) => drawPreview(e),
+    // Another sheet: its line does not start on this one.
+    "canvas:cleared": cancel,
     "mouse:up": ({ e }) => {
       const current = gesture;
       cancel();
@@ -111,7 +122,11 @@ export function attachAnnotationGestures(
       const distance =
         Math.hypot(point.x - start.x, point.y - start.y) * canvas.getZoom();
       if (tool === "line" || tool === "arrow") {
-        if (distance < 3) return;
+        if (distance < 3) {
+          begun = current;
+          drawPreview(e);
+          return;
+        }
         const item = createLine(
           tool,
           snapPoint(start),

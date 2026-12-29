@@ -892,6 +892,11 @@ export default function App() {
     <StudioProvider model={d}>
       <div
         className={`app ${uiHidden ? "hide-controls" : ""} ${settingsCollapsed ? "settings-collapsed" : ""}`}
+        // A menu the keyboard has left would hide what comes next.
+        onFocus={({ target }) => {
+          if (menu && !target.closest(".popover, .menu-anchor, .menu-backdrop"))
+            setMenu(null);
+        }}
         onDragOver={(event) => {
           if (event.dataTransfer.types.includes("Files")) {
             event.preventDefault();
@@ -1078,14 +1083,8 @@ export default function App() {
               <button
                 onClick={() => void d.switchPage(returnSheet.id)}
                 disabled={d.loading}
-                aria-label={t("Back to {name}", { name: returnSheet.name })}
               >
-                {t("Back to {name}", {
-                  name:
-                    returnSheet.name.length > 24
-                      ? `${returnSheet.name.slice(0, 23)}…`
-                      : returnSheet.name,
-                })}
+                {t("Back to {name}", { name: returnSheet.name })}
               </button>
             )}
           </div>

@@ -125,7 +125,11 @@ export function useDrawingTools({
     const t = activeTool();
     c.isDrawingMode =
       !busy.current && ["pencil", "marker", "eraser"].includes(t);
-    c.selection = t === "select" && selectionModeRef.current === "rectangle";
+    c.selection = t === "select" && selectionModeRef.current !== "lasso";
+    // Every event has a type: each press counts as one made with Shift.
+    c.selectionKey = (
+      selectionModeRef.current === "tap" ? "type" : "shiftKey"
+    ) as typeof c.selectionKey;
     c.skipTargetFind =
       t === "hand" ||
       t === "pencil" ||

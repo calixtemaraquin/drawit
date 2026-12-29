@@ -243,6 +243,13 @@ export function alternateFor(bindings: Bindings, id: string) {
     : undefined;
 }
 
+export const ARROWS: Record<string, [number, number]> = {
+  ArrowRight: [1, 0],
+  ArrowLeft: [-1, 0],
+  ArrowDown: [0, 1],
+  ArrowUp: [0, -1],
+};
+
 export function eventShortcut(event: KeyboardEvent) {
   const { key } = event;
   if (

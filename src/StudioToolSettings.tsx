@@ -54,22 +54,23 @@ export function StudioToolSettings({
           role="group"
           aria-label={t("Selection mode")}
         >
-          <button
-            type="button"
-            className={tools.selectionMode === "rectangle" ? "active" : ""}
-            aria-pressed={tools.selectionMode === "rectangle"}
-            onClick={() => tools.changeSelectionMode("rectangle")}
-          >
-            {t("Rectangle")}
-          </button>
-          <button
-            type="button"
-            className={tools.selectionMode === "lasso" ? "active" : ""}
-            aria-pressed={tools.selectionMode === "lasso"}
-            onClick={() => tools.changeSelectionMode("lasso")}
-          >
-            {t("Lasso")}
-          </button>
+          {(
+            [
+              ["rectangle", t("Rectangle")],
+              ["lasso", t("Lasso")],
+              ["tap", t("One by one")],
+            ] as const
+          ).map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              className={tools.selectionMode === mode ? "active" : ""}
+              aria-pressed={tools.selectionMode === mode}
+              onClick={() => tools.changeSelectionMode(mode)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
       {tools.tool === "select" && selection.hasClipboard && (

@@ -74,7 +74,7 @@ test("explains TeX errors and keeps insertion disabled", async ({ page }) => {
     "Formula error: Missing close brace",
   );
   await expect(button(dialog, "Insert equation")).toBeDisabled();
-  await button(dialog, "Fraction").click();
+  await dialog.getByRole("button", { name: "Fraction" }).click();
   await expect(dialog.getByLabel("LaTeX")).toHaveValue("\\frac{a}{\\frac{}{}");
 });
 

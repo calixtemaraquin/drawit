@@ -4,7 +4,7 @@ What each tool of Drawit does, and how to install it. To try it first, see the [
 
 ## Work with a book
 
-The bar on the left lists your books; the open book lists its sheets. Choose **New sheet** there to add one, and point at a sheet to rename, duplicate, delete or reorder it. Press the name of the book or of the sheet at the top to rename it; a book can also take an emoji.
+The bar on the left lists your books; the open book lists its sheets. Choose **New sheet** there to add one, and point at a sheet to drag it by its handle, or to open its menu: rename, duplicate, move up or down, delete. Press the name of the book or of the sheet at the top to rename it; a book can also take an emoji.
 
 Six tools sit at the bottom. The dot next to them shows the ink in use and opens its settings. The **+** button has everything else.
 
@@ -18,7 +18,7 @@ Press **/** on a sheet to open the **+** menu at the pointer: a file, a table, a
 
 The templates are an exercise sheet, course notes, a study sheet and a week. Their lines are locked, so they stay in place while you write.
 
-A bar appears next to what is selected: color, duplicate, forward, backward, align, lock, delete. Several objects align together, and a single one aligns with the sheet. A locked object no longer moves, changes or erases; select it and choose **Unlock**.
+A bar appears next to what is selected: color, duplicate, forward, backward, move and align, lock, delete. Several objects align together, and a single one aligns with the sheet. A locked object no longer moves, changes or erases; select it and choose **Unlock**.
 
 **Hide an answer** covers a part of the sheet. With the Select tool, a tap shows the answer and another hides it again. **Hide all answers** and **Show all answers**, in the same menu, act on the whole sheet. Exports show the sheet as it is, hidden answers included.
 
@@ -34,11 +34,22 @@ Type **@** in a text to link to another sheet of the book or to another book. Se
 
 **Code** inserts a listing with colors, for Python, C and C++, Java, JavaScript and TypeScript, OCaml, SQL, shell, HTML, French pseudocode or plain text, up to 6000 characters. Double-click it to change it. It stays text in PDF exports, in Courier.
 
-**Ruler**, **Set square** and **Compass**, in the **+** menu, lie on the sheet without being part of it. A pencil or highlighter stroke that starts by their edge follows it. Drag an instrument to move it and use its round handle to turn it, or to open the compass; the arrow keys do the same, faster with **Shift**. The ruler and the set square turn around their red dot. You can also type the angle, the length or the radius, then choose **Draw**. The long side of a sheet stands for the 29.7 cm of an A4 page, like the papers.
+**Ruler**, **Set square** and **Compass**, in the **+** menu, lie on the sheet without being part of it. A pencil or highlighter stroke that starts by their edge follows it. Drag an instrument to move it and use its round handle to turn it, or to open the compass. You can also click a handle, then click where it goes, or use the arrow keys, faster with **Shift**. The ruler and the set square turn around their red dot. You can also type the angle, the length or the radius, then choose **Draw**. The long side of a sheet stands for the 29.7 cm of an A4 page, like the papers.
 
 **Read aloud**, in the same menu, reads what is selected. With nothing selected, it reads the statement of the sheet, an imported exercise or a PDF page, or else its texts from top to bottom, without the hidden answers. Drawit only uses the voices installed on the device, in French or in English, because the others send the text to a server.
 
 Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it from the **+** menu or in the command palette. Paper appears in previews and every export.
+
+## Work without dragging
+
+Nothing but freehand drawing needs a drag:
+
+- **Shapes**: with a rectangle or an ellipse, a click adds one of a common size. With a line or an arrow, click both ends.
+- **Selection**: the arrow keys move it by 1 px, or 10 with **Shift**. **Move and align**, in its bar, has buttons to move, turn and resize it. To select several objects, choose **One by one** in the settings of the Select tool, then click each of them.
+- **View**: with the **Hand**, a click brings that point to the middle. Without a selection, the arrow keys move the view.
+- **Guides**: add them by number in **Alignment settings**, once the rulers are shown. The arrow keys move the one that has the focus.
+
+**Tab** goes from one control to the next, the sheet included. Right after a click on the sheet, it hides the controls instead; press it again to bring them back.
 
 ## Import one exercise
 
@@ -50,7 +61,7 @@ When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question
 
 Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages while the picker is open. Without any heading, Drawit looks for a list `1.`, `2.`, `3.` whose numbers share the same left edge.
 
-When it finds no exercise, Drawit says so and imports the pages. Choose **Select an area** in that message, then drag a rectangle around the exercise: it goes on a sheet of its own.
+When it finds no exercise, Drawit says so and imports the pages. Choose **Select an area** in that message, then drag a rectangle around the exercise, or click two opposite corners: it goes on a sheet of its own.
 
 For a scanned PDF without text, **Read the text (OCR)** recognizes the first 20 pages on this device and then lists their exercises. It reads printed French and English, not handwriting. Text recognition is not available in the single-file `Drawit.html`.
 

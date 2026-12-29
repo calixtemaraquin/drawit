@@ -1,28 +1,11 @@
 import { expect, test } from "@playwright/test";
-import axe from "axe-core";
+import { audit } from "./audit.mjs";
 import { exerciseFixture } from "./pdf-fixture.mjs";
 
 test.use({ locale: "fr-FR" });
 
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
-
-async function audit(page) {
-  await page.addScriptTag({ content: axe.source });
-  const violations = await page.evaluate(async () => {
-    const result = await window.axe.run({
-      runOnly: {
-        type: "tag",
-        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
-      },
-    });
-    return result.violations.map(({ id, nodes }) => ({
-      id,
-      nodes: nodes.map(({ target }) => target),
-    }));
-  });
-  expect(violations).toEqual([]);
-}
 
 test("the export menu and a deleted sheet speak French, without keys to press", async ({
   page,
