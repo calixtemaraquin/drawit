@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.6.0",
   "description": "A local drawing and PDF annotation studio.",
+  "homepage": "https://calixtemaraquin.github.io/drawit/",
   "license": "MIT",
   "type": "module",
   "main": "electron/main.js",
