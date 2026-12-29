@@ -15,6 +15,7 @@ const css = await readFile(
   "utf8",
 );
 const icon = await readFile(resolve(directory, "favicon.svg"), "utf8");
+const licenses = await readFile(resolve(directory, "licenses.md"), "utf8");
 html = html.replace(
   script[0],
   () =>
@@ -26,6 +27,8 @@ html = html.replace(
   `href="data:image/svg+xml,${encodeURIComponent(icon)}"`,
 );
 html = html.replace(/ *<link rel="manifest"[^>]*>\r?\n/, "");
+// This file travels alone, so it carries the licences of its libraries.
+html += `<!--\n${licenses.replaceAll("-->", "->")}\n-->\n`;
 await writeFile(resolve(process.argv[3] ?? "dist/Drawit.html"), html);
 await rm(directory, { recursive: true, force: true });
 console.log("Standalone build: dist/Drawit.html");
