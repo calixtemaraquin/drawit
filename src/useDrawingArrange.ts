@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { ActiveSelection } from "fabric";
+import { ActiveSelection, Point, type ModifiedEvent } from "fabric";
 import { alignShift, around, type Edge } from "./alignObjects";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
@@ -21,6 +21,7 @@ export function useDrawingArrange({
   activeRef,
   configure,
   commit,
+  syncSelection,
 }: DrawingSession & DrawingTools & DrawingHistory) {
   // Several objects line up together, a single one with the sheet.
   const align = useCallback(
@@ -62,5 +63,31 @@ export function useDrawingArrange({
     configure();
     commit();
   }, [busy, canvas, commit, configure]);
-  return { align, toggleLock };
+  // Moves, turns or resizes the selection without a drag. While a key is held
+  // nothing is saved: its release makes a single step to undo.
+  const adjust = useCallback(
+    ({ x = 0, y = 0, turn = 0, scale = 1 }, held = false) => {
+      const c = canvas.current;
+      const target = c?.getActiveObject();
+      if (!c || !target || target.locked || busy.current) return;
+      const center = target.getCenterPoint();
+      target.set({
+        angle: target.angle + turn,
+        scaleX: target.scaleX * scale,
+        scaleY: target.scaleY * scale,
+      });
+      target.setPositionByOrigin(
+        new Point(center.x + x, center.y + y),
+        "center",
+        "center",
+      );
+      target.setCoords();
+      c.requestRenderAll();
+      if (held) syncSelection();
+      // As after a drag of its handles.
+      else c.fire("object:modified", { target } as ModifiedEvent);
+    },
+    [busy, canvas, syncSelection],
+  );
+  return { align, adjust, toggleLock };
 }

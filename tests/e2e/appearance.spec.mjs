@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import axe from "axe-core";
+import { audit } from "./audit.mjs";
 import {
   confirmPdfPages,
   downloadDrawing,
@@ -18,28 +18,6 @@ const choose = async (page, name, key = "Control+k") => {
   await search(page).fill(name);
   await search(page).press("Enter");
 };
-
-async function audit(page) {
-  // A tooltip caught while it fades in has no contrast yet.
-  await page.addStyleTag({ content: "* { transition: none !important; }" });
-  await page.addScriptTag({ content: axe.source });
-  const accessibility = await page.evaluate(async () => {
-    const result = await window.axe.run({
-      runOnly: {
-        type: "tag",
-        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
-      },
-    });
-    return result.violations.map(({ id, nodes }) => ({
-      id,
-      nodes: nodes.map(({ target, failureSummary }) => ({
-        target,
-        failureSummary,
-      })),
-    }));
-  });
-  expect(accessibility).toEqual([]);
-}
 
 function luminance(rgb) {
   return rgb
@@ -159,7 +137,9 @@ for (const colorScheme of ["light", "dark"]) {
     await page.mouse.move(600, 360, { steps: 4 });
     await page.mouse.up();
     const bar = page.getByRole("toolbar", { name: "Selection" });
-    await bar.getByRole("button", { name: "Align", exact: true }).click();
+    await bar
+      .getByRole("button", { name: "Move and align", exact: true })
+      .click();
     await audit(page);
     await bar.getByRole("button", { name: "Lock" }).click();
     await audit(page);

@@ -38,10 +38,11 @@
   box-shadow: 0 0 0 100vmax #151d2580;
 }
 .clip-adjust {
-  margin-block: 12px;
+  margin-block: 7px;
   font-size: 13px;
 }
 .clip-adjust summary {
+  padding-block: 5px;
   cursor: pointer;
 }
 .clip-adjust > div {

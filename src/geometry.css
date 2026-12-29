@@ -46,6 +46,12 @@
   cursor: move;
   touch-action: none;
 }
+.geometry-target {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: crosshair;
+}
 .geometry-handle {
   position: absolute;
   display: grid;
@@ -61,6 +67,10 @@
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
+}
+.geometry-handle[aria-pressed="true"] {
+  background: #1c1c1f;
+  color: #fff;
 }
 .geometry-handle:active {
   cursor: grabbing;

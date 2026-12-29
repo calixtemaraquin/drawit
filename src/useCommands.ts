@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
+  ARROWS,
   alternateFor,
   eventShortcut,
   readBindings,
@@ -27,7 +28,13 @@ export function useBindings() {
 export function useCommandKeys(
   d: Pick<
     StudioDrawing,
-    "importImage" | "isEditingText" | "pasteObjects" | "setTemporaryPan"
+    | "adjust"
+    | "importImage"
+    | "isEditingText"
+    | "panBy"
+    | "pasteObjects"
+    | "selected"
+    | "setTemporaryPan"
   >,
   commands: Command[],
   keys: ReturnType<typeof useBindings>,
@@ -36,6 +43,9 @@ export function useCommandKeys(
   closeMenu: () => boolean,
 ) {
   const panKey = useRef("");
+  const nudging = useRef(false);
+  // Whether the pointer, not the Tab key, put the focus where it is.
+  const pointed = useRef(false);
   const down = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || document.querySelector("dialog[open]"))
       return;
@@ -48,8 +58,26 @@ export function useCommandKeys(
       event.preventDefault();
       return;
     }
-    if (!key || !command || (event.repeat && !command.repeat)) return;
     const target = event.target instanceof Element ? event.target : null;
+    const onSheet = target?.tagName === "CANVAS";
+    if (event.key === "Tab" && !onSheet) pointed.current = false;
+    const [x, y] = ARROWS[key.replace("Shift+", "")] ?? [0, 0];
+    if (
+      (x || y) &&
+      inBook &&
+      (onSheet ||
+        target === document.body ||
+        target?.closest(".selection-bar")) &&
+      !d.isEditingText()
+    ) {
+      const far = event.shiftKey ? 10 : 1;
+      if (d.selected) {
+        nudging.current = true;
+        d.adjust({ x: x * far, y: y * far }, true);
+      } else if (!command) d.panBy(x * 60 * far, y * 60 * far);
+      if (d.selected || !command) return event.preventDefault();
+    }
+    if (!key || !command || (event.repeat && !command.repeat)) return;
     if (
       command.id !== "palette" &&
       !(command.id === "find" && (event.ctrlKey || event.metaKey)) &&
@@ -58,10 +86,9 @@ export function useCommandKeys(
     )
       return;
     if (
-      (key === "Tab" &&
-        !hidden &&
-        target !== document.body &&
-        target?.tagName !== "CANVAS") ||
+      // Tab goes from one control to the next, the sheet included. It only
+      // hides them after a click on the sheet.
+      (key === "Tab" && !hidden && !(onSheet && pointed.current)) ||
       (key === "Space" && target?.closest("button, a, summary"))
     )
       return;
@@ -76,6 +103,10 @@ export function useCommandKeys(
     event.preventDefault();
   });
   const up = useEffectEvent((event?: KeyboardEvent) => {
+    if (nudging.current && (!event || ARROWS[event.key])) {
+      nudging.current = false;
+      d.adjust({});
+    }
     if (
       !panKey.current ||
       (event && (event.code || event.key) !== panKey.current)
@@ -105,11 +136,14 @@ export function useCommandKeys(
 
   useEffect(() => {
     const release = () => up();
+    const point = () => (pointed.current = true);
+    window.addEventListener("pointerdown", point, true);
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", release);
     window.addEventListener("paste", paste);
     return () => {
+      window.removeEventListener("pointerdown", point, true);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", release);

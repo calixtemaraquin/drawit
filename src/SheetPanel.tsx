@@ -91,8 +91,8 @@ export function SheetPanel({
   const menuPage = pages.find((page) => page.id === actions?.id);
   function openActions(id: string, x: number, y: number) {
     setRename(undefined);
-    // Three rows of 38 px, kept on screen.
-    setActions({ id, x: Math.max(8, x), y: Math.min(y, innerHeight - 140) });
+    // Five rows, 44 px high on a phone, kept on screen.
+    setActions({ id, x: Math.max(8, x), y: Math.min(y, innerHeight - 236) });
   }
   const closeActions = () => setActions(undefined);
 
@@ -285,6 +285,22 @@ export function SheetPanel({
                 >
                   <Icon name="copy" size={18} /> {t("Duplicate sheet")}
                 </button>
+                {([-1, 1] as const).map((by) => {
+                  const to = pages.indexOf(menuPage) + by;
+                  return (
+                    // Stays open, and in the keyboard's way, for a next step.
+                    <button
+                      key={by}
+                      type="button"
+                      className="menu-item"
+                      aria-disabled={to < 0 || to >= pages.length}
+                      onClick={() => reorderPage(menuPage.id, to)}
+                    >
+                      <Icon name={by < 0 ? "arrowUp" : "arrowDown"} size={18} />{" "}
+                      {by < 0 ? t("Move sheet up") : t("Move sheet down")}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
                   className="menu-item"

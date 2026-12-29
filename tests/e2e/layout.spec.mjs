@@ -109,7 +109,7 @@ test("an empty sheet shows fewer than twenty controls, and the rest is one step 
     "Zoom out",
     "Toggle grid",
     "Alignment settings",
-    "Start presentation (P)",
+    "Start presentation P",
     "Full screen",
     "Help and shortcuts",
   ])

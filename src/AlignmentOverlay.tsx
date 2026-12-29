@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { ARROWS } from "./commands";
 import { guideLabel, rulerTicks, type Axis, type Guide } from "./alignment";
 import type { DrawingAlignment } from "./useDrawingAlignment";
 import { t } from "./i18n";
 
 type View = { x: number; y: number; zoom: number };
 type Drag = { pointer: number; axis: Axis; offset: number; previous?: Guide };
-const rulerSize = 22;
+const rulerSize = 24;
 
 function guidePosition(guide: Guide, view: View) {
   return guide.value * view.zoom + view[guide.axis];
@@ -72,6 +73,8 @@ function SheetRulers({
 }) {
   const overlay = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | undefined>(undefined);
+  // The guide an arrow key moved: it is a new button, which takes the focus.
+  const moved = useRef<string>(undefined);
   const [preview, setPreview] = useState<Guide>();
   const [size, setSize] = useState({ x: 0, y: 0 });
   useLayoutEffect(() => {
@@ -194,12 +197,27 @@ function SheetRulers({
                     aria-label={t("Move {guideLabel}", {
                       guideLabel: guideLabel(guide),
                     })}
-                    title={t("{guideLabel} · Delete to remove", {
+                    title={t("{guideLabel} · arrow keys, Delete to remove", {
                       guideLabel: guideLabel(guide),
                     })}
                     data-guide-value={guide.value}
                     style={{ [position]: pixel }}
+                    ref={(node) => {
+                      if (!node || moved.current !== guideLabel(guide)) return;
+                      moved.current = undefined;
+                      node.focus();
+                    }}
                     onKeyDown={(event) => {
+                      const step = ARROWS[event.key]?.[axis === "x" ? 0 : 1];
+                      if (step && !event.altKey && !event.ctrlKey) {
+                        event.preventDefault();
+                        const value =
+                          Math.round(guide.value) +
+                          step * (event.shiftKey ? 10 : 1);
+                        moved.current = guideLabel({ axis, value });
+                        alignment.changeGuide({ axis, value }, guide, sheet);
+                        return;
+                      }
                       if (event.key !== "Delete" && event.key !== "Backspace")
                         return;
                       event.preventDefault();

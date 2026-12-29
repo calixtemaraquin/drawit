@@ -111,6 +111,15 @@ export function useDrawingView({
     },
     [canvas, syncView],
   );
+  const panBy = useCallback(
+    (x: number, y: number) => {
+      const c = canvas.current;
+      if (!c) return;
+      c.relativePan(new Point(-x, -y));
+      syncView();
+    },
+    [canvas, syncView],
+  );
   // Brings a line of the sheet to the top of the screen.
   const startAt = useCallback(
     (y: number) => {
@@ -122,5 +131,5 @@ export function useDrawingView({
     },
     [canvas, syncView],
   );
-  return { view, syncView, fit, arrive, zoom, centerOn, startAt };
+  return { view, syncView, fit, arrive, zoom, centerOn, panBy, startAt };
 }

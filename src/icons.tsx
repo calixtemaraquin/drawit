@@ -49,6 +49,8 @@ import {
   EyeOff,
   ArrowUp,
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   Scan,
   Search,
   CircleHelp,
@@ -80,6 +82,7 @@ import {
   Move,
   MoveHorizontal,
   RotateCw,
+  RotateCcw,
   TriangleRight,
 } from "lucide-react";
 
@@ -133,6 +136,8 @@ const icons = {
   eyeOff: EyeOff,
   arrowUp: ArrowUp,
   arrowDown: ArrowDown,
+  arrowLeft: ArrowLeft,
+  arrowRight: ArrowRight,
   fit: Scan,
   search: Search,
   help: CircleHelp,
@@ -164,6 +169,7 @@ const icons = {
   compass: DraftingCompass,
   move: Move,
   turn: RotateCw,
+  turnBack: RotateCcw,
   open: MoveHorizontal,
 };
 export type IconName = keyof typeof icons;

@@ -95,7 +95,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - **Quiet actions**: rename, delete, reorder appear when a book or a sheet is pointed at or focused. A touch screen always shows them.
 - **Dock tooltip**: after 350ms under the pointer, at once on keyboard focus. It is the only tooltip of a dock button.
 - **Floating boxes** (dock, menus, cards) have `{rounded.float}` corners and `{elevation.float}`. Nothing else casts a shadow.
-- **Selection bar**: 18px under the selection, or above it near the bottom of the screen. It leaves while something moves or is typed, and after a tap that ticks a box or shows an answer. A locked object only offers **Unlock**.
+- **Selection bar**: 18px under the selection, or above it near the bottom of the screen. It leaves while something moves or is typed, and after a tap that ticks a box or shows an answer. A locked object only offers **Unlock**. Its choices open away from the selection, and it stays in place while its buttons move something.
 - **Instrument** (ruler, set square, compass): see-through on the paper, light in both themes, with round handles. Its bar, at the top of the sheet, holds its measures, **Draw** and a way to put it away. A red dot marks the point it turns around.
 - **Progress**: a black line and black circles, never green: a done exercise is not a success message.
 - **Toast**: black, 13px, its action in white.
@@ -106,8 +106,9 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 ### Do
 
 - Keep an empty sheet under twenty visible controls, rows of books and sheets aside: `tests/e2e/layout.spec.mjs` counts them.
-- Check contrast at WCAG AA in both themes: `npm run test:e2e` runs axe-core.
-- Give every action a keyboard path and a touch path, without precise dragging.
+- Check WCAG 2.2 AA in both themes: `npm run test:e2e` runs axe-core.
+- Give every action a keyboard path and a touch path, without precise dragging: a drag always has its equivalent in clicks (WCAG 2.2).
+- Give every target at least 24px, and what lies between two targets counts: `tests/e2e/accessibility.spec.mjs` checks the menus and the dialogs.
 - Respect `prefers-reduced-motion` for every movement.
 
 ### Don't

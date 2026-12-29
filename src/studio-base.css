@@ -465,12 +465,13 @@ input[type="range"] {
   appearance: none;
   display: block;
   width: 100%;
-  height: 3px;
-  background: var(--control-line);
+  /* A thin line in a box that is easy to press. */
+  height: 24px;
+  background: linear-gradient(var(--control-line) 0 0) center / 100% 3px
+    no-repeat;
   accent-color: var(--accent);
-  border-radius: var(--radius);
   cursor: pointer;
-  margin: 19px 0 17px;
+  margin: 8px 0 7px;
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;

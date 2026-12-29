@@ -64,6 +64,10 @@
   color: var(--muted);
   margin-top: 3px;
 }
+.menu-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
 .menu-item kbd {
   margin-left: auto;
   font-size: 12px;
@@ -167,7 +171,10 @@
 }
 .toast button {
   margin-inline: -5px;
-  padding: 1px 5px;
+  max-width: min(34ch, 100%);
+  overflow: hidden;
+  padding: 2px 5px;
+  text-overflow: ellipsis;
   border-radius: var(--radius);
   background: transparent;
   color: #fff;

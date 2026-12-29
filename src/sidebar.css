@@ -310,7 +310,6 @@
   color: var(--muted);
 }
 .sheet-reorder {
-  width: 20px;
   cursor: grab;
   touch-action: none;
 }
@@ -358,6 +357,10 @@
   z-index: 129;
   padding: 0;
   background: rgb(0 0 0 / 0.36);
+}
+/* Below the drawer, a message is only heard: its buttons wait. */
+.app-main[inert] ~ .toast button {
+  visibility: hidden;
 }
 @media (max-width: 900px) {
   .sidebar {

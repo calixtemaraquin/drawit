@@ -145,6 +145,7 @@ export function useDrawingCanvas({
   configure,
   arrive,
   syncView,
+  centerOn,
   syncSelection,
   setSelectionBox,
   activeTool,
@@ -437,8 +438,24 @@ export function useDrawingCanvas({
       if (pan) {
         pan = null;
         configure();
+        // Without a drag, the hand brings the point it pressed to the middle.
+        if (
+          activeTool() === "hand" &&
+          pressed &&
+          c.getViewportPoint(e).distanceFrom(pressed) < 5
+        ) {
+          const { x, y } = c.getScenePoint(e);
+          centerOn(x, y);
+        }
       }
       if (shape) {
+        // Without a drag, a shape gets a common size.
+        if (shape.width < 3 && shape.height < 3)
+          shape.set(
+            shape instanceof Ellipse
+              ? { rx: 80, ry: 50 }
+              : { width: 160, height: 100 },
+          );
         if (shape.width < 3 || shape.height < 3) c.remove(shape);
         else {
           rememberColor(colorRef.current);
@@ -493,6 +510,7 @@ export function useDrawingCanvas({
     syncSelection,
     setSelectionBox,
     syncView,
+    centerOn,
     notify,
     activeTool,
     setTemporaryEraser,

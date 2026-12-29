@@ -4,6 +4,7 @@ import {
   GRID_MAX,
   GRID_MIN,
   normalizeAlignment,
+  type Axis,
   type Guide,
 } from "./alignment";
 import type { DrawingAlignment } from "./useDrawingAlignment";
@@ -77,7 +78,35 @@ export function AlignmentDialog({
         </label>
       </div>
       {options.rulers && (
-        <p>{t("Drag from a ruler onto the sheet to add a guide.")}</p>
+        <>
+          <p>{t("Drag from a ruler onto the sheet to add a guide, or:")}</p>
+          <form
+            className="add-guide"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              alignment.changeGuide({
+                axis: data.get("axis") as Axis,
+                value: Number(data.get("value")),
+              });
+            }}
+          >
+            <select name="axis" aria-label={t("Direction of the guide")}>
+              <option value="x">{t("Vertical")}</option>
+              <option value="y">{t("Horizontal")}</option>
+            </select>
+            <input
+              name="value"
+              type="number"
+              required
+              defaultValue={100}
+              aria-label={t("Position (px)")}
+            />
+            <button type="submit" className="secondary-button">
+              {t("Add a guide")}
+            </button>
+          </form>
+        </>
       )}
       {!!guides.length && (
         <ul className="saved-guides" aria-label={t("Guides on this sheet")}>

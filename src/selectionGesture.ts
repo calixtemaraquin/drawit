@@ -7,7 +7,7 @@ import {
 } from "fabric";
 import { insideLasso } from "./lassoGeometry";
 
-export type SelectionMode = "rectangle" | "lasso";
+export type SelectionMode = "rectangle" | "lasso" | "tap";
 
 export function attachLasso(canvas: Canvas, enabled: () => boolean) {
   let points: Point[] | undefined;

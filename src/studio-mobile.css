@@ -210,7 +210,7 @@
   .tool-settings .smoothing-settings input,
   .tool-settings .selection-settings input,
   .tool-settings > .range-label input {
-    margin-bottom: 8px;
+    margin-bottom: -2px;
   }
   .tool-settings .selection-settings {
     display: flex;
@@ -249,8 +249,9 @@
   .segmented-control {
     min-width: 100px;
     margin: 0;
+    white-space: nowrap;
   }
-  /* On a phone the presets are a row of pen tips; names stay in the labels. */
+  /* On a phone the presets are a row of pen tips, still read by their name. */
   .tool-presets {
     display: flex;
     align-items: center;
@@ -262,12 +263,18 @@
     gap: 4px;
   }
   .preset-list button {
+    position: relative;
     min-width: 40px;
     min-height: 40px;
     justify-content: center;
     padding: 4px;
   }
-  .preset-name,
+  .preset-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
   .preset-list kbd {
     display: none;
   }

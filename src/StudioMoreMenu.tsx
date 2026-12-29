@@ -35,7 +35,6 @@ export function StudioMoreMenu({
     <button
       type="button"
       className="menu-item"
-      aria-label={shortcut(id) ? `${label} (${shortcut(id)})` : label}
       aria-pressed={pressed}
       onClick={() => {
         // Zooming takes several presses, so its menu waits.
@@ -46,7 +45,12 @@ export function StudioMoreMenu({
       <Icon name={icon} size={18} />
       <span>{label}</span>
       {pressed && <Icon name="check" size={18} />}
-      {shortcut(id) && <kbd>{shortcut(id)}</kbd>}
+      {shortcut(id) && (
+        <>
+          {" "}
+          <kbd>{shortcut(id)}</kbd>
+        </>
+      )}
     </button>
   );
   return (

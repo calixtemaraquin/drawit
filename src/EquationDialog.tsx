@@ -152,7 +152,7 @@ export function EquationDialog({
               key={snippet}
               type="button"
               title={`${name} · ${snippet.replace("|", "")}`}
-              aria-label={name}
+              aria-label={`${name} ${symbol}`}
               onClick={() => insertSnippet(snippet)}
             >
               {symbol}

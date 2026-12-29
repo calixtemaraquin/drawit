@@ -105,7 +105,7 @@
   position: relative;
   display: block;
   width: 26px;
-  height: 15px;
+  height: 24px;
   margin-left: auto;
   flex-shrink: 0;
   cursor: pointer;
@@ -119,7 +119,7 @@
 }
 .switch > span {
   position: absolute;
-  inset: 0;
+  inset: 4.5px 0;
   border-radius: var(--radius);
   background: var(--control-line);
   pointer-events: none;
@@ -273,9 +273,14 @@
 .selection-panel .color-palette {
   margin: 4px;
 }
-.selection-align {
-  display: flex;
+.selection-place {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
   gap: 2px;
+}
+.selection-place .icon-button:is(:nth-child(7), :nth-child(8)) {
+  grid-column: span 3;
+  width: 100%;
 }
 @media (pointer: coarse), (max-width: 700px) {
   .selection-bar .icon-button,

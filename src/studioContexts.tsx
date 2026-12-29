@@ -132,6 +132,7 @@ const [Selection, useStudioSelection] = domain("Selection", (d) =>
     "selected",
     "selectionBox",
     "align",
+    "adjust",
     "toggleLock",
     "selectedTable",
     "addTable",

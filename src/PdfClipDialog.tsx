@@ -198,7 +198,11 @@ function ClipPreview({
 
   return (
     <>
-      <p>{t("Drag a rectangle around the part you want to insert.")}</p>
+      <p>
+        {t(
+          "Drag a rectangle around the part you want to insert, or click two opposite corners.",
+        )}
+      </p>
       {exercises.length > 0 && (
         <div
           className="clip-exercises"
@@ -232,9 +236,14 @@ function ClipPreview({
             if (!ready || inserting || drag.current || event.button !== 0)
               return;
             event.currentTarget.setPointerCapture(event.pointerId);
-            const start = position(event);
+            const point = position(event);
+            // A first click left a corner, this press is the opposite one.
+            const start =
+              region && region.width < 0.01 && region.height < 0.01
+                ? { x: region.x, y: region.y }
+                : point;
             drag.current = { id: event.pointerId, start };
-            setRegion(clipRegion(start, start));
+            setRegion(clipRegion(start, point));
           }}
           onPointerMove={(event) => {
             if (drag.current?.id === event.pointerId) {

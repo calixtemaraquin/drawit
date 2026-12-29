@@ -21,7 +21,6 @@ export const fr: Record<string, string> = {
   "Add this book to favorites": "Ajouter ce carnet aux favoris",
   "Add to favorites": "Ajouter aux favoris",
   "Add {name} to favorites": "Ajouter « {name} » aux favoris",
-  Align: "Aligner",
   "Align bottom": "Aligner en bas",
   "Align left": "Aligner à gauche",
   "Align right": "Aligner à droite",
@@ -286,10 +285,10 @@ export const fr: Record<string, string> = {
   Done: "Terminé",
   Dotted: "Pointillés",
   Double: "Double",
-  "Drag a rectangle around the part you want to insert.":
-    "Tracez un rectangle autour de la partie à insérer.",
-  "Drag from a ruler onto the sheet to add a guide.":
-    "Faites glisser depuis une règle vers la feuille pour ajouter un repère.",
+  "Drag a rectangle around the part you want to insert, or click two opposite corners.":
+    "Tracez un rectangle autour de la partie à insérer, ou cliquez sur deux coins opposés.",
+  "Drag from a ruler onto the sheet to add a guide, or:":
+    "Faites glisser depuis une règle vers la feuille pour ajouter un repère, ou :",
   "Draw signature": "Dessiner la signature",
   Drawing: "Dessin",
   "Drawing canvas": "Zone de dessin",
@@ -758,11 +757,12 @@ export const fr: Record<string, string> = {
   "{count} sheets": "{count} feuilles",
   "{done} of {count} exercise done": "Exercice fait : {done} sur {count}",
   "{done} of {count} exercises done": "Exercices faits : {done} sur {count}",
-  "{guideLabel} · Delete to remove": "{guideLabel} · Suppr pour retirer",
+  "{guideLabel} · arrow keys, Delete to remove":
+    "{guideLabel} · touches fléchées, Suppr pour retirer",
   "{index} of {count}": "{index} sur {count}",
   "{label} (%)": "{label} (%)",
-  "{label} · arrow keys, faster with Shift":
-    "{label} · touches fléchées, plus vite avec Maj",
+  "{label} · drag, or click then click its new place · arrow keys, faster with Shift":
+    "{label} · glissez, ou cliquez puis cliquez sur sa nouvelle place · touches fléchées, plus vite avec Maj",
   "{size} px eraser": "Gomme de {size} px",
   "{size} px stroke": "Trait de {size} px",
   "{toUpperCase} downloaded.": "{toUpperCase} téléchargé.",
@@ -902,4 +902,21 @@ export const fr: Record<string, string> = {
   "Could not open this": "Ouverture impossible",
   "Part of Drawit did not load. Reload the page, then try again.":
     "Une partie de Drawit ne s’est pas chargée. Rechargez la page, puis réessayez.",
+  "Move and align": "Déplacer et aligner",
+  "Move left": "Déplacer à gauche",
+  "Move up": "Déplacer vers le haut",
+  "Move down": "Déplacer vers le bas",
+  "Move right": "Déplacer à droite",
+  "Turn left": "Tourner à gauche",
+  "Turn right": "Tourner à droite",
+  "Make smaller": "Réduire",
+  "Make larger": "Agrandir",
+  "One by one": "Un par un",
+  "Direction of the guide": "Sens du repère",
+  Vertical: "Vertical",
+  Horizontal: "Horizontal",
+  "Position (px)": "Position (px)",
+  "Add a guide": "Ajouter un repère",
+  "vertical guide at {value} px": "repère vertical à {value} px",
+  "horizontal guide at {value} px": "repère horizontal à {value} px",
 };

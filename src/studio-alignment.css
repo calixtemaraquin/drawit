@@ -6,7 +6,7 @@
 }
 .alignment-overlay {
   z-index: 5;
-  --ruler-size: 22px;
+  --ruler-size: 24px;
   --ruler-color: #364459;
 }
 :root[data-theme="dark"] .alignment-overlay {
@@ -106,8 +106,8 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border-radius: 3px;
   background: transparent;
@@ -136,10 +136,11 @@
 }
 .alignment-options {
   display: grid;
-  gap: 11px;
+  gap: 4px;
   padding: 0 2px;
 }
 .alignment-options label {
+  min-height: 24px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -155,6 +156,15 @@
 .alignment-options input[type="number"] {
   order: -1;
   width: 70px;
+  min-width: 0;
+}
+.add-guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.add-guide input {
+  width: 84px;
   min-width: 0;
 }
 .saved-guides {
