@@ -15,7 +15,10 @@ async function pixels(page, bytes, points) {
 async function replayPixels(page) {
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("button", { name: "Sheet replay and video" }).click();
-  await page.getByLabel("Replay position").press("End");
+  const position = page.getByLabel("Replay position");
+  // A key pressed before the sheet is ready is lost, and the picture blank.
+  await expect(position).toBeEnabled();
+  await position.press("End");
   const image = await page
     .locator(".replay-screen canvas")
     .evaluate((canvas) => canvas.toDataURL());
