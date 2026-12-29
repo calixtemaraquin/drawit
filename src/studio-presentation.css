@@ -26,6 +26,8 @@
 }
 .presentation-sheet {
   display: grid;
+  /* A row as high as the sheet would run off a wide screen. */
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
 }
 .presentation-sheet canvas {

@@ -169,3 +169,14 @@ test("defers a first-save permission prompt until presentation exits", async ({
     .poll(() => page.evaluate(() => window.promptStates))
     .toEqual([false]);
 });
+
+test("shows the whole sheet on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openDrawing(page);
+  await more(page, /^Start presentation/);
+  const sheet = page.locator(".presentation-sheet canvas");
+  await expect(sheet).toBeVisible();
+  const box = await sheet.boundingBox();
+  const screen = await page.evaluate(() => [innerWidth, innerHeight]);
+  expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, ...screen]);
+});
