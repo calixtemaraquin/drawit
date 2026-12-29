@@ -69,7 +69,7 @@ Use `/clip` in the command palette to insert a region from a PDF sheet in the cu
 Each package gives Drawit a shortcut:
 
 - **Windows**: `Drawit Setup.exe` adds Drawit to the Start menu and the desktop.
-- **macOS**: open the `.dmg` and drag Drawit into Applications.
+- **macOS**, on a Mac with an Apple chip: open the `.dmg` and drag Drawit into Applications. The first time, macOS blocks it because Apple has not checked it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
 - **Debian, Ubuntu**: `sudo apt install ./drawit_<version>_amd64.deb` adds Drawit to the applications menu.
 - **Other Linux**: make the AppImage executable and move it to `~/Applications`, then add a launcher in `~/.local/share/applications/drawit.desktop` with `Exec=` pointing to it, `Icon=drawit` and `StartupWMClass=drawit`. AppImageLauncher or Gear Lever do this for you.
 - **Browser**: once Drawit is served over HTTPS, Chrome and Edge offer **Install Drawit**; on a phone or tablet, use **Add to Home Screen**.
