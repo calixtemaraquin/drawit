@@ -1,7 +1,7 @@
 import { _electron as electron, expect, test } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { homedir, tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -103,7 +103,9 @@ async function pickFolder(app, page, folder) {
 
 test("keeps copying the books to a folder after a restart", async () => {
   const profile = await mkdtemp(join(tmpdir(), "drawit-desktop-"));
-  const folder = await mkdtemp(join(tmpdir(), "drawit-copies-"));
+  // Windows protects its temporary folder: no page may write there.
+  const folder = test.info().outputPath("copies");
+  await mkdir(folder, { recursive: true });
   const launch = () =>
     electron.launch({
       args: [".", "--lang=en-US", `--user-data-dir=${profile}`],
@@ -112,6 +114,8 @@ test("keeps copying the books to a folder after a restart", async () => {
   try {
     app = await launch();
     let page = await app.firstWindow();
+    // A folder dropped while the app loads can get lost.
+    await expect(page.getByRole("list", { name: "Books" })).toBeVisible();
     // Even the home folder can be chosen; it used to close the app.
     await pickFolder(app, page, homedir());
     await pickFolder(app, page, folder);
