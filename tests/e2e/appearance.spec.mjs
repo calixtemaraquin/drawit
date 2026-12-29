@@ -184,7 +184,10 @@ test("follows the system, remembers an explicit theme and leaves PNG and PDF pix
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await openDrawing(page);
-  await choose(page, "Open sample sheet");
+  await choose(page, "Try with an exercise");
+  await expect(page.locator("button.sheet-title")).toContainText(
+    "Problem set 4",
+  );
   await expect(page.locator(".sheet-surface")).toHaveCSS(
     "background-color",
     "rgb(255, 255, 255)",

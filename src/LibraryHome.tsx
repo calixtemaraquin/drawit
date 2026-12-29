@@ -28,6 +28,7 @@ type Props = {
   showSidebar: () => void;
   onHome: () => void;
   onImport: () => void;
+  onSample: () => Promise<void>;
   actionRef: RefObject<((action: LibraryAction) => void) | null>;
   onProject: (id: string) => void;
   manageProject: (id: string) => void;
@@ -85,6 +86,7 @@ const LibraryHome = memo(function LibraryHome({
   showSidebar,
   onHome,
   onImport,
+  onSample,
   actionRef,
   onProject,
   manageProject,
@@ -132,6 +134,9 @@ const LibraryHome = memo(function LibraryHome({
       : [...bookState.library]
           .sort((a, b) => b.updatedAt - a.updatedAt)
           .slice(0, 4);
+  // Until something is written, the way in is an exercise to try.
+  const newcomer =
+    bookState.library.length === 1 && !bookState.library[0].revision;
   const recentsTitle = useId();
   const coverPage = latestEditedSheet(sheets);
   const disabled = pending || bookState.loading;
@@ -278,9 +283,29 @@ const LibraryHome = memo(function LibraryHome({
         <h1 ref={heading} tabIndex={-1}>
           {view === "project" && folder ? folder.name : t("Home")}
         </h1>
+        {newcomer && (
+          <p>
+            {t(
+              "Import an exercise from a PDF, answer it on the same sheet, then export it.",
+            )}
+          </p>
+        )}
         <div className="library-actions">
+          {newcomer && (
+            <button
+              className="library-primary"
+              disabled={disabled}
+              onClick={() => {
+                setPending(true);
+                void onSample().finally(() => setPending(false));
+              }}
+            >
+              <Icon name="pencil" size={18} />
+              {t("Try with an exercise")}
+            </button>
+          )}
           <button
-            className="library-primary"
+            className={newcomer ? undefined : "library-primary"}
             disabled={disabled}
             onClick={() => start("book")}
           >

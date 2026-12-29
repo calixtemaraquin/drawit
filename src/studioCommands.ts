@@ -17,7 +17,6 @@ export function studioCommands(
     | "choosePreset"
     | "clearSelection"
     | "copyObjects"
-    | "createExample"
     | "deletePage"
     | "deletedPages"
     | "duplicate"
@@ -97,7 +96,6 @@ export function studioCommands(
       fit: d.fit,
       "zoom-in": () => d.zoom(1.2),
       "zoom-out": () => d.zoom(1 / 1.2),
-      sample: d.createExample,
     });
     for (const { id, label } of TEMPLATES)
       actions[`template-${id}`] = () => d.addTemplate(id, label);

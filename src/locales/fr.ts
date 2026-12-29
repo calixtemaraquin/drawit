@@ -152,7 +152,7 @@ export const fr: Record<string, string> = {
   "Remove {name} from favorites": "Retirer « {name} » des favoris",
   "Restore {name}": "Restaurer « {name} »",
   Resume: "Reprendre",
-  "Resume drawing": "Reprendre le dessin",
+  "Back to the open book": "Revenir au carnet ouvert",
   Retry: "Réessayer",
   Apply: "Appliquer",
   Arrow: "Flèche",
@@ -298,10 +298,24 @@ export const fr: Record<string, string> = {
   "Drawing tools": "Outils de dessin",
   "Drawit file downloaded. You can reopen it here.":
     "Fichier Drawit téléchargé. Vous pourrez le rouvrir ici.",
-  "Drawit sample sheet": "Feuille d’exemple Drawit",
-  "Notes for a field sketch": "Notes pour un croquis de terrain",
-  "A sample of pencil, text, shapes, and tables.":
-    "Un exemple de crayon, de texte, de formes et de tableau.",
+  "Try with an exercise": "Essayer avec un exercice",
+  "Import an exercise from a PDF, answer it on the same sheet, then export it.":
+    "Importez un exercice depuis un PDF, répondez sur la même feuille, puis exportez-la.",
+  "Start with an exercise": "Commencer par un exercice",
+  "The + button imports it from a PDF or a photo. You can also just write.":
+    "Le bouton + l’importe depuis un PDF ou une photo. Vous pouvez aussi écrire directement.",
+  "📐 Calculus, set 4": "📐 Fonctions, TD 4",
+  "Problem set 4": "TD 4",
+  "Exercise 1 (4 points)": "Exercice 1 (4 points)",
+  "Let f be the function defined by f(x) = x² - 2x - 3.":
+    "Soit f la fonction définie par f(x) = x² - 2x - 3.",
+  "a)  Solve f(x) = 0.": "a)  Résoudre f(x) = 0.",
+  "b)  Find the minimum of f.": "b)  Déterminer le minimum de f.",
+  "c)  Sketch the curve of f on [-2, 4].":
+    "c)  Tracer la courbe de f sur [-2, 4].",
+  or: "ou",
+  "Your turn: answer b) by hand,\nor with an equation from the + button.":
+    "À vous : répondez au b) à la main,\nou avec une équation du bouton +.",
   Ruler: "Règle",
   "Ruler, set square and compass": "Règle, équerre et compas",
   "Search a sheet or a book": "Chercher une feuille ou un carnet",
@@ -326,8 +340,6 @@ export const fr: Record<string, string> = {
   "Study sheet": "Fiche de révision",
   Summary: "Résumé",
   "Templates and links": "Des modèles et des liens",
-  "The + button adds a PDF, a photo, a table, an equation…":
-    "Le bouton + ajoute un PDF, une photo, un tableau, une équation…",
   "The + button reads a statement, or what is selected, with a voice installed on this device.":
     "Le bouton + lit un énoncé, ou ce qui est sélectionné, avec une voix installée sur cet appareil.",
   "The backup to “{folder}” is paused.":
@@ -357,10 +369,6 @@ export const fr: Record<string, string> = {
   "To get your books back, import these files. The copy of a deleted book stays in the folder.":
     "Pour retrouver vos carnets, importez ces fichiers. La copie d’un carnet supprimé reste dans le dossier.",
   Trash: "Corbeille",
-  "Try the tools": "Essayez les outils",
-  "Erase part of a stroke, move a shape,\nor add a note in the margin.":
-    "Effacez un bout de trait, déplacez une forme\nou ajoutez une note dans la marge.",
-  "Add a note here": "Ajoutez une note ici",
   "Show tools": "Afficher les outils",
   "Drawit update": "Mise à jour de Drawit",
   "Drop your files here": "Déposez vos fichiers ici",
@@ -452,7 +460,6 @@ export const fr: Record<string, string> = {
   "Laser pointer": "Pointeur laser",
   Lasso: "Lasso",
   "Last modified": "Dernière modification",
-  "Leaf rubbing": "Empreinte de feuille",
   Left: "Gauche",
   Light: "Clair",
   "Light theme": "Thème clair",
@@ -470,11 +477,9 @@ export const fr: Record<string, string> = {
   "Manage tool presets": "Gérer les préréglages d’outils",
   "Manage {name}": "Gérer « {name} »",
   Mark: "Marque",
-  "Mark the creek crossing": "Marquer le passage du ruisseau",
   "Move sheet down": "Descendre la feuille",
   "Move sheet up": "Monter la feuille",
   "Move {guideLabel}": "Déplacer {guideLabel}",
-  "My drawing": "Mon dessin",
   "My books": "Mes carnets",
   "New book": "Nouveau carnet",
   "New landscape sheet": "Nouvelle feuille paysage",
@@ -508,7 +513,6 @@ export const fr: Record<string, string> = {
   "Open clip source": "Ouvrir la source de l’extrait",
   "Open current project": "Ouvrir le projet actuel",
   "Open project: {name}": "Ouvrir le projet : {name}",
-  "Open sample sheet": "Ouvrir la feuille d’exemple",
   "Open sheet: {name} ({value})": "Ouvrir la feuille : {name} ({value})",
   "Open {name}": "Ouvrir « {name} »",
   "Opening book…": "Ouverture du carnet…",
@@ -565,7 +569,6 @@ export const fr: Record<string, string> = {
   "Recent colors": "Couleurs récentes",
   "Recent commands": "Commandes récentes",
   "Record drawing timing": "Enregistrer le rythme du tracé",
-  "Record temperature": "Noter la température",
   Rectangle: "Rectangle",
   "Rectangle straightened": "Rectangle redressé",
   Redo: "Rétablir",
@@ -600,8 +603,6 @@ export const fr: Record<string, string> = {
   Row: "Ligne",
   "Row {row}, column {column}": "Ligne {row}, colonne {column}",
   Rows: "Lignes",
-  "Sample sheet added to your book.":
-    "Feuille d’exemple ajoutée à votre carnet.",
   "Save name": "Enregistrer le nom",
   "Save note": "Enregistrer la note",
   "Save preset": "Enregistrer le préréglage",
@@ -658,7 +659,6 @@ export const fr: Record<string, string> = {
   Stamp: "Tampon",
   "Stamp preset": "Tampon prédéfini",
   "Stamp text": "Texte du tampon",
-  "Start drawing": "Commencer à dessiner",
   "Start presentation": "Lancer la présentation",
   "Storage unavailable. Download a copy.":
     "Stockage indisponible. Téléchargez une copie.",
@@ -667,7 +667,6 @@ export const fr: Record<string, string> = {
     "Redresse les lignes et les rectangles au crayon quand vous terminez un trait.",
   "Stroke smoothing": "Lissage du trait",
   "Stroke width": "Épaisseur du trait",
-  Subject: "Sujet",
   Table: "Tableau",
   "Table cells updated.": "Cellules du tableau mises à jour.",
   "Table added. Double-click a cell to type.":
@@ -705,13 +704,10 @@ export const fr: Record<string, string> = {
   "Toggle snap to grid": "Activer ou désactiver l’aimantation à la grille",
   "Toggle studio controls": "Afficher ou masquer les commandes de l’atelier",
   "Toggle tool settings": "Afficher ou masquer les réglages de l’outil",
-  Tool: "Outil",
   "Tool preset {value}": "Préréglage d’outil {value}",
   "Tool presets": "Préréglages d’outils",
   "Tool settings": "Réglages de l’outil",
   Top: "Haut",
-  "Trace the edges": "Suivre les contours",
-  "Trail map": "Carte du sentier",
   "Transparent background": "Fond transparent",
   "Type or paste your code": "Tapez ou collez votre code",
   Unassigned: "Non attribué",
@@ -736,7 +732,6 @@ export const fr: Record<string, string> = {
   "Video recording is unavailable in this browser.":
     "L’enregistrement vidéo n’est pas disponible dans ce navigateur.",
   "Video resolution": "Résolution de la vidéo",
-  "Weather log": "Relevé météo",
   Week: "Semaine",
   "Week of {date}": "Semaine du {date}",
   "What’s new": "Quoi de neuf",

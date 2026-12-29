@@ -18,7 +18,6 @@ import { useDrawingCanvas } from "./useDrawingCanvas";
 import { useDrawingTables } from "./useDrawingTables";
 import { useDrawingEquations } from "./useDrawingEquations";
 import { useDrawingFigures } from "./useDrawingFigures";
-import { useDrawingExample } from "./useDrawingExample";
 import { usePdfText } from "./usePdfText";
 import { useDrawingAnnotations } from "./useDrawingAnnotations";
 import type { IText } from "fabric";
@@ -73,7 +72,6 @@ export function useDrawing() {
   const tables = useDrawingTables(drawing);
   const equations = useDrawingEquations(drawing);
   const figures = useDrawingFigures(drawing);
-  const example = useDrawingExample({ ...drawing, ...pages });
   const annotations = useDrawingAnnotations(drawing);
   const links = useDrawingLinks({ ...drawing, place: annotations.place });
   const annotationRef = useRef(annotations);
@@ -132,7 +130,6 @@ export function useDrawing() {
     ...tables,
     ...equations,
     ...figures,
-    ...example,
     canvasEl: session.canvasEl,
     stageEl: session.stageEl,
     operation: session.operation,

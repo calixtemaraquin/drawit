@@ -131,9 +131,11 @@ export const StudioCanvas = memo(function StudioCanvas({
         />
         {empty && !uiHidden && (
           <div className="empty-canvas">
-            <h2>{t("Start drawing")}</h2>
+            <h2>{t("Start with an exercise")}</h2>
             <p>
-              {t("The + button adds a PDF, a photo, a table, an equation…")}
+              {t(
+                "The + button imports it from a PDF or a photo. You can also just write.",
+              )}
             </p>
             <ul aria-label={t("Drawing shortcuts")}>
               {hints.map((id) => (

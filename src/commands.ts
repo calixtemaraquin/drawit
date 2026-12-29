@@ -104,7 +104,7 @@ const commandDefinitions: Definition[] = [
   { id: "dark", label: t("Dark theme") },
   { id: "system", label: t("Follow system theme") },
   { id: "library", label: t("Home") },
-  { id: "resume", label: t("Resume drawing") },
+  { id: "resume", label: t("Back to the open book") },
   { id: "project", label: t("Open current project") },
   { id: "new-project", label: t("New project") },
   { id: "new-book", label: t("New book") },
@@ -210,7 +210,7 @@ const commandDefinitions: Definition[] = [
   { id: "set-square", label: t("Set square") },
   { id: "compass", label: t("Compass") },
   { id: "read-aloud", label: t("Read aloud or stop") },
-  { id: "sample", label: t("Open sample sheet") },
+  { id: "sample", label: t("Try with an exercise") },
   ...Array.from({ length: 9 }, (_, index) => ({
     id: `preset-${index + 1}`,
     label: t("Tool preset {value}", { value: index + 1 }),

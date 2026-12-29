@@ -37,7 +37,7 @@ test("starts at 50 percent or more on a phone and preserves the sizes of existin
     /background-position: 8px \d/,
   );
   // Keyboard shortcuts are no help on a phone.
-  await expect(page.getByText("Start drawing")).toBeVisible();
+  await expect(page.getByText("Start with an exercise")).toBeVisible();
   await expect(page.getByLabel("Drawing shortcuts")).toBeHidden();
   const newSheet = async () => {
     await button(page, "Show sidebar").click();
