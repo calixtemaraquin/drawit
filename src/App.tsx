@@ -414,6 +414,18 @@ export default function App() {
           : t("Added {total} files.", { total: files.length }),
       );
   }
+  const openSample = useStudioAction(async () => {
+    try {
+      const { sampleBook } = await import("./sampleBook");
+      if (!(await d.importProject(await sampleBook()))) return;
+      setScreen("book");
+      d.fit();
+    } catch {
+      d.notify(
+        t("Part of Drawit did not load. Reload the page, then try again."),
+      );
+    }
+  });
   const toggleFullscreen = useStudioAction(async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -530,6 +542,7 @@ export default function App() {
       library: screen !== "home" && (() => showLibrary()),
       resume: screen !== "book" && !d.loading && (() => openBook(d.projectId)),
       import: !d.loading && openImport,
+      sample: !d.loading && openSample,
       "new-project":
         !d.loading &&
         screen === "home" &&
@@ -1003,6 +1016,7 @@ export default function App() {
               onHome={goHome}
               actionRef={libraryAction}
               onImport={openImport}
+              onSample={openSample}
               manageProject={manageProject}
               onProject={enterProject}
               onOpenBook={openBook}

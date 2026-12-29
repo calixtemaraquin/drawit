@@ -8,6 +8,8 @@ The bar on the left lists your books; the open book lists its sheets. Choose **N
 
 Six tools sit at the bottom. The dot next to them shows the ink in use and opens its settings. The **+** button has everything else.
 
+The first time, **Try with an exercise** on the home page opens an exercise that is already started. The command palette (**Ctrl+K**) has it too.
+
 Use **Import a file** on the home page, or **PDF, exercise or image** in the **+** menu, to open a PDF, an image, or a saved `.drawit.json` book. You can choose or drop several files at once: images join the open sheet, each PDF adds sheets, and Drawit names any file it could not add. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one.
 
 ## Write maths and choose paper

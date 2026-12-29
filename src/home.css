@@ -358,7 +358,7 @@
   .library-content h1 {
     font-size: 28px;
   }
-  /* The main action on its row, the two others side by side below it. */
+  /* The main action on its row, the others side by side below it. */
   .library-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -367,7 +367,7 @@
     min-height: 44px;
     padding-inline: 8px;
   }
-  .library-actions .library-primary {
+  .library-actions :is(.library-primary, :last-child:nth-child(even)) {
     grid-column: 1 / -1;
   }
   .book-shelf {
