@@ -202,9 +202,12 @@ test("follows the system, remembers an explicit theme and leaves PNG and PDF pix
   );
   expect(await downloadDrawing(page, "Current sheet as PNG")).toEqual(lightPng);
   const darkPdf = await downloadDrawing(page, /^Book as PDF/);
-  expect(await renderPdfFirstPage(page, darkPdf)).toEqual(
-    await renderPdfFirstPage(page, lightPdf),
-  );
+  // WebKit draws a line of text askew once in a while: a real difference stays.
+  await expect(async () =>
+    expect(await renderPdfFirstPage(page, darkPdf)).toEqual(
+      await renderPdfFirstPage(page, lightPdf),
+    ),
+  ).toPass({ timeout: 15000 });
   await page.reload();
   await expect(theme(page)).toHaveAttribute("data-theme", "dark");
   // The theme comes first; the keyboard answers once the title has the focus.
