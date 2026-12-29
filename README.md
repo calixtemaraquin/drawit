@@ -6,7 +6,10 @@ I started it because Paint was not practical enough for my exercises.
 
 **[Try Drawit in your browser](https://calixtemaraquin.github.io/drawit/)**
 
-![A calculus exercise imported from a PDF, answered with two equations and a curve](docs/ui/readme.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/ui/readme.png" />
+  <img src="docs/ui/readme.gif" alt="Importing a calculus exercise from a PDF, then answering it with an equation, a curve and a highlighter" />
+</picture>
 
 ## What it does
 
