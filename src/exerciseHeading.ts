@@ -23,13 +23,15 @@ export const NUMBERED_RANK = 3;
 export const KEYWORD =
   /^\s*([A-Za-zÀ-ÖØ-öø-ÿ]+\.?)\s*(?:n\s*[°o]\s*\.?\s*)?(\d{1,3}|[IVXLC]{1,6}|[A-Z])(?=$|[\s.:)\-–—/,])/;
 export const NUMBERED = /^\s*(\d{1,2})(?:[.)]\s*|\s+)(?=[A-Za-zÀ-ÖØ-öø-ÿ«"'(])/;
+// A line of a list, whatever follows its number: "2. 3x + 1 = 0", but not "2.5".
+export const LISTED = /^\s*(\d{1,2})\s?[.)](?!\d)/;
 
 // How wide a block the heading opens, the widest first.
 export function headingRank(text: string) {
   const keyword = text.match(KEYWORD)?.[1].toLowerCase();
   return (
     (keyword ? KEYWORD_RANKS[keyword] : undefined) ??
-    (NUMBERED.test(text) ? NUMBERED_RANK : undefined)
+    (NUMBERED.test(text) || LISTED.test(text) ? NUMBERED_RANK : undefined)
   );
 }
 

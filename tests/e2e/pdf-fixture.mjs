@@ -96,3 +96,22 @@ export async function exerciseFixture() {
     text(page, `Course 1 | Page ${index + 1}`, 30, 8);
   return pdf.save();
 }
+
+// Homework as most teachers type it: bold numbers, plain statements.
+export async function numberedFixture() {
+  const pdf = await PDFDocument.create();
+  const regular = await pdf.embedFont(StandardFonts.TimesRoman);
+  const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  const page = pdf.addPage([595, 842]);
+  page.drawText("Homework 3", { x: 56, y: 780, size: 12, font: regular });
+  [
+    "Solve the equation and check the result.",
+    "3x + 2 = 8",
+    "Sketch the curve on [-2, 4].",
+  ].forEach((statement, index) => {
+    const y = 700 - index * 180;
+    page.drawText(`${index + 1}.`, { x: 56, y, size: 12, font: bold });
+    page.drawText(statement, { x: 70, y, size: 12, font: regular });
+  });
+  return pdf.save();
+}

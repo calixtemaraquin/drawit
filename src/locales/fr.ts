@@ -80,6 +80,7 @@ export const fr: Record<string, string> = {
     "Tous vos carnets sont dans « {folder} ». Dernière copie : {time}",
   "Everything can be found": "Tout se retrouve",
   Examples: "Exemples",
+  Exercise: "Exercice",
   "Exercise sheet": "Feuille de TD",
   "Exercise {number}": "Exercice {number}",
   "Exercises to tick off": "Les exercices à cocher",
@@ -487,6 +488,7 @@ export const fr: Record<string, string> = {
   "Next slide": "Diapositive suivante",
   "No books yet": "Aucun carnet pour l’instant",
   "No matching commands.": "Aucune commande ne correspond.",
+  "No exercise found.": "Aucun exercice trouvé.",
   "No page selected": "Aucune page sélectionnée",
   "No readable book in the library":
     "Aucun carnet lisible dans la bibliothèque",
@@ -611,6 +613,7 @@ export const fr: Record<string, string> = {
   "Searching…": "Recherche…",
   Select: "Sélection",
   "Select all": "Tout sélectionner",
+  "Select an area": "Sélectionner une zone",
   "Select at least one visible object to export.":
     "Sélectionnez au moins un objet visible à exporter.",
   "Select entire page": "Sélectionner toute la page",

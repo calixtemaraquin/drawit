@@ -179,6 +179,99 @@ test("documents without headings and words that start like keywords give nothing
   assert.deepEqual(detectExercises([page()]), []);
 });
 
+test("a plain list 1, 2, 3 is found when nothing looks like a heading", () => {
+  const pages = [
+    page(
+      line("Homework 3", 60),
+      line("1. Solve the equation and check the result.", 100),
+      body(115),
+      line("2) 3x + 2 = 8", 200, { x: 52 }),
+      // Its own list is further right, and a listing is not a list.
+      line("1. a first hint", 220, { x: 90 }),
+      line("2. a second hint", 235, { x: 90 }),
+      line("3. a third hint", 250, { x: 90 }),
+      line("3. return x", 270, { family: "monospace", font: "mono" }),
+      line("3.", 300, { width: 8 }),
+      body(330),
+    ),
+    page(line("4. Sketch the curve.", 100), body(115)),
+  ];
+  assert.deepEqual(summary(detectExercises(pages)), [
+    {
+      title: "1. Solve the equation and check the result.",
+      level: 0,
+      parts: [[1, 95, 195]],
+    },
+    { title: "2) 3x + 2 = 8", level: 0, parts: [[1, 195, 295]] },
+    {
+      title: "3.",
+      level: 0,
+      parts: [[1, 295, 800]],
+    },
+    { title: "4. Sketch the curve.", level: 0, parts: [[2, 95, 800]] },
+  ]);
+});
+
+test("a list that starts at the top of each page is not a running header", () => {
+  const footer = (number) => line(`${number}.`, 780, { width: 8 });
+  assert.deepEqual(
+    detectExercises([
+      page(line("1. Solve:", 40), body(60), footer(1)),
+      page(line("2. Solve:", 40), body(60), footer(2)),
+      page(line("3. Solve:", 40), body(60), footer(3)),
+    ]).map(({ title, parts }) => [title, parts.map((part) => part.pageNumber)]),
+    [
+      ["1. Solve:", [1]],
+      ["2. Solve:", [2]],
+      ["3. Solve:", [3]],
+    ],
+  );
+});
+
+test("a plain list takes over when only some of its lines stand out", () => {
+  // A formula in its own font makes a line look like a heading.
+  const formula = { font: "math" };
+  assert.deepEqual(
+    detectExercises([
+      page(
+        line("1. Compute the limit of the sequence.", 100),
+        line("2. f(x) = x + 1", 200, formula),
+        line("3. g(x) = x + 2", 300, formula),
+        line("4. Compare both functions.", 400),
+        body(500),
+      ),
+    ]).length,
+    4,
+  );
+});
+
+test("a short list, decimals and a list under real headings stay content", () => {
+  const list = (y) => [1, 2, 3].map((n) => line(`${n}. Prove it.`, y + n * 20));
+  assert.deepEqual(
+    detectExercises([
+      page(
+        line("1. First remark", 100),
+        line("2. Second remark", 120),
+        line("1.5 m of rope", 200),
+        line("2.5 m of rope", 220),
+        line("3.5 m of rope", 240),
+      ),
+    ]),
+    [],
+  );
+  assert.deepEqual(
+    detectExercises([
+      page(
+        line("Exercise 1", 100),
+        ...list(110),
+        line("Exercise 2", 300),
+        ...list(310),
+      ),
+    ]).map(({ title }) => title),
+    ["Exercise 1", "Exercise 2"],
+  );
+});
+
 test("a line takes the font that covers most of its characters", () => {
   const run = (text, font, fontFamily = "sans-serif") => ({
     run: { text, font, fontFamily },

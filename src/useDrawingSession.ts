@@ -18,6 +18,8 @@ type Toast = {
   returnSheetId?: string;
   deletedBookId?: string;
   share?: () => void;
+  // The PDF just imported had no exercise: offers to select one by hand.
+  selectExercise?: boolean;
 };
 export type Commit = (addHistory?: boolean, replay?: -1 | 1) => void;
 export type DrawingSession = ReturnType<typeof useDrawingSession>;
@@ -68,6 +70,7 @@ export function useDrawingSession() {
       returnSheetId?: string,
       deletedBookId?: string,
       share?: () => void,
+      selectExercise?: boolean,
     ) =>
       setToast({
         message,
@@ -75,6 +78,7 @@ export function useDrawingSession() {
         returnSheetId,
         deletedBookId,
         share,
+        selectExercise,
       }),
     [],
   );
@@ -85,9 +89,11 @@ export function useDrawingSession() {
       // The file is lost with the notice: leave time to come back to it.
       toast.share
         ? 30_000
-        : toast.returnSheetId || toast.deletedBookId
-          ? 6000
-          : 3500,
+        : toast.selectExercise
+          ? 12_000
+          : toast.returnSheetId || toast.deletedBookId
+            ? 6000
+            : 3500,
     );
     return () => clearTimeout(timer);
   }, [toast]);

@@ -28,7 +28,7 @@ export function PdfImportDialog({
   close,
 }: {
   pdf: OpenedPdf;
-  importPages: (pageNumbers: number[]) => void;
+  importPages: (pageNumbers: number[], noExercise: boolean) => void;
   importExercises: (exercises: Exercise[], layout: ExerciseLayout) => void;
   close: () => void;
 }) {
@@ -102,6 +102,7 @@ export function PdfImportDialog({
         });
     }
   }
+  const noExercise = !searching && !exercises.length;
   const tabs = [
     ["exercises", "Exercises", exercises.length],
     ["pages", "Pages", pdf.pageCount],
@@ -118,7 +119,11 @@ export function PdfImportDialog({
         {plural(pdf.pageCount, "{count} page", "{count} pages")}
         {/* On the same line, so nothing moves when the search ends. */}
         <span className="pdf-import-searching" role="status">
-          {searching ? ` · ${searching}` : ""}
+          {searching
+            ? ` · ${searching}`
+            : noExercise && !scanned
+              ? ` · ${t("No exercise found.")}`
+              : ""}
         </span>
       </p>
       {scanned && !exercises.length && OCR_AVAILABLE && (
@@ -179,7 +184,11 @@ export function PdfImportDialog({
             close={close}
           />
         ) : (
-          <PagesPanel pdf={pdf} importPages={importPages} close={close} />
+          <PagesPanel
+            pdf={pdf}
+            importPages={(pages) => importPages(pages, noExercise)}
+            close={close}
+          />
         )}
       </div>
     </CommandDialog>

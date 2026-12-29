@@ -46,7 +46,11 @@ When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question
 - **Answer beside** adds a landscape sheet with the statement on the left.
 - **This sheet** inserts the statement as an image on the current sheet.
 
-Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages while the picker is open. For a scanned PDF without text, **Read the text (OCR)** recognizes the first 20 pages on this device and then lists their exercises. Text recognition is not available in the single-file `Drawit.html`.
+Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages while the picker is open. Without any heading, Drawit looks for a list `1.`, `2.`, `3.` whose numbers share the same left edge.
+
+When it finds no exercise, Drawit says so and imports the pages. Choose **Select an area** in that message, then drag a rectangle around the exercise: it goes on a sheet of its own.
+
+For a scanned PDF without text, **Read the text (OCR)** recognizes the first 20 pages on this device and then lists their exercises. It reads printed French and English, not handwriting. Text recognition is not available in the single-file `Drawit.html`.
 
 The home page shows your books. To sort them, choose **New project**: projects appear in the bar on the left once you have two. Selecting a project with one book opens that book directly.
 

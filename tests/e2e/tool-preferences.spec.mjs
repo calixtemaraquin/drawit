@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PDFDocument, rgb } from "pdf-lib";
-import { openDrawing, resume } from "./drawing.mjs";
+import { confirmPdfPages, openDrawing, resume } from "./drawing.mjs";
 
 test.use({ deviceScaleFactor: 2 });
 
@@ -61,6 +61,7 @@ test("eyedropper samples the rendered PDF at Retina scale and remembers the colo
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdf.save()),
   });
+  await confirmPdfPages(page);
   await expect(
     page.getByRole("button", { name: "Sheets 2 / 2" }),
   ).toBeVisible();
