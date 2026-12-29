@@ -46,22 +46,52 @@ const places = async (page) =>
     Math.round(top),
   ]);
 
-for (const [size, viewport] of [
+// The controls that cannot be brought on the screen.
+const lost = (page) =>
+  page.evaluate(() => {
+    const dialog = document.querySelector("dialog[open]") ?? document;
+    const out = ({ left, top, right, bottom }) =>
+      left < -1 ||
+      top < -1 ||
+      right > innerWidth + 1 ||
+      bottom > innerHeight + 1;
+    return [...dialog.querySelectorAll("button, input, select, textarea")]
+      .filter((node) => !node.closest("[inert], .sheet-objects, .toast"))
+      .filter((node) => node.checkVisibility({ visibilityProperty: true }))
+      .filter((node) => {
+        if (!out(node.getBoundingClientRect())) return false;
+        node.scrollIntoView({ block: "nearest", inline: "nearest" });
+        return out(node.getBoundingClientRect());
+      })
+      .map((node) => node.ariaLabel || node.textContent || node.type);
+  });
+
+for (const [size, viewport, scale] of [
   ["a desk", { width: 1280, height: 800 }],
   ["a phone", { width: 390, height: 700 }],
+  ["a phone with a larger interface", { width: 390, height: 700 }, "1.5"],
 ])
   test(`menus and dialogs meet automated WCAG 2.2 AA checks on ${size}`, async ({
     page,
   }) => {
     test.setTimeout(60000);
+    const check = async () => {
+      await audit(page);
+      expect(await lost(page)).toEqual([]);
+    };
     await page.setViewportSize(viewport);
+    if (scale)
+      await page.addInitScript(
+        (value) => localStorage.setItem("drawit.size", value),
+        scale,
+      );
     await openDrawing(page);
     await importPages(page);
-    await audit(page);
+    await check();
     await button(page, "Show tool settings").click();
-    await audit(page);
+    await check();
     await button(page, "More options").click();
-    await audit(page);
+    await check();
     await page.keyboard.press("Escape");
     for (const [command, title] of [
       ["Insert equation", "Equation"],
@@ -74,12 +104,12 @@ for (const [size, viewport] of [
       await run(page, command);
       const dialog = page.getByRole("dialog", { name: title, exact: true });
       await expect(dialog).toBeVisible();
-      await audit(page);
+      await check();
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
     }
     await insert(page, "Ruler");
-    await audit(page);
+    await check();
   });
 
 test("Tab goes through the sheet to the tools, and closes the menu it leaves", async ({

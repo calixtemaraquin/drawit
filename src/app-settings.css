@@ -50,7 +50,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100 * var(--vw) - 32px);
   padding: 8px 8px 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);

@@ -86,6 +86,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - **Search**, one window for everything: commands, books, sheets and the words written in every book. A found sheet shows the words around the match, then its book and its name in grey.
 - **Tool settings**: a card on the right, and the sheet narrows to make room for it.
 - **Left-handed mode**: the sidebar moves to the right and the tool settings to the left. Nothing else moves.
+- **Interface size**: 100, 125 or 150 %, in the settings. The interface grows with CSS `zoom`; the sheet and what lies on it do not. Every width given here is one of the interface: at 150 %, a screen of 1050px is laid out like one of 700px.
 - **Phone** (up to 700px): the dock fills the width with 44px targets, the page count and zoom float above it, and the settings become a low card between the two.
 
 ## Components
@@ -110,6 +111,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - Give every action a keyboard path and a touch path, without precise dragging: a drag always has its equivalent in clicks (WCAG 2.2).
 - Say in words what the canvas shows: an object with a new meaning gets its line in the list of the sheet (`src/sheetObjects.ts`), which only shows while the keyboard is in it.
 - Give every target at least 24px, and what lies between two targets counts: `tests/e2e/accessibility.spec.mjs` checks the menus and the dialogs.
+- Measure the screen in pixels of the interface, whatever its size: in the styles, `var(--vw)`, `var(--dvh)` and `:where([data-under~="700"])` instead of `vw`, `dvh` and a width media query; in the code, `boxOf`, `pointerOf` and `interfaceSize` (`src/mobileLayout.ts`).
 - Respect `prefers-reduced-motion` for every movement.
 
 ### Don't

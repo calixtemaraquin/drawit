@@ -451,6 +451,7 @@ export const fr: Record<string, string> = {
   "Insert table": "Insérer un tableau",
   "Inserting…": "Insertion…",
   "Interface theme": "Thème de l’interface",
+  "Interface size": "Taille de l’interface",
   "Invalid Drawit file": "Fichier Drawit non valide",
   "Invalid embedded image": "Image intégrée non valide",
   "Keyboard shortcuts": "Raccourcis clavier",

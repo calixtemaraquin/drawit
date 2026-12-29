@@ -14,6 +14,7 @@ import { inkBounds } from "./exerciseDetection";
 import { exerciseName } from "./exerciseHeading";
 import { exercisesInSource } from "./pdfExercises";
 import "./pdf-clip.css";
+import { boxOf, pointerOf } from "./mobileLayout";
 import { t } from "./i18n";
 
 type InsertClip = (
@@ -144,10 +145,11 @@ function ClipPreview({
     ready && region && region.width > 0 && region.height > 0 && !inserting;
 
   function position(event: PointerEvent<HTMLDivElement>) {
-    const bounds = event.currentTarget.getBoundingClientRect();
+    const bounds = boxOf(event.currentTarget);
+    const { x, y } = pointerOf(event);
     return {
-      x: clamp((event.clientX - bounds.x) / bounds.width),
-      y: clamp((event.clientY - bounds.y) / bounds.height),
+      x: clamp((x - bounds.x) / bounds.width),
+      y: clamp((y - bounds.y) / bounds.height),
     };
   }
 

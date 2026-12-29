@@ -1,5 +1,5 @@
 .command-dialog.pdf-import-dialog {
-  width: min(860px, calc(100vw - 28px));
+  width: min(860px, calc(100 * var(--vw) - 28px));
 }
 .pdf-import-dialog form {
   display: grid;
@@ -34,7 +34,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   gap: 12px;
-  max-height: min(52dvh, 520px);
+  max-height: min(52 * var(--dvh), 520px);
   margin: 0;
   padding: 10px;
   overflow: auto;
@@ -117,7 +117,7 @@
 .pdf-import-dialog .pdf-import-error {
   color: var(--danger);
 }
-@media (max-width: 520px) {
+:where([data-under~="520"]) {
   .pdf-import-range {
     flex-wrap: wrap;
   }
@@ -172,7 +172,7 @@
   /* The row keeps the picker's height, so a tall exercise preview scales down. */
   grid-template-rows: minmax(0, 1fr);
   gap: 12px;
-  height: min(46dvh, 440px);
+  height: min(46 * var(--dvh), 440px);
   min-height: 240px;
 }
 .exercise-list {
@@ -294,11 +294,11 @@
   color: var(--muted);
   font-size: 12px;
 }
-@media (max-width: 640px) {
+:where([data-under~="640"]) {
   .exercise-picker {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) 160px;
-    height: min(52dvh, 480px);
+    height: min(52 * var(--dvh), 480px);
   }
   .exercise-layouts {
     grid-template-columns: minmax(0, 1fr);

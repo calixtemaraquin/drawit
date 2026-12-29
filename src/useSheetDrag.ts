@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { boxOf, pointerOf } from "./mobileLayout";
 import { dropIndex, SHEET_ROW_HEIGHT } from "./sheetOrder";
 import type { DrawingPage } from "./project";
 
@@ -24,10 +25,7 @@ export function useSheetDrag(
       0,
       Math.min(
         pages.length,
-        Math.round(
-          (node.scrollTop + y - node.getBoundingClientRect().top) /
-            SHEET_ROW_HEIGHT,
-        ),
+        Math.round((node.scrollTop + y - boxOf(node).top) / SHEET_ROW_HEIGHT),
       ),
     );
   }
@@ -36,7 +34,7 @@ export function useSheetDrag(
     const node = list.current;
     const drag = gesture.current;
     if (!node || !drag?.moved) return;
-    const { top, bottom } = node.getBoundingClientRect();
+    const { top, bottom } = boxOf(node);
     const distance =
       Math.min(0, drag.y - top - 26) + Math.max(0, drag.y - bottom + 26);
     if (distance)
@@ -52,8 +50,8 @@ export function useSheetDrag(
     gesture.current = {
       id,
       pointer: event.pointerId,
-      start: event.clientY,
-      y: event.clientY,
+      start: pointerOf(event).y,
+      y: pointerOf(event).y,
       moved: false,
     };
     event.preventDefault();
@@ -62,7 +60,7 @@ export function useSheetDrag(
   function update(event: PointerEvent) {
     const drag = gesture.current;
     if (!drag || drag.pointer !== event.pointerId) return;
-    drag.y = event.clientY;
+    drag.y = pointerOf(event).y;
     if (drag.moved || Math.abs(drag.y - drag.start) < 4) return;
     drag.moved = true;
     setDragged(drag.id);
@@ -77,10 +75,11 @@ export function useSheetDrag(
     setSlot(undefined);
     setDragged(undefined);
     if (!commit || !drag.moved || !list.current) return;
-    const rect = list.current.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right) return;
+    const rect = boxOf(list.current);
+    const { x, y } = pointerOf(event);
+    if (x < rect.left || x > rect.right) return;
     const from = pages.findIndex((page) => page.id === drag.id);
-    if (from >= 0) move(drag.id, dropIndex(from, targetSlot(event.clientY)));
+    if (from >= 0) move(drag.id, dropIndex(from, targetSlot(y)));
   }
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);

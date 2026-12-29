@@ -9,6 +9,12 @@ import {
 } from "./storageStatus";
 import type { Theme, useAppearance } from "./useAppearance";
 import type { BackupControls } from "./useBackup";
+import {
+  canResize,
+  setInterfaceSize,
+  SIZES,
+  useInterfaceSize,
+} from "./mobileLayout";
 import { languageSetting, t, type LanguageSetting } from "./i18n";
 
 export function SettingsDialog({
@@ -31,6 +37,7 @@ export function SettingsDialog({
   news: () => void;
   changeLanguage: (setting: LanguageSetting) => void;
 }) {
+  const size = useInterfaceSize();
   const [storage, setStorage] =
     useState<Awaited<ReturnType<typeof storageStatus>>>();
   const [requesting, setRequesting] = useState(false);
@@ -76,6 +83,21 @@ export function SettingsDialog({
           <option value="dark">{t("Dark")}</option>
         </select>
       </label>
+      {canResize() && (
+        <label className="theme-choice">
+          {t("Interface size")}
+          <select
+            value={size}
+            onChange={(event) => setInterfaceSize(Number(event.target.value))}
+          >
+            {SIZES.map((value) => (
+              <option key={value} value={value}>
+                {value * 100} %
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="theme-choice">
         {t("Language")}
         <select

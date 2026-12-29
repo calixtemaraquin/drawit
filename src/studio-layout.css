@@ -28,7 +28,7 @@
 }
 .cell-editor-scroll {
   overflow: auto;
-  max-height: 52dvh;
+  max-height: calc(52 * var(--dvh));
   padding: 2px 2px 12px;
 }
 .cell-editor-grid {
@@ -194,18 +194,18 @@
   border-right: 0;
   border-left: 1px solid var(--line);
 }
-@media (max-width: 900px) {
-  [data-hand="left"] .sidebar {
+:where([data-under~="900"]) {
+  &[data-hand="left"] .sidebar {
     left: auto;
     right: 0;
   }
 }
-@media (min-width: 701px) {
-  [data-hand="left"] .tool-settings {
+:where(:root:not([data-under~="700"])) {
+  &[data-hand="left"] .tool-settings {
     left: 16px;
     right: auto;
   }
-  [data-hand="left"] .app:not(.settings-collapsed) .workspace {
+  &[data-hand="left"] .app:not(.settings-collapsed) .workspace {
     left: 264px;
     right: 16px;
   }

@@ -1,5 +1,5 @@
 .command-dialog.equation-dialog {
-  width: min(640px, calc(100vw - 28px));
+  width: min(640px, calc(100 * var(--vw) - 28px));
 }
 .equation-dialog form {
   display: grid;
@@ -54,7 +54,7 @@
   display: grid;
   place-items: center;
   min-height: 104px;
-  max-height: 34dvh;
+  max-height: calc(34 * var(--dvh));
   padding: 16px;
   overflow: auto;
   background: #fff;
@@ -66,7 +66,7 @@
 .equation-preview img {
   max-width: 100%;
   height: auto;
-  max-height: 30dvh;
+  max-height: calc(30 * var(--dvh));
 }
 .equation-dialog [role="status"] {
   margin: 0;
@@ -110,4 +110,12 @@
   margin: 0;
   padding: 0;
   accent-color: var(--accent);
+}
+:where([data-under~="320"]) {
+  .equation-dialog form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .equation-sizes {
+    flex-wrap: wrap;
+  }
 }

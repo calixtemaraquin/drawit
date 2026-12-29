@@ -73,8 +73,8 @@ input::placeholder {
   color: var(--muted);
 }
 .command-dialog {
-  width: min(580px, calc(100vw - 28px));
-  max-height: calc(100dvh - 30px);
+  width: min(580px, calc(100 * var(--vw) - 28px));
+  max-height: calc(100 * var(--dvh) - 30px);
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-float);
@@ -115,7 +115,7 @@ h2 {
   color: var(--danger);
 }
 .command-results {
-  max-height: min(410px, 58dvh);
+  max-height: min(410px, 58 * var(--dvh));
   overflow: auto;
   margin: 8px 0 0;
   padding: 1px;
@@ -166,11 +166,12 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 13px;
 }
 .shortcut-settings {
-  max-height: min(440px, 49dvh);
+  max-height: min(440px, 49 * var(--dvh));
   overflow: auto;
   margin: 8px 0 12px;
   padding: 4px;

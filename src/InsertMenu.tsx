@@ -1,5 +1,6 @@
 import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./icons";
+import { interfaceSize } from "./mobileLayout";
 import { t } from "./i18n";
 import "./insert-menu.css";
 
@@ -58,11 +59,15 @@ export function InsertMenu({
   useLayoutEffect(() => {
     const node = panel.current;
     if (!node) return;
-    const { width, height } = node.getBoundingClientRect();
-    const { x, y } = above ?? at;
+    const { offsetWidth: width, offsetHeight: height } = node;
+    const size = interfaceSize();
+    const { x, y } = above ?? { x: at.x / size, y: at.y / size };
     setPosition({
-      x: Math.max(8, Math.min(x, innerWidth - width - 8)),
-      y: above || y + height + 8 > innerHeight ? Math.max(8, y - height) : y,
+      x: Math.max(8, Math.min(x, innerWidth / size - width - 8)),
+      y:
+        above || y + height + 8 > innerHeight / size
+          ? Math.max(8, y - height)
+          : y,
     });
   }, [above, at]);
 

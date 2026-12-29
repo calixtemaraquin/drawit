@@ -1,5 +1,5 @@
 .command-dialog.code-dialog {
-  width: min(720px, calc(100vw - 28px));
+  width: min(720px, calc(100 * var(--vw) - 28px));
 }
 .code-dialog form {
   display: grid;
@@ -30,7 +30,7 @@
 /* The preview is paper in both themes, as the listing will be on the sheet. */
 .code-dialog pre {
   min-height: 72px;
-  max-height: 28dvh;
+  max-height: calc(28 * var(--dvh));
   overflow: auto;
   border-color: var(--line);
   background: #f6f6f8;

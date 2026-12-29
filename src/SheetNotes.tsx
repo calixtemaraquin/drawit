@@ -8,6 +8,7 @@ import {
 import { sheetNotes } from "./annotations";
 import { useState } from "react";
 import { IconButton, type StudioDrawing } from "./studioControls";
+import { interfaceSize } from "./mobileLayout";
 import { t } from "./i18n";
 
 export function SheetNotes() {
@@ -63,8 +64,9 @@ export function NoteEditor({
   const annotations = useStudioAnnotations();
   const viewport = useStudioView();
   const [text, setText] = useState(note.text);
-  const x = viewport.view.x + note.point.x * viewport.view.zoom + 18;
-  const y = viewport.view.y + note.point.y * viewport.view.zoom + 28;
+  const { x: left, y: top, zoom } = viewport.view;
+  const x = (left + note.point.x * zoom) / interfaceSize() + 18;
+  const y = (top + note.point.y * zoom) / interfaceSize() + 28;
   return (
     <form
       className="sheet-note-editor"

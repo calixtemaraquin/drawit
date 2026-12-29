@@ -42,6 +42,7 @@ import { usePwa } from "./usePwa";
 import { useSidebar } from "./useSidebar";
 import { canSpeak, useSpeech } from "./useSpeech";
 import { usePdfSearch } from "./usePdfSearch";
+import { boxOf } from "./mobileLayout";
 import { saveLanguageSetting, t, timeAgo } from "./i18n";
 import { OCR_AVAILABLE } from "./ocrSupport";
 import { onDemand } from "./onDemand";
@@ -519,7 +520,7 @@ export default function App() {
 
   const openInsert = useStudioAction((typing: boolean, from?: HTMLElement) => {
     if (!d.canReload()) return;
-    const button = from?.getBoundingClientRect();
+    const button = from && boxOf(from);
     const rect = d.stageEl.current?.getBoundingClientRect();
     if (!rect) return;
     setMenu(null);
