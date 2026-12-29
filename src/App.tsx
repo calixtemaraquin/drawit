@@ -43,6 +43,7 @@ import { useSidebar } from "./useSidebar";
 import { canSpeak, useSpeech } from "./useSpeech";
 import { usePdfSearch } from "./usePdfSearch";
 import { saveLanguageSetting, t, timeAgo } from "./i18n";
+import { OCR_AVAILABLE } from "./ocrSupport";
 import { onDemand } from "./onDemand";
 
 const AlignmentDialog = onDemand(() =>
@@ -103,7 +104,13 @@ export default function App() {
   const speech = useSpeech(d);
   const keys = useBindings();
   const [commandDialog, setCommandDialog] = useState<
-    "palette" | "shortcuts" | "alignment" | "settings" | "clip" | "news"
+    | "palette"
+    | "shortcuts"
+    | "alignment"
+    | "settings"
+    | "clip"
+    | "select-exercise"
+    | "news"
   >();
   const [menu, setMenu] = useState<StudioMenu>(null);
   // One at a time, and never over an open menu.
@@ -344,8 +351,13 @@ export default function App() {
   async function importPdf(file: File) {
     const pdf = await d.openPdfFile(file);
     if (!pdf) return false;
-    if (pdf.pageCount === 1 && !pdf.exercises?.length)
-      return d.importPdfPages(pdf, [1]);
+    // A scan opens the picker, which offers to read it.
+    if (
+      pdf.pageCount === 1 &&
+      !pdf.exercises?.length &&
+      !(pdf.scanned && OCR_AVAILABLE)
+    )
+      return d.importPdfPages(pdf, [1], true);
     setPendingPdf(pdf);
     return new Promise<boolean>((resolve) => (pdfChoice.current = resolve));
   }
@@ -1038,6 +1050,16 @@ export default function App() {
             {d.toast.share && (
               <button onClick={d.toast.share}>{t("Share")}</button>
             )}
+            {d.toast.selectExercise && (
+              <button
+                onClick={() => {
+                  if (d.canReload()) setCommandDialog("select-exercise");
+                }}
+                disabled={d.loading}
+              >
+                {t("Select an area")}
+              </button>
+            )}
             {returnSheet && (
               <button
                 onClick={() => void d.switchPage(returnSheet.id)}
@@ -1168,10 +1190,10 @@ export default function App() {
           {pendingPdf && (
             <PdfImportDialog
               pdf={pendingPdf}
-              importPages={(pageNumbers) => {
+              importPages={(pageNumbers, noExercise) => {
                 setPendingPdf(null);
                 void d
-                  .importPdfPages(pendingPdf, pageNumbers)
+                  .importPdfPages(pendingPdf, pageNumbers, noExercise)
                   .then(pdfChoice.current);
               }}
               importExercises={(exercises, layout) => {
@@ -1239,11 +1261,17 @@ export default function App() {
               close={() => setEquation(null)}
             />
           )}
-          {commandDialog === "clip" && (
+          {(commandDialog === "clip" ||
+            commandDialog === "select-exercise") && (
             <PdfClipDialog
               pages={d.pages}
               activePage={d.activePage}
-              insert={d.importImage}
+              insert={
+                commandDialog === "clip"
+                  ? d.importImage
+                  : (_file, { sheetId, region }) =>
+                      d.importPdfArea(sheetId, region)
+              }
               openImport={openImport}
               close={closeCommandDialog}
             />

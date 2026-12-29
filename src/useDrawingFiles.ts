@@ -1,4 +1,4 @@
-import type { PdfClipSource } from "./pdfClip";
+import type { ClipRegion, PdfClipSource } from "./pdfClip";
 import { useCallback, useRef, useState } from "react";
 import { ActiveSelection, FabricImage, type IText } from "fabric";
 import { createPdf, openPdf, pdfSheets, type OpenedPdf } from "./documents";
@@ -8,20 +8,11 @@ import {
   type ImageOptions,
 } from "./imageExport";
 import type { ImageFormat } from "./exportGeometry";
-import {
-  blankPage,
-  normalizeProject,
-  portableProject,
-  UNTITLED_BOOK,
-  type DrawingPage,
-} from "./project";
+import { normalizeProject, portableProject, UNTITLED_BOOK } from "./project";
 import type { Exercise } from "./exerciseDetection";
-import { exerciseName } from "./exerciseHeading";
-import {
-  exercisePlacement,
-  exerciseSheetName,
-  type ExerciseLayout,
-} from "./exerciseLayout";
+import { pdfSourceBytes } from "./pdfReader";
+import { exercisePlacement, type ExerciseLayout } from "./exerciseLayout";
+import { exerciseSheet, exerciseStatements } from "./exerciseSheets";
 import { fileTitle } from "./backup";
 import { createStoredProject } from "./storage";
 import type { DrawingSession } from "./useDrawingSession";
@@ -114,7 +105,7 @@ export function useDrawingFiles({
       const page = pagesRef.current.find((p) => p.id === activeRef.current);
       if (!page) return;
       const target = selection ? selectedSheet(c, page) : page;
-      const name = nameRef.current || t("My drawing");
+      const name = nameRef.current || UNTITLED_BOOK;
       pendingImageExports.current++;
       try {
         const blob = await exportSheetImage(
@@ -223,7 +214,7 @@ export function useDrawingFiles({
     [busy, configure, notify, setLoading, setOperation],
   );
   const importPdfPages = useCallback(
-    async (pdf: OpenedPdf, pageNumbers: number[]) => {
+    async (pdf: OpenedPdf, pageNumbers: number[], noExercise = false) => {
       if (busy.current) {
         void pdf.destroy();
         return false;
@@ -248,14 +239,18 @@ export function useDrawingFiles({
         busy.current = false;
         const opened = await switchPage(imported[0].id);
         const count = imported.length;
+        const added = plural(
+          count,
+          "Added {count} PDF sheet.",
+          "Added {count} PDF sheets.",
+        );
         notify(
-          plural(
-            count,
-            "Added {count} PDF sheet.",
-            "Added {count} PDF sheets.",
-          ),
+          noExercise ? `${added} ${t("No exercise found.")}` : added,
           undefined,
           opened ? returnSheetId : undefined,
+          undefined,
+          undefined,
+          noExercise && opened,
         );
         return true;
       } catch (error) {
@@ -302,39 +297,20 @@ export function useDrawingFiles({
       configure();
       const count = exercises.length;
       try {
-        const { renderExercise } = await import("./pdfExercises");
-        const images: { source: string; width: number; height: number }[] = [];
-        for (const [index, exercise] of exercises.entries()) {
+        const statements = await exerciseStatements(pdf, exercises, (index) =>
           setOperation(
             t("Cropping exercise · {value} / {count}", {
               value: index + 1,
               count: count,
             }),
-          );
-          const image = await renderExercise(pdf.document, exercise);
-          images.push({
-            source: image.canvas.toDataURL("image/png"),
-            width: image.width,
-            height: image.height,
-          });
-          image.canvas.width = image.canvas.height = 0;
-        }
-        const objects = await Promise.all(
-          images.map(async (image, index) => {
-            const object = await FabricImage.fromURL(image.source);
-            object.set({
-              label: exercises[index].title,
-              statement: exercises[index].text,
-            });
-            return { object, size: image };
-          }),
+          ),
         );
 
         if (layout === "current") {
           const c = canvas.current;
           if (!c) return false;
           const center = c.getVpCenter();
-          const placed = objects.map(({ object, size }) => {
+          const placed = statements.map(({ object, size }) => {
             const { scale } = exercisePlacement("current", size, c);
             object.scale((scale * size.width) / object.width);
             return object;
@@ -367,23 +343,14 @@ export function useDrawingFiles({
           return true;
         }
 
-        const sheets: DrawingPage[] = objects.map(({ object, size }) => {
-          const sheet = blankPage(
+        const sheets = statements.map((statement) =>
+          exerciseSheet(
+            statement,
+            layout,
             nextPageNumber.current++,
-            layout === "below" ? "portrait" : "landscape",
-          );
-          const { left, top, scale } = exercisePlacement(layout, size, sheet);
-          object.set({ left, top, id: crypto.randomUUID() });
-          object.scale((scale * size.width) / object.width);
-          return {
-            ...sheet,
-            name: exerciseSheetName(
-              pdf.file.name,
-              exerciseName(object.label ?? ""),
-            ),
-            json: { objects: [object.toObject()] },
-          };
-        });
+            pdf.file.name,
+          ),
+        );
         pagesRef.current = [...pagesRef.current, ...sheets];
         setPages(pagesRef.current);
         persist();
@@ -432,6 +399,25 @@ export function useDrawingFiles({
       switchPage,
     ],
   );
+  // An exercise selected by hand goes on its own sheet, like the found ones.
+  const importPdfArea = useCallback(
+    async (sheetId: string, region: ClipRegion) => {
+      const source = pagesRef.current.find(
+        ({ id }) => id === sheetId,
+      )?.document;
+      if (!source?.original) return false;
+      const bytes = pdfSourceBytes(source.original.src);
+      const pdf = await openPdfFile(new File([bytes], source.filename));
+      if (!pdf) return false;
+      const parts = [{ pageNumber: source.pageNumber, region }];
+      return importPdfExercises(
+        pdf,
+        [{ id: "area", title: t("Exercise"), level: 0, parts, text: "" }],
+        "below",
+      );
+    },
+    [importPdfExercises, openPdfFile, pagesRef],
+  );
   const exportProject = useCallback(
     (share = false) => {
       if (busy.current) return;
@@ -440,7 +426,7 @@ export function useDrawingFiles({
         new Blob([JSON.stringify(portableProject(projectData()), null, 2)], {
           type: "application/json",
         }),
-        `${nameRef.current || t("My drawing")}.drawit.json`,
+        `${nameRef.current || UNTITLED_BOOK}.drawit.json`,
         t("Drawit file downloaded. You can reopen it here."),
         share,
       );
@@ -571,6 +557,7 @@ export function useDrawingFiles({
     openPdfFile,
     importPdfPages,
     importPdfExercises,
+    importPdfArea,
     exportProject,
     importProject,
     importImage,

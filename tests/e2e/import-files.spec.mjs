@@ -7,7 +7,9 @@ const PNG =
 
 async function pdf(pages) {
   const document = await PDFDocument.create();
-  for (let index = 0; index < pages; index++) document.addPage([300, 400]);
+  // A page without text would pass for a scan.
+  for (let index = 0; index < pages; index++)
+    document.addPage([300, 400]).drawText("Notes", { x: 40, y: 340 });
   return Buffer.from(await document.save()).toString("base64");
 }
 

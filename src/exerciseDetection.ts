@@ -1,6 +1,7 @@
 import {
   KEYWORD,
   KEYWORD_RANKS,
+  LISTED,
   NUMBERED,
   NUMBERED_RANK,
 } from "./exerciseHeading";
@@ -70,6 +71,7 @@ const PAGE_NUMBER =
   /^(?:page\s*)?#+(?:\s*(?:\/|sur|of|de)\s*#+)?$|^[-–]\s*#+\s*[-–]$/;
 const TOP_ZONE = 0.13;
 const BOTTOM_ZONE = 0.1;
+const MONOSPACE = /mono|courier/i;
 
 const normalized = (text: string) =>
   text.toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " ").trim();
@@ -96,9 +98,9 @@ function furniture(pages: ExercisePage[]) {
         : undefined;
   // Page numbers change from page to page, so digits are ignored, except in
   // exercise headings: "Exercice 1" and "Exercice 3" at the top of two pages
-  // are headings, not a running header.
+  // are headings, not a running header. So are "1. Solve:" and "4. Solve:".
   const repeated = (text: string) =>
-    KEYWORD.test(text.trim())
+    KEYWORD.test(text.trim()) || /\S/.test(text.split(LISTED)[2] ?? "")
       ? text.toLowerCase().replace(/\s+/g, " ").trim()
       : normalized(text);
   const seen = new Map<string, Set<number>>();
@@ -200,7 +202,7 @@ export function detectExercises(pages: ExercisePage[]): Exercise[] {
     if (line.height >= bodySize * 1.03 && otherFont) return 2;
     if (
       otherFont &&
-      !/mono|courier/i.test(line.family ?? "") &&
+      !MONOSPACE.test(line.family ?? "") &&
       line.x <= left + width * 0.06 &&
       line.text.trim().length <= 90
     )
@@ -265,6 +267,36 @@ export function detectExercises(pages: ExercisePage[]): Exercise[] {
     const next = collect(tier);
     if (numberedCount(next) >= 2) headings = next;
   }
+
+  // Plain homework, "1. … 2. … 3. …" in the body font: the numbers follow each
+  // other and share a left edge. The leftmost list holds the ones inside it.
+  const lists: Heading[][] = [];
+  for (const { page, line } of ordered) {
+    const number = Number(line.text.match(LISTED)?.[1]);
+    if (
+      !number ||
+      Math.abs(Math.sin(line.angle ?? 0)) > 0.01 ||
+      MONOSPACE.test(line.family ?? "")
+    )
+      continue;
+    const heading = { page, line, rank: NUMBERED_RANK };
+    const list = lists
+      .filter(([first]) => Math.abs(first.line.x - line.x) <= width * 0.02)
+      .at(-1);
+    if (number === 1) lists.push([heading]);
+    else if (list?.length === number - 1) list.push(heading);
+  }
+  const long = lists.filter((list) => list.length >= 3);
+  const edge = Math.min(...long.map(([first]) => first.line.x));
+  const listed = long
+    .filter(([first]) => first.line.x - edge <= width * 0.02)
+    .flat();
+  // Real headings keep the first place, unless they are only some of its lines.
+  if (
+    listed.length > headings.length &&
+    headings.every(({ line }) => listed.some((item) => item.line === line))
+  )
+    headings = listed;
 
   // A heading repeated at the top of a page ("Problème 1 - Suite") continues
   // the open block instead of starting a new one.

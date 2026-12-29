@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { downloadDrawing, openDrawing } from "./drawing.mjs";
-import { exerciseFixture } from "./pdf-fixture.mjs";
+import { exerciseFixture, numberedFixture } from "./pdf-fixture.mjs";
 
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
@@ -169,4 +169,28 @@ test("the pages tab still imports whole pages, and clip suggests their exercises
   expect(region.y + region.height).toBeLessThan(0.25);
   expect(region.x).toBeGreaterThan(0.05);
   expect(region.width).toBeLessThan(0.8);
+});
+
+test("finds the exercises of a homework that only numbers them", async ({
+  page,
+}) => {
+  await openDrawing(page);
+  await page.getByTestId("import-file").setInputFiles({
+    name: "homework.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await numberedFixture()),
+  });
+  const dialog = page.getByRole("dialog", { name: "Import from PDF" });
+  await expect(dialog.locator(".exercise-title")).toHaveText([
+    "1. Solve the equation and check the result.",
+    "2. 3x + 2 = 8",
+    "3. Sketch the curve on [-2, 4].",
+  ]);
+  await exercise(dialog, "2. 3x + 2 = 8").click();
+  await button(dialog, "Import 1 exercise").click();
+  await expect(page.locator("button.sheet-title")).toContainText(
+    "homework · 2. 3x + 2 = 8",
+  );
+  await page.getByRole("tab", { name: "Contents" }).click();
+  await expect(page.locator(".outline .side-row")).toHaveCount(1);
 });

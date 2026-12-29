@@ -153,6 +153,14 @@
   line-height: 1.6;
   width: max-content;
 }
+/* Two actions go below the message where they do not fit beside it. */
+.toast:has(button + button) {
+  flex-wrap: wrap;
+}
+.toast:has(button + button) > span {
+  flex: 1;
+  min-width: min(190px, 100% - 29px);
+}
 .toast > svg {
   color: var(--control-line);
   flex-shrink: 0;
