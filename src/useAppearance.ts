@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 export type Theme = "light" | "dark" | "system";
 export const themeKey = "drawit.theme";
 const handKey = "drawit.hand";
+const spacingKey = "drawit.spacing";
 
 export function localRead(key: string) {
   try {
@@ -45,5 +46,12 @@ export function useAppearance() {
     localWrite(handKey, hand);
   }, [leftHanded]);
 
-  return { theme, setTheme, leftHanded, setLeftHanded };
+  const [spaced, setSpaced] = useState(() => localRead(spacingKey) === "wide");
+  useLayoutEffect(() => {
+    const spacing = spaced ? "wide" : "normal";
+    document.documentElement.dataset.spacing = spacing;
+    localWrite(spacingKey, spacing);
+  }, [spaced]);
+
+  return { theme, setTheme, leftHanded, setLeftHanded, spaced, setSpaced };
 }

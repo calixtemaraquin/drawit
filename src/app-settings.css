@@ -59,3 +59,63 @@
   box-shadow: 0 5px 20px #0002;
   font-size: 13px;
 }
+
+/* The spacing of WCAG 1.4.12, over any other rule. What is on the sheet keeps
+   its own: its text would no longer be where it was written. */
+:root[data-spacing="wide"]
+  body
+  :not(
+    .sheet-surface,
+    .sheet-surface > :not(.empty-canvas),
+    .sheet-surface > :not(.empty-canvas) *,
+    .geometry,
+    .geometry *
+  ) {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+:root[data-spacing="wide"] :is(.sheet-surface, .geometry) {
+  line-height: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+:root[data-spacing="wide"] p + p {
+  margin-top: 2em;
+}
+/* What no longer fits on its line goes to the next one. */
+:root[data-spacing="wide"] {
+  .toast,
+  .equation-sizes,
+  .shortcut-list dd {
+    flex-wrap: wrap;
+  }
+  .toast > span {
+    flex: 1 1 auto;
+    max-width: calc(100% - 29px);
+  }
+  .toast button {
+    max-width: 100%;
+  }
+  .equation-dialog form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shortcut-list dt {
+    flex: 1 1 0;
+    min-width: 40%;
+  }
+  .shortcut-list dd {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
+  .shortcut-list dt,
+  .dialog-heading h2 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  /* The names come before a sheet that is saved, as on a phone. */
+  &[data-under~="1100"] .save-status.saved > span:last-child {
+    width: 1px;
+    opacity: 0;
+  }
+}
