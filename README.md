@@ -1,8 +1,24 @@
 # Drawit
 
-Drawit is a local drawing and PDF annotation app. Your browser saves each book on this device. **Settings → Backup folder** keeps a copy of every book in a folder of your choice; **Export → Editable Drawit book** moves one book to another browser.
+Drawit is a free app for working through exercises. Import one from a PDF, answer it on the same sheet, then export the result. It works offline, in the browser or on the desktop, without an account.
 
-## Run locally
+I started it because Paint was not practical enough for my exercises.
+
+**[Try Drawit in your browser](https://calixtemaraquin.github.io/drawit/)**
+
+![A calculus exercise imported from a PDF, answered with two equations and a curve](docs/ui/readme.png)
+
+## What it does
+
+- **Import one exercise.** Drawit finds the exercises in a PDF and puts the one you choose on a sheet, with room for your answer. It can also read scanned pages in French.
+- **Write maths.** Add LaTeX equations, function curves, solids, tables and code. Equations, curves and solids stay sharp in PDF exports.
+- **Draw.** Use a pencil, a highlighter, shapes, a ruler, a set square and a compass, on plain, lined, squared or graph paper.
+- **Find your work.** Search the words of every book, PDF pages included. A deleted book stays in the trash for 30 days.
+- **Keep it private.** Your books stay on your device. In Chrome, Edge and the desktop app, Drawit can also copy them to a folder you choose.
+
+The interface is in English and French. The [guide](docs/GUIDE.md) explains every tool.
+
+## Run it locally
 
 Use Node.js 20.19+ or 22.12+.
 
@@ -11,95 +27,29 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. For a release build, run `npm run build`. Serve `dist/` over HTTPS or localhost to install the offline web app. To use a single file, open `dist/Drawit.html` directly.
+Open the address printed by Vite. `npm run build` writes the web app to `dist/`, along with `dist/Drawit.html`, a single file you can open directly. To install the web app offline, serve `dist/` over HTTPS or localhost.
 
 ## Desktop app (preview)
 
-`npm run app` builds Drawit and opens it in its own window. `npm run app:build` packages it for the current system in `release/` (an AppImage and a `.deb` on Linux). The desktop app keeps its own library, separate from the browser's: export an editable book to move it from one to the other. `npm run test:desktop` checks that a restart keeps the library.
-
-Each package gives Drawit a shortcut:
-
-- **Windows**: `Drawit Setup.exe` adds Drawit to the Start menu and the desktop.
-- **macOS**: open the `.dmg` and drag Drawit into Applications.
-- **Debian, Ubuntu**: `sudo apt install ./drawit_<version>_amd64.deb` adds Drawit to the applications menu.
-- **Other Linux**: make the AppImage executable and move it to `~/Applications`, then add a launcher in `~/.local/share/applications/drawit.desktop` with `Exec=` pointing to it, `Icon=drawit` and `StartupWMClass=drawit`. AppImageLauncher or Gear Lever do this for you.
-- **Browser**: once Drawit is served over HTTPS, Chrome and Edge offer **Install Drawit**; on a phone or tablet, use **Add to Home Screen**.
-
-The **App** workflow on GitHub builds the Linux, Windows and macOS packages on a `v*` tag or on demand.
-
-## Work with a book
-
-The bar on the left lists your books; the open book lists its sheets. Choose **New sheet** there to add one, and point at a sheet to rename, duplicate, delete or reorder it. Press the name of the book or of the sheet at the top to rename it; a book can also take an emoji.
-
-Six tools sit at the bottom. The dot next to them shows the ink in use and opens its settings. The **+** button has everything else.
-
-Use **Import a file** on the home page, or **PDF, exercise or image** in the **+** menu, to open a PDF, an image, or a saved `.drawit.json` book. You can choose or drop several files at once: images join the open sheet, each PDF adds sheets, and Drawit names any file it could not add. A PDF with several pages opens a page picker: type a range such as `3-5, 8`, or click pages (Shift-click selects a run). You can import up to 30 pages at a time from a PDF of any length under 50 MB. Each page becomes a sheet, and Drawit opens the first one.
-
-## Write maths and choose paper
-
-Press **/** on a sheet to open the **+** menu at the pointer: a file, a table, an equation, a curve, a solid, code, a clip from a PDF, a link, a note, a checkbox, a hidden answer, a stamp, a signature, a ruler, a new sheet from a template, or a paper. Type to filter, then press Enter.
-
-The templates are an exercise sheet, course notes, a study sheet and a week. Their lines are locked, so they stay in place while you write.
-
-A bar appears next to what is selected: color, duplicate, forward, backward, align, lock, delete. Several objects align together, and a single one aligns with the sheet. A locked object no longer moves, changes or erases; select it and choose **Unlock**.
-
-**Hide an answer** covers a part of the sheet. With the Select tool, a tap shows the answer and another hides it again. **Hide all answers** and **Show all answers**, in the same menu, act on the whole sheet. Exports show the sheet as it is, hidden answers included.
-
-Type **@** in a text to link to another sheet of the book or to another book. Select the text to open its links from the bar.
-
-**Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.
-
-**Shift+T** inserts a table. Point to a cell and press **C**, or double-click it with the Select tool to type on the sheet. Text wraps and shrinks to fit the cell. **Enter** saves, **Shift+Enter** adds a line, **Escape** cancels, and **Tab** or **Shift+Tab** saves and moves between cells.
-
-**Solid or surface** (in the **/** menu or the command palette) draws a cube, rectangular box, square pyramid, triangular prism, tetrahedron, cylinder, cone or sphere with its hidden edges dashed, in cavalier perspective or in a free view you turn by dragging. Polyhedra can name their vertices (ABCDEFGH for a cube). It also draws surfaces such as `z = sin(x) * cos(y)`. Double-click a figure to change it; figures stay vector paths in PDF exports.
-
-**Function curve** (same menus) draws `y = f(x)` with graduated axes, for example `x^2`, `1/x` or `sin(x)`. Choose the bounds of both axes; the line breaks at asymptotes and where the function is undefined.
-
-**Code** inserts a listing with colors, for Python, C and C++, Java, JavaScript and TypeScript, OCaml, SQL, shell, HTML, French pseudocode or plain text, up to 6000 characters. Double-click it to change it. It stays text in PDF exports, in Courier.
-
-**Ruler**, **Set square** and **Compass**, in the **+** menu, lie on the sheet without being part of it. A pencil or highlighter stroke that starts by their edge follows it. Drag an instrument to move it and use its round handle to turn it, or to open the compass; the arrow keys do the same, faster with **Shift**. The ruler and the set square turn around their red dot. You can also type the angle, the length or the radius, then choose **Draw**. The long side of a sheet stands for the 29.7 cm of an A4 page, like the papers.
-
-**Read aloud**, in the same menu, reads what is selected. With nothing selected, it reads the statement of the sheet, an imported exercise or a PDF page, or else its texts from top to bottom, without the hidden answers. Drawit only uses the voices installed on the device, in French or in English, because the others send the text to a server.
-
-Each free sheet can use plain, lined, squared (5 mm), Seyès, graph (mm) or dotted paper. Choose it from the **+** menu or in the command palette. Paper appears in previews and every export.
-
-## Import one exercise
-
-When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question 3` or numbered titles like `2. Entiers signés`, the picker opens on **Exercises**. Choose one or more exercises, then where to place each one:
-
-- **Answer below** adds a portrait sheet with the statement at the top.
-- **Answer beside** adds a landscape sheet with the statement on the left.
-- **This sheet** inserts the statement as an image on the current sheet.
-
-Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages while the picker is open. For a scanned PDF without text, **Read the text (OCR)** recognizes the first 20 pages on this device and then lists their exercises. Text recognition is not available in the single-file `Drawit.html`.
-
-The home page shows your books. To sort them, choose **New project**: projects appear in the bar on the left once you have two. Selecting a project with one book opens that book directly.
-
-Drawit is in French when your browser prefers French, and in English otherwise. Change it in **Settings → Language**.
-
-Open the command palette with **Ctrl+K** (⌘K on Mac) to find tools, books, sheets, or exports. Before you type, it lists your other books, latest first, then the commands you ran last: **Ctrl+K** then **Enter** returns to the previous book. It also finds the words of every book: texts, notes, tables, equations, imported exercises and PDF pages, with or without their accents. A result opens its sheet at the right place. Press **?** for the current shortcuts. **Settings** controls the language, theme, left-handed mode, drawing timing, keyboard shortcuts, and local storage permission. Clearing browser data deletes the local library, including books in persistent storage.
-
-**Settings → Backup folder** protects against that, in Chrome, Edge and the desktop app. Drawit writes one `.drawit.json` file per book, a few seconds after each change, and says when it cannot. A renamed book renames its file, a deleted book leaves its copy, and a file Drawit did not make is never replaced. To get the books back, import the files, all at once if you like. Projects, favorites and the trash are not part of the copies. Chrome may ask for access to the folder again after a restart; choose **Allow on every visit** to be asked only once. A folder synced by a cloud service also gives you a copy elsewhere.
-
-On a phone, a tablet or a computer that can share files, the **Export** menu offers **Download** or **Share**. A file the device refuses to share is downloaded instead.
-
-The star of a book keeps it at the top of the sidebar. A deleted book stays in the **Trash** for 30 days. In a book with a PDF, imported exercises or typed titles such as `Exercise 1`, the **Contents** tab of the sidebar lists the exercises, opens each one and counts those that are done. An exercise is done when every checkbox under its title is ticked. Its circle in the list ticks them, or adds a ticked box next to the title.
-
-Use **X** for checkboxes, **D** for stamps, **N** for notes, **Shift+S** for signatures, and **F** for solids and surfaces. The **…** menu has the zoom, the grid, alignment, the size of new sheets and the presentation. **G** toggles the grid, **+** and **−** zoom, and **Shift+←** / **Shift+→** adjust the eraser size.
-
-Use `/clip` in the command palette to insert a region from a PDF sheet in the current book. Drawit renders the region again from the original PDF, so small text stays sharp. Select the clip and choose **Open clip source** to return to that region.
+`npm run app` builds Drawit and opens it in its own window. `npm run app:build` packages it for your system in `release/`. The **App** workflow on GitHub builds the Linux, Windows and macOS packages on a `v*` tag or on demand.
 
 ## Check a change
 
 ```sh
 npm test
-npx tsc -b
 npm run lint
 npm run format:check
 npm run build
 node scripts/check-bundle.mjs
 npx playwright install chromium firefox webkit
 npm run test:e2e
+npm run test:desktop
 ```
 
-See the [design notes and interface comparisons](docs/CONCEPTION.md).
+## How it is built
+
+Drawit is written in TypeScript with React. Fabric.js handles the drawing, PDF.js reads PDFs, pdf-lib writes them, MathJax renders equations, tesseract.js reads scans and Electron runs the desktop app. The [design notes](docs/CONCEPTION.md) explain the main choices.
+
+## License
+
+Drawit is under the [MIT license](LICENSE). Each build lists the licenses of its libraries in `licenses.md`, and `Drawit.html` carries the same list at its end. The French text recognition data comes from [tessdata](https://github.com/naptha/tessdata).
