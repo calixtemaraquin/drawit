@@ -4,7 +4,7 @@ Drawit is a free app for working through exercises. Import one from a PDF, answe
 
 I started it because Paint was not practical enough for my exercises.
 
-**[Try Drawit in your browser](https://calixtemaraquin.github.io/drawit/)**
+**[Try Drawit in your browser](https://calixtemaraquin.github.io/drawit/)** · [Download for Windows, macOS or Linux](https://github.com/calixtemaraquin/drawit/releases/latest)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/ui/readme.png" />
@@ -13,13 +13,25 @@ I started it because Paint was not practical enough for my exercises.
 
 ## What it does
 
-- **Import one exercise.** Drawit finds the exercises in a PDF and puts the one you choose on a sheet, with room for your answer. It can also read scanned pages in French.
+- **Import one exercise.** Drawit finds the exercises in a PDF, by their titles or their numbers, and puts the one you choose on a sheet, with room for your answer. It can also read printed scans, in French and in English.
 - **Write maths.** Add LaTeX equations, function curves, solids, tables and code. Equations, curves and solids stay sharp in PDF exports.
 - **Draw.** Use a pencil, a highlighter, shapes, a ruler, a set square and a compass, on plain, lined, squared or graph paper.
 - **Find your work.** Search the words of every book, PDF pages included. A deleted book stays in the trash for 30 days.
 - **Keep it private.** Your books stay on your device. In Chrome, Edge and the desktop app, Drawit can also copy them to a folder you choose.
 
 The interface is in English and French. The [guide](docs/GUIDE.md) explains every tool.
+
+## Install it
+
+The browser version needs no installation. Once the page has loaded, it works offline, and Chrome and Edge can add it to your apps with **Install Drawit**.
+
+There is also a desktop app, still a preview. The [latest release](https://github.com/calixtemaraquin/drawit/releases/latest) has a package for each system:
+
+- **Windows**: the `.exe` file. If Windows shows a blue warning, choose **More info**, then **Run anyway**.
+- **macOS**, on a Mac with an Apple chip: the `.dmg` file. The first time, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+- **Linux**: the `.deb` file for Debian and Ubuntu, the `.AppImage` file for the others.
+
+Windows and macOS show these warnings because the packages do not carry a paid certificate. The [guide](docs/GUIDE.md#install-drawit) has the details.
 
 ## Run it locally
 
@@ -32,9 +44,7 @@ npm run dev
 
 Open the address printed by Vite. `npm run build` writes the web app to `dist/`, along with `dist/Drawit.html`, a single file you can open directly. To install the web app offline, serve `dist/` over HTTPS or localhost.
 
-## Desktop app (preview)
-
-`npm run app` builds Drawit and opens it in its own window. `npm run app:build` packages it for your system in `release/`. The **App** workflow on GitHub builds the Linux, Windows and macOS packages on a `v*` tag or on demand.
+`npm run app` builds the desktop app and opens it in its own window. `npm run app:build` packages it for your system in `release/`. The **App** workflow on GitHub builds the Linux, Windows and macOS packages on a `v*` tag or on demand.
 
 ## Check a change
 

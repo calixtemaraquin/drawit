@@ -12,7 +12,7 @@ export const OCR_MAX_PAGES = 20;
 
 const absolute = (url: string) => new URL(url, document.baseURI).href;
 
-// The French model reads Latin text well enough for English headings too.
+// The French model reads printed English as well: checked on tilted, noisy pages.
 const LANGUAGE = "fra";
 const languagePath = () =>
   absolute(
