@@ -57,6 +57,75 @@
 .sheet-note-editor {
   z-index: 6;
 }
+.sheet-objects {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  width: min(320px, 100% - 20px);
+  max-height: 60%;
+  padding: 6px;
+  overflow: auto;
+  border-radius: var(--radius-float);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  /* What it selects comes to the middle of the sheet, below the list. */
+  .sheet-objects {
+    max-height: 38%;
+  }
+}
+/* Only heard, until the keyboard comes to it. */
+.sheet-objects:not(:focus-within),
+.sheet-objects-page {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.sheet-objects-page {
+  position: absolute;
+}
+.sheet-objects > p {
+  margin: 0;
+  padding: 4px 8px 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sheet-objects ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet-objects button {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: transparent;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.sheet-objects button > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.sheet-objects button:hover {
+  background: var(--hover);
+}
+.sheet-objects button[aria-pressed="true"] {
+  background: var(--surface-selected);
+}
 .sheet-note-editor textarea {
   display: block;
   margin-top: 6px;

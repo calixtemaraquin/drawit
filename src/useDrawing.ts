@@ -20,7 +20,7 @@ import { useDrawingEquations } from "./useDrawingEquations";
 import { useDrawingFigures } from "./useDrawingFigures";
 import { usePdfText } from "./usePdfText";
 import { useDrawingAnnotations } from "./useDrawingAnnotations";
-import type { IText } from "fabric";
+import { ActiveSelection, type IText } from "fabric";
 import { useDrawingAlignment } from "./useDrawingAlignment";
 import { t } from "./i18n";
 
@@ -194,15 +194,27 @@ export function useDrawing() {
     objects: tools.objects,
     remove: tools.remove,
     selectObject: tools.selectObject,
-    // Selects an object found by its id and brings it to the middle.
-    showObject: (id: string) => {
-      const object = session.canvas.current
-        ?.getObjects()
-        .find((item) => item.id === id);
-      if (!object) return;
-      const { x, y } = object.getCenterPoint();
+    // Selects objects found by their ids and brings them to the middle. Added
+    // to a selection, those that were already in it leave it.
+    showObjects: (ids: string[], add = false) => {
+      const c = session.canvas.current;
+      if (!c || session.busy.current) return;
+      const before = add ? c.getActiveObjects() : [];
+      // Out of the selection, objects are placed on the sheet again.
+      c.discardActiveObject();
+      const found = c
+        .getObjects()
+        .filter((item) => ids.includes(item.id!) !== before.includes(item));
+      // Locked objects are only selected one by one.
+      const several = found.filter((item) => !item.locked);
+      const target =
+        found.length > 1 && several.length > 1
+          ? new ActiveSelection(several, { canvas: c })
+          : (several[0] ?? found[0]);
+      if (!target) return tools.syncSelection();
+      const { x, y } = target.getCenterPoint();
       view.centerOn(x, y);
-      tools.selectObject(object);
+      tools.selectObject(target);
     },
     toggleVisibility: tools.toggleVisibility,
     reorder: tools.reorder,

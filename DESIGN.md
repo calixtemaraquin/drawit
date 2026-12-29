@@ -108,6 +108,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - Keep an empty sheet under twenty visible controls, rows of books and sheets aside: `tests/e2e/layout.spec.mjs` counts them.
 - Check WCAG 2.2 AA in both themes: `npm run test:e2e` runs axe-core.
 - Give every action a keyboard path and a touch path, without precise dragging: a drag always has its equivalent in clicks (WCAG 2.2).
+- Say in words what the canvas shows: an object with a new meaning gets its line in the list of the sheet (`src/sheetObjects.ts`), which only shows while the keyboard is in it.
 - Give every target at least 24px, and what lies between two targets counts: `tests/e2e/accessibility.spec.mjs` checks the menus and the dialogs.
 - Respect `prefers-reduced-motion` for every movement.
 

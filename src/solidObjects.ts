@@ -13,6 +13,19 @@ import {
 
 export type FigureShape = SolidKind | "surface" | "curve";
 
+export const SHAPES: [FigureShape, string][] = [
+  ["cube", t("Cube")],
+  ["box", t("Rectangular box")],
+  ["pyramid", t("Square pyramid")],
+  ["prism", t("Triangular prism")],
+  ["tetrahedron", t("Tetrahedron")],
+  ["cylinder", t("Cylinder")],
+  ["cone", t("Cone")],
+  ["sphere", t("Sphere")],
+  ["surface", t("Surface z = f(x, y)")],
+  ["curve", t("Curve y = f(x)")],
+];
+
 // Everything needed to draw a figure again, stored on the inserted object.
 export type FigureSettings = {
   shape: FigureShape;

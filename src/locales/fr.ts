@@ -919,4 +919,18 @@ export const fr: Record<string, string> = {
   "Add a guide": "Ajouter un repère",
   "vertical guide at {value} px": "repère vertical à {value} px",
   "horizontal guide at {value} px": "repère horizontal à {value} px",
+  "Objects on this sheet": "Objets de la feuille",
+  "Show the objects of the sheet": "Afficher les objets de la feuille",
+  "Arrow keys to browse, Enter to select, Tab to act on it.":
+    "Flèches pour parcourir, Entrée pour sélectionner, Tab pour agir dessus.",
+  Image: "Image",
+  "Drawn by hand": "Tracé à la main",
+  "{count} strokes": "{count} traits",
+  covered: "cachée",
+  shown: "visible",
+  ticked: "cochée",
+  "not ticked": "non cochée",
+  "behind a hidden answer": "derrière une réponse cachée",
+  locked: "verrouillé",
+  empty: "vide",
 };

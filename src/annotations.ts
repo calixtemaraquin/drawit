@@ -12,6 +12,7 @@ import {
   type Coordinate,
   type LineOptions,
 } from "./annotationGeometry";
+import type { PdfPageText } from "./pdfPageText";
 import { t } from "./i18n";
 
 export type AnnotationKind =
@@ -160,6 +161,47 @@ export function tapPart(object?: FabricObject) {
     (object.annotationKind === "check" || object.annotationKind === "mask")
     ? object.item(1)
     : undefined;
+}
+
+function sheetCovers(objects: FabricObject[]) {
+  const covers = sheetMasks(objects).filter((mask) => tapPart(mask)?.visible);
+  // Fabric leaves what enters a group with the corners it had on the sheet.
+  for (const cover of covers) cover.setCoords();
+  return covers;
+}
+
+// Tells whether an object is, even in part, behind an answer still hidden.
+export function behindCover(objects: FabricObject[]) {
+  const covers = sheetCovers(objects);
+  return (object: FabricObject) =>
+    covers.some(
+      (cover) => cover !== object && cover.intersectsWithObject(object),
+    );
+}
+
+// The text of a PDF page, without the lines struck by an answer still hidden.
+export function shownPageText(
+  { lines, scaleX, scaleY }: Pick<PdfPageText, "lines" | "scaleX" | "scaleY">,
+  objects: FabricObject[],
+) {
+  const covers = sheetCovers(objects).map((mask) => mask.getBoundingRect());
+  return lines
+    .filter(({ x, y, width, height, angle }) => {
+      const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+      const from = { x: x - (sin * height) / 2, y: y + (cos * height) / 2 };
+      const xs = [from.x, from.x + cos * width].map((value) => value * scaleX);
+      const ys = [from.y, from.y + sin * width].map((value) => value * scaleY);
+      return !covers.some(
+        (cover) =>
+          Math.min(...xs) < cover.left + cover.width &&
+          Math.max(...xs) > cover.left &&
+          Math.min(...ys) < cover.top + cover.height &&
+          Math.max(...ys) > cover.top,
+      );
+    })
+    .map(({ text }) => text)
+    .join(" ")
+    .trim();
 }
 
 export function showTapPart(object: FabricObject, visible: boolean) {

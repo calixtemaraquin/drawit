@@ -129,6 +129,7 @@ const [Selection, useStudioSelection] = domain("Selection", (d) =>
   pick(
     d,
     "objects",
+    "showObjects",
     "selected",
     "selectionBox",
     "align",
