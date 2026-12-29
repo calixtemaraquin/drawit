@@ -66,10 +66,19 @@ const lost = (page) =>
       .map((node) => node.ariaLabel || node.textContent || node.type);
   });
 
-for (const [size, viewport, scale] of [
+for (const [size, viewport, settings] of [
   ["a desk", { width: 1280, height: 800 }],
   ["a phone", { width: 390, height: 700 }],
-  ["a phone with a larger interface", { width: 390, height: 700 }, "1.5"],
+  [
+    "a phone with a larger interface",
+    { width: 390, height: 700 },
+    { "drawit.size": "1.5" },
+  ],
+  [
+    "a phone with wider text",
+    { width: 390, height: 700 },
+    { "drawit.spacing": "wide" },
+  ],
 ])
   test(`menus and dialogs meet automated WCAG 2.2 AA checks on ${size}`, async ({
     page,
@@ -78,16 +87,24 @@ for (const [size, viewport, scale] of [
     const check = async () => {
       await audit(page);
       expect(await lost(page)).toEqual([]);
+      const sideways = await page
+        .locator("dialog[open], .popover")
+        .evaluateAll((boxes) =>
+          boxes
+            .filter((box) => box.scrollWidth > box.clientWidth + 1)
+            .map((box) => box.className),
+        );
+      expect(sideways).toEqual([]);
     };
     await page.setViewportSize(viewport);
-    if (scale)
-      await page.addInitScript(
-        (value) => localStorage.setItem("drawit.size", value),
-        scale,
-      );
+    await page.addInitScript((values) => {
+      for (const key in values) localStorage.setItem(key, values[key]);
+    }, settings);
     await openDrawing(page);
     await importPages(page);
     await check();
+    // axe-core takes a message behind a dialog for one that covers it.
+    await page.addStyleTag({ content: ".toast { display: none; }" });
     await button(page, "Show tool settings").click();
     await check();
     await button(page, "More options").click();

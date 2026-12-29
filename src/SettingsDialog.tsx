@@ -99,6 +99,15 @@ export function SettingsDialog({
         </label>
       )}
       <label className="theme-choice">
+        {t("Wider text spacing")}
+        <input
+          style={{ width: "auto" }}
+          type="checkbox"
+          checked={appearance.spaced}
+          onChange={(e) => appearance.setSpaced(e.target.checked)}
+        />
+      </label>
+      <label className="theme-choice">
         {t("Language")}
         <select
           value={languageSetting()}

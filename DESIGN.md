@@ -87,6 +87,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - **Tool settings**: a card on the right, and the sheet narrows to make room for it.
 - **Left-handed mode**: the sidebar moves to the right and the tool settings to the left. Nothing else moves.
 - **Interface size**: 100, 125 or 150 %, in the settings. The interface grows with CSS `zoom`; the sheet and what lies on it do not. Every width given here is one of the interface: at 150 %, a screen of 1050px is laid out like one of 700px.
+- **Wider text spacing**: the measures of WCAG 1.4.12 on every text of the interface, never on the sheet (`src/app-settings.css`). A text that no longer fits goes to the next line instead of being cut.
 - **Phone** (up to 700px): the dock fills the width with 44px targets, the page count and zoom float above it, and the settings become a low card between the two.
 
 ## Components
