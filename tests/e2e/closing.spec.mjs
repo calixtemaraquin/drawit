@@ -112,9 +112,12 @@ test("ignores a sheet set aside before a newer save", async ({ page }) => {
   await openDrawing(page);
   await saved(page);
   await stroke(page);
-  // Hiding the tab sets the sheet aside, then the normal save goes on.
-  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-  const early = await page.evaluate(() => ({ ...localStorage }));
+  // Hiding the tab sets the sheet aside, then the normal save goes on and
+  // forgets it: read it in the same call.
+  const early = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return { ...localStorage };
+  });
   expect(Object.keys(early).some((key) => key.includes("unsaved"))).toBe(true);
   await saved(page);
   await stroke(page, 500);
