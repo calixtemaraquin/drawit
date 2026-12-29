@@ -1,4 +1,10 @@
+/* The interface grows with `zoom`, by `--size`. The screen does not: its units
+   are `--vw` and `--dvh`, and its widths are in `data-under` (mobileLayout.ts). */
 :root {
+  --size: 1;
+  --vw: calc(1vw / var(--size));
+  --dvh: calc(1dvh / var(--size));
+  zoom: var(--size);
   font-family: var(--font-ui);
   color: var(--ink);
   background: var(--app-ground);
@@ -60,11 +66,22 @@ input[type="file"][hidden] {
   display: none;
 }
 .app {
-  height: 100dvh;
-  min-height: 360px;
+  height: calc(100 * var(--dvh));
+  min-height: calc(360px / var(--size));
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   isolation: isolate;
+}
+/* The sheet keeps its size, with what is drawn or typed on it. */
+.sheet-surface,
+.geometry,
+.presentation-stage,
+[data-fabric="textarea"] {
+  zoom: calc(1 / var(--size));
+}
+.empty-canvas,
+.presentation-controls {
+  zoom: var(--size);
 }
 .app-main {
   grid-column: 2;

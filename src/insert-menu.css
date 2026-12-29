@@ -11,8 +11,8 @@
   position: fixed;
   z-index: 141;
   display: grid;
-  width: min(300px, calc(100vw - 16px));
-  max-height: min(440px, calc(100dvh - 90px));
+  width: min(300px, calc(100 * var(--vw) - 16px));
+  max-height: min(440px, calc(100 * var(--dvh) - 90px));
   overflow: hidden;
   background: var(--surface);
   color: var(--ink);

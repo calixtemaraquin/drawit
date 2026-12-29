@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { strokePath, type InkPoint } from "./strokes";
+import { boxOf, pointerOf } from "./mobileLayout";
 import { t } from "./i18n";
 
 export function SignatureDialog({
@@ -19,16 +20,11 @@ export function SignatureDialog({
   }, []);
 
   function point(event: PointerEvent<SVGSVGElement>) {
-    const box = event.currentTarget.getBoundingClientRect();
+    const box = boxOf(event.currentTarget);
+    const { x, y } = pointerOf(event);
     return {
-      x: Math.max(
-        0,
-        Math.min(360, ((event.clientX - box.left) * 360) / box.width),
-      ),
-      y: Math.max(
-        0,
-        Math.min(140, ((event.clientY - box.top) * 140) / box.height),
-      ),
+      x: Math.max(0, Math.min(360, ((x - box.left) * 360) / box.width)),
+      y: Math.max(0, Math.min(140, ((y - box.top) * 140) / box.height)),
       pressure: event.pressure || 0.5,
     };
   }

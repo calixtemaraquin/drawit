@@ -9,7 +9,7 @@ import {
   useStudioView,
 } from "./studioContexts";
 import { linksOf, type LinkTarget } from "./textLinks";
-import { isMobile } from "./mobileLayout";
+import { interfaceSize, isMobile } from "./mobileLayout";
 import { t } from "./i18n";
 
 const ALIGN: { edge: Edge; icon: IconName; label: string }[] = [
@@ -68,13 +68,16 @@ export function SelectionBar({
       return;
     placed.current = view;
     const { offsetWidth: width, offsetHeight: height } = node;
-    const top = box.top * view.zoom + view.y;
+    // From the sheet to the interface.
+    const size = interfaceSize();
+    const top = (box.top * view.zoom + view.y) / size;
     const lowest = frame.clientHeight - DOCK_ROOM - height;
     // On a phone, the dock lies below the sheet.
     const floor = frame.clientHeight - (isMobile() ? 0 : DOCK_ROOM);
-    let y = top + box.height * view.zoom + BELOW;
+    let y = top + (box.height * view.zoom) / size + BELOW;
     if (y > lowest) y = top - ABOVE - height;
-    const x = (box.left + box.width / 2) * view.zoom + view.x - width / 2;
+    const middle = (box.left + box.width / 2) * view.zoom + view.x;
+    const x = middle / size - width / 2;
     node.style.left = `${Math.max(8, Math.min(x, frame.clientWidth - width - 8))}px`;
     node.style.top = `${Math.max(8, Math.min(y, lowest))}px`;
     // The choices open away from the selection, if there is room for them.

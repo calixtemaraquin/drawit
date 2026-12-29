@@ -87,7 +87,7 @@
   font-size: 12px;
 }
 /* Keyboard keys mean nothing to a finger. */
-@media (pointer: coarse), (max-width: 700px) {
+:where([data-under~="touch"]) {
   .side-row[data-keys]::after {
     content: none;
   }
@@ -147,7 +147,7 @@
   font-weight: 650;
 }
 .sidebar .outline {
-  max-height: 46dvh;
+  max-height: calc(46 * var(--dvh));
   overflow: hidden auto;
   margin: 0;
   padding: 2px 0 6px 10px;
@@ -235,7 +235,7 @@
   padding: 2px 0 6px 10px;
 }
 .sheet-list {
-  max-height: 46dvh;
+  max-height: calc(46 * var(--dvh));
   overflow: hidden auto;
   scrollbar-width: thin;
 }
@@ -362,12 +362,12 @@
 .app-main[inert] ~ .toast button {
   visibility: hidden;
 }
-@media (max-width: 900px) {
+:where([data-under~="900"]) {
   .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 130;
-    width: min(300px, 86vw);
+    width: min(300px, 86 * var(--vw));
     padding-block: max(12px, env(safe-area-inset-top))
       max(12px, env(safe-area-inset-bottom));
     background: var(--surface);

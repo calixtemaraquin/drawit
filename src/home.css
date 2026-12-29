@@ -12,7 +12,7 @@
 .library-content {
   width: min(100%, 1040px);
   margin-inline: auto;
-  padding: 40px clamp(22px, 4vw, 48px) 56px;
+  padding: 40px clamp(22px, 4 * var(--vw), 48px) 56px;
 }
 .library-content > .icon-button {
   position: absolute;
@@ -340,12 +340,12 @@
   flex-basis: 100%;
   font-size: 13px;
 }
-@media (max-width: 900px) {
+:where([data-under~="900"]) {
   .library-content {
     padding-top: 64px;
   }
 }
-@media (max-width: 700px) {
+:where([data-under~="700"]) {
   .library-content {
     padding: 62px 16px 32px;
   }
@@ -376,5 +376,11 @@
   }
   .cover-sheet {
     --preview-inset: 10px;
+  }
+}
+/* A phone with a larger interface has no room for two books side by side. */
+:where([data-under~="320"]) {
+  .book-shelf {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

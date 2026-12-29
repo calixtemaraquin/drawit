@@ -25,7 +25,7 @@
 .sheet-note-editor {
   position: absolute;
   width: 248px;
-  max-width: calc(100vw - 26px);
+  max-width: calc(100 * var(--vw) - 26px);
   display: grid;
   gap: 8px;
   padding: 10px;
@@ -72,7 +72,7 @@
   color: var(--ink);
   font-size: 13px;
 }
-@media (max-width: 700px) {
+:where([data-under~="700"]) {
   /* What it selects comes to the middle of the sheet, below the list. */
   .sheet-objects {
     max-height: 38%;
@@ -138,7 +138,7 @@
   gap: 6px;
 }
 .signature-dialog {
-  width: min(420px, calc(100vw - 24px));
+  width: min(420px, calc(100 * var(--vw) - 24px));
 }
 .signature-pad {
   display: block;

@@ -1,5 +1,5 @@
 .command-dialog.figure-dialog {
-  width: min(760px, calc(100vw - 28px));
+  width: min(760px, calc(100 * var(--vw) - 28px));
 }
 .figure-dialog form {
   display: grid;
@@ -99,7 +99,7 @@
 .figure-dialog .figure-error {
   color: var(--danger);
 }
-@media (max-width: 640px) {
+:where([data-under~="640"]) {
   .figure-layout {
     grid-template-columns: minmax(0, 1fr);
   }

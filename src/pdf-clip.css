@@ -28,7 +28,7 @@
 .clip-preview img {
   display: block;
   max-width: 100%;
-  max-height: min(50dvh, 500px);
+  max-height: min(50 * var(--dvh), 500px);
   object-fit: contain;
 }
 .clip-region {

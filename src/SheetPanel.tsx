@@ -6,6 +6,7 @@ import { SHEET_ROW_HEIGHT, sheetWindow } from "./sheetOrder";
 import type { SheetThumbnails } from "./sheetThumbnails";
 import { useStudioBooks, useStudioSheets } from "./studioContexts";
 import { useSheetDrag } from "./useSheetDrag";
+import { boxOf, interfaceSize, pointerOf } from "./mobileLayout";
 import { t } from "./i18n";
 
 const SheetPreview = memo(function SheetPreview({
@@ -92,7 +93,8 @@ export function SheetPanel({
   function openActions(id: string, x: number, y: number) {
     setRename(undefined);
     // Five rows, 44 px high on a phone, kept on screen.
-    setActions({ id, x: Math.max(8, x), y: Math.min(y, innerHeight - 236) });
+    const lowest = innerHeight / interfaceSize() - 236;
+    setActions({ id, x: Math.max(8, x), y: Math.min(y, lowest) });
   }
   const closeActions = () => setActions(undefined);
 
@@ -158,7 +160,8 @@ export function SheetPanel({
                 }}
                 onContextMenu={(event) => {
                   event.preventDefault();
-                  openActions(page.id, event.clientX, event.clientY);
+                  const { x, y } = pointerOf(event);
+                  openActions(page.id, x, y);
                 }}
               >
                 <button
@@ -196,7 +199,7 @@ export function SheetPanel({
                   aria-expanded={actions?.id === page.id}
                   disabled={loading}
                   onClick={(event) => {
-                    const box = event.currentTarget.getBoundingClientRect();
+                    const box = boxOf(event.currentTarget);
                     openActions(page.id, box.right - 180, box.bottom);
                   }}
                 >
