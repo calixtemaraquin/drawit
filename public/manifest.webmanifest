@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Drawit",
   "short_name": "Drawit",
-  "description": "A local drawing and PDF annotation studio.",
+  "description": "Import an exercise from a PDF, answer it on the same sheet, then export it. Free, offline, no account.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
