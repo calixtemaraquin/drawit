@@ -9,6 +9,8 @@ import {
 import type { DrawingPage } from "./project";
 import { sheetBounds } from "./sheetBounds";
 import { setSvgMasks } from "./svgMasks";
+import { loadLuciole } from "./sheetFont";
+import { dataUrl } from "./storageAssets";
 import { t } from "./i18n";
 
 export type ImageOptions = {
@@ -92,6 +94,18 @@ export async function exportSheetImage(
     if (document.documentElement.localName !== "svg")
       throw new Error(t("Could not create a valid SVG."));
     setSvgMasks(document, objects);
+    // Hardly anyone has Luciole: it travels with the image.
+    const luciole =
+      svg.includes('font-family="Luciole') && (await loadLuciole());
+    if (luciole) {
+      const style = document.createElementNS(
+        document.documentElement.namespaceURI,
+        "style",
+      );
+      const source = await dataUrl(new Blob([luciole], { type: "font/ttf" }));
+      style.textContent = `@font-face { font-family: Luciole; src: url(${source}); }`;
+      document.documentElement.prepend(style);
+    }
     if (!selection) {
       const background = document.createElementNS(
         document.documentElement.namespaceURI,

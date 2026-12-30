@@ -5,6 +5,7 @@ import { linkLetters, type LinkTarget } from "./textLinks";
 import type { DrawingAnnotations } from "./useDrawingAnnotations";
 import type { DrawingSession } from "./useDrawingSession";
 import type { DrawingTools } from "./useDrawingTools";
+import { sheetFont } from "./sheetFont";
 
 // Goes through the field that takes the keys, as if the words were typed.
 function type(text: IText, value: string, over = 0) {
@@ -66,7 +67,7 @@ export function useDrawingLinks({
         left: point.x,
         top: point.y,
         fontSize: 36,
-        fontFamily: "system-ui",
+        fontFamily: sheetFont(),
         fill: colorRef.current,
       });
       linkLetters(text, link, 0, text.graphemeSplit(name).length);

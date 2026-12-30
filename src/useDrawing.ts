@@ -181,6 +181,8 @@ export function useDrawing() {
     toolName: tools.toolName,
     color: tools.color,
     changeColor: tools.changeColor,
+    font: tools.font,
+    changeFont: tools.changeFont,
     strokeWidth: tools.strokeWidth,
     changeWidth: tools.changeWidth,
     filled: tools.filled,

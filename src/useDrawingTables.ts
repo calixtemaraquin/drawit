@@ -9,7 +9,9 @@ import {
   tableGrid,
   tableInfo,
   TABLE_ROW_HEIGHT,
+  writeCells,
 } from "./tableCells";
+import { sheetFont } from "./sheetFont";
 import { t } from "./i18n";
 
 type CellTarget = {
@@ -85,7 +87,12 @@ export function useDrawingTables({
         height: TABLE_ROW_HEIGHT,
       };
       const cells = Array.from({ length: rows * columns }, (_, index) =>
-        fittedCellText("", cellBox(grid, columns, index), colorRef.current),
+        fittedCellText(
+          "",
+          cellBox(grid, columns, index),
+          colorRef.current,
+          sheetFont(),
+        ),
       );
       const table = new Group([...lines, ...cells], {
         left: center.x - width / 2,
@@ -105,36 +112,9 @@ export function useDrawingTables({
     [canvas, busy, colorRef, toolRef, setTool, configure, commit, notify],
   );
 
-  const writeCells = useCallback(
+  const saveCells = useCallback(
     (info: NonNullable<ReturnType<typeof tableInfo>>, values: string[]) => {
-      const { table, columns, texts, cells } = info;
-      const grid = tableGrid(info);
-      const children = table.getObjects();
-      const matrix = table.calcTransformMatrix();
-      const replacements = cells.flatMap((value, index) => {
-        const previous = texts[index];
-        const next = values[index] ?? value;
-        if (previous && next === value) return [];
-        const fill =
-          previous?.fill ??
-          children.find((child) => child instanceof Line)?.stroke;
-        const cell = fittedCellText(
-          next,
-          cellBox(grid, columns, index),
-          typeof fill === "string" ? fill : colorRef.current,
-        );
-        // Group.add takes objects in scene coordinates.
-        util.addTransformToObject(cell, matrix);
-        return [{ previous, cell }];
-      });
-      if (!replacements.length) return;
-      table.remove(
-        ...replacements.flatMap(({ previous }) => (previous ? [previous] : [])),
-      );
-      table.add(...replacements.map(({ cell }) => cell));
-      for (const { previous, cell } of replacements)
-        if (previous) table.moveObjectTo(cell, children.indexOf(previous));
-      table.setCoords();
+      if (!writeCells(info, values, colorRef.current)) return;
       canvas.current?.requestRenderAll();
       commit();
     },
@@ -145,10 +125,10 @@ export function useDrawingTables({
     (values: string[]) => {
       const info = tableInfo(canvas.current?.getActiveObject());
       if (!info || busy.current) return;
-      writeCells(info, values);
+      saveCells(info, values);
       notify(t("Table cells updated."));
     },
-    [busy, canvas, notify, writeCells],
+    [busy, canvas, notify, saveCells],
   );
 
   const startCell = useCallback(
@@ -216,7 +196,7 @@ export function useDrawingTables({
         if (value !== undefined && value !== info.cells[editing.index]) {
           const values = [...info.cells];
           values[editing.index] = value;
-          writeCells(info, values);
+          saveCells(info, values);
         }
         const index = editing.index + step;
         if (step && index >= 0 && index < info.cells.length) {
@@ -226,7 +206,7 @@ export function useDrawingTables({
       }
       setTarget((current) => (current === editing ? null : current));
     },
-    [activeRef, busy, canvas, writeCells],
+    [activeRef, busy, canvas, saveCells],
   );
 
   const tableCellEditor = useMemo(() => {
@@ -240,6 +220,7 @@ export function useDrawingTables({
       box: cellBox(tableGrid(editing), editing.columns, target.index),
       value: editing.cells[target.index],
       color: editing.texts[target.index]?.fill ?? color,
+      font: editing.texts[target.index]?.fontFamily ?? sheetFont(),
     };
   }, [activePage, color, target]);
 

@@ -65,4 +65,4 @@ Drawit is written in TypeScript with React. Fabric.js handles the drawing, PDF.j
 
 ## License
 
-Drawit is under the [MIT license](LICENSE). Each build lists the licenses of its libraries in `licenses.md`, and `Drawit.html` carries the same list at its end. The French text recognition data comes from [tessdata](https://github.com/naptha/tessdata).
+Drawit is under the [MIT license](LICENSE). Each build lists the licenses of its libraries in `licenses.md`, and `Drawit.html` carries the same list at its end. The [Luciole](https://www.luciole-vision.com) typeface, by Laurent Bourcellier and Jonathan Perez, is under [CC BY 4.0](src/fonts/LICENSE.md). The French text recognition data comes from [tessdata](https://github.com/naptha/tessdata).

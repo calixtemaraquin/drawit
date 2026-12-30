@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ellipse, Group, IText, Rect, type FabricObject } from "fabric";
+import {
+  ActiveSelection,
+  Ellipse,
+  Group,
+  IText,
+  Rect,
+  type FabricObject,
+} from "fabric";
 import type { AnnotationKind } from "./annotations";
 import type { Box } from "./alignObjects";
 import type { SelectionMode } from "./selectionGesture";
@@ -7,6 +14,14 @@ import type { BrushSettings } from "./toolPreferences";
 import type { InkBrush } from "./brushes";
 import type { EraserMode } from "./eraser";
 import type { Commit, DrawingSession } from "./useDrawingSession";
+import {
+  loadLuciole,
+  LUCIOLE,
+  rememberFont,
+  sheetFont,
+  type SheetFont,
+} from "./sheetFont";
+import { tableInfo, writeCells } from "./tableCells";
 import { t } from "./i18n";
 
 export type Tool =
@@ -46,6 +61,21 @@ const TOOL_NAMES: Record<Tool, string> = {
 const parts = (object: FabricObject): FabricObject[] =>
   object instanceof Group ? object.getObjects().flatMap(parts) : [object];
 
+// The texts someone typed. Those of a figure, a code block or a stamp keep
+// their own font.
+export const typedTexts = (object: FabricObject) =>
+  parts(object).filter((part) => part instanceof IText);
+
+function setTextFont(object: FabricObject, font: SheetFont) {
+  const info = tableInfo(object);
+  if (info) writeCells(info, info.cells, "#26324b", font);
+  else if (object instanceof Group) {
+    object.getObjects().forEach((child) => setTextFont(child, font));
+    if (typedTexts(object).length) object.triggerLayout();
+  } else if (object instanceof IText) object.set("fontFamily", font);
+  object.setCoords();
+}
+
 function readHighlighterColor() {
   try {
     const saved = localStorage.getItem(HIGHLIGHTER_COLOR_KEY);
@@ -59,6 +89,7 @@ export type DrawingTools = ReturnType<typeof useDrawingTools>;
 export function useDrawingTools({
   canvas,
   busy,
+  notify,
   commit,
   rememberColor,
 }: DrawingSession & {
@@ -103,6 +134,7 @@ export function useDrawingTools({
   const cursorEl = useRef<HTMLDivElement>(null);
   const [filled, setFilled] = useState(false);
   const filledRef = useRef(filled);
+  const [font, setFont] = useState(sheetFont);
   const [opacity, setOpacity] = useState(100);
   const [selected, setSelected] = useState<FabricObject | null>(null);
   const [objects, setObjects] = useState<FabricObject[]>([]);
@@ -315,6 +347,24 @@ export function useDrawingTools({
     },
     [busy, canvas, commit, configure, editable, setToolColor],
   );
+  const changeFont = useCallback(
+    async (value: SheetFont) => {
+      if (value === LUCIOLE && !(await loadLuciole()))
+        return notify(t("Could not load the Luciole font."));
+      if (busy.current) return;
+      setFont(value);
+      rememberFont(value);
+      const texts = editable().filter((o) => typedTexts(o).length);
+      if (!texts.length) return;
+      texts.forEach((o) => setTextFont(o, value));
+      const active = canvas.current?.getActiveObject();
+      if (active instanceof ActiveSelection) active.triggerLayout();
+      active?.setCoords();
+      canvas.current?.requestRenderAll();
+      commit();
+    },
+    [busy, canvas, commit, editable, notify],
+  );
   const changeOpacity = useCallback(
     (value: number) => {
       if (busy.current) return;
@@ -442,6 +492,8 @@ export function useDrawingTools({
     configure,
     syncSelection,
     changeColor,
+    font,
+    changeFont,
     pickColor,
     applyBrushSettings,
     changeOpacity,

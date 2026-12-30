@@ -8,11 +8,7 @@ import {
 } from "react";
 import { Point } from "fabric";
 import type { StudioDrawing } from "./studioControls";
-import {
-  fittedCellText,
-  TABLE_CELL_FONT,
-  TABLE_CELL_LIMIT,
-} from "./tableCells";
+import { fittedCellText, TABLE_CELL_LIMIT } from "./tableCells";
 import { t } from "./i18n";
 
 export function TableCellEditor({
@@ -27,11 +23,11 @@ export function TableCellEditor({
   const [draft, setDraft] = useState(editor.value);
   const input = useRef<HTMLTextAreaElement>(null);
   const finished = useRef(false);
-  const { box, target, row, column, color } = editor;
+  const { box, target, row, column, color, font } = editor;
   const fill = typeof color === "string" ? color : "#26324b";
   const text = useMemo(
-    () => fittedCellText(draft, box, fill),
-    [draft, box, fill],
+    () => fittedCellText(draft, box, fill, font),
+    [draft, box, fill, font],
   );
   const matrix = target.table.calcTransformMatrix();
   const origin = new Point(box.x, box.y).transform(matrix);
@@ -84,7 +80,7 @@ export function TableCellEditor({
         height: box.height,
         padding: `${box.padY}px ${box.padX}px`,
         color: fill,
-        fontFamily: TABLE_CELL_FONT,
+        fontFamily: font,
         fontSize: text.fontSize * text.scaleX,
         lineHeight: `${text.getHeightOfLine(0) * text.scaleY}px`,
       }}

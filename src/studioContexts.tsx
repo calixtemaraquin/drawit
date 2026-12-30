@@ -106,6 +106,8 @@ const [Tools, useStudioTools] = domain("Tools", (d) =>
     "setAssist",
     "changeColor",
     "color",
+    "changeFont",
+    "font",
     "changeWidth",
     "strokeWidth",
     "changeSelectionMode",

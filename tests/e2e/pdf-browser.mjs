@@ -1,4 +1,13 @@
-import { Ellipse, FabricImage, Group, Line, Path, Rect, Text } from "fabric";
+import {
+  Ellipse,
+  FabricImage,
+  Group,
+  Line,
+  Path,
+  Rect,
+  Text,
+  util,
+} from "fabric";
 import { OPS, GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import { createPdf, openPdf, pdfSheets, renderPage } from "../../src/documents";
 import { blankPage, normalizeProject } from "../../src/project";
@@ -24,6 +33,23 @@ export async function pdfDocument(bytes, callback) {
     URL.revokeObjectURL(url);
   }
 }
+
+// The words of the first page, and the fonts that draw them.
+export function pdfText(bytes) {
+  return pdfDocument(bytes, async (pdf) => {
+    const page = await pdf.getPage(1);
+    const { items } = await page.getTextContent();
+    await page.getOperatorList();
+    const names = new Set(items.map(({ fontName }) => fontName));
+    return {
+      text: items.map(({ str }) => str).join(""),
+      fonts: [...names].map((name) => page.commonObjs.get(name).name),
+    };
+  });
+}
+
+export const textWidths = async (sheet) =>
+  (await util.enlivenObjects(sheet.json.objects)).map(({ width }) => width);
 
 export async function readSheets(bytes) {
   const pdf = await openPdf(

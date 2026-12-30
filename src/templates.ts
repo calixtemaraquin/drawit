@@ -2,6 +2,7 @@ import { IText, Line, type FabricObject } from "fabric";
 import { createCheck } from "./annotations";
 import type { DrawingPage } from "./project";
 import { locale, t } from "./i18n";
+import { sheetFont } from "./sheetFont";
 
 export type Template = "exercises" | "course" | "study" | "week";
 type Size = Pick<DrawingPage, "width" | "height">;
@@ -17,7 +18,7 @@ function kit({ width, height }: Size) {
       left: x,
       top: y,
       fontSize: size * unit,
-      fontFamily: "system-ui",
+      fontFamily: sheetFont(),
       fill: INK,
     });
   // Out of the way of the hand that selects or erases.
