@@ -75,6 +75,8 @@ The tokens live in `src/appearance.css`. Components read them; no component hard
 
 Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular figures. Keyboard keys appear next to their action, and never on a touch screen.
 
+On the sheet, a text is in the font of the device or in Luciole, for people with low vision (`src/sheetFont.ts`). An object keeps its font, whatever the choice of the device that opens it.
+
 ## Layout
 
 - **Sidebar**, 248px, on every page: search, home, the favorite books, the other books, settings. The open book lists its sheets; when it holds exercises, a second tab lists them and counts those that are done. Projects appear once there are two of them, and the trash once it holds a book. It folds away, and Drawit remembers it. Up to 900px wide it is a drawer that closes once something is picked.

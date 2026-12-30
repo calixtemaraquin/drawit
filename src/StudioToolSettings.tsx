@@ -5,6 +5,8 @@ import { AnnotationSettings } from "./AnnotationSettings";
 import { COLORS, ColorSwatches } from "./ColorSwatches";
 import { Icon } from "./icons";
 import { DEFAULT_HIGHLIGHTER_COLOR } from "./useDrawing";
+import { typedTexts } from "./useDrawingTools";
+import { LUCIOLE, STANDARD } from "./sheetFont";
 import { ANNOTATION_CONTROLS, TOOLS } from "./studioControls";
 import { t } from "./i18n";
 
@@ -27,6 +29,10 @@ export function StudioToolSettings({
   const currentTool =
     annotation || TOOLS.find((tool) => tool.id === tools.tool)!;
   const erasing = tools.tool === "eraser";
+  const texts =
+    selection.selected && !selection.selected.locked
+      ? typedTexts(selection.selected)
+      : [];
   const highlighting = tools.tool === "marker";
   const isShape =
     tools.tool === "rectangle" ||
@@ -96,6 +102,39 @@ export function StudioToolSettings({
             <Icon name="table" size={18} />
             {t("Edit cells")}
           </button>
+        </>
+      )}
+      {(tools.tool === "text" || texts.length > 0) && (
+        <>
+          <div className="settings-heading">{t("Text font")}</div>
+          <div
+            className="segmented-control"
+            role="group"
+            aria-label={t("Text font")}
+          >
+            {(
+              [
+                [STANDARD, t("Standard"), undefined],
+                [LUCIOLE, "Luciole", t("Designed for people with low vision")],
+              ] as const
+            ).map(([font, label, title]) => {
+              const active = texts.length
+                ? texts.every((text) => text.fontFamily === font)
+                : tools.font === font;
+              return (
+                <button
+                  key={font}
+                  type="button"
+                  className={active ? "active" : ""}
+                  aria-pressed={active}
+                  title={title}
+                  onClick={() => void tools.changeFont(font)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </>
       )}
       {tools.tool === "eyedropper" ? (

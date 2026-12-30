@@ -9,6 +9,8 @@ import {
   popGraphicsState,
   pushGraphicsState,
 } from "pdf-lib";
+import { loadLuciole, LUCIOLE } from "./sheetFont";
+import { embedTrueType } from "./trueType";
 
 export function paint(value?: FabricObject["fill"]) {
   if (!value || value === "transparent") return { color: undefined, alpha: 0 };
@@ -19,7 +21,7 @@ export function paint(value?: FabricObject["fill"]) {
   return { color: alpha ? rgb(r / 255, g / 255, b / 255) : undefined, alpha };
 }
 
-export type PdfFonts = Map<StandardFonts, Promise<PDFFont>>;
+export type PdfFonts = Map<string, Promise<PDFFont>>;
 
 function standardFont(text: Text) {
   const family = text.fontFamily.toLowerCase();
@@ -91,10 +93,13 @@ export async function prepareText(page: PDFPage, text: Text, fonts: PdfFonts) {
   )
     return undefined;
   try {
-    const face = standardFont(text);
+    const luciole = text.fontFamily === LUCIOLE && (await loadLuciole());
+    const face = luciole ? LUCIOLE : standardFont(text);
     let font = fonts.get(face);
     if (!font) {
-      font = page.doc.embedFont(face);
+      font = luciole
+        ? embedTrueType(page.doc, luciole)
+        : page.doc.embedFont(face);
       fonts.set(face, font);
     }
     const embedded = await font;

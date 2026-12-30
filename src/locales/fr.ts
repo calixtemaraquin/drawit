@@ -453,6 +453,12 @@ export const fr: Record<string, string> = {
   "Interface theme": "Thème de l’interface",
   "Interface size": "Taille de l’interface",
   "Wider text spacing": "Texte plus aéré",
+  "Text font": "Police du texte",
+  Standard: "Standard",
+  "Designed for people with low vision":
+    "Conçue pour les personnes malvoyantes",
+  "Could not load the Luciole font.":
+    "Impossible de charger la police Luciole.",
   "Invalid Drawit file": "Fichier Drawit non valide",
   "Invalid embedded image": "Image intégrée non valide",
   "Keyboard shortcuts": "Raccourcis clavier",

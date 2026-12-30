@@ -22,6 +22,8 @@ A bar appears next to what is selected: color, duplicate, forward, backward, mov
 
 **Hide an answer** covers a part of the sheet. With the Select tool, a tap shows the answer and another hides it again. **Hide all answers** and **Show all answers**, in the same menu, act on the whole sheet. Exports show the sheet as it is, hidden answers included.
 
+The settings of the **Text** tool choose the font of your texts: **Standard**, the font of the device, or **Luciole**, designed for people with low vision. The choice applies to the selected texts and tables, and Drawit remembers it for the next ones. PDF and SVG exports carry Luciole, so it shows on any device. A text with a letter that Luciole lacks, such as γ or ω, borrows it from the standard font and becomes an image in the PDF.
+
 Type **@** in a text to link to another sheet of the book or to another book. Select the text to open its links from the bar.
 
 **Ctrl+M** opens the equation editor. Type LaTeX such as `\frac{a}{b}` or use the symbol buttons; the preview updates as you type, and Enter inserts the equation. Double-click an equation to edit it. Equations stay vector paths when you export the book as a PDF.

@@ -33,6 +33,7 @@ import type { DrawingTools } from "./useDrawingTools";
 import type { DrawingPersistence } from "./useDrawingPersistence";
 import type { DrawingHistory } from "./useDrawingHistory";
 import { t } from "./i18n";
+import { sheetFont } from "./sheetFont";
 
 declare module "fabric" {
   interface FabricObject {
@@ -328,7 +329,7 @@ export function useDrawingCanvas({
         left: p.x,
         top: p.y,
         fontSize: 36,
-        fontFamily: "system-ui",
+        fontFamily: sheetFont(),
         fill: colorRef.current,
       });
       c.add(text);

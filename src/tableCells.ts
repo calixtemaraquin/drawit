@@ -1,7 +1,7 @@
-import { Group, Line, Text, Textbox, type FabricObject } from "fabric";
+import { Group, Line, Text, Textbox, util, type FabricObject } from "fabric";
+import { sheetFont } from "./sheetFont";
 
 export const TABLE_CELL_LIMIT = 400;
-export const TABLE_CELL_FONT = "system-ui";
 export const TABLE_ROW_HEIGHT = 52;
 
 export type TableInfo = { rows: number; columns: number; cells: string[] };
@@ -85,6 +85,7 @@ export function fittedCellText(
   value: string,
   box: ReturnType<typeof cellBox>,
   fill: string,
+  fontFamily: string,
 ) {
   const width = Math.max(1, box.width - 2 * box.padX);
   const height = Math.max(1, box.height - 2 * box.padY);
@@ -95,7 +96,7 @@ export function fittedCellText(
     originY: "top",
     width,
     fontSize: 16,
-    fontFamily: TABLE_CELL_FONT,
+    fontFamily,
     lineHeight: 1.05,
     fill,
     strokeWidth: 0,
@@ -117,4 +118,43 @@ export function fittedCellText(
   const scale = Math.min(1, width / text.width, height / text.height);
   text.set({ scaleX: scale, scaleY: scale });
   return text;
+}
+
+// Writes the cells whose text or font changes, and says whether there were any.
+export function writeCells(
+  info: NonNullable<ReturnType<typeof tableInfo>>,
+  values: string[],
+  color: string,
+  font?: string,
+) {
+  const { table, columns, texts, cells } = info;
+  const grid = tableGrid(info);
+  const children = table.getObjects();
+  const matrix = table.calcTransformMatrix();
+  const replacements = cells.flatMap((value, index) => {
+    const previous = texts[index];
+    const next = values[index] ?? value;
+    const family = font ?? previous?.fontFamily ?? sheetFont();
+    if (previous && next === value && family === previous.fontFamily) return [];
+    const fill =
+      previous?.fill ?? children.find((child) => child instanceof Line)?.stroke;
+    const cell = fittedCellText(
+      next,
+      cellBox(grid, columns, index),
+      typeof fill === "string" ? fill : color,
+      family,
+    );
+    // Group.add takes objects in scene coordinates.
+    util.addTransformToObject(cell, matrix);
+    return [{ previous, cell }];
+  });
+  if (!replacements.length) return false;
+  table.remove(
+    ...replacements.flatMap(({ previous }) => (previous ? [previous] : [])),
+  );
+  table.add(...replacements.map(({ cell }) => cell));
+  for (const { previous, cell } of replacements)
+    if (previous) table.moveObjectTo(cell, children.indexOf(previous));
+  table.setCoords();
+  return true;
 }
