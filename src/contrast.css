@@ -1,0 +1,145 @@
+/* The high contrast of Windows gives every element the colours the reader
+   chose: backgrounds and shadows go away, and with them the edges, the states
+   and the colours that only they were showing. */
+@media (forced-colors: active) {
+  /* Paper keeps its colours: the ink on it is dark, whatever the contrast. */
+  :root
+    :is(
+      .sheet-surface,
+      .geometry,
+      .sheet-thumbnail,
+      .brush-preview,
+      .figure-preview,
+      .equation-preview,
+      .code-dialog pre,
+      .clip-region
+    ),
+  /* So does a sample of colour, which means nothing in another one. */
+  :root :is(.swatch, .ink-dot, .preset-tip) {
+    forced-color-adjust: none;
+  }
+  :root .geometry-bar {
+    forced-color-adjust: auto;
+  }
+  :root .swatch {
+    border-color: CanvasText;
+  }
+  :root :is(.ink-dot, .preset-tip) {
+    box-shadow: 0 0 0 1.5px CanvasText;
+  }
+
+  /* What floats has an edge again, and so has the paper. */
+  :root
+    :is(
+      .dock,
+      .popover,
+      .tool-settings,
+      .insert-menu,
+      .toast,
+      .tool-tooltip,
+      .selection-bar,
+      .geometry-bar,
+      .sheet-objects,
+      .emoji-picker,
+      .reveal-tools,
+      .library-form,
+      .book-confirm,
+      .sheet-surface,
+      .sheet-thumbnail,
+      .cover-sheet,
+      .cover-paper img,
+      .segmented-control
+    ) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  :root .dock-add {
+    border: 1px solid ButtonBorder;
+  }
+
+  /* The current tool, the open sheet, the line that Enter runs. */
+  :root
+    :is(button, li, .sheet-row):is(
+      .active,
+      .selected,
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      [aria-current]
+    ):not(.swatch, .sheet-list-item, .tree-books .side-row) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    &:focus-visible {
+      outline-color: CanvasText;
+    }
+    :not(.sheet-thumbnail, .tool-tooltip, .tool-tooltip *, .preset-tip) {
+      border-color: currentColor;
+      color: inherit;
+    }
+    .tool-tooltip {
+      forced-color-adjust: auto;
+    }
+  }
+  :root .pdf-import-tabs [aria-selected="true"] span {
+    background: none;
+  }
+  /* The reader chose the colour of what is out of reach: no need to fade it. */
+  :root :is(:disabled, [aria-disabled="true"]) {
+    opacity: 1;
+    color: GrayText;
+  }
+
+  /* What is drawn with a background alone. */
+  :root input[type="range"] {
+    forced-color-adjust: none;
+    background-image: linear-gradient(CanvasText 0 0);
+    &::-webkit-slider-thumb {
+      background: Canvas;
+      border-color: CanvasText;
+    }
+    &::-moz-range-thumb {
+      background: Canvas;
+      border-color: CanvasText;
+    }
+  }
+  :root .switch {
+    > span {
+      background: Canvas;
+      box-sizing: border-box;
+      border: 1px solid CanvasText;
+      &::after {
+        top: 1px;
+        left: 1px;
+        background: CanvasText;
+      }
+    }
+    input:checked + span {
+      background: Highlight;
+      &::after {
+        background: HighlightText;
+      }
+    }
+  }
+  :root .size-presets button {
+    > span {
+      background: CanvasText;
+    }
+    &.active > span {
+      background: HighlightText;
+    }
+  }
+  :root .outline-progress > span {
+    outline: 1px solid CanvasText;
+    > span {
+      background: Highlight;
+    }
+  }
+  :root .save-status:not(.saved) > span:first-child {
+    background: CanvasText;
+  }
+  /* On a phone, it is a tick drawn with borders. */
+  :root:not([data-under~="700"]) .save-status.saved > span:first-child {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+}

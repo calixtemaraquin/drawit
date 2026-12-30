@@ -114,6 +114,7 @@ Figtree sets everything, at 13 to 15px. Numbers that change in place use tabular
 - Give every target at least 24px, and what lies between two targets counts: `tests/e2e/accessibility.spec.mjs` checks the menus and the dialogs.
 - Measure the screen in pixels of the interface, whatever its size: in the styles, `var(--vw)`, `var(--dvh)` and `:where([data-under~="700"])` instead of `vw`, `dvh` and a width media query; in the code, `boxOf`, `pointerOf` and `interfaceSize` (`src/mobileLayout.ts`).
 - Respect `prefers-reduced-motion` for every movement.
+- Under the high contrast of Windows, backgrounds and shadows go away. A state, an edge or a colour that only they show needs its line in `src/contrast.css`; paper and samples of colour keep their own colours.
 
 ### Don't
 
