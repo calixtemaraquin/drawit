@@ -38,6 +38,8 @@ Reading aloud (`src/useSpeech.ts`) uses the speech synthesis of the browser. Voi
 
 `src/exerciseDetection.ts` looks for a keyword such as `Exercise 1`, then for a number that stands out by its size or font, then for a plain list `1.`, `2.`, `3.` whose numbers share a left edge. The list needs three items. It only wins when it holds every heading found before it, so sub-questions and numbered code stay inside their exercise.
 
+A frame moved by hand (`src/ExerciseFrame.tsx`, `src/CropFrame.tsx`) replaces the region of its page, and nothing else: the crop still trims the white around the ink. The words kept with the picture are read again from the lines of the page, so the search and the reading aloud follow the frame. It lasts as long as the import window.
+
 The exercise offered to newcomers (`src/sampleBook.ts`) is a small PDF made on the spot, in the language of the interface. It goes through the same detection and cropping as an imported file.
 
 Text recognition uses tesseract.js with the French LSTM model, which also reads printed English, loaded only when someone reads a scan. The worker, the 3.8 MB engine and the model are served by Drawit itself and stay out of the offline precache. Recognized lines feed the same exercise detection as PDF text.

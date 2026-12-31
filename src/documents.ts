@@ -19,7 +19,7 @@ import { startPdf } from "./pdfReader";
 import { MAX_PDF_IMPORT_PAGES } from "./pdfPageRange";
 import { paperStrokes } from "./paper";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import type { Exercise } from "./exerciseDetection";
+import type { Exercise, ExercisePage } from "./exerciseDetection";
 import { dataUrl } from "./storageAssets";
 import { t } from "./i18n";
 
@@ -121,6 +121,8 @@ export type OpenedPdf = {
   document: PDFDocumentProxy;
   destroy: () => Promise<void>;
   exercises?: Exercise[];
+  // The lines they were found in.
+  pages?: ExercisePage[];
   // True when no page has a text layer, as in a scan.
   scanned?: boolean;
 };

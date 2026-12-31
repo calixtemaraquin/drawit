@@ -194,8 +194,9 @@ export function useDrawingFiles({
         if (pdf.pageCount === 1) {
           const found = await import("./pdfExercises")
             .then((file) => file.findExercises(pdf.document))
-            .catch(() => ({ exercises: [], scanned: false }));
+            .catch(() => ({ exercises: [], pages: [], scanned: false }));
           pdf.exercises = found.exercises;
+          pdf.pages = found.pages;
           pdf.scanned = found.scanned;
         }
         return pdf;

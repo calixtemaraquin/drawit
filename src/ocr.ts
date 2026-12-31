@@ -27,7 +27,7 @@ export async function recognizeExercises(
   document: PDFDocumentProxy,
   onProgress: (message: string) => void,
   signal?: AbortSignal,
-): Promise<Exercise[]> {
+): Promise<{ exercises: Exercise[]; pages: ExercisePage[] }> {
   const { createWorker, OEM } = await import("tesseract.js");
   onProgress(t("Loading text recognition…"));
   const worker = await createWorker(LANGUAGE, OEM.LSTM_ONLY, {
@@ -77,5 +77,5 @@ export async function recognizeExercises(
     canvas.width = canvas.height = 0;
     await worker.terminate();
   }
-  return detectExercises(pages);
+  return { exercises: detectExercises(pages), pages };
 }

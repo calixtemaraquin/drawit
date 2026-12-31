@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -8,7 +9,12 @@ import {
 import { OCR_AVAILABLE } from "./ocrSupport";
 import { CommandDialog } from "./CommandDialogs";
 import { renderPdfPreview, type OpenedPdf } from "./documents";
-import type { Exercise } from "./exerciseDetection";
+import { ExerciseFrame } from "./ExerciseFrame";
+import {
+  textInParts,
+  type Exercise,
+  type ExercisePart,
+} from "./exerciseDetection";
 import { EXERCISE_LAYOUTS, type ExerciseLayout } from "./exerciseLayout";
 import { exercisePreview, findExercises } from "./pdfExercises";
 import {
@@ -16,6 +22,7 @@ import {
   MAX_PDF_IMPORT_PAGES,
   parsePageRange,
 } from "./pdfPageRange";
+import { IconButton } from "./studioControls";
 import "./pdf-import.css";
 import { plural, t } from "./i18n";
 
@@ -32,7 +39,24 @@ export function PdfImportDialog({
   importExercises: (exercises: Exercise[], layout: ExerciseLayout) => void;
   close: () => void;
 }) {
-  const [exercises, setExercises] = useState(pdf.exercises ?? []);
+  const [found, setFound] = useState({
+    exercises: pdf.exercises ?? [],
+    pages: pdf.pages ?? [],
+  });
+  // The frames changed by hand, by exercise.
+  const [frames, setFrames] = useState<
+    Record<string, ExercisePart[] | undefined>
+  >({});
+  const exercises = useMemo(
+    () =>
+      found.exercises.map((exercise) => {
+        const parts = frames[exercise.id];
+        return parts
+          ? { ...exercise, parts, text: textInParts(found.pages, parts) }
+          : exercise;
+      }),
+    [found, frames],
+  );
   const [scanned, setScanned] = useState(pdf.scanned);
   const [searching, setSearching] = useState<string | undefined>(
     pdf.exercises ? undefined : t("Looking for exercises…"),
@@ -48,7 +72,7 @@ export function PdfImportDialog({
     void findExercises(pdf.document, setSearching, controller.signal)
       .then((found) => {
         if (controller.signal.aborted) return;
-        setExercises(found.exercises);
+        setFound(found);
         setScanned(found.scanned);
         if (found.exercises.length && !touched.current) {
           setTab("exercises");
@@ -85,8 +109,8 @@ export function PdfImportDialog({
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      if (found.length) {
-        setExercises(found);
+      if (found.exercises.length) {
+        setFound(found);
         setTab("exercises");
         setReading(undefined);
       } else
@@ -180,6 +204,10 @@ export function PdfImportDialog({
           <ExercisesPanel
             pdf={pdf}
             exercises={exercises}
+            found={found.exercises}
+            frame={(id, parts) =>
+              setFrames((frames) => ({ ...frames, [id]: parts }))
+            }
             importExercises={importExercises}
             close={close}
           />
@@ -438,18 +466,26 @@ function savedLayout(): ExerciseLayout {
 function ExercisesPanel({
   pdf,
   exercises,
+  found,
+  frame,
   importExercises,
   close,
 }: {
   pdf: OpenedPdf;
   exercises: Exercise[];
+  // The same ones, as they were found.
+  found: Exercise[];
+  frame: (id: string, parts: ExercisePart[] | undefined) => void;
   importExercises: (exercises: Exercise[], layout: ExerciseLayout) => void;
   close: () => void;
 }) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const [focused, setFocused] = useState(exercises[0]);
+  const [focusedId, setFocused] = useState(exercises[0].id);
+  const focused = exercises.find(({ id }) => id === focusedId) ?? exercises[0];
+  const [framing, setFraming] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
   const [layout, setLayout] = useState(savedLayout);
   const preview = useExercisePreview(pdf, focused);
   const count = selected.size;
@@ -467,6 +503,28 @@ function ExercisesPanel({
     );
   }
 
+  if (framing) {
+    const index = exercises.indexOf(focused);
+    return (
+      <ExerciseFrame
+        pdf={pdf}
+        exercise={focused}
+        found={found[index].parts}
+        change={(parts) => {
+          frame(focused.id, parts);
+          // Whoever frames an exercise wants it.
+          setSelected(new Set(selected).add(focused.id));
+        }}
+        done={() => {
+          setFraming(false);
+          requestAnimationFrame(() =>
+            list.current?.querySelectorAll("input")[index]?.focus(),
+          );
+        }}
+      />
+    );
+  }
+
   return (
     <form
       onSubmit={submit}
@@ -480,30 +538,32 @@ function ExercisesPanel({
     >
       <div className="exercise-picker">
         <ul
+          ref={list}
           className="exercise-list"
           aria-label={t("Exercises found in the PDF")}
         >
           {exercises.map((exercise) => {
             const pages = exercise.parts.map((part) => part.pageNumber);
             return (
-              <li key={exercise.id}>
+              <li
+                key={exercise.id}
+                data-focused={focused === exercise || undefined}
+                onPointerEnter={() => setFocused(exercise.id)}
+                onFocus={() => setFocused(exercise.id)}
+              >
                 <label
                   className="exercise-item"
                   style={{ paddingInlineStart: 10 + exercise.level * 18 }}
                   data-selected={selected.has(exercise.id) || undefined}
-                  data-focused={focused === exercise || undefined}
-                  onPointerEnter={() => setFocused(exercise)}
                 >
                   <input
                     type="checkbox"
                     checked={selected.has(exercise.id)}
-                    onFocus={() => setFocused(exercise)}
                     onChange={() => {
                       const next = new Set(selected);
                       if (next.has(exercise.id)) next.delete(exercise.id);
                       else next.add(exercise.id);
                       setSelected(next);
-                      setFocused(exercise);
                     }}
                   />
                   <span className="exercise-title">{exercise.title}</span>
@@ -513,6 +573,16 @@ function ExercisesPanel({
                       : `p. ${pages[0]}–${pages.at(-1)}`}
                   </span>
                 </label>
+                <IconButton
+                  icon="crop"
+                  label={t("Adjust the frame of {title}", {
+                    title: exercise.title,
+                  })}
+                  onClick={() => {
+                    setFocused(exercise.id);
+                    setFraming(true);
+                  }}
+                />
               </li>
             );
           })}
@@ -524,7 +594,11 @@ function ExercisesPanel({
               alt={t("Cropped preview of {title}", { title: focused.title })}
             />
           ) : (
-            <span className="exercise-preview-loading">{t("Cropping…")}</span>
+            <span className="exercise-preview-loading">
+              {preview === ""
+                ? t("This exercise looks empty.")
+                : t("Cropping…")}
+            </span>
           )}
           <figcaption>{focused.title}</figcaption>
         </figure>
@@ -583,11 +657,12 @@ function ExercisesPanel({
 }
 
 // Crops the focused exercise for the preview and keeps the results while the
-// dialog is open.
+// dialog is open. Without anything in its frame, the preview is "".
 function useExercisePreview(pdf: OpenedPdf, exercise: Exercise) {
-  const cache = useRef(new Map<string, Promise<string | undefined>>());
+  const cache = useRef(new Map<string, Promise<string>>());
   const urls = useRef(new Set<string>());
-  const [shown, setShown] = useState<{ id: string; url?: string }>();
+  const [shown, setShown] = useState<{ key: string; url: string }>();
+  const key = JSON.stringify([exercise.id, exercise.parts]);
   useEffect(() => {
     const created = urls.current;
     return () => {
@@ -597,22 +672,22 @@ function useExercisePreview(pdf: OpenedPdf, exercise: Exercise) {
   }, []);
   useEffect(() => {
     let active = true;
-    let job = cache.current.get(exercise.id);
+    let job = cache.current.get(key);
     if (!job) {
       job = exercisePreview(pdf.document, exercise)
         .then((url) => {
           urls.current.add(url);
           return url;
         })
-        .catch(() => undefined);
-      cache.current.set(exercise.id, job);
+        .catch(() => "");
+      cache.current.set(key, job);
     }
     void job.then((url) => {
-      if (active) setShown({ id: exercise.id, url });
+      if (active) setShown({ key, url });
     });
     return () => {
       active = false;
     };
-  }, [pdf, exercise]);
-  return shown?.id === exercise.id ? shown.url : undefined;
+  }, [pdf, exercise, key]);
+  return shown?.key === key ? shown.url : undefined;
 }

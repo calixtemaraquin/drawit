@@ -69,7 +69,7 @@ The tokens live in `src/appearance.css`. Components read them; no component hard
 - **Hover** is a veil of 6% ink over the surface below. It is the quietest state and never replaces a selected one.
 - **Red `{colors.danger}`** is for deleting and for errors.
 - **Paper is white in both themes**, and so is everything shown on it: hints, thumbnails, the stroke preview.
-- **Selection handles on the sheet stay blue** (`#526fde`): in black they would pass for part of the drawing. Links in a text are blue and underlined, as a reader expects.
+- **Selection handles on the sheet stay blue** (`#526fde`): in black they would pass for part of the drawing. So does the frame of a crop, which lies on paper too. Links in a text are blue and underlined, as a reader expects.
 
 ## Typography
 

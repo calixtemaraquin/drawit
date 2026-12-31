@@ -67,6 +67,8 @@ When a PDF has exercise headings, such as `Exercice 1`, `Problème 2`, `Question
 
 Drawit crops each statement to its content, leaves out running headers, footers and page numbers, and joins an exercise that continues on the next page. In `/clip`, **Exercises on this page** selects the area of an exercise for you. Drawit looks for headings in the first 80 pages while the picker is open. Without any heading, Drawit looks for a list `1.`, `2.`, `3.` whose numbers share the same left edge.
 
+When a statement is cut too short or takes in too much, press the crop button at the end of its line, or **Tab** then **Enter** from its box. Drag the edges and corners of the blue frame: the larger view beside it shows what is kept. With the keyboard, **Tab** goes from edge to edge, the arrow keys move one by 0.5 % of the page and **Shift** + arrow by 5 %. **Adjust crop** takes the same measures as numbers. An exercise on several pages has one frame per page. **Restore the frame** goes back to what Drawit found. The selection in `/clip` has the same handles.
+
 When it finds no exercise, Drawit says so and imports the pages. Choose **Select an area** in that message, then drag a rectangle around the exercise, or click two opposite corners: it goes on a sheet of its own.
 
 For a scanned PDF without text, **Read the text (OCR)** recognizes the first 20 pages on this device and then lists their exercises. It reads printed French and English, not handwriting. Text recognition is not available in the single-file `Drawit.html`.

@@ -1,0 +1,140 @@
+.clip-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  /* Room for the handles of a frame as large as the page. */
+  padding: 16px;
+}
+.crop-page {
+  position: relative;
+  max-width: 100%;
+  user-select: none;
+}
+.crop-page img {
+  display: block;
+  max-width: 100%;
+  max-height: min(50 * var(--dvh), 500px);
+  object-fit: contain;
+}
+.crop-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* On the paper, white in both themes, handles are blue like those of the
+   sheet. */
+.clip-region {
+  position: absolute;
+  outline: 2px solid #526fde;
+  box-shadow: 0 0 0 100vmax #151d2580;
+}
+.crop-frame {
+  position: absolute;
+  pointer-events: none;
+}
+/* A handle reaches further out of the frame than into it: on a short exercise,
+   the two edges would otherwise cover each other. */
+.crop-handle {
+  --out: 20px;
+  --in: min(12px, 50%);
+  position: absolute;
+  inset: 0;
+  outline: none;
+  pointer-events: auto;
+  touch-action: none;
+}
+:where([data-under~="touch"]) .crop-handle {
+  --out: 24px;
+  --in: min(20px, 50%);
+}
+/* A corner leaves 26px to the edge next to it. */
+.crop-handle:not([data-x="0"], [data-y="0"]) {
+  --in: clamp(0px, 50% - 13px, 12px);
+}
+.crop-handle[data-y="-1"] {
+  top: calc(var(--out) * -1);
+  bottom: calc(100% - var(--in));
+  cursor: ns-resize;
+}
+.crop-handle[data-y="1"] {
+  top: calc(100% - var(--in));
+  bottom: calc(var(--out) * -1);
+  cursor: ns-resize;
+}
+.crop-handle[data-x="-1"] {
+  left: calc(var(--out) * -1);
+  right: calc(100% - var(--in));
+  cursor: ew-resize;
+}
+.crop-handle[data-x="1"] {
+  left: calc(100% - var(--in));
+  right: calc(var(--out) * -1);
+  cursor: ew-resize;
+}
+.crop-handle:is([data-x="-1"][data-y="-1"], [data-x="1"][data-y="1"]) {
+  cursor: nwse-resize;
+}
+.crop-handle:is([data-x="1"][data-y="-1"], [data-x="-1"][data-y="1"]) {
+  cursor: nesw-resize;
+}
+/* What shows of it, on the very edge. */
+.crop-handle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: #526fde;
+  transform: translate(-50%, -50%);
+}
+.crop-handle[data-x="0"]::before {
+  width: min(30px, 60%);
+  height: 10px;
+}
+.crop-handle[data-y="0"]::before {
+  width: 10px;
+  height: min(30px, 60%);
+}
+.crop-handle[data-x="-1"]::before {
+  left: var(--out);
+}
+.crop-handle[data-x="1"]::before {
+  left: calc(100% - var(--out));
+}
+.crop-handle[data-y="-1"]::before {
+  top: var(--out);
+}
+.crop-handle[data-y="1"]::before {
+  top: calc(100% - var(--out));
+}
+.crop-handle:focus-visible::before {
+  outline: 3px solid #1c1c1f;
+  box-shadow: 0 0 0 6px #fff;
+}
+.clip-adjust {
+  margin-block: 7px;
+  font-size: 13px;
+}
+.clip-adjust label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.clip-adjust summary {
+  padding-block: 5px;
+  cursor: pointer;
+}
+.clip-adjust > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
