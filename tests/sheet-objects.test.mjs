@@ -13,7 +13,7 @@ globalThis.document = {
   }),
 };
 
-const { sheetItems } = await loadSource("../src/sheetObjects.ts");
+const { sheetItems } = await loadSource("../src/sheetItems.ts");
 const { createCheck, createMask, createNote, showTapPart, shownPageText } =
   await loadSource("../src/annotations.ts");
 const { figureGroup, DEFAULT_FIGURE } = await loadSource(

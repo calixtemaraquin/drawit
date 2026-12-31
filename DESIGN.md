@@ -112,7 +112,7 @@ On the sheet, a text is in the font of the device or in Luciole, for people with
 - Keep an empty sheet under twenty visible controls, rows of books and sheets aside: `tests/e2e/layout.spec.mjs` counts them.
 - Check WCAG 2.2 AA in both themes: `npm run test:e2e` runs axe-core.
 - Give every action a keyboard path and a touch path, without precise dragging: a drag always has its equivalent in clicks (WCAG 2.2).
-- Say in words what the canvas shows: an object with a new meaning gets its line in the list of the sheet (`src/sheetObjects.ts`), which only shows while the keyboard is in it.
+- Say in words what the canvas shows: an object with a new meaning gets its line in the list of the sheet (`src/sheetItems.ts`), which only shows while the keyboard is in it.
 - Give every target at least 24px, and what lies between two targets counts: `tests/e2e/accessibility.spec.mjs` checks the menus and the dialogs.
 - Measure the screen in pixels of the interface, whatever its size: in the styles, `var(--vw)`, `var(--dvh)` and `:where([data-under~="700"])` instead of `vw`, `dvh` and a width media query; in the code, `boxOf`, `pointerOf` and `interfaceSize` (`src/mobileLayout.ts`).
 - Respect `prefers-reduced-motion` for every movement.
