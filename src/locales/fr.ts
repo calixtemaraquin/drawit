@@ -1,6 +1,7 @@
 // French interface text. Keys are the English text used in the code;
 // Drawit falls back to the key when a text has no translation.
 export const fr: Record<string, string> = {
+  "A frame you can adjust": "Un cadre à ajuster",
   "A4 portrait (595 × 842)": "A4 portrait (595 × 842)",
   "Actions for {name}": "Actions pour « {name} »",
   "Added {count} exercise sheet.": "{count} feuille d’exercice ajoutée.",
@@ -11,8 +12,20 @@ export const fr: Record<string, string> = {
   "Added {count} PDF sheets.": "{count} feuilles PDF ajoutées.",
   "Adjust crop": "Ajuster le cadrage",
   "Adjust the frame of {title}": "Ajuster le cadre de « {title} »",
+  "Clicks and keys instead of drags":
+    "Des clics et des touches au lieu de glisser",
+  "Easier to read": "Plus facile à lire",
   "Frame of {title}": "Cadre de « {title} »",
+  "In the list of exercises, the crop button lets you drag the edges of a statement to keep more or less of it.":
+    "Dans la liste des exercices, le bouton de recadrage permet de tirer les bords d’un énoncé pour en garder plus ou moins.",
+  "More exercises found": "Plus d’exercices trouvés",
+  "Plain numbers such as 1, 2, 3 are now enough. When nothing is found in a PDF, select the area of the exercise yourself.":
+    "De simples numéros comme 1, 2, 3 suffisent maintenant. Si rien n’est trouvé dans un PDF, sélectionnez vous-même la zone de l’exercice.",
   "Restore the frame": "Remettre le cadre d’origine",
+  "Settings can enlarge the interface and space out its text. Your own texts can use Luciole, a font for low vision.":
+    "Les réglages agrandissent l’interface et aèrent son texte. Vos propres textes peuvent utiliser Luciole, une police pour la basse vision.",
+  "Shapes, selections and the view no longer need a drag. From the sheet, Tab lists its objects.":
+    "Les formes, la sélection et la vue se passent du glisser. Depuis la feuille, Tab liste ses objets.",
   "Top edge": "Bord du haut",
   "Right edge": "Bord droit",
   "Bottom edge": "Bord du bas",
