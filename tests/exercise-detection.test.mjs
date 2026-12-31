@@ -337,6 +337,29 @@ test("sheet names drop the points and stay short", () => {
   );
 });
 
+test("a footer that names the course and the page stays out of the exercises", () => {
+  const kept = (first, second) =>
+    detectExercises(
+      [first, second].map((text, index) =>
+        page(
+          line(`Exercice ${index + 1}`, 130, { height: 14, font: "bold" }),
+          body(160),
+          line(text, 770, { height: 8 }),
+        ),
+      ),
+    ).map((exercise) => exercise.text.includes("|"));
+  for (const footers of [
+    ["Course 1 | Page 1", "Course 1 | Page 2"],
+    ["TD 4 | 1/2", "TD 4 | 2/2"],
+    ["Groupe A | 1", "Groupe A | 2"],
+    ["Page 1 | TD 4", "Page 2 | TD 4"],
+    ["p. 1 | Maths 3", "p. 2 | Maths 3"],
+  ])
+    assert.deepEqual(kept(...footers), [false, false], footers[0]);
+  // The captions of two figures are part of their exercises.
+  assert.deepEqual(kept("Figure 1 | f", "Figure 2 | f"), [true, true]);
+});
+
 test("exercises that start at the top of each page are not running headers", () => {
   const top = (text) => line(text, 40, { height: 14, font: "bold" });
   const pages = [

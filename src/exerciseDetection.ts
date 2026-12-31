@@ -99,10 +99,19 @@ function furniture(pages: ExercisePage[]) {
   // Page numbers change from page to page, so digits are ignored, except in
   // exercise headings: "Exercice 1" and "Exercice 3" at the top of two pages
   // are headings, not a running header. So are "1. Solve:" and "4. Solve:".
-  const repeated = (text: string) =>
-    KEYWORD.test(text.trim()) || /\S/.test(text.split(LISTED)[2] ?? "")
-      ? text.toLowerCase().replace(/\s+/g, " ").trim()
-      : normalized(text);
+  // Elsewhere, only the number of the first word counts: "TD 4 | Page 1" goes
+  // with "TD 4 | Page 2", but "Figure 1" does not go with "Figure 2".
+  const repeated = (text: string) => {
+    const [start = "", word = ""] = text.match(KEYWORD) ?? [];
+    if (
+      word.toLowerCase() in KEYWORD_RANKS ||
+      /\S/.test(text.split(LISTED)[2] ?? "")
+    )
+      return text.toLowerCase().replace(/\s+/g, " ").trim();
+    return /^p(age|\.)?$/i.test(word)
+      ? normalized(text)
+      : `${start.trim().toLowerCase()} ${normalized(text.slice(start.length))}`;
+  };
   const seen = new Map<string, Set<number>>();
   pages.forEach((page, index) => {
     for (const line of page.lines) {

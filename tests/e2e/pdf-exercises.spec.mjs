@@ -76,6 +76,9 @@ test("finds the exercises of a worksheet and imports one on a new sheet in three
   expect(image.type).toBe("Image");
   expect(image.label).toBe("Exercice 2 (6 points)");
   expect(image.src).toMatch(/^data:image\/png;base64,/);
+  // Without the footer between its two pages, "Course 1 | Page 1".
+  expect(image.statement).toContain("Line 12");
+  expect(image.statement).not.toContain("Page 1");
   // Both parts are stacked: the statement is taller than wide.
   expect(image.height).toBeGreaterThan(image.width * 0.6);
   expect(image.left).toBe(60);
