@@ -70,8 +70,9 @@ test("project previews show the recent sheet, open a sole book directly and keep
   await review.click();
   await expect(page.locator("button.book-title")).toHaveText("Prints");
   await home();
-  // A click made as soon as the project shows still opens the form.
-  await button(page, "Manage Review").evaluate((manage) => {
+  // No form opens on a page about to go, and a click made as soon as the
+  // project shows is kept.
+  const waits = await button(page, "Manage Review").evaluate(async (manage) => {
     const add = [...document.querySelectorAll(".library-actions button")].find(
       (node) => node.textContent === "New book",
     );
@@ -84,7 +85,10 @@ test("project previews show the recent sheet, open a sole book directly and keep
       subtree: true,
     });
     manage.click();
+    await null;
+    return add.disabled;
   });
+  expect(waits).toBe(true);
   await expect(
     page.getByRole("heading", { name: "Review", exact: true, level: 1 }),
   ).toBeVisible();

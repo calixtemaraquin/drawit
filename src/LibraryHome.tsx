@@ -25,6 +25,8 @@ export type LibraryAction = "project" | "book" | "rename";
 type Props = {
   view: "home" | "project";
   folderId: string | null;
+  // The page is about to change.
+  leaving: boolean;
   sidebarOpen: boolean;
   showSidebar: () => void;
   onHome: () => void;
@@ -83,6 +85,7 @@ export function DeleteConfirm({
 const LibraryHome = memo(function LibraryHome({
   view,
   folderId,
+  leaving,
   sidebarOpen,
   showSidebar,
   onHome,
@@ -140,7 +143,7 @@ const LibraryHome = memo(function LibraryHome({
     bookState.library.length === 1 && !bookState.library[0].revision;
   const recentsTitle = useId();
   const coverPage = latestEditedSheet(sheets);
-  const disabled = pending || bookState.loading;
+  const disabled = pending || leaving || bookState.loading;
   const currentFolder = bookState.library.find(
     (book) => book.id === bookState.projectId,
   )?.folderId;
