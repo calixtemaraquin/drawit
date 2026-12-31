@@ -16,6 +16,13 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Holds the browsers and their Ubuntu packages, which can take 29 minutes
+    # to download. Its version must follow @playwright/test.
+    container: &playwright
+      image: mcr.microsoft.com/playwright:v1.63.0-resolute
+      # Firefox refuses to run as root. Browsers need more shared memory than
+      # a container gives.
+      options: --user 1001 --ipc=host
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -29,7 +36,6 @@ jobs:
       - run: npm run format:check
       - run: npm run build
       - run: node scripts/check-bundle.mjs
-      - run: npx playwright install --with-deps chromium firefox
       # "npm ci" leaves out the Electron program. The test then uses the build
       # above: "npm run test:desktop" would build again and remove Drawit.html.
       - run: npx install-electron --no
@@ -52,6 +58,7 @@ jobs:
   # Safari and iPad.
   webkit:
     runs-on: ubuntu-latest
+    container: *playwright
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -60,7 +67,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
       - run: npm run test:e2e -- --project=webkit
       - uses: actions/upload-artifact@v7
         if: failure()
