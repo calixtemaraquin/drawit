@@ -8,6 +8,8 @@ const button = (scope, name) =>
 const edge = (scope, name) =>
   scope.getByRole("slider", { name: `${name} edge` });
 const at = async (slider) => Number(await slider.getAttribute("aria-valuenow"));
+// A drag can end before its last move is drawn.
+const expectSoon = (slider) => expect.poll(() => at(slider));
 
 async function openFrame(page, title) {
   await openDrawing(page);
@@ -53,15 +55,15 @@ test("the frame of a found exercise is dragged by its edges and corners", async 
   const { height, width } = await dialog.locator(".crop-page").boundingBox();
   // Two of the four lines, then without the end of each line.
   await drag(page, bottom, 0, -height * 0.035);
-  expect(await at(bottom)).toBeCloseTo(before[2] - 3.5, 0);
+  await expectSoon(bottom).toBeCloseTo(before[2] - 3.5, 0);
   await drag(
     page,
     dialog.locator('.crop-handle[data-x="1"][data-y="-1"]'),
     -width * 0.1,
     -height * 0.02,
   );
-  expect(await at(right)).toBeCloseTo(before[1] - 10, 0);
-  expect(await at(top)).toBeCloseTo(before[0] - 2, 0);
+  await expectSoon(right).toBeCloseTo(before[1] - 10, 0);
+  await expectSoon(top).toBeCloseTo(before[0] - 2, 0);
   expect(await at(left)).toBe(before[3]);
 
   await button(dialog, "Done").click();
@@ -199,7 +201,7 @@ test("a crop is adjusted by its handles too", async ({ page }) => {
   const before = [await at(top), await at(bottom)];
   const { height } = await clip.locator(".clip-preview").boundingBox();
   await drag(page, bottom, 0, height * 0.1);
-  expect(await at(bottom)).toBeCloseTo(before[1] + 10, 0);
+  await expectSoon(bottom).toBeCloseTo(before[1] + 10, 0);
   // The press on a handle did not start another frame.
   expect(await at(top)).toBe(before[0]);
   await button(clip, "Insert clip").click();
