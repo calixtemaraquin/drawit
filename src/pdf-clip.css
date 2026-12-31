@@ -1,5 +1,4 @@
-.clip-source,
-.clip-adjust label {
+.clip-source {
   display: grid;
   gap: 4px;
   font-size: 13px;
@@ -8,48 +7,9 @@
 .clip-source select {
   width: 100%;
 }
-.clip-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 8px;
-}
 .clip-preview {
-  position: relative;
-  max-width: 100%;
-  overflow: hidden;
   cursor: crosshair;
   touch-action: none;
-  user-select: none;
-}
-.clip-preview img {
-  display: block;
-  max-width: 100%;
-  max-height: min(50 * var(--dvh), 500px);
-  object-fit: contain;
-}
-.clip-region {
-  position: absolute;
-  pointer-events: none;
-  outline: 2px solid #324e44;
-  box-shadow: 0 0 0 100vmax #151d2580;
-}
-.clip-adjust {
-  margin-block: 7px;
-  font-size: 13px;
-}
-.clip-adjust summary {
-  padding-block: 5px;
-  cursor: pointer;
-}
-.clip-adjust > div {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
-  gap: 8px;
-  margin-top: 8px;
 }
 .clip-exercises {
   display: flex;

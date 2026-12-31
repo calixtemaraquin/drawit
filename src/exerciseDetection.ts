@@ -359,6 +359,25 @@ export function detectExercises(pages: ExercisePage[]): Exercise[] {
   });
 }
 
+// The words inside parts framed by hand.
+export function textInParts(pages: ExercisePage[], parts: ExercisePart[]) {
+  return parts
+    .flatMap(({ pageNumber, region }) => {
+      const { width, height, lines } = pages[pageNumber - 1];
+      return lines
+        .filter((line) => {
+          const x = (line.x + line.width / 2) / width - region.x;
+          const y = (line.y + line.height / 2) / height - region.y;
+          return x > 0 && x < region.width && y > 0 && y < region.height;
+        })
+        .sort((a, b) => a.y - b.y || a.x - b.x)
+        .map((line) => line.text);
+    })
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function before(a: Heading, b: Heading) {
   return b.page > a.page || (b.page === a.page && b.line.y > a.line.y);
 }

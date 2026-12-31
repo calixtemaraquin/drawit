@@ -19,7 +19,11 @@ export async function findExercises(
   document: PDFDocumentProxy,
   onProgress?: (message: string) => void,
   signal?: AbortSignal,
-): Promise<{ exercises: Exercise[]; scanned: boolean }> {
+): Promise<{
+  exercises: Exercise[];
+  pages: ExercisePage[];
+  scanned: boolean;
+}> {
   const count = Math.min(document.numPages, EXERCISE_SCAN_PAGES);
   const pages: ExercisePage[] = [];
   for (let index = 1; index <= count; index++) {
@@ -36,6 +40,7 @@ export async function findExercises(
   }
   return {
     exercises: detectExercises(pages),
+    pages,
     scanned: pages.every(
       (page) => !page.lines.some((line) => line.text.trim()),
     ),
@@ -66,6 +71,8 @@ export async function renderExercise(
     const sizes = exercise.parts.map((part, index) => {
       const base = pages[index].getViewport({ scale: 1 });
       return {
+        // A frame can leave out the left of its page.
+        left: part.region.x * base.width,
         width: part.region.width * base.width,
         height: part.region.height * base.height,
       };
@@ -77,8 +84,12 @@ export async function renderExercise(
       maxWidth / widest,
       Math.sqrt(maxPixels / (widest * total)),
     );
-    const crops: { canvas: HTMLCanvasElement; top: number; bottom: number }[] =
-      [];
+    const crops: {
+      canvas: HTMLCanvasElement;
+      x: number;
+      top: number;
+      bottom: number;
+    }[] = [];
     let left = Infinity;
     let right = -Infinity;
     for (const [index, part] of exercise.parts.entries()) {
@@ -91,9 +102,10 @@ export async function renderExercise(
         canvas.width = canvas.height = 0;
         continue;
       }
-      left = Math.min(left, ink.left);
-      right = Math.max(right, ink.left + ink.width);
-      crops.push({ canvas, top: ink.top, bottom: ink.top + ink.height });
+      const x = Math.round(sizes[index].left * scale);
+      left = Math.min(left, x + ink.left);
+      right = Math.max(right, x + ink.left + ink.width);
+      crops.push({ canvas, x, top: ink.top, bottom: ink.top + ink.height });
     }
     if (!crops.length) throw new Error(t("This exercise looks empty."));
     const pad = Math.round(8 * scale);
@@ -110,15 +122,17 @@ export async function renderExercise(
     let y = pad;
     for (const crop of crops) {
       const cropHeight = crop.bottom - crop.top;
+      const from = Math.max(left, crop.x);
+      const cropWidth = Math.min(right, crop.x + crop.canvas.width) - from;
       context.drawImage(
         crop.canvas,
-        left,
+        from - crop.x,
         crop.top,
-        right - left,
+        cropWidth,
         cropHeight,
-        pad,
+        pad + from - left,
         y,
-        right - left,
+        cropWidth,
         cropHeight,
       );
       y += cropHeight + pad;

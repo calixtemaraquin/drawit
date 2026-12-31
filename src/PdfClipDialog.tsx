@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { CommandDialog } from "./CommandDialogs";
+import { CropFields, CropFrame } from "./CropFrame";
+import { WHOLE_PAGE } from "./cropRegion";
 import {
   clipRegion,
   cropPdfImage,
@@ -88,13 +90,6 @@ export function PdfClipDialog({
   );
 }
 
-const wholePage = { x: 0, y: 0, width: 1, height: 1 };
-const fields = [
-  ["x", "Left"],
-  ["y", "Top"],
-  ["width", "Width"],
-  ["height", "Height"],
-] as const;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 function ClipPreview({
@@ -144,6 +139,9 @@ function ClipPreview({
   const canInsert =
     ready && region && region.width > 0 && region.height > 0 && !inserting;
 
+  // A first click left a corner: the opposite one is still to come.
+  const cornerOnly = !!region && region.width < 0.01 && region.height < 0.01;
+
   function position(event: PointerEvent<HTMLDivElement>) {
     const bounds = boxOf(event.currentTarget);
     const { x, y } = pointerOf(event);
@@ -151,14 +149,6 @@ function ClipPreview({
       x: clamp((x - bounds.x) / bounds.width),
       y: clamp((y - bounds.y) / bounds.height),
     };
-  }
-
-  function adjust(key: keyof ClipRegion, percent: number) {
-    if (!Number.isFinite(percent)) return;
-    const next = { ...(region ?? wholePage), [key]: clamp(percent / 100) };
-    next.width = Math.min(next.width, 1 - next.x);
-    next.height = Math.min(next.height, 1 - next.y);
-    setRegion(next);
   }
 
   async function insertRegion() {
@@ -233,17 +223,13 @@ function ClipPreview({
       )}
       <div className="clip-stage">
         <div
-          className="clip-preview"
+          className="clip-preview crop-page"
           onPointerDown={(event) => {
             if (!ready || inserting || drag.current || event.button !== 0)
               return;
             event.currentTarget.setPointerCapture(event.pointerId);
             const point = position(event);
-            // A first click left a corner, this press is the opposite one.
-            const start =
-              region && region.width < 0.01 && region.height < 0.01
-                ? { x: region.x, y: region.y }
-                : point;
+            const start = cornerOnly ? { x: region.x, y: region.y } : point;
             drag.current = { id: event.pointerId, start };
             setRegion(clipRegion(start, point));
           }}
@@ -272,47 +258,26 @@ function ClipPreview({
             onError={() => setError(t("Could not open the PDF preview."))}
           />
           {region && (
-            <span
-              aria-hidden="true"
-              className="clip-region"
-              style={{
-                left: `${region.x * 100}%`,
-                top: `${region.y * 100}%`,
-                width: `${region.width * 100}%`,
-                height: `${region.height * 100}%`,
-              }}
+            <CropFrame
+              region={region}
+              change={setRegion}
+              disabled={!ready || inserting || cornerOnly}
             />
           )}
         </div>
       </div>
-      <details className="clip-adjust">
-        <summary>{t("Adjust crop")}</summary>
-        <div>
-          {fields.map(([key, label]) => (
-            <label key={key}>
-              {t("{label} (%)", { label: t(label) })}
-              <input
-                type="number"
-                min="0"
-                max="100"
-                step="any"
-                value={Math.round((region ?? wholePage)[key] * 1000) / 10}
-                disabled={!ready || inserting}
-                onChange={(event) =>
-                  adjust(key, event.currentTarget.valueAsNumber)
-                }
-              />
-            </label>
-          ))}
-        </div>
-      </details>
+      <CropFields
+        region={region}
+        change={setRegion}
+        disabled={!ready || inserting}
+      />
       {error && <p role="alert">{error}</p>}
       <div className="clip-actions">
         <button
           type="button"
           className="secondary-button"
           disabled={!ready || inserting}
-          onClick={() => setRegion(wholePage)}
+          onClick={() => setRegion(WHOLE_PAGE)}
         >
           {t("Select entire page")}
         </button>
