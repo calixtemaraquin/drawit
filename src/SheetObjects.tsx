@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActiveSelection } from "fabric";
 import { shownPageText } from "./annotations";
-import { sheetItems } from "./sheetObjects";
+import { sheetItems } from "./sheetItems";
 import {
   useStudioSelection,
   useStudioTools,
