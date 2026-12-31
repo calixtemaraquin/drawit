@@ -4,6 +4,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -143,7 +144,8 @@ const LibraryHome = memo(function LibraryHome({
   const currentFolder = bookState.library.find(
     (book) => book.id === bookState.projectId,
   )?.folderId;
-  useEffect(() => {
+  // Before the page shows, or a fast click on it would be undone.
+  useLayoutEffect(() => {
     heading.current?.focus();
     setEdit(undefined);
     setDeleting(undefined);
