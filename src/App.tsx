@@ -330,28 +330,33 @@ export default function App() {
     );
   });
 
-  const showLibrary = useStudioAction((showProject = false) => {
-    void d.flushProject().then((saved) => {
-      if (!saved) return;
-      setMenu(null);
-      closeDrawer();
+  // Saving the open book first can take a moment. The page about to go waits:
+  // a form opened on it would vanish with it.
+  const [leaving, setLeaving] = useState(false);
+  const leave = useStudioAction((show: () => void) => {
+    setLeaving(true);
+    void d
+      .flushProject()
+      .finally(() => setLeaving(false))
+      .then((saved) => {
+        if (!saved) return;
+        setMenu(null);
+        closeDrawer();
+        show();
+      });
+  });
+  const showLibrary = useStudioAction((showProject = false) =>
+    leave(() => {
       if (showProject)
         setFolderId(
           d.library.find((book) => book.id === d.projectId)?.folderId || null,
         );
       setScreen(showProject && d.folders.length > 1 ? "project" : "home");
-    });
-  });
+    }),
+  );
 
   const goHome = useStudioAction(() => showLibrary());
-  const showTrash = useStudioAction(() => {
-    void d.flushProject().then((saved) => {
-      if (!saved) return;
-      setMenu(null);
-      closeDrawer();
-      setScreen("trash");
-    });
-  });
+  const showTrash = useStudioAction(() => leave(() => setScreen("trash")));
 
   const openImport = useStudioAction(() => {
     if (!d.loading) importInput.current?.click();
@@ -468,15 +473,12 @@ export default function App() {
     if (!d.openTableCell(at && sheetPoint(at)))
       d.notify(t("Point to a table cell or select a table first."));
   }
-  const manageProject = useStudioAction((id: string) => {
-    void d.flushProject().then((saved) => {
-      if (!saved) return;
-      setMenu(null);
-      closeDrawer();
+  const manageProject = useStudioAction((id: string) =>
+    leave(() => {
       setFolderId(id);
       setScreen("project");
-    });
-  });
+    }),
+  );
   const enterProject = useStudioAction((id: string) => {
     const books = d.library.filter((book) => book.folderId === id);
     if (books.length === 1) openBook(books[0].id);
@@ -1028,6 +1030,7 @@ export default function App() {
             <LibraryHome
               view={screen}
               folderId={folderId}
+              leaving={leaving}
               sidebarOpen={sidebarOpen}
               showSidebar={showSidebar}
               onHome={goHome}
