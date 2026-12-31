@@ -1,7 +1,7 @@
 {
   "name": "drawit",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Import an exercise from a PDF, answer it on the same sheet, then export it. Free, offline, no account.",
   "homepage": "https://calixtemaraquin.github.io/drawit/",
   "license": "MIT",

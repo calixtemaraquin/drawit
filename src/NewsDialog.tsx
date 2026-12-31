@@ -3,6 +3,30 @@ import { t } from "./i18n";
 
 const NEWS = [
   {
+    title: t("More exercises found"),
+    text: t(
+      "Plain numbers such as 1, 2, 3 are now enough. When nothing is found in a PDF, select the area of the exercise yourself.",
+    ),
+  },
+  {
+    title: t("A frame you can adjust"),
+    text: t(
+      "In the list of exercises, the crop button lets you drag the edges of a statement to keep more or less of it.",
+    ),
+  },
+  {
+    title: t("Clicks and keys instead of drags"),
+    text: t(
+      "Shapes, selections and the view no longer need a drag. From the sheet, Tab lists its objects.",
+    ),
+  },
+  {
+    title: t("Easier to read"),
+    text: t(
+      "Settings can enlarge the interface and space out its text. Your own texts can use Luciole, a font for low vision.",
+    ),
+  },
+  {
     title: t("Ruler, set square and compass"),
     text: t(
       "They are behind the + button. A line that starts by their edge follows it.",
