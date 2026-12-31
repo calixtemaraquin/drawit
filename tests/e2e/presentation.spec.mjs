@@ -176,7 +176,13 @@ test("shows the whole sheet on a wide screen", async ({ page }) => {
   await more(page, /^Start presentation/);
   const sheet = page.locator(".presentation-sheet canvas");
   await expect(sheet).toBeVisible();
-  const box = await sheet.boundingBox();
-  const screen = await page.evaluate(() => [innerWidth, innerHeight]);
-  expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, ...screen]);
+  // Read together: going full screen can still change the window.
+  const [box, screen] = await sheet.evaluate((node) => {
+    const { x, y, width, height } = node.getBoundingClientRect();
+    return [
+      [x, y, width, height],
+      [0, 0, innerWidth, innerHeight],
+    ];
+  });
+  expect(box).toEqual(screen);
 });
