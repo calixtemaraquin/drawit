@@ -70,9 +70,24 @@ test("project previews show the recent sheet, open a sole book directly and keep
   await review.click();
   await expect(page.locator("button.book-title")).toHaveText("Prints");
   await home();
-  await button(page, "Manage Review").click();
-  await expect(button(page, "New book")).toBeVisible();
-  await button(page, "New book").click();
+  // A click made as soon as the project shows still opens the form.
+  await button(page, "Manage Review").evaluate((manage) => {
+    const add = [...document.querySelectorAll(".library-actions button")].find(
+      (node) => node.textContent === "New book",
+    );
+    new MutationObserver((_, observer) => {
+      observer.disconnect();
+      add.click();
+    }).observe(document.querySelector(".library-content h1"), {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    manage.click();
+  });
+  await expect(
+    page.getByRole("heading", { name: "Review", exact: true, level: 1 }),
+  ).toBeVisible();
   await page.getByRole("textbox", { name: "Book name" }).fill("Proofs");
   await button(page, "Create book").click();
   await expect(page.locator("button.book-title")).toHaveText("Proofs");
