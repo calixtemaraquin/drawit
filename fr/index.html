@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drawit, pour faire ses exercices</title>
+    <meta
+      name="description"
+      content="Importez un exercice depuis un PDF, répondez sur la même feuille, puis exportez-la. Gratuit, hors ligne, sans compte."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="https://calixtemaraquin.github.io/drawit/fr/" />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://calixtemaraquin.github.io/drawit/fr/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://calixtemaraquin.github.io/drawit/en/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta
+      property="og:url"
+      content="https://calixtemaraquin.github.io/drawit/fr/"
+    />
+    <meta property="og:title" content="Drawit, pour faire ses exercices" />
+    <meta
+      property="og:description"
+      content="Importez un exercice depuis un PDF, répondez sur la même feuille, puis exportez-la. Gratuit, hors ligne, sans compte."
+    />
+    <meta
+      property="og:image"
+      content="https://calixtemaraquin.github.io/drawit/social-fr.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="Un exercice d’un TD en PDF, ouvert et résolu dans Drawit"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/site/site.css" />
+  </head>
+  <body>
+    <a class="button skip" href="#contenu">Aller au contenu</a>
+    <header class="width top">
+      <a class="brand" href="./">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        Drawit
+      </a>
+      <a href="#installer">Installer</a>
+      <a href="#questions">Questions</a>
+      <a href="../en/" lang="en" hreflang="en">English</a>
+    </header>
+
+    <main id="contenu">
+      <div class="width hero">
+        <h1>
+          <span>Importez un exercice.</span>
+          <span>Répondez sur la même feuille.</span>
+        </h1>
+        <div class="start">
+          <a class="button" href="../">Ouvrir Drawit</a>
+          <p>Gratuit, hors ligne, sans compte.</p>
+        </div>
+      </div>
+
+      <section class="demo" aria-label="Démonstration">
+        <div class="width">
+          <fieldset>
+            <legend>Choisissez un exercice de ce TD</legend>
+            <div class="paper">
+              <p class="paper-title">TD 4&nbsp;: révisions</p>
+              <label class="exercise">
+                <input
+                  type="radio"
+                  name="exercise"
+                  aria-labelledby="exercise-1"
+                  aria-describedby="statement-1"
+                  checked
+                />
+                <span class="title" id="exercise-1">Exercice 1 (4 points)</span>
+                <span class="statement" id="statement-1">
+                  <span
+                    >Soit f la fonction définie par
+                    f(x)&nbsp;=&nbsp;x²&nbsp;−&nbsp;2x&nbsp;−&nbsp;3.</span
+                  >
+                  <span class="question">a) Résoudre f(x)&nbsp;=&nbsp;0.</span>
+                  <span class="question">b) Déterminer le minimum de f.</span>
+                  <span class="question"
+                    >c) Tracer la courbe de f sur [−2,&nbsp;4].</span
+                  >
+                </span>
+              </label>
+              <label class="exercise">
+                <input
+                  type="radio"
+                  name="exercise"
+                  aria-labelledby="exercise-2"
+                  aria-describedby="statement-2"
+                />
+                <span class="title" id="exercise-2">Exercice 2 (5 points)</span>
+                <span class="statement" id="statement-2">
+                  <span
+                    >On cherche par dichotomie la solution de x²&nbsp;=&nbsp;2
+                    sur [1,&nbsp;2].</span
+                  >
+                  <span class="question"
+                    >a) Écrire une fonction Python qui l’encadre à eps
+                    près.</span
+                  >
+                  <span class="question"
+                    >b) Donner les trois premiers encadrements.</span
+                  >
+                </span>
+              </label>
+              <label class="exercise">
+                <input
+                  type="radio"
+                  name="exercise"
+                  aria-labelledby="exercise-3"
+                  aria-describedby="statement-3"
+                />
+                <span class="title" id="exercise-3">Exercice 3 (3 points)</span>
+                <span class="statement" id="statement-3">
+                  <span
+                    >Un cône a un rayon de 3&nbsp;cm et une hauteur de
+                    4&nbsp;cm.</span
+                  >
+                  <span class="question"
+                    >a) Calculer la longueur de sa génératrice.</span
+                  >
+                  <span class="question">b) Calculer son volume.</span>
+                </span>
+              </label>
+            </div>
+            <div class="window sheets">
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcset="/site/captures/fr-phone-1.webp"
+                  width="780"
+                  height="1280"
+                />
+                <img
+                  src="/site/captures/fr-desk-1.webp"
+                  width="1760"
+                  height="1280"
+                  fetchpriority="high"
+                  alt="L’exercice 1 dans Drawit, avec ses réponses&nbsp;: deux équations, les résultats surlignés en jaune, et la courbe de f."
+                />
+              </picture>
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcset="/site/captures/fr-phone-2.webp"
+                  width="780"
+                  height="1280"
+                />
+                <img
+                  src="/site/captures/fr-desk-2.webp"
+                  width="1760"
+                  height="1280"
+                  alt="L’exercice 2 dans Drawit, avec ses réponses&nbsp;: une fonction Python en couleurs et un tableau des trois premiers encadrements."
+                />
+              </picture>
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcset="/site/captures/fr-phone-3.webp"
+                  width="780"
+                  height="1280"
+                />
+                <img
+                  src="/site/captures/fr-desk-3.webp"
+                  width="1760"
+                  height="1280"
+                  alt="L’exercice 3 dans Drawit, avec ses réponses&nbsp;: le dessin du cône, deux équations et le volume entouré au crayon rouge."
+                />
+              </picture>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="width part">
+        <h2>Tout ce qu’il faut pour répondre</h2>
+        <div class="tools">
+          <div class="window">
+            <img
+              src="/site/captures/fr-desk-4.webp"
+              width="1760"
+              height="1280"
+              loading="lazy"
+              alt="Une feuille de papier millimétré dans Drawit&nbsp;: le compas trace le cercle qui passe par les trois sommets d’un triangle."
+            />
+          </div>
+          <div class="facts">
+            <div>
+              <h3>Écrire des maths</h3>
+              <p>
+                Équations LaTeX, courbes, solides, tableaux et code en couleurs.
+                Les équations, les courbes et les solides restent nets dans le
+                PDF.
+              </p>
+            </div>
+            <div>
+              <h3>Dessiner</h3>
+              <p>
+                Crayon, surligneur, formes, règle, équerre et compas, sur papier
+                uni, ligné, quadrillé, Seyès ou millimétré.
+              </p>
+            </div>
+            <div>
+              <h3>Partir d’un scan</h3>
+              <p>
+                Drawit lit les textes imprimés en français et en anglais, puis y
+                cherche les exercices. Il ne lit pas l’écriture à la main.
+              </p>
+            </div>
+            <div>
+              <h3>Retrouver un exercice</h3>
+              <p>
+                La recherche lit vos textes, vos tableaux, vos équations et vos
+                PDF, dans tous vos carnets.
+              </p>
+            </div>
+            <div>
+              <h3>Rendre ou présenter</h3>
+              <p>
+                Exportez en PDF ou en image, ou montrez vos feuilles en plein
+                écran avec un pointeur.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="home">
+        <div class="width">
+          <h2>Vos carnets restent sur votre appareil</h2>
+          <div class="facts">
+            <p>
+              <strong>Rien n’est envoyé.</strong> Drawit n’a ni compte, ni
+              publicité, ni suivi. Vos feuilles et vos PDF ne quittent pas votre
+              appareil.
+            </p>
+            <p>
+              <strong>Drawit marche hors ligne.</strong> Une fois la page
+              chargée, le réseau ne sert plus, sauf pour lire un scan.
+            </p>
+            <p>
+              <strong>Pensez à une copie.</strong> Effacer les données du
+              navigateur efface aussi vos carnets. Dans Chrome, Edge et l’appli
+              de bureau, Drawit peut les copier dans un dossier de votre choix.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="width part" id="installer">
+        <h2>Installer Drawit</h2>
+        <dl class="ways">
+          <div>
+            <dt>Dans le navigateur</dt>
+            <dd>
+              Rien à installer&nbsp;: <a href="../">ouvrez Drawit</a>. Chrome et
+              Edge peuvent aussi l’ajouter à vos applications.
+            </dd>
+          </div>
+          <div>
+            <dt>Tablette et téléphone</dt>
+            <dd>
+              Ouvrez Drawit dans le navigateur, puis ajoutez-le à l’écran
+              d’accueil. Il a encore été peu essayé sur tablette&nbsp;:
+              <a href="https://github.com/calixtemaraquin/drawit/issues"
+                >signalez ce qui coince</a
+              >.
+            </dd>
+          </div>
+          <div>
+            <dt>Windows</dt>
+            <dd>
+              <a
+                href="https://github.com/calixtemaraquin/drawit/releases/latest"
+                >Téléchargez le fichier .exe</a
+              >. L’installateur n’est pas signé&nbsp;: si une fenêtre bleue
+              apparaît, choisissez «&nbsp;Informations complémentaires&nbsp;»,
+              puis «&nbsp;Exécuter quand même&nbsp;».
+            </dd>
+          </div>
+          <div>
+            <dt>Mac avec une puce Apple</dt>
+            <dd>
+              <a
+                href="https://github.com/calixtemaraquin/drawit/releases/latest"
+                >Téléchargez le fichier .dmg</a
+              >. La première fois, macOS le bloque&nbsp;: dans Réglages Système,
+              ouvrez «&nbsp;Confidentialité et sécurité&nbsp;», puis choisissez
+              «&nbsp;Ouvrir quand même&nbsp;».
+            </dd>
+          </div>
+          <div>
+            <dt>Linux</dt>
+            <dd>
+              <a
+                href="https://github.com/calixtemaraquin/drawit/releases/latest"
+                >Téléchargez le fichier .deb</a
+              >
+              pour Debian et Ubuntu, ou le fichier .AppImage pour les autres.
+            </dd>
+          </div>
+          <div>
+            <dt>Ordinateur verrouillé</dt>
+            <dd>
+              <a href="../Drawit.html" download>Téléchargez Drawit.html</a>
+              (5&nbsp;Mo), un seul fichier à ouvrir dans le navigateur, même
+              sans réseau. Il ne lit pas les scans.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="width part" id="questions">
+        <h2>Questions</h2>
+        <div class="questions">
+          <div>
+            <h3>Est-ce vraiment gratuit&nbsp;?</h3>
+            <p>
+              Oui. Drawit est un logiciel libre, sous licence MIT. Il n’a pas de
+              version payante.
+            </p>
+          </div>
+          <div>
+            <h3>Drawit donne-t-il les réponses&nbsp;?</h3>
+            <p>
+              Non. Drawit est une feuille et des outils&nbsp;: c’est vous qui
+              faites l’exercice.
+            </p>
+          </div>
+          <div>
+            <h3>Et si mon PDF n’a pas de titres d’exercices&nbsp;?</h3>
+            <p>
+              De simples numéros 1, 2, 3 suffisent. Si Drawit ne trouve rien,
+              tracez vous-même un cadre autour de l’exercice.
+            </p>
+          </div>
+          <div>
+            <h3>Comment passer un carnet sur un autre appareil&nbsp;?</h3>
+            <p>
+              Exportez-le en carnet Drawit modifiable, puis importez le fichier
+              sur l’autre appareil. Il n’y a pas de synchronisation.
+            </p>
+          </div>
+          <div>
+            <h3>Drawit est-il accessible&nbsp;?</h3>
+            <p>
+              Il s’utilise au clavier, s’agrandit jusqu’à 150&nbsp;%, suit le
+              contraste élevé de Windows et propose Luciole, une police pour la
+              basse vision. Il n’a pas encore été essayé par des personnes qui
+              utilisent un lecteur d’écran.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="width bottom">
+      <div>
+        <p>
+          Drawit est né parce que Paint n’était pas pratique pour faire ses TD.
+        </p>
+        <a class="button" href="../">Ouvrir Drawit</a>
+        <ul>
+          <li>
+            <a href="https://github.com/calixtemaraquin/drawit">Code source</a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/calixtemaraquin/drawit/blob/main/docs/GUIDE.md"
+              hreflang="en"
+              >Guide (en anglais)</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/calixtemaraquin/drawit/releases"
+              >Nouveautés</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/calixtemaraquin/drawit/issues"
+              >Signaler un problème</a
+            >
+          </li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

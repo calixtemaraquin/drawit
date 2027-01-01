@@ -4,7 +4,7 @@ Drawit is a free app for working through exercises. Import one from a PDF, answe
 
 I started it because Paint was not practical enough for my exercises.
 
-**[Try Drawit in your browser](https://calixtemaraquin.github.io/drawit/)** · [Download for Windows, macOS or Linux](https://github.com/calixtemaraquin/drawit/releases/latest)
+**[Try Drawit in your browser](https://calixtemaraquin.github.io/drawit/)** · [See what it does](https://calixtemaraquin.github.io/drawit/en/) · [Download for Windows, macOS or Linux](https://github.com/calixtemaraquin/drawit/releases/latest)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/ui/readme.png" />
@@ -58,6 +58,8 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 npm run test:desktop
 ```
+
+The presentation page is in `fr/` and `en/`, with its style in `site/`. Its pictures are taken in Drawit itself: after a change that shows, run `npm run captures`.
 
 ## How it is built
 

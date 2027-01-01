@@ -1,0 +1,505 @@
+/* The presentation page, in French and in English. Its colours are those of
+   the app: see DESIGN.md. */
+@import "@fontsource-variable/figtree/wght.css";
+
+:root {
+  color-scheme: light;
+  --ground: #fff;
+  --desk: #f4f4f6;
+  --ink: #1c1c1f;
+  --muted: #62626b;
+  --line: #e6e6ea;
+  --button-hover: #3a3a40;
+  --frame: #526fde;
+  --gutter: clamp(20px, 5vw, 64px);
+  --gap: clamp(72px, 10vw, 136px);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    400 17px/1.6 "Figtree Variable",
+    system-ui,
+    sans-serif;
+}
+/* What is selected looks highlighted. */
+::selection {
+  background: #f7f03c;
+  color: var(--ink);
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+h1 {
+  font-size: clamp(30px, 9.2vw, 64px);
+  line-height: 1.04;
+}
+h2 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.08;
+}
+h1 span {
+  display: block;
+}
+h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.width {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 2;
+}
+.skip:focus {
+  top: 12px;
+}
+.button {
+  display: inline-block;
+  padding: 15px 26px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--button-hover);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px clamp(14px, 2.4vw, 28px);
+  padding-block: 22px;
+  font-size: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.top a {
+  padding-block: 6px;
+}
+
+.hero {
+  display: grid;
+  gap: 28px 56px;
+  align-items: end;
+  padding-block: clamp(32px, 5vw, 64px) clamp(36px, 4.5vw, 60px);
+}
+.start {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.start p {
+  color: var(--muted);
+}
+/* From here on, each sentence of the title fits on one line beside the button. */
+@media (min-width: 1300px) {
+  .hero {
+    grid-template-columns: 1fr auto;
+  }
+  .start {
+    padding-bottom: 6px;
+  }
+}
+
+/* The exercise picked on the paper is the one open in Drawit. */
+.demo {
+  background: linear-gradient(var(--ground) 84px, var(--desk) 84px);
+  padding-bottom: clamp(40px, 6vw, 84px);
+}
+.demo fieldset {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.demo legend {
+  padding: 0 0 16px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.paper {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 30px 18px 34px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2px 6px rgb(28 28 31 / 7%);
+  color: #000;
+  font:
+    16px/1.5 "Times New Roman",
+    Times,
+    "Liberation Serif",
+    serif;
+}
+.paper-title {
+  padding: 0 14px 14px;
+  font-size: 23px;
+  text-align: center;
+}
+.exercise {
+  position: relative;
+  display: block;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.exercise span {
+  display: block;
+}
+.exercise .title {
+  padding-left: 27px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.exercise .statement {
+  margin-top: 2px;
+}
+.exercise .question {
+  padding-left: 1.2em;
+}
+.exercise input {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.exercise:hover {
+  outline: 1px solid var(--frame);
+}
+.exercise:has(:checked) {
+  outline: 2px solid var(--frame);
+}
+/* The handles of the frame, as in the import of Drawit. */
+.exercise:has(:checked)::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  --dot: radial-gradient(circle, #fff 3px, var(--frame) 3.5px 5px, #0000 5.5px);
+  background:
+    var(--dot) 0 0,
+    var(--dot) 100% 0,
+    var(--dot) 0 100%,
+    var(--dot) 100% 100%;
+  background-size: 11px 11px;
+  background-repeat: no-repeat;
+}
+.exercise:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.exercise input:focus-visible {
+  outline: none;
+}
+.window {
+  overflow: hidden;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 24px 60px rgb(28 28 31 / 16%);
+}
+.window img {
+  width: 100%;
+}
+.sheets {
+  align-self: start;
+}
+.sheets picture:not(:first-child) {
+  display: none;
+}
+fieldset:has(.exercise:nth-of-type(2) :checked) .sheets picture,
+fieldset:has(.exercise:nth-of-type(3) :checked) .sheets picture {
+  display: none;
+}
+fieldset:has(.exercise:nth-of-type(2) :checked) .sheets picture:nth-child(2),
+fieldset:has(.exercise:nth-of-type(3) :checked) .sheets picture:nth-child(3) {
+  display: block;
+}
+/* Stacked, the paper only keeps its titles: the sheet, which repeats the
+   statement, must show under it. */
+@media (max-width: 899px) {
+  .exercise .statement {
+    display: none;
+  }
+  .paper {
+    gap: 4px;
+    padding-block: 20px 22px;
+  }
+  .paper-title {
+    padding-bottom: 8px;
+  }
+}
+@media (max-width: 699px) {
+  .sheets {
+    width: min(100%, 390px);
+    justify-self: center;
+  }
+}
+@media (min-width: 900px) {
+  .demo fieldset {
+    grid-template-columns: minmax(330px, 446px) 1fr;
+    gap: 0;
+  }
+  /* Drawit lies on the paper it takes the exercise from. */
+  .sheets {
+    position: relative;
+    margin: 36px 0 0 -14px;
+  }
+  .paper {
+    padding-inline: 14px 30px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheets picture {
+    animation: arrive 240ms ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.3;
+      translate: -16px 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.part {
+  padding-top: var(--gap);
+}
+.part > h2 {
+  max-width: 19ch;
+}
+.tools {
+  display: grid;
+  gap: 40px clamp(40px, 6vw, 88px);
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.tools .window {
+  align-self: start;
+}
+.facts {
+  display: grid;
+  gap: 26px;
+}
+.facts p {
+  color: var(--muted);
+}
+.facts h3 + p {
+  margin-top: 4px;
+}
+@media (min-width: 1000px) {
+  .tools {
+    grid-template-columns: 11fr 9fr;
+  }
+  .tools .window {
+    position: sticky;
+    top: 32px;
+  }
+}
+
+/* Seyès paper, as in Drawit: a line every 2 mm, a stronger one every 8 mm, and
+   the margin. It stays under the title, which sits on its strong lines; the
+   text next to it keeps a plain ground. */
+.home {
+  --square: 40px;
+  --margin: calc(max(0px, 50vw - 660px) + var(--gutter) - 12px);
+  position: relative;
+  margin-top: var(--gap);
+  border-block: 1px solid var(--line);
+}
+.home::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--square) * 7);
+  background:
+    linear-gradient(#e39a9a, #e39a9a) var(--margin) 0 / 2px 100% no-repeat,
+    linear-gradient(#9fa8d8 1px, #0000 1px) 0 -1px / 100% var(--square),
+    linear-gradient(90deg, #9fa8d8 1px, #0000 1px) var(--margin) 0 /
+      var(--square) 100%,
+    linear-gradient(#d4d8ef 1px, #0000 1px) 0 -1px / 100%
+      calc(var(--square) / 4);
+  mask: linear-gradient(#000 55%, #0000);
+}
+.home .width {
+  position: relative;
+  display: grid;
+  gap: calc(var(--square) * 2) clamp(40px, 6vw, 88px);
+  padding-block: calc(var(--square) * 2);
+}
+.home h2 {
+  --row: var(--square);
+  position: relative;
+  /* From the middle of a row down to the line, for Figtree. */
+  top: calc(var(--row) / 2 - 0.35em);
+  align-self: start;
+  font-size: clamp(30px, 4.6vw, 60px);
+  line-height: var(--row);
+}
+.home .facts p {
+  color: var(--ink);
+}
+@media (min-width: 700px) {
+  .home h2 {
+    --row: calc(var(--square) * 2);
+  }
+}
+@media (min-width: 1000px) {
+  .home {
+    --margin: calc(max(0px, 50vw - 660px) + var(--gutter) - 26px);
+  }
+  .home::before {
+    height: 100%;
+    mask: linear-gradient(90deg, #000 42%, #0000 54%);
+  }
+  .home .width {
+    grid-template-columns: 11fr 9fr;
+  }
+}
+
+.ways {
+  margin-top: clamp(28px, 3.5vw, 48px);
+  border-top: 1px solid var(--line);
+}
+.ways > div {
+  display: grid;
+  gap: 4px 32px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ways dt {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.ways dd {
+  color: var(--muted);
+  max-width: 68ch;
+}
+.ways dd a {
+  color: var(--ink);
+}
+@media (min-width: 760px) {
+  .ways > div {
+    grid-template-columns: minmax(200px, 3fr) 9fr;
+  }
+}
+.questions {
+  display: grid;
+  gap: 32px clamp(40px, 6vw, 88px);
+  margin-top: clamp(28px, 3.5vw, 48px);
+}
+.questions h3 + p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+@media (min-width: 860px) {
+  .questions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bottom {
+  margin-top: var(--gap);
+  padding-bottom: 48px;
+}
+.bottom > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.bottom p {
+  max-width: 62ch;
+  color: var(--muted);
+}
+.bottom ul {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 4px 24px;
+  padding: 0;
+  list-style: none;
+}
+.bottom li a {
+  display: inline-block;
+  padding-block: 6px;
+}
+@media (forced-colors: active) {
+  .button,
+  .window,
+  .paper {
+    border: 1px solid;
+  }
+  .exercise:has(:checked)::before {
+    display: none;
+  }
+}

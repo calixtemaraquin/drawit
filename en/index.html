@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drawit, for working through exercises</title>
+    <meta
+      name="description"
+      content="Import an exercise from a PDF, answer it on the same sheet, then export it. Free, offline, no account."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="https://calixtemaraquin.github.io/drawit/en/" />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://calixtemaraquin.github.io/drawit/fr/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://calixtemaraquin.github.io/drawit/en/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:url"
+      content="https://calixtemaraquin.github.io/drawit/en/"
+    />
+    <meta property="og:title" content="Drawit, for working through exercises" />
+    <meta
+      property="og:description"
+      content="Import an exercise from a PDF, answer it on the same sheet, then export it. Free, offline, no account."
+    />
+    <meta
+      property="og:image"
+      content="https://calixtemaraquin.github.io/drawit/social.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="A calculus exercise in Drawit, answered with an equation and a curve"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/site/site.css" />
+  </head>
+  <body>
+    <a class="button skip" href="#content">Skip to content</a>
+    <header class="width top">
+      <a class="brand" href="./">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        Drawit
+      </a>
+      <a href="#install">Install</a>
+      <a href="#questions">Questions</a>
+      <a href="../fr/" lang="fr" hreflang="fr">Français</a>
+    </header>
+
+    <main id="content">
+      <div class="width hero">
+        <h1>
+          <span>Import an exercise.</span>
+          <span>Answer it on the same sheet.</span>
+        </h1>
+        <div class="start">
+          <a class="button" href="../">Open Drawit</a>
+          <p>Free, offline, no account.</p>
+        </div>
+      </div>
+
+      <section class="demo" aria-label="Demonstration">
+        <div class="width">
+          <fieldset>
+            <legend>Pick an exercise from this problem set</legend>
+            <div class="paper">
+              <p class="paper-title">Problem set 4: revision</p>
+              <label class="exercise">
+                <input
+                  type="radio"
+                  name="exercise"
+                  aria-labelledby="exercise-1"
+                  aria-describedby="statement-1"
+                  checked
+                />
+                <span class="title" id="exercise-1">Exercise 1 (4 points)</span>
+                <span class="statement" id="statement-1">
+                  <span
+                    >Let f be the function defined by
+                    f(x)&nbsp;=&nbsp;x²&nbsp;−&nbsp;2x&nbsp;−&nbsp;3.</span
+                  >
+                  <span class="question">a) Solve f(x)&nbsp;=&nbsp;0.</span>
+                  <span class="question">b) Find the minimum of f.</span>
+                  <span class="question"
+                    >c) Sketch the curve of f on [−2,&nbsp;4].</span
+                  >
+                </span>
+              </label>
+              <label class="exercise">
+                <input
+                  type="radio"
+                  name="exercise"
+                  aria-labelledby="exercise-2"
+                  aria-describedby="statement-2"
+                />
+                <span class="title" id="exercise-2">Exercise 2 (5 points)</span>
+                <span class="statement" id="statement-2">
+                  <span
+                    >We look for the solution of x²&nbsp;=&nbsp;2 on [1,&nbsp;2]
+                    by bisection.</span
+                  >
+                  <span class="question"
+                    >a) Write a Python function that brackets it to within
+                    eps.</span
+                  >
+                  <span class="question"
+                    >b) Give the first three intervals.</span
+                  >
+                </span>
+              </label>
+              <label class="exercise">
+                <input
+                  type="radio"
+                  name="exercise"
+                  aria-labelledby="exercise-3"
+                  aria-describedby="statement-3"
+                />
+                <span class="title" id="exercise-3">Exercise 3 (3 points)</span>
+                <span class="statement" id="statement-3">
+                  <span
+                    >A cone has a radius of 3&nbsp;cm and a height of
+                    4&nbsp;cm.</span
+                  >
+                  <span class="question">a) Find its slant height.</span>
+                  <span class="question">b) Find its volume.</span>
+                </span>
+              </label>
+            </div>
+            <div class="window sheets">
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcset="/site/captures/en-phone-1.webp"
+                  width="780"
+                  height="1280"
+                />
+                <img
+                  src="/site/captures/en-desk-1.webp"
+                  width="1760"
+                  height="1280"
+                  fetchpriority="high"
+                  alt="Exercise 1 in Drawit, with its answers: two equations, their results highlighted in yellow, and the curve of f."
+                />
+              </picture>
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcset="/site/captures/en-phone-2.webp"
+                  width="780"
+                  height="1280"
+                />
+                <img
+                  src="/site/captures/en-desk-2.webp"
+                  width="1760"
+                  height="1280"
+                  alt="Exercise 2 in Drawit, with its answers: a coloured Python function and a table of the first three intervals."
+                />
+              </picture>
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcset="/site/captures/en-phone-3.webp"
+                  width="780"
+                  height="1280"
+                />
+                <img
+                  src="/site/captures/en-desk-3.webp"
+                  width="1760"
+                  height="1280"
+                  alt="Exercise 3 in Drawit, with its answers: a drawing of the cone, two equations and the volume circled in red pencil."
+                />
+              </picture>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="width part">
+        <h2>Everything you need to answer</h2>
+        <div class="tools">
+          <div class="window">
+            <img
+              src="/site/captures/en-desk-4.webp"
+              width="1760"
+              height="1280"
+              loading="lazy"
+              alt="A sheet of graph paper in Drawit: the compass draws the circle through the three corners of a triangle."
+            />
+          </div>
+          <div class="facts">
+            <div>
+              <h3>Write maths</h3>
+              <p>
+                LaTeX equations, curves, solids, tables and coloured code.
+                Equations, curves and solids stay sharp in the PDF.
+              </p>
+            </div>
+            <div>
+              <h3>Draw</h3>
+              <p>
+                Pencil, highlighter, shapes, ruler, set square and compass, on
+                plain, lined, squared, Seyès or graph paper.
+              </p>
+            </div>
+            <div>
+              <h3>Start from a scan</h3>
+              <p>
+                Drawit reads printed French and English, then looks for the
+                exercises. It does not read handwriting.
+              </p>
+            </div>
+            <div>
+              <h3>Find an exercise again</h3>
+              <p>
+                The search reads your texts, tables, equations and PDFs, in all
+                your books.
+              </p>
+            </div>
+            <div>
+              <h3>Hand in or present</h3>
+              <p>
+                Export to PDF or as an image, or show your sheets in full screen
+                with a pointer.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="home">
+        <div class="width">
+          <h2>Your books stay on your device</h2>
+          <div class="facts">
+            <p>
+              <strong>Nothing is sent.</strong> Drawit has no account, no ads
+              and no tracking. Your sheets and your PDFs do not leave your
+              device.
+            </p>
+            <p>
+              <strong>Drawit works offline.</strong> Once the page has loaded,
+              you only need a connection to read a scan.
+            </p>
+            <p>
+              <strong>Keep a copy.</strong> Clearing your browser data also
+              deletes your books. In Chrome, Edge and the desktop app, Drawit
+              can copy them to a folder you choose.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="width part" id="install">
+        <h2>Install Drawit</h2>
+        <dl class="ways">
+          <div>
+            <dt>In the browser</dt>
+            <dd>
+              Nothing to install: <a href="../">open Drawit</a>. Chrome and Edge
+              can also add it to your apps.
+            </dd>
+          </div>
+          <div>
+            <dt>Tablet and phone</dt>
+            <dd>
+              Open Drawit in the browser, then add it to your home screen. It
+              has seen little use on tablets so far:
+              <a href="https://github.com/calixtemaraquin/drawit/issues"
+                >report what gets in your way</a
+              >.
+            </dd>
+          </div>
+          <div>
+            <dt>Windows</dt>
+            <dd>
+              <a
+                href="https://github.com/calixtemaraquin/drawit/releases/latest"
+                >Download the .exe file</a
+              >. The installer is not signed: if a blue window appears, choose
+              “More info”, then “Run anyway”.
+            </dd>
+          </div>
+          <div>
+            <dt>Mac with an Apple chip</dt>
+            <dd>
+              <a
+                href="https://github.com/calixtemaraquin/drawit/releases/latest"
+                >Download the .dmg file</a
+              >. The first time, macOS blocks it: in System Settings, open
+              “Privacy & Security”, then choose “Open Anyway”.
+            </dd>
+          </div>
+          <div>
+            <dt>Linux</dt>
+            <dd>
+              <a
+                href="https://github.com/calixtemaraquin/drawit/releases/latest"
+                >Download the .deb file</a
+              >
+              for Debian and Ubuntu, or the .AppImage file for the others.
+            </dd>
+          </div>
+          <div>
+            <dt>Locked computer</dt>
+            <dd>
+              <a href="../Drawit.html" download>Download Drawit.html</a>
+              (5&nbsp;MB), a single file to open in the browser, even without a
+              connection. It does not read scans.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="width part" id="questions">
+        <h2>Questions</h2>
+        <div class="questions">
+          <div>
+            <h3>Is it really free?</h3>
+            <p>
+              Yes. Drawit is open source, under the MIT license. It has no paid
+              version.
+            </p>
+          </div>
+          <div>
+            <h3>Does Drawit give the answers?</h3>
+            <p>
+              No. Drawit is a sheet and a set of tools: you do the exercise.
+            </p>
+          </div>
+          <div>
+            <h3>What if my PDF has no exercise titles?</h3>
+            <p>
+              Plain numbers such as 1, 2, 3 are enough. If Drawit finds nothing,
+              draw a frame around the exercise yourself.
+            </p>
+          </div>
+          <div>
+            <h3>How do I move a book to another device?</h3>
+            <p>
+              Export it as an editable Drawit book, then import the file on the
+              other device. There is no sync.
+            </p>
+          </div>
+          <div>
+            <h3>Is Drawit accessible?</h3>
+            <p>
+              You can use it with a keyboard, enlarge it up to 150%, and it
+              follows the high contrast of Windows. It offers Luciole, a
+              typeface for low vision. It has not been tried yet by people who
+              use a screen reader.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="width bottom">
+      <div>
+        <p>
+          Drawit started because Paint was not practical enough for exercises.
+        </p>
+        <a class="button" href="../">Open Drawit</a>
+        <ul>
+          <li>
+            <a href="https://github.com/calixtemaraquin/drawit">Source code</a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/calixtemaraquin/drawit/blob/main/docs/GUIDE.md"
+              hreflang="en"
+              >Guide</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/calixtemaraquin/drawit/releases"
+              >What’s new</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/calixtemaraquin/drawit/issues"
+              >Report a problem</a
+            >
+          </li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

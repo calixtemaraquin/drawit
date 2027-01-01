@@ -15,12 +15,13 @@
     "preview": "vite preview --host 127.0.0.1",
     "app": "npm run build:web && electron .",
     "app:build": "npm run build:web && electron-builder",
+    "captures": "node scripts/captures.mjs",
     "test": "node --test tests/*.test.mjs",
-    "format": "prettier --write src tests scripts electron vite.config.ts playwright.config.mjs playwright.desktop.config.mjs",
-    "format:check": "prettier --check src tests scripts electron vite.config.ts playwright.config.mjs playwright.desktop.config.mjs",
+    "format": "prettier --write src tests scripts electron site fr en vite.config.ts playwright.config.mjs playwright.desktop.config.mjs",
+    "format:check": "prettier --check src tests scripts electron site fr en vite.config.ts playwright.config.mjs playwright.desktop.config.mjs",
     "test:e2e": "playwright test",
     "test:desktop": "npm run build:web && playwright test -c playwright.desktop.config.mjs",
-    "lint": "eslint src tests scripts electron vite.config.ts playwright.config.mjs playwright.desktop.config.mjs --max-warnings=0"
+    "lint": "eslint src tests scripts electron site vite.config.ts playwright.config.mjs playwright.desktop.config.mjs --max-warnings=0"
   },
   "build": {
     "appId": "io.github.calixtemaraquin.drawit",
@@ -31,6 +32,8 @@
     "files": [
       "dist/**/*",
       "!dist/Drawit.html",
+      "!dist/{fr,en}/**/*",
+      "!dist/assets/{site,fr,en}-*",
       "electron/**/*",
       "!node_modules/**/*"
     ],

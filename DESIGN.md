@@ -105,6 +105,16 @@ On the sheet, a text is in the font of the device or in Luciole, for people with
 - **Toast**: black, 13px, its action in white.
 - **Notice**: a small card at the top right, for an update, a backup that stopped or the news. It shows one thing at a time, with one action and a way to ignore it, and never covers an open menu.
 
+## Presentation page
+
+`fr/` and `en/`, styled by `site/site.css`, take the colours and the typeface of the app, always in the light theme.
+
+- **The demonstration** is the one thing that stands out: a problem set in Times, as teachers print them, and the exercise picked there, open in Drawit. Its blue frame is that of the import.
+- **Seyès paper** lies under one title only, which sits on its lines. Text to read stays on a plain ground.
+- **Every picture of Drawit is a real one**, taken by `npm run captures`, never a drawing of the interface.
+- **The two languages** keep the same structure: `tests/showcase.test.mjs` checks it.
+- **Say what is missing** as plainly as what works: no signature on Windows, little use on tablets, no trial with a screen reader.
+
 ## Do's and Don'ts
 
 ### Do

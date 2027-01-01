@@ -16,6 +16,8 @@ const ocrLanguage = new URL(
 // Text recognition loads only when someone reads a scan, so its files stay
 // out of the offline install.
 const onDemand = /^assets\/(worker\.min|tesseract-core)/;
+// Nor do those of the presentation page.
+const presentation = /^assets\/(site|(fr|en)-(desk|phone)-\d)-/;
 
 export async function buildPwa(directory) {
   await cp(fonts, resolve(directory, "pdf-fonts"), { recursive: true });
@@ -34,7 +36,7 @@ export async function buildPwa(directory) {
       .filter((name) => /\.(pfb|ttf)$/.test(name))
       .map((name) => `pdf-fonts/${name}`),
   ]
-    .filter((file) => !onDemand.test(file))
+    .filter((file) => !onDemand.test(file) && !presentation.test(file))
     .sort();
   const source = await readFile(worker, "utf8");
   const hash = createHash("sha256").update(source);
