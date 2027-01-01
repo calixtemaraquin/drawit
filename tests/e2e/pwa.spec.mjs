@@ -47,6 +47,8 @@ test("installs the production app and imports a PDF, draws and saves after an of
   expect(staticFiles.some((file) => file.startsWith("pdf.worker.min-"))).toBe(
     true,
   );
+  // The presentation page is for those who do not have Drawit yet.
+  expect(staticFiles.filter((file) => /^(site|fr|en)-/.test(file))).toEqual([]);
   expect((await request.post(`${url}disconnect`)).ok()).toBe(true);
   await page.reload();
   await resume(page).click();

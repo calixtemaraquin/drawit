@@ -31,6 +31,16 @@ export default defineConfig(({ mode }) => ({
           // The single-file build carries PDF.js and MathJax.
           chunkSizeWarningLimit: 6000,
         }
-      : { chunkSizeWarningLimit: 1500 }),
+      : {
+          chunkSizeWarningLimit: 1500,
+          // The app, then its presentation in two languages.
+          rollupOptions: {
+            input: {
+              index: "index.html",
+              fr: "fr/index.html",
+              en: "en/index.html",
+            },
+          },
+        }),
   },
 }));
