@@ -362,6 +362,68 @@ fieldset:has(.exercise:nth-of-type(3) :checked) .sheets picture:nth-child(3) {
   }
 }
 
+.intro {
+  margin-top: 16px;
+  color: var(--muted);
+}
+/* Each book shows its first sheet, on top of the others. */
+.books {
+  display: grid;
+  gap: 32px;
+  margin-top: clamp(32px, 4vw, 56px);
+  padding: 0;
+  list-style: none;
+}
+.books li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(104px, 2fr) 3fr;
+  gap: 22px;
+  align-items: start;
+}
+.books img {
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    5px 5px 0 #fff,
+    5px 5px 0 1px var(--line),
+    10px 10px 0 #fff,
+    10px 10px 0 1px var(--line),
+    10px 14px 24px rgb(28 28 31 / 12%);
+}
+.books p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+/* The whole book opens it, not only its name. */
+.books a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.books li:hover a {
+  text-decoration-thickness: 2px;
+}
+@media (min-width: 760px) {
+  .books {
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(36px, 5vw, 72px);
+  }
+  .books li {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .books img {
+    transition: translate 160ms ease-out;
+  }
+  .books li:hover img {
+    translate: 0 -6px;
+  }
+}
+
 /* Seyès paper, as in Drawit: a line every 2 mm, a stronger one every 8 mm, and
    the margin. It stays under the title, which sits on its strong lines; the
    text next to it keeps a plain ground. */
@@ -496,6 +558,7 @@ fieldset:has(.exercise:nth-of-type(3) :checked) .sheets picture:nth-child(3) {
 @media (forced-colors: active) {
   .button,
   .window,
+  .books img,
   .paper {
     border: 1px solid;
   }

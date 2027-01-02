@@ -1,6 +1,6 @@
 // Runs in the page, through Vite: builds the book shown on the presentation
 // page with the code of the app, from a PDF that goes through the detection.
-import { Group, Line, Path, Point } from "fabric";
+import { Group, IText, Line, Path, Point } from "fabric";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { codeGroup } from "../src/codeObject";
 import { openPdf } from "../src/documents";
@@ -16,8 +16,8 @@ import {
 import { strokePath } from "../src/strokes";
 import { cellBox, fittedCellText } from "../src/tableCells";
 
-const INK = "#26324b";
-const RED = "#d64545";
+export const INK = "#26324b";
+export const RED = "#d64545";
 
 async function problemSet({ file, exercises }) {
   const pdf = await PDFDocument.create();
@@ -42,14 +42,25 @@ async function problemSet({ file, exercises }) {
   return new File([await pdf.save()], file);
 }
 
-const at = (object, left, top) => object.set({ left, top });
+export const at = (object, left, top) => object.set({ left, top });
 const centred = (object, x, y) => {
   object.setPositionByOrigin(new Point(x, y), "center", "center");
   return object;
 };
 
+// What is left to do in an example book.
+export const turn = (text, left, top, style) =>
+  new IText(text, {
+    left,
+    top,
+    fontSize: 26,
+    fontFamily: "system-ui",
+    fill: "#4264e8",
+    ...style,
+  });
+
 // The highlighter, over the last `width` units of an equation.
-function highlighted(answer, width, size) {
+export function highlighted(answer, width, size) {
   const right = answer.left + answer.getScaledWidth();
   const y = answer.top + answer.getScaledHeight() / 2;
   const points = [right - width, right].map((x) => ({ x, y, pressure: 0.5 }));
@@ -80,7 +91,7 @@ function circled(object, from = 0) {
   });
 }
 
-function table(rows, width, font) {
+export function table(rows, width, font) {
   const columns = rows[0].length;
   const grid = { x: 0, y: 0, width: width / columns, height: 52 };
   const height = rows.length * grid.height;
@@ -198,27 +209,59 @@ async function answers(words, layout) {
 }
 
 // A triangle whose corners lie 5 cm from the needle of the compass, which
-// opens in the middle of the view, a little lower than that of the sheet.
-function construction({ construction: name }, number) {
-  const sheet = blankPage(number);
-  const radius = (5 * sheet.width) / 29.7;
-  const corners = [205, 335, 110].map((degrees) => {
+// opens in the middle of the view, a little lower than that of the sheet. In
+// the gallery, the circle is left to draw.
+function construction({ construction: name, circle }, layout, number) {
+  const below = layout === "below";
+  const sheet = blankPage(number, below ? "portrait" : "landscape");
+  const centre = below ? [400, 620] : [sheet.width / 2, sheet.height / 2 + 67];
+  const cm = Math.max(sheet.width, sheet.height) / 29.7;
+  const [a, b, c] = [205, 335, 110].map((degrees) => {
     const angle = (-degrees * Math.PI) / 180;
     return [
-      sheet.width / 2 + radius * Math.cos(angle),
-      sheet.height / 2 + 67 + radius * Math.sin(angle),
+      centre[0] + 5 * cm * Math.cos(angle),
+      centre[1] + 5 * cm * Math.sin(angle),
     ];
   });
-  const sides = new Path(
-    `M ${corners.map((corner) => corner.join(" ")).join(" L ")} Z`,
-    { fill: "", stroke: INK, strokeWidth: 3.5, strokeLineJoin: "round" },
-  );
-  sides.id = crypto.randomUUID();
+  const path = (d, style) =>
+    new Path(d, { fill: "", stroke: INK, strokeLineJoin: "round", ...style });
+  const objects = [path(`M ${a} L ${b} L ${c} Z`, { strokeWidth: 3.5 })];
+  if (below) {
+    // From the middle of each side to the centre, and a little further.
+    const bisectors = [
+      [a, b],
+      [b, c],
+      [c, a],
+    ].map(([from, to]) => {
+      const middle = [0, 1].map((axis) => (from[axis] + to[axis]) / 2);
+      const end = [0, 1].map(
+        (axis) => centre[axis] + (centre[axis] - middle[axis]) * 0.35,
+      );
+      return `M ${middle} L ${end}`;
+    });
+    const name = (text, [x, y]) =>
+      centred(
+        new IText(text, { fontSize: 30, fontFamily: "system-ui", fill: INK }),
+        x,
+        y,
+      );
+    const beyond = (corner) =>
+      [0, 1].map((axis) => centre[axis] + (corner[axis] - centre[axis]) * 1.12);
+    objects.push(
+      path(bisectors.join(" "), { strokeWidth: 2, strokeDashArray: [10, 7] }),
+      name("A", beyond(a)),
+      name("B", beyond(b)),
+      name("C", beyond(c)),
+      name("O", [centre[0] + 44, centre[1] - 9]),
+      turn(circle, 60, 80),
+    );
+  }
+  for (const object of objects) object.id = crypto.randomUUID();
   return {
     ...sheet,
     name,
     paper: "graph",
-    json: { objects: [sides.toObject()] },
+    json: { objects: objects.map((object) => object.toObject()) },
   };
 }
 
@@ -236,7 +279,7 @@ export async function presentationBook(words, layout) {
       );
       return sheet;
     });
-    pages.push(construction(words, pages.length + 1));
+    pages.push(construction(words, layout, pages.length + 1));
     return JSON.stringify({
       version: 1,
       mode: "paper",

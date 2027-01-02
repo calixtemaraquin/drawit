@@ -1,5 +1,5 @@
-// Takes the pictures of the presentation page in Drawit itself:
-// npm run captures
+// Takes the pictures of the presentation page in Drawit itself, and builds the
+// books it opens: npm run captures
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
@@ -36,6 +36,8 @@ const WORDS = {
       },
     ],
     construction: "Cercle circonscrit",
+    circle:
+      "À vous : tracez le cercle qui passe par A, B et C.\nLe compas est dans le menu +.",
     roots: "x = 3 \\text{ ou } x = -1",
     volume: "37{,}7 \\text{ cm}^3",
     code: `def dichotomie(a, b, eps):
@@ -84,6 +86,8 @@ const WORDS = {
       },
     ],
     construction: "Circumscribed circle",
+    circle:
+      "Your turn: draw the circle through A, B and C.\nThe compass is in the + menu.",
     roots: "x = 3 \\text{ or } x = -1",
     volume: "37.7 \\text{ cm}^3",
     code: `def bisect(a, b, eps):
@@ -108,11 +112,25 @@ const SIZES = {
 };
 
 const folder = new URL("../site/captures/", import.meta.url);
+const examples = new URL("../public/examples/", import.meta.url);
 await mkdir(folder, { recursive: true });
+await mkdir(examples, { recursive: true });
 const server = await createServer({ server: { port: 5219 }, logLevel: "warn" });
 await server.listen();
 // So that Vite prepares the libraries once, before the pages ask for them.
-await server.warmupRequest("/site/book.mjs");
+await server.warmupRequest("/site/examples.mjs");
+// The same identifiers at each run, so that a book only changes with its content.
+function stable(book) {
+  const seen = new Map();
+  return book.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, (id) => {
+    if (!seen.has(id))
+      seen.set(
+        id,
+        `00000000-0000-4000-8000-${String(seen.size + 1).padStart(12, "0")}`,
+      );
+    return seen.get(id);
+  });
+}
 const browser = await chromium.launch({
   executablePath: process.env.DRAWIT_CHROMIUM_EXECUTABLE,
 });
@@ -209,6 +227,27 @@ try {
       await context.close();
     }),
   );
+
+  for (const [language, words] of Object.entries(WORDS)) {
+    const page = await browser.newPage({
+      locale: language === "fr" ? "fr-FR" : "en-US",
+    });
+    await page.goto("http://localhost:5219/");
+    const books = await page.evaluate(
+      async (words) => (await import("/site/examples.mjs")).exampleBooks(words),
+      words,
+    );
+    for (const [index, { name, book, picture }] of books.entries()) {
+      await writeFile(new URL(`${name}.drawit.json`, examples), stable(book));
+      console.log(`${name}: ${Math.round(book.length / 1000)} kB`);
+      await save(
+        page,
+        `${language}-sheet-${index + 1}`,
+        Buffer.from(picture, "base64"),
+      );
+    }
+    await page.close();
+  }
 
   // The French preview of a shared link; the English one is that of the app.
   const page = await browser.newPage({

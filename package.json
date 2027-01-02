@@ -32,7 +32,7 @@
     "files": [
       "dist/**/*",
       "!dist/Drawit.html",
-      "!dist/{fr,en}/**/*",
+      "!dist/{fr,en,examples}/**/*",
       "!dist/assets/{site,fr,en}-*",
       "electron/**/*",
       "!node_modules/**/*"

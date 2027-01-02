@@ -59,7 +59,7 @@ npm run test:e2e
 npm run test:desktop
 ```
 
-The presentation page is in `fr/` and `en/`, with its style in `site/`. Its pictures are taken in Drawit itself: after a change that shows, run `npm run captures`.
+The presentation page is in `fr/` and `en/`, with its style in `site/`. Its pictures are taken in Drawit itself, which also builds the example books in `public/examples/`: after a change that shows, run `npm run captures`.
 
 ## How it is built
 

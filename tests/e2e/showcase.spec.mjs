@@ -2,11 +2,31 @@ import { expect, test } from "@playwright/test";
 import { audit } from "./audit.mjs";
 
 const PAGES = {
-  fr: { open: "Ouvrir Drawit", other: "English", exercise: "Exercice" },
-  en: { open: "Open Drawit", other: "Français", exercise: "Exercise" },
+  fr: {
+    open: "Ouvrir Drawit",
+    other: "English",
+    exercise: "Exercice",
+    books: [
+      ["Un TD de maths", "Révisions, TD 4", "TD 4 · Exercice 1"],
+      ["Un TP de physique", "TP, loi d’Ohm", "Conducteur ohmique"],
+      ["Une fiche d’histoire", "Révolution française", "Les dates"],
+    ],
+  },
+  en: {
+    open: "Open Drawit",
+    other: "Français",
+    exercise: "Exercise",
+    books: [
+      ["A maths problem set", "Revision, set 4", "Problem set 4 · Exercise 1"],
+      ["A physics lab", "Lab, Ohm’s law", "Resistor"],
+      ["A history revision sheet", "French Revolution", "Dates"],
+    ],
+  },
 };
 
-for (const [language, { open, other, exercise }] of Object.entries(PAGES)) {
+for (const [language, { open, other, exercise, books }] of Object.entries(
+  PAGES,
+)) {
   const address = `/${language}/index.html`;
   const sheet = (page, number) =>
     page.getByRole("img", { name: new RegExp(`${exercise} ${number}`, "i") });
@@ -50,6 +70,25 @@ for (const [language, { open, other, exercise }] of Object.entries(PAGES)) {
     await expect(page.locator(".library-home")).toBeVisible();
   });
 
+  test(`${language}: each example opens in Drawit, and only once`, async ({
+    page,
+  }) => {
+    for (const [link, book, sheet] of books) {
+      await page.goto(address);
+      await page.getByRole("link", { name: link, exact: true }).click();
+      await expect(page.locator("button.book-title")).toContainText(book);
+      await expect(page.locator("button.sheet-title")).toContainText(sheet);
+      await expect(page).toHaveURL(/\/$/);
+    }
+    // Opened from the address, a book would come back at each reload.
+    await page.reload();
+    await expect(page.locator(".library-home")).toBeVisible();
+    for (const [, book] of books)
+      await expect(
+        page.locator(".sidebar").getByRole("button", { name: book }),
+      ).toHaveCount(1);
+  });
+
   for (const [size, viewport] of [
     ["a desk", { width: 1280, height: 800 }],
     ["a tablet", { width: 820, height: 1180 }],
@@ -68,3 +107,17 @@ for (const [language, { open, other, exercise }] of Object.entries(PAGES)) {
       ).toBeLessThanOrEqual(0);
     });
 }
+
+test("an example that does not load leaves the library, and a reload tries again", async ({
+  page,
+}) => {
+  await page.route("**/examples/*", (route) => route.abort());
+  await page.goto("/?example=maths-en");
+  await expect(page.getByText("Part of Drawit did not load.")).toBeVisible();
+  await expect(page.locator(".library-home")).toBeVisible();
+  await page.unroute("**/examples/*");
+  await page.reload();
+  await expect(page.locator("button.book-title")).toContainText(
+    "Revision, set 4",
+  );
+});
