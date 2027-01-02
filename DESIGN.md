@@ -110,6 +110,7 @@ On the sheet, a text is in the font of the device or in Luciole, for people with
 `fr/` and `en/`, styled by `site/site.css`, take the colours and the typeface of the app, always in the light theme.
 
 - **The demonstration** is the one thing that stands out: a problem set in Times, as teachers print them, and the exercise picked there, open in Drawit. Its blue frame is that of the import.
+- **The gallery** shows the first sheet of three books, each on its own paper, on top of the sheets under it. A click opens the book in Drawit (`../?example=maths-fr`). Each one leaves something to do.
 - **Seyès paper** lies under one title only, which sits on its lines. Text to read stays on a plain ground.
 - **Every picture of Drawit is a real one**, taken by `npm run captures`, never a drawing of the interface.
 - **The two languages** keep the same structure: `tests/showcase.test.mjs` checks it.

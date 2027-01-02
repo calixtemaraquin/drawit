@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const read = (language) =>
@@ -12,4 +12,19 @@ test("the presentation page says the same thing in both languages", async () => 
       ([, tag]) => tag,
     );
   assert.deepEqual(outline(french), outline(english));
+});
+
+test("the presentation page opens every example book, in its language", async () => {
+  const links = await Promise.all(
+    ["fr", "en"].map(async (language) =>
+      [...(await read(language)).matchAll(/\?example=([^"]+)"/g)].map(
+        ([, name]) => {
+          assert.ok(name.endsWith(`-${language}`), name);
+          return `${name}.drawit.json`;
+        },
+      ),
+    ),
+  );
+  const books = new URL("../public/examples/", import.meta.url);
+  assert.deepEqual(links.flat().sort(), (await readdir(books)).sort());
 });

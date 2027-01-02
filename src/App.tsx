@@ -8,7 +8,14 @@ import { searchBooks } from "./bookSearch";
 import type { ContentHit } from "./contentSearch";
 import type { GeometryTool } from "./geometry";
 import { useStudioAction } from "./useStudioAction";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { Icon } from "./icons";
 import LibraryHome, { type LibraryAction } from "./LibraryHome";
 import { TrashPage } from "./TrashPage";
@@ -78,6 +85,9 @@ const SettingsDialog = onDemand(() =>
   import("./SettingsDialog").then((file) => file.SettingsDialog),
 );
 
+// The presentation page opens its example books with "?example=maths-fr".
+const example = new URLSearchParams(location.search).get("example");
+
 export default function App() {
   const d = useDrawing();
   const [replay, setReplay] = useState(false);
@@ -95,7 +105,7 @@ export default function App() {
   const update = usePwa({
     canReload: () => !replay && !presenting && d.canReload(),
     flush: d.flushProject,
-    lock: d.lockForUpdate,
+    lock: () => d.lock(t("Updating Drawit…")),
     notify: d.notify,
   });
   const backup = useBackup(d.library, d.notify);
@@ -130,7 +140,7 @@ export default function App() {
   const [settingsCollapsed, setSettingsCollapsed] = useState(true);
   const sidebar = useSidebar();
   const { open: sidebarOpen, show: showSidebar, picked: closeDrawer } = sidebar;
-  const [screen, setScreen] = useState<StudioScreen>("home");
+  const [screen, setScreen] = useState<StudioScreen>(example ? "book" : "home");
   const [folderId, setFolderId] = useState<string | null>(null);
   const libraryAction = useRef<((action: LibraryAction) => void) | null>(null);
   const [tableEditorOpen, setTableEditorOpen] = useState(false);
@@ -430,18 +440,48 @@ export default function App() {
           : t("Added {total} files.", { total: files.length }),
       );
   }
-  const openSample = useStudioAction(async () => {
+  const openReady = useStudioAction(async (load: () => Promise<File>) => {
     try {
-      const { sampleBook } = await import("./sampleBook");
-      if (!(await d.importProject(await sampleBook()))) return;
+      if (!(await d.importProject(await load()))) return false;
       setScreen("book");
-      d.fit();
+      return true;
     } catch {
       d.notify(
         t("Part of Drawit did not load. Reload the page, then try again."),
       );
+      return false;
     }
   });
+  const openSample = useStudioAction(async () => {
+    const opened = await openReady(async () =>
+      (await import("./sampleBook")).sampleBook(),
+    );
+    if (opened) d.fit();
+  });
+  const openExample = useEffectEvent(async (name: string) => {
+    const unlock = d.lock(t("Opening book…"));
+    const opened = await openReady(async () => {
+      try {
+        const file = `${encodeURIComponent(name)}.drawit.json`;
+        const response = await fetch(`examples/${file}`);
+        if (!response.ok) throw new Error(response.statusText);
+        return new File([await response.blob()], file);
+      } finally {
+        unlock();
+      }
+    });
+    // Reloading the page tries again after a failure, and only then: each time
+    // adds a book.
+    if (opened) history.replaceState(null, "", location.pathname);
+    else setScreen("home");
+  });
+  const exampleAsked = useRef(false);
+  const ready = !d.loading && d.library.length > 0;
+  useEffect(() => {
+    if (!example || !ready || exampleAsked.current) return;
+    exampleAsked.current = true;
+    void openExample(example);
+  }, [ready]);
   const toggleFullscreen = useStudioAction(async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();

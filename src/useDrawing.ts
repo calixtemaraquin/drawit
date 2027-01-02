@@ -22,7 +22,6 @@ import { usePdfText } from "./usePdfText";
 import { useDrawingAnnotations } from "./useDrawingAnnotations";
 import { ActiveSelection, type IText } from "fabric";
 import { useDrawingAlignment } from "./useDrawingAlignment";
-import { t } from "./i18n";
 
 export { DEFAULT_HIGHLIGHTER_COLOR, type Tool } from "./useDrawingTools";
 export type { TableInfo } from "./tableCells";
@@ -95,9 +94,9 @@ export function useDrawing() {
       !session.gestureActive.current() &&
       !files.isExportingImage() &&
       !isEditingText(),
-    lockForUpdate: () => {
+    lock: (operation: string) => {
       session.busy.current = true;
-      session.setOperation(t("Updating Drawit…"));
+      session.setOperation(operation);
       session.setLoading(true);
       tools.configure();
       return () => {

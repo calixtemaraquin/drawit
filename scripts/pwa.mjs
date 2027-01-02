@@ -17,7 +17,7 @@ const ocrLanguage = new URL(
 // out of the offline install.
 const onDemand = /^assets\/(worker\.min|tesseract-core)/;
 // Nor do those of the presentation page.
-const presentation = /^assets\/(site|(fr|en)-(desk|phone)-\d)-/;
+const presentation = /^assets\/(site|(fr|en)-(desk|phone|sheet)-\d)-/;
 
 export async function buildPwa(directory) {
   await cp(fonts, resolve(directory, "pdf-fonts"), { recursive: true });
